@@ -1,0 +1,60 @@
+{
+ "en": {
+  "phases": {
+   "inception": {"name": "Inception", "says": "The purpose, the intent, and the way of going about the work are settled."},
+   "architecture": {"name": "Architecture", "says": "The direction and structure of the whole are looked at anew, and the architecture is updated."},
+   "construction": {"name": "Construction", "says": "The deliverables are made and tested, in line with the architecture."},
+   "refactoring": {"name": "Refactoring", "says": "The deliverables are made easier to maintain, and what they do stays the same."},
+   "inspection": {"name": "Inspection", "says": "The whole is tried as its users would, and checked for whether it can be merged."}
+  },
+  "left_out": "left out",
+  "for_you": "For you",
+  "to_decide": "{} things wait for your decision in all. I ask them one at a time.",
+  "in_progress": "In progress",
+  "nothing": "nothing now",
+  "left": "Left",
+  "count": "{} tasks",
+  "count_so_far": "{} tasks, likely more once the first results are in",
+  "not_divided": "shown once the work is broken down into tasks",
+  "purpose": "Purpose",
+  "intent": "Intent",
+  "way": "Way",
+  "because": "Why this way",
+  "agree": "Are this understanding and this way right? Tell me about anything that isn't.",
+  "parts": {
+   "architect": {"name": "Architecture design", "for": "so that the change fits the existing architecture"},
+   "decomposer": {"name": "Task breakdown", "for": "so that tasks that can run in parallel do"},
+   "inspector": {"name": "Review of the pull request", "for": "to find needless changes and gaps before the merge"},
+   "acceptance-tester": {"name": "Acceptance test", "for": "to check that users can do what they came to do, from start to end"}
+  }
+ },
+ "ja": {
+  "phases": {
+   "inception": {"name": "方向付け", "says": "目的と意図、進め方を決めます。"},
+   "architecture": {"name": "アーキテクチャ", "says": "全体の方針と構造を見直し、アーキテクチャを更新します。"},
+   "construction": {"name": "構築", "says": "アーキテクチャに合わせて、成果物の作成とテストを進めます。"},
+   "refactoring": {"name": "リファクタリング", "says": "動きを変えずに、成果物をメンテナンスしやすく整えます。"},
+   "inspection": {"name": "インスペクション", "says": "使う人の立場で全体を試し、マージできる状態かを確かめます。"}
+  },
+  "left_out": "省略",
+  "for_you": "お願い",
+  "to_decide": "決めていただきたいことは全部で{}件あります。1件ずつお聞きします。",
+  "in_progress": "進行中",
+  "nothing": "今はありません",
+  "left": "残り",
+  "count": "{}件",
+  "count_so_far": "{}件（最初の結果が出た後に増える見込み）",
+  "not_divided": "タスク分割後に表示します",
+  "purpose": "目的",
+  "intent": "意図",
+  "way": "進め方",
+  "because": "この進め方にする理由",
+  "agree": "この理解と進め方でよいですか？違うところがあれば教えてください。",
+  "parts": {
+   "architect": {"name": "アーキテクチャ設計", "for": "変更を既存の構成と矛盾なく組み込むため"},
+   "decomposer": {"name": "タスク分割", "for": "並行できるタスクを待たせずに進めるため"},
+   "inspector": {"name": "プルリクエストのレビュー", "for": "不要な変更や漏れをマージ前に見つけるため"},
+   "acceptance-tester": {"name": "受け入れテスト", "for": "利用者が目的の操作を最後までできるか確かめるため"}
+  }
+ }
+}

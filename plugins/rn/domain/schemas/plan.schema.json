@@ -1,0 +1,22 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "plan",
+ "description": "What the decomposer writes at the path its start names `Plan`: the work's tasks, divided to go on in parallel on the facts now, and what decides when the user has it all.",
+ "type": "object",
+ "required": [
+  "tasks",
+  "end"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "tasks": {
+   "description": "The whole list again, in the form that aim.schema.json gives the aim's tasks, with what each of its descriptions says of a field.",
+   "$ref": "aim.schema.json#/properties/tasks"
+  },
+  "end": {
+   "description": "What the parts left wait for, and so what decides when the user has it all, a short phrase in the language of the talk that the user follows with no task's number, such as `検査の道具の選択を待っています`, as they read it beside the count of those parts.",
+   "type": "string",
+   "minLength": 1
+  }
+ }
+}

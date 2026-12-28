@@ -24,6 +24,12 @@
      "id": {
       "$ref": "steering.schema.json#/definitions/task/properties/id"
      },
+     "name": {
+      "$ref": "steering.schema.json#/definitions/task/properties/name"
+     },
+     "for": {
+      "$ref": "steering.schema.json#/definitions/task/properties/for"
+     },
      "task": {
       "$ref": "steering.schema.json#/definitions/task/properties/task"
      },
@@ -33,8 +39,11 @@
      "rests_on": {
       "$ref": "steering.schema.json#/definitions/task/properties/rests_on"
      },
-     "stage": {
-      "$ref": "steering.schema.json#/definitions/task/properties/stage"
+     "phase": {
+      "$ref": "steering.schema.json#/definitions/task/properties/phase"
+     },
+     "needs": {
+      "$ref": "steering.schema.json#/definitions/task/properties/needs"
      },
      "refactor": {
       "$ref": "steering.schema.json#/definitions/task/properties/refactor"
@@ -49,7 +58,7 @@
       "$ref": "steering.schema.json#/definitions/task/properties/entry"
      },
      "closed": {
-      "description": "How the task closed: completed, once its last role's result ended it or the orchestrator's aim said so; canceled, once the orchestrator's aim left it out.",
+      "description": "How the task closed: completed, once its last role's result ended it or a plan said so; canceled, once a plan left it out.",
       "enum": [
        "completed",
        "canceled"
@@ -59,7 +68,7 @@
    }
   },
   "opportunities": {
-   "description": "What left the steering's tree, in the order it left, each as the aim's closed gave it: an opportunity that was met or that the user kept in an issue, whole, or one that the tree still holds, with only its solutions that were set aside. Absent until the first leaves, and in a work that an older rn wrote.",
+   "description": "What left the steering's tree, in the order it left, each as the aim's closed gave it: an opportunity that was met or that went to an issue, whole, or one that the tree still holds, with only its solutions that were set aside. Absent until the first leaves, and in a work that an older rn wrote.",
    "type": "array",
    "items": {
     "$ref": "steering.schema.json#/definitions/opportunity"

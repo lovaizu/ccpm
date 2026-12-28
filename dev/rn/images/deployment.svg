@@ -57,7 +57,7 @@
   <rect class="unit" x="520" y="70" width="370" height="120" rx="6"/>
   <text class="name mid" x="705.0" y="98" text-anchor="middle">Claude Code</text>
   <text class="kind mid" x="705.0" y="118" text-anchor="middle">[command-line tool]</text>
-  <text class="label small mid" x="705.0" y="135" text-anchor="middle">orchestrator and the five other prompts,</text>
+  <text class="label small mid" x="705.0" y="135" text-anchor="middle">orchestrator and the eight other prompts,</text>
   <text class="label small mid" x="705.0" y="152" text-anchor="middle">with git and gh</text>
   <rect class="unit" x="50" y="290" width="250" height="120" rx="6"/>
   <text class="name mid" x="175.0" y="318" text-anchor="middle">temporary folder</text>

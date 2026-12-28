@@ -5,17 +5,15 @@ rn is a Claude Code plugin that makes what you ask for, ready for the people you
 ![With Claude Code alone, you step in at every step: you prompt, review what it made, and have it redone, again and again. With rn, you give the purpose once, rn makes, tries, and mends by itself, and only the questions that are yours come to you.](images/overview.svg)
 
 rn is for you when you have Claude Code make something in a GitHub repository for other people to
-use. With it, you try an early version of what you asked for, and decide only what's yours: you
-answer rn's questions, and say how that version works for you.
+use. With it, you agree once to what the work is for and how it goes, then decide only what costs
+much to change later.
 
 rn is below version 1.0, so what it does may still change from one version to the next.
 
 ## Non-goals
 
-- rn doesn't put what it makes in front of real people: its AI evaluators try what it builds, and
-  then you try it as those people would.
-- rn doesn't make all of your request at once: it makes the smallest version that runs for the one
-  need you pick, then asks whether to make each remaining need now or keep it in an issue.
+- rn doesn't put what it makes in front of real people: an AI tries it as those people would, and
+  where it has a user interface, you try it too.
 - rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.
 - rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to you.
 
@@ -40,8 +38,7 @@ In Claude Code, on the branch you want the work on, type `/rn:up`. rn asks what 
 
 ## Walkthrough
 
-At the end, you have a command that prints an invoice from your accounting team's statement, made
-before the rest of the request.
+At the end, you have a command that prints an invoice from your accounting team's statement.
 
 No end-to-end run of this version has recorded this walkthrough yet.
 
@@ -52,103 +49,124 @@ Claude Code, on a branch for this work, you type `/rn:up` and tell rn what you w
 A command that lets our accounting team print an invoice from a statement, without writing Python
 ```
 
-rn reads your repository and looks up facts itself, such as the items that the law requires of an
-invoice. It asks you only what's yours to decide, one question at a time: the languages, the models,
-what you've already settled, the stages of the work, and which parts you want to see once made. Each
-question recommends an answer:
+rn starts on what no answer of yours could change, looks up facts itself, such as the items that the
+law requires of an invoice, and makes you one proposal. Each message of rn's has this form: where the
+work is, what you do now, what goes on and what for, and what's left.
 
 ```text
-[Hearing]
+**[Inception]** › **[Architecture]** › **[Construction]** › Refactoring › Inspection
+The purpose, the intent, and the way of going about the work are settled.
+The direction and structure of the whole are looked at anew, and the architecture is updated.
+The deliverables are made and tested, in line with the architecture.
 
-What should the first thing you try do?
+**For you**
+Are this understanding and this way right? Tell me about anything that isn't.
+- **Purpose:** let the accounting team print an invoice from a statement
+- **Intent:** they don't have to ask a developer for each invoice
+- **Way:** a command that prints one plain invoice is tried first, then the law's items and the
+  guide are added beside each other
+- **Why this way:** whether the team's statements hold all that an invoice needs shows only once
+  one is printed, and the rest is built on it
 
-1. Print one invoice from one statement file (recommended)
-   Once it prints, your accounting team can try it on this month's statement, and the
-   law's items, the issuer's details, and the guide grow on it one at a time
-2. Print invoices with every item the law requires from the start
-   It takes longer before you hold anything that runs
+**In progress**
+- Architecture design: so that the change fits the existing architecture
+- Look at the law's items: so that each invoice holds what it has to
+
+**Left:** shown once the work is broken down into tasks
 ```
 
-You type `1`. rn opens a draft pull request and designs the command. As you chose to see the
-invoice's template first, rn makes it before the command. Each message opens with the stages of your
-work, with the current one in square brackets:
+You type `yes`. rn opens a draft pull request, and asks about one selection that the rest builds on:
 
 ```text
-Hearing › Design › [Development and tests] › Refactoring › Inspection
+Inception › **[Architecture]** › **[Construction]** › Refactoring › Inspection
+The direction and structure of the whole are looked at anew, and the architecture is updated.
+The deliverables are made and tested, in line with the architecture.
 
-The invoice's template is made.
+**For you**
+Which library writes the PDF?
 
-Check its look on a sample invoice:
+1. ReportLab (recommended): it needs nothing beside Python, so your team installs one thing
+2. WeasyPrint: its templates are HTML, which your developers know, but each computer needs more
+   installed
 
-  sample-invoice.pdf
+**In progress**
+- Look at the law's items: so that each invoice holds what it has to
 
-Type /rn:ty if it's enough, or /rn:gm followed by what to change.
+**Left:** shown once the work is broken down into tasks
 ```
 
-You type `/rn:ty`. rn makes the command and its guide, and AI evaluators try them as your accounting
-team would. Then rn hands the work to you:
+You type `1` and do something else. rn makes the command, the law's items, and the guide, as many of
+them at the same time as it can, and AI evaluators try each:
 
 ```text
-Hearing › Design › [Development and tests] › Refactoring › Inspection
+Inception › Architecture › **[Construction]** › Refactoring › Inspection
+The deliverables are made and tested, in line with the architecture.
 
-It's ready to try.
+**For you:** nothing now
 
-What it does: prints one invoice from one statement file
-What it doesn't do yet: every item the law requires, the issuer's details kept, and a start
-with the guide alone
-What you check: you print an invoice from a statement
+**In progress**
+- The command: so that the team prints an invoice by itself
+- The guide: so that a first-time user needs no one's help
 
-  invoice sample-statement.csv
-
-Type /rn:ty if it's enough, or /rn:gm followed by what to change.
+**Left:** 5 tasks (the first invoice, which the rest builds on)
 ```
 
-You run the command, and it prints one invoice with the customer, the lines, and the total. You type
-`/rn:ty`. rn refactors the whole pull request so that people read it easily, and reviews it. Then rn
-asks what to do with the remaining needs:
+As the command has no user interface, an AI then plays your accounting team, printing an invoice
+from a statement with the guide alone. Then rn proposes the merge:
 
 ```text
-Hearing › Design › Development and tests › Refactoring › Inspection
+Inception › Architecture › Construction › Refactoring › **[Inspection]**
+The whole is tried as its users would, and checked for whether it can be merged.
 
-The pull request passed its review, and one invoice prints from one statement file.
+**For you**
+Mark the pull request ready and merge it: https://github.com/example/invoices/pull/12
 
-What happens to the rest: every item the law requires, the issuer's details kept, and a start with
-the guide alone?
+Your accounting team can print its own invoices, with every item that the law requires.
+What the try showed: with the guide alone, an invoice printed from last month's statement in one
+command, and its total matched
+What stays short: it reads only the statement format that the team uses now
 
-1. Make every item the law requires now, and keep the other two in issues (recommended)
-   Without them, your accounting team can't send its invoices at month end as they are
-2. Keep all three in issues
+**In progress:** nothing now
+
+**Left:** 0 tasks
 ```
 
-You type `1`. rn adds the law's items the same way, and you try the command again. It now prints an
-invoice with every item the law requires, and two issues hold the other needs. You mark the pull
-request ready for review and merge it.
+You mark the pull request ready for review and merge it.
 
 ## How it works
 
-rn gives you, early, the smallest version that runs for the one need you pick.
+rn works from the purpose that you agree to, and tries the smallest version that runs before it
+builds on it.
 
 ### "I can't spell out every detail up front, so it builds the wrong thing."
 
-You don't have to. rn asks you about what your request leaves open, and recommends an answer to each
-question. Then you try what runs, and say what's wrong with it before rn builds more on it.
+You don't have to. rn puts what your request is for into a sentence or two for you to agree to, and
+works out the details from it.
 
 ### "Does it ask a lot of questions before anything starts?"
 
-The more your request settles, the fewer questions rn asks. It asks nothing that your request, your
-issue, or your repository already says, and looks up each fact itself.
+No. It makes one proposal, on the purpose and the way of the work, and starts meanwhile on what your
+answer can't change. Later, it asks only about a technical choice that much is built on, a change of
+the purpose, or an act that can't be undone. It asks nothing that your request or your issue already
+says.
 
 ### "Does it work in a language other than English?"
 
-Yes. You choose the language that rn talks in and the one it writes the work in.
+Yes. rn talks in the language that you write in, and writes the work in your repository's.
 
 ### "Can you choose which model does what?"
 
-Yes. When the work starts, rn asks which model each part of rn runs on, and you can change any of
-them for that work at any time by telling rn. rn recommends Opus for the orchestrator, which talks
-with you and judges. For the generator, evaluator, fixer, refactorer, and inspector, it recommends
-Sonnet, to spend less of your usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs
-these five on one model instead.
+Yes, for a work at any time by telling rn. The orchestrator, which talks with you and judges, runs
+on your conversation's model, which you choose with `/model`, and Opus suits it. The architect,
+which works by all that you said, takes the same model. The decomposer, generator, evaluator, fixer,
+refactorer, inspector, and acceptance-tester run on Sonnet, to spend less of your usage. If you set
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model instead.
+
+### "Each change is patched on, and the whole gets messy."
+
+rn designs before it makes, improves, or mends anything. An AI that does only this puts what's new
+together with what the product is already for, and lays out the whole again where it no longer fits.
+When something new comes up, only what stands on it is made again, and the rest goes on.
 
 ### "Its output misses what this kind of work needs."
 
@@ -157,10 +175,10 @@ the smallest version that runs, yet meets each condition that its kind needs.
 
 ### "It looks done, but the people it's for can't use it."
 
-Before you try what the development and tests stage builds, AI evaluators try each deliverable. They
-have only what the people it's for have, and aren't told what rn meant. rn mends the faults they
-find that matter, and asks you first where a run of a prompt showed the fault. Then you try the
-deliverable yourself, while it's still small enough to change easily.
+AI evaluators try each deliverable, then an AI uses the whole as the people it's for would. They
+have only what those people have, and aren't told what rn meant. rn mends the faults they find that
+matter. Where the product has a user interface, you then try it yourself, and type `/rn:ty` if it's
+enough, or `/rn:gm` followed by what to change.
 
 ### "Can rn's work stop and go on later?"
 
@@ -170,8 +188,8 @@ what to remove, such as the work's branch, and removes only what you confirm.
 
 ### "Does it change the repository's files, or merge on its own?"
 
-rn changes files only on the branch you start it on, where it commits and pushes as it goes. It
-makes a branch or a worktree only when you ask for one, and never merges. When you ask a question,
+rn changes files only on the work's own branch, where it commits and pushes as it goes. If you start
+it on your default branch, it makes one. It never merges. When you ask a question,
 rn answers it, and changes nothing until you ask for a change.
 
 ## Documentation

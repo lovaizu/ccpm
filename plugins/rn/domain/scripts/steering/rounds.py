@@ -35,7 +35,6 @@ class Entry(NamedTuple):
 
 
 class Stand(NamedTuple):
-    entry_under_way: str | None
     waits_on_role: str | None
     has_result: bool
 
@@ -46,6 +45,11 @@ def folder_of(work: WorkPlace, task: str) -> str:
 
 def named(number: int, sort: str) -> str:
     return f"{number:02d}-{sort}"
+
+
+def begun(work: WorkPlace, task: str) -> bool:
+    root = folder_of(work, task)
+    return os.path.isdir(root) and any(_NAMED.fullmatch(each) for each in os.listdir(root))
 
 
 def faults(work: WorkPlace, schemas: str) -> list[str]:
@@ -99,7 +103,7 @@ def _stand(work: WorkPlace, task: dict[str, Any]) -> Stand:
     has_result = any(given(each) for each in glob.glob(os.path.join(root, "*")))
     entry = task.get("entry")
     waits_on = None if entry is None else _waits_on(task, os.path.join(root, entry))
-    return Stand(None if waits_on is None else entry, waits_on, has_result)
+    return Stand(waits_on, has_result)
 
 
 def _waits_on(task: dict[str, Any], folder: str) -> str | None:

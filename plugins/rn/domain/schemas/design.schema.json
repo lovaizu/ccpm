@@ -1,0 +1,23 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "design",
+ "description": "What the architect writes at the path its start names `Design`.",
+ "type": "object",
+ "required": [
+  "design",
+  "broken"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "design": {
+   "$ref": "steering.schema.json#/properties/design"
+  },
+  "broken": {
+   "description": "The ids of the tasks left in the steering that stand on what this design no longer holds, whatever role runs on them, as each then waits for the plan made along it. Empty where the design still holds for all.",
+   "type": "array",
+   "items": {
+    "$ref": "steering.schema.json#/definitions/task/properties/id"
+   }
+  }
+ }
+}

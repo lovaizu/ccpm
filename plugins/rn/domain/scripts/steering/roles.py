@@ -1,4 +1,4 @@
-"""Which role takes a task next in each stage of the flow, as the user agreed each stage's roles."""
+"""Which role takes a task next in each phase of the flow."""
 
 from __future__ import annotations
 
@@ -6,34 +6,32 @@ from typing import Any
 
 from fault import Wrong
 
-# A fixer's mend closes its task in any stage, and the hearing is the orchestrator's alone.
+# A fixer's mend closes its task in any phase, and the inception is the orchestrator's alone.
 _RUNS = {
-    "requirements": ("generator", "fixer"),
-    "design": ("generator", "fixer"),
-    "development-and-tests": ("generator", "fixer"),
+    "architecture": ("generator", "fixer"),
+    "construction": ("generator", "fixer"),
     "refactoring": ("refactorer", "fixer"),
-    "inspection": ("fixer",),
+    # What the last try finds missing is made there, as the work never moves back.
+    "inspection": ("fixer", "generator"),
 }
-# Not the requirements, whose made Round the user reads first.
-_TRIED = ("design", "development-and-tests")
 
 
 def next_role(task: dict[str, Any]) -> str:
     return str(task.get("next", "generator"))
 
 
-def first(stage: str, told: str | None) -> str:
-    runs = _RUNS.get(stage)
+def first(phase: str, told: str | None) -> str:
+    runs = _RUNS.get(phase)
     if runs is None:
         raise Wrong(
-            f"the {stage} takes no task, as it's the orchestrator's alone; give the task a stage"
+            f"the {phase} takes no task, as it's the orchestrator's alone; give the task a phase"
             f" of the flow after it: {', '.join(_RUNS)}"
         )
     if told is None:
         return runs[0]
     if told not in runs:
         raise Wrong(
-            f"no task in the {stage} starts at the {told}; give it {' or '.join(runs)} as its next"
+            f"no task in the {phase} starts at the {told}; give it {' or '.join(runs)} as its next"
         )
     return told
 
@@ -44,7 +42,7 @@ def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None
     part way; in a flow, only the refactoring's tasks name one."""
     if result["result"] == "point":
         return "orchestrator"
-    if role == "generator" and task["stage"] in _TRIED:
+    if role == "generator":
         return "evaluator"
     if role == "evaluator" and result["more"]:
         return "orchestrator"

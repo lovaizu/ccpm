@@ -32,7 +32,12 @@ def added(
     if not tasks and not opportunities:
         return
     record = _record(work, schemas)
-    record["tasks"] = [*record["tasks"], *tasks]
+    # How finely a task was planned, and that a plan was out, tell nothing once it's over.
+    over = [
+        {key: value for key, value in each.items() if key not in ("coarse", "moved")}
+        for each in tasks
+    ]
+    record["tasks"] = [*record["tasks"], *over]
     if opportunities:
         record["opportunities"] = [*record.get("opportunities", []), *opportunities]
     kept.written_at(work.closed, record)

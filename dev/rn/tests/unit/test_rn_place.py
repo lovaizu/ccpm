@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from fault import Wrong
-from place import WorkPlace, named, of_folder
+from place import WorkPlace, named, of_folder, temporary
 
 NAME = "20261126-invoice-from-statement"
 
@@ -61,6 +61,16 @@ def test_a_path_of_another_form_is_refused(folder: str) -> None:
     Then Wrong is raised, naming the form the work's folder takes."""
     with pytest.raises(Wrong, match="isn't the folder of rn's work"):
         of_folder("/", folder)
+
+
+def test_a_work_found_again_by_another_path_has_the_same_temporary_folder(tmp_path: Any) -> None:
+    """Given a work's folder, and a link to its worktree.
+    When its temporary folder is asked by each path.
+    Then both name the same one."""
+    os.makedirs(WorkPlace(str(tmp_path / "invoices"), NAME).folder)
+    os.symlink(tmp_path / "invoices", tmp_path / "link")
+    first, again = (of_folder(str(tmp_path / each), f".rn/{NAME}") for each in ("invoices", "link"))
+    assert temporary(first, "rn") == temporary(again, "rn")
 
 
 def test_a_folder_that_is_not_there_is_refused(tmp_path: Any) -> None:

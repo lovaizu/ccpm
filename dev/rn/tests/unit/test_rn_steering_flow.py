@@ -5,166 +5,151 @@ from typing import Any
 import pytest
 import rn_files
 from fault import Wrong
-from steering.flow import moved, signed, staged
+from steering.flow import moved, phased, signed
 
 MEND = {
     "task": "Print the total with two decimals.",
     "kind": "code",
-    "stage": "requirements",
+    "phase": "architecture",
     "next": "fixer",
 }
-COMMAND = {**rn_files.TASKS[0], "stage": "development-and-tests", "next": "generator"}
+COMMAND = {**rn_files.TASKS[0], "phase": "construction", "next": "generator"}
 REFACTORING = {**rn_files.REFACTORING, "next": "refactorer"}
-DESIGN = {**rn_files.DESIGN, "next": "generator"}
+SOFTWARE_DESIGN = {**rn_files.SOFTWARE_DESIGN, "next": "generator"}
 
 
 def standing(
     at: str | None,
     word: str | None = None,
     tasks: list[dict[str, Any]] | None = None,
-    stages: list[dict[str, Any]] | None = None,
+    phases: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    return rn_files.flowing(tasks or [], rn_files.standing_at(at, word, stages))
+    return rn_files.flowing(tasks or [], rn_files.standing_at(at, word, phases))
 
 
-def test_a_mend_of_an_ended_stage_goes_in_the_stage_where_the_work_stands() -> None:
-    """Given a work standing in development and tests, and tasks given to a mend in the
-    requirements, which ended, and to the refactoring, after it.
-    When the tasks are staged.
-    Then the mend belongs to development and tests, as the work never moves back, and the
+def test_a_mend_of_an_ended_phase_goes_in_the_phase_where_the_work_stands() -> None:
+    """Given a work standing in the construction, and tasks given to a mend in the
+    design, which ended, and to the refactoring, after it.
+    When the tasks are phased.
+    Then the mend belongs to the construction, as the work never moves back, and the
     refactoring's task stays in the refactoring."""
-    steering = standing("development-and-tests", tasks=[MEND, REFACTORING])
-    assert staged(steering) == standing(
-        "development-and-tests",
-        tasks=[{**MEND, "stage": "development-and-tests"}, REFACTORING],
+    steering = standing("construction", tasks=[MEND, REFACTORING])
+    assert phased(steering) == standing(
+        "construction",
+        tasks=[{**MEND, "phase": "construction"}, REFACTORING],
     )
 
 
 @pytest.mark.parametrize(
     ("at", "task"),
-    [("requirements", DESIGN), (None, MEND)],
-    ids=["a-stage-the-flow-skips", "the-flow-ended"],
+    [("architecture", REFACTORING), (None, MEND)],
+    ids=["a-phase-the-flow-skips", "the-flow-ended"],
 )
-def test_a_task_that_no_stage_of_the_flow_can_hold_is_refused(
+def test_a_task_that_no_phase_of_the_flow_can_hold_is_refused(
     at: str | None, task: dict[str, Any]
 ) -> None:
-    """Given a task in the design, which the flow skips, after the requirements where the work
-    stands; or a task given once the flow has ended.
-    When the tasks are staged.
-    Then Wrong is raised, as each task belongs to one stage of the flow, and a target added after
-    the inspection opens the flow anew at its own hearing."""
-    stages = [each for each in rn_files.HELD if each["stage"] != "design"]
-    steering = standing(at, tasks=[task], stages=stages)
+    """Given a task in the refactoring, which the flow skips, while the work stands in the
+    architecture; or a task given once the flow has ended.
+    When the tasks are phased.
+    Then Wrong is raised, as each task belongs to one phase of the flow, and a target added after
+    the inspection opens the flow anew."""
+    phases = [each for each in rn_files.HELD if each["phase"] != "refactoring"]
+    steering = standing(at, tasks=[task], phases=phases)
     with pytest.raises(Wrong):
-        staged(steering)
+        phased(steering)
 
 
-def test_a_task_given_while_the_hearing_opens_is_refused() -> None:
-    """Given a work whose flow holds the hearing alone, as a new target's hearing opens it anew,
-    and a task kept in development and tests.
-    When the tasks are staged.
-    Then Wrong is raised, telling to leave each task out of the aim that opens the hearing, as no
-    stage of the hearing holds one."""
-    steering = rn_files.flowing([COMMAND], rn_files.held_flow(rn_files.HEARING, "hearing"))
-    with pytest.raises(Wrong, match="leave each task out of the aim that opens the hearing"):
-        staged(steering)
+def test_the_inception_takes_tasks_of_the_phases_after_it() -> None:
+    """Given a work whose flow holds the inception alone, its phases not yet agreed, and tasks
+    in the architecture and in the construction.
+    When the tasks are phased.
+    Then each keeps its phase."""
+    flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
+    steering = rn_files.flowing([SOFTWARE_DESIGN, COMMAND], flow)
+    assert phased(steering) == steering
 
 
-def test_the_hand_over_puts_the_stages_deliverables_in_the_users_hands() -> None:
-    """Given a work standing in the requirements, its word awaited, with no task left.
-    When the work is marked handed.
-    Then the requirements' word is handed, and the work still stands in them."""
-    assert signed(standing("requirements"), "handed") == standing("requirements", "handed")
+def test_a_task_of_the_inception_itself_is_refused() -> None:
+    """Given a work at its inception, and a task given the inception as its phase.
+    When the tasks are phased.
+    Then Wrong is raised, as the inception is the orchestrator's alone."""
+    task = {**COMMAND, "phase": "inception"}
+    steering = rn_files.flowing([task], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"))
+    with pytest.raises(Wrong, match="names the inception, which is the orchestrator's alone"):
+        phased(steering)
+
+
+def test_an_inspection_that_awaits_its_pass_is_signed() -> None:
+    """Given a work standing in the inspection, its pass awaited.
+    When it's signed.
+    Then the pass is given, and the work still stands there, as steering moves it on."""
+    assert signed(standing("inspection")) == standing("inspection", "given")
 
 
 @pytest.mark.parametrize(
-    ("at", "word"),
-    [("development-and-tests", "handed"), ("inspection", "awaited")],
-    ids=["the-users-word", "the-inspections-pass"],
+    "at",
+    ["inception", "construction", None],
+    ids=["the-inception", "a-phase-that-waits-on-no-word", "the-flow-ended"],
 )
-def test_the_word_a_stage_waits_on_is_given(at: str, word: str) -> None:
-    """Given a work standing in development and tests with what it made in the user's hands, or
-    in the inspection with its pass awaited.
-    When the work is marked signed.
-    Then the stage's word is given, and the work still stands in it, as steering moves it on."""
-    assert signed(standing(at, word), "signed") == standing(at, "given")
-
-
-@pytest.mark.parametrize(
-    ("at", "word", "mark"),
-    [
-        ("hearing", "awaited", "signed"),
-        ("development-and-tests", "awaited", "signed"),
-        ("inspection", "awaited", "handed"),
-        ("design", None, "handed"),
-        (None, None, "signed"),
-    ],
-    ids=[
-        "the-hearing",
-        "a-try-not-handed",
-        "the-inspection-handed",
-        "a-stage-that-waits-on-none",
-        "the-flow-ended",
-    ],
-)
-def test_a_mark_that_the_stage_doesnt_wait_on_is_refused(
-    at: str | None, word: str | None, mark: str
-) -> None:
-    """Given a work standing in the hearing, whose agreement only an aim gives; in development and
-    tests before what it made is in the user's hands; in the inspection, which hands nothing over;
-    in the design, which waits on no word of the user's, with its task left; or a flow that has
-    ended.
-    When the work is marked so.
-    Then Wrong is raised, as a stage ends only on the word it waits on, given in its place."""
-    steering = standing(at, word, tasks=[DESIGN] if at == "design" else [])
+def test_a_work_that_awaits_no_pass_is_not_signed(at: str | None) -> None:
+    """Given a work standing in the inception, which an aim's phases end, in the construction,
+    which ends with its last task, or with its flow ended.
+    When it's signed.
+    Then Wrong is raised."""
     with pytest.raises(Wrong):
-        signed(steering, mark)
+        signed(standing(at))
 
 
-def test_the_hearing_awaiting_its_agreement_holds_the_work() -> None:
-    """Given a work whose flow holds the hearing alone, its agreement awaited.
+def test_the_inception_awaiting_its_agreement_holds_the_work() -> None:
+    """Given a work whose flow holds the inception alone, its agreement awaited.
     When the work is moved.
-    Then it stands in the hearing still."""
-    steering = rn_files.flowing([], rn_files.held_flow(rn_files.HEARING, "hearing"), False)
+    Then it stands in the inception still."""
+    steering = rn_files.flowing([], rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception"), False)
     assert moved(steering) == steering
 
 
-def test_the_agreed_hearing_moves_the_work_to_its_flows_next_stage() -> None:
-    """Given a work standing in the hearing, its agreement given, with a task in the requirements.
+def test_the_agreed_inception_moves_the_work_to_its_flows_next_phase() -> None:
+    """Given a work standing in the inception, its agreement given, with a task in the
+    architecture.
     When the work is moved.
-    Then it stands in the requirements."""
+    Then it stands in the architecture."""
     architecture = {**rn_files.ARCHITECTURE, "next": "generator"}
-    steering = standing("hearing", "given", tasks=[architecture])
-    assert moved(steering) == standing("requirements", tasks=[architecture])
-
-
-@pytest.mark.parametrize(
-    ("word", "tasks"),
-    [("given", [COMMAND]), ("handed", []), ("awaited", [])],
-    ids=["a-task-left", "in-the-users-hands", "its-hand-over-due"],
-)
-def test_a_stage_with_a_task_left_or_its_word_not_given_holds_the_work(
-    word: str, tasks: list[dict[str, Any]]
-) -> None:
-    """Given a work standing in development and tests with its word given and a task left, or
-    with no task left and its word handed or awaited.
-    When the work is moved.
-    Then it stands in development and tests still."""
-    steering = standing("development-and-tests", word, tasks=tasks)
-    assert moved(steering) == steering
-
-
-def test_the_work_moves_past_each_stage_with_nothing_to_make_and_no_word_to_wait_on() -> None:
-    """Given a work standing in development and tests, its word given, no task in it or in the
-    refactoring, which waits on no word of the user's, and none in the inspection.
-    When the work is moved.
-    Then it stands in the inspection, its pass awaited."""
-    steering = standing("development-and-tests", "given")
-    assert moved(steering) == standing("inspection")
+    steering = standing("inception", "given", tasks=[architecture])
+    assert moved(steering) == standing("architecture", tasks=[architecture])
 
 
 def test_the_inspections_pass_ends_the_flow() -> None:
     """Given a work standing in the inspection, its pass given, with no task left.
     When the work is moved.
-    Then its flow has ended, standing in no stage."""
+    Then its flow has ended, standing in no phase."""
     assert moved(standing("inspection", "given")) == standing(None)
+
+
+def test_a_phase_with_a_task_left_holds_the_work() -> None:
+    """Given a work standing in the construction with a task left.
+    When the work is moved.
+    Then it stands in the construction still."""
+    steering = standing("construction", tasks=[COMMAND])
+    assert moved(steering) == steering
+
+
+def test_the_work_moves_past_each_phase_with_nothing_to_make() -> None:
+    """Given a work standing in the architecture, with no task in any phase.
+    When the work is moved.
+    Then it stands in the inspection, its pass awaited, with no word of the user's in between."""
+    assert moved(standing("architecture")) == standing("inspection")
+
+
+@pytest.mark.parametrize(
+    "waiting",
+    [{"asked": ["A fact."]}, {"redesign": {"asked": ["A fact."]}}],
+    ids=["a-plan-out", "a-design-out"],
+)
+def test_the_settled_inception_is_passed_while_a_plan_or_a_design_is_out(
+    waiting: dict[str, Any],
+) -> None:
+    """Given a work whose inception is settled, with a plan or a design out.
+    When the work is moved.
+    Then it stands in the architecture, and no further, though no task is there yet."""
+    held = {**standing("inception", "given"), **waiting}
+    assert moved(held) == {**standing("architecture"), **waiting}

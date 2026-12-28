@@ -13,14 +13,27 @@ from typing import Any
 import form
 from place import WorkPlace
 
-from steering import older
-from steering.record import Steering
+from steering import designing, older, rounds
+from steering.designing import Steering
+from steering.record import with_fact
 
 
 def held(work: WorkPlace, schemas: str) -> Steering:
-    return form.held(
+    steering = form.held(
         work.steering, os.path.join(schemas, "steering.schema.json"), "the steering", older.read
     )
+    # An older rn named no needs, which only a plan names now, so a task that isn't under way
+    # would wait with nothing to ask for the plan. By the records, not the version, as the version
+    # rises only at a release.
+    unnamed = any(
+        "needs" not in each and not rounds.begun(work, each["id"]) for each in steering["tasks"]
+    )
+    if unnamed and "asked" not in steering:
+        steering = with_fact(steering, "some tasks name no needs yet")
+    undesigned = "purpose" in steering and not designing.stands(steering) and steering["tasks"]
+    if undesigned and not designing.is_open(steering):
+        return designing.with_fact(steering, designing.NONE_YET)
+    return steering
 
 
 @contextmanager

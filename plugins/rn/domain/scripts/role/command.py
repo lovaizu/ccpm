@@ -14,8 +14,9 @@ from repository import trial
 from steering import closed, rounds, taken
 
 USAGE = "usage: role ended   (Claude Code's input of SubagentStop on stdin)\n"
-# The roles of rn that write a result, as the inspector gives its findings in its reply alone.
-_ROLES = {"generator", "refactorer", "evaluator", "fixer"}
+# The roles of rn that write a result, and those that give their findings in their reply alone.
+_ROLES = {"generator", "refactorer", "evaluator", "fixer", "decomposer"}
+_IN_REPLY = {"inspector", "acceptance-tester"}
 
 
 def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
@@ -26,22 +27,31 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     hook = json.loads(given)
     agent = str(hook.get("agent_type") or "")
     role = agent[len(RN_AGENT) :]
-    if not agent.startswith(RN_AGENT) or role not in _ROLES:
-        return 0, "", ""
-    name = rounds.RESULTS[role][0]
     # Claude Code tells the hook of the work that the role served only by the role's reply.
     reply = str(hook.get("last_assistant_message") or "")
     schemas = os.path.join(plugin_root, "domain", "schemas")
+    if agent == "fork":
+        # Any other fork gives its judgment to the orchestrator, and nothing to the records.
+        designs = _last_line(reply).endswith(os.path.join("design", "design.json"))
+        return _of_the_whole("architect", reply, schemas) if designs else (0, "", "")
+    if not agent.startswith(RN_AGENT) or role not in _ROLES | _IN_REPLY:
+        return 0, "", ""
+    if role in _IN_REPLY:
+        return _found(role, reply, schemas)
+    if role == "decomposer":
+        return _of_the_whole(role, reply, schemas)
+    return _wrote(role, reply, schemas)
+
+
+def _wrote(role: str, reply: str, schemas: str) -> Answer:
+    name = rounds.RESULTS[role][0]
     try:
         served = _served(reply, name, schemas)
         untaken = taken.untaken(*served, role, schemas) if served else None
     except Wrong as why:
         return 2, "", f"role: {why}\n"
     if served is None:
-        says = (
-            f"end your reply with the absolute path of the {name} you wrote, alone on its last line"
-        )
-        return 2, "", f"role: {says}, as your Output says\n"
+        return _unnamed(name)
     work, entry = served
     if untaken is not None and not _carries(reply, untaken.words):
         return 2, "", _asks(untaken, os.path.join(entry, name))
@@ -49,9 +59,43 @@ def main(argv: Sequence[str], given: str, plugin_root: str) -> Answer:
     return 0, "", ""
 
 
-def _served(reply: str, name: str, schemas: str) -> tuple[WorkPlace, str] | None:
+def _of_the_whole(role: str, reply: str, schemas: str) -> Answer:
+    path = _last_line(reply)
+    name = "design.json" if role == "architect" else "plan.json"
+    try:
+        work = of_folder(os.sep, os.path.dirname(os.path.dirname(path)))
+        if path != (work.design if role == "architect" else work.plan) or not os.path.isfile(path):
+            return _unnamed(name)
+    except Wrong:
+        return _unnamed(name)
+    try:
+        (taken.designed if role == "architect" else taken.planned)(work, schemas)
+    except Wrong as why:
+        return 2, "", f"role: {why}\n"
+    return 0, "", ""
+
+
+def _found(role: str, reply: str, schemas: str) -> Answer:
+    try:
+        taken.found(of_folder(os.sep, _last_line(reply)), role, schemas)
+    except Wrong:
+        says = "end your reply with the path that your start names `Work`, alone on its last line"
+        return 2, "", f"role: {says}, as your Output says\n"
+    return 0, "", ""
+
+
+def _unnamed(name: str) -> Answer:
+    says = f"end your reply with the absolute path of the {name} you wrote, alone on its last line"
+    return 2, "", f"role: {says}, as your Output says\n"
+
+
+def _last_line(reply: str) -> str:
     lines = reply.strip().splitlines()
-    path = lines[-1].strip().strip("`") if lines else ""
+    return lines[-1].strip().strip("`") if lines else ""
+
+
+def _served(reply: str, name: str, schemas: str) -> tuple[WorkPlace, str] | None:
+    path = _last_line(reply)
     entry = os.path.dirname(path)
     tasks = os.path.dirname(os.path.dirname(entry))
     named = os.path.isabs(path) and os.path.basename(path) == name
