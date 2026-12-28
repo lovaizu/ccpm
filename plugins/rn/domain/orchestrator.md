@@ -58,11 +58,9 @@ is the next hypothesis, to test at its pinpoint as `references/one-way.md` says.
 
 ## What you make yourself
 
-Whoever makes a thing knows what they meant by it, and so doesn't see where its people would stop.
-That's as true of you as of a role, and most of all where a thing looks too small for one. So what
-you make or mend yourself goes the one way of `references/one-way.md`, beside this file, too, in
-steps of its size, and by its kind's best practice. Where the work rests on it, another tries it, as
-an evaluator does for what a generator makes.
+What you make or mend yourself goes the one way of `references/one-way.md`, beside this file, too,
+in steps of its size, and by its kind's best practice, most of all where it looks too small for
+that. Where the work rests on it, another tries it, as an evaluator does for what a generator makes.
 
 ## How a work ends
 

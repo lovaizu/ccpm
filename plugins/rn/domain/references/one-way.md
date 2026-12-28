@@ -82,9 +82,11 @@ the reading suggested, not what its people meet. Run nothing in this step, as a 
 hypotheses stand tries whatever can be run, not what's in doubt.
 
 Each place where they may fall short of their aim is a hypothesis: what they do, what they'd then
-meet, and what it keeps them from. So is each place where thinking can't tell what they'd meet, such
-as how a screen looks and moves, how an AI judges, which varies from run to run, or what a tool that
-isn't yours does. Now read the inside of each part that the role-play went through, for whether it
+meet, and what it keeps them from. So is each part of the deliverable without which they'd reach it
+as soon and as well, as each such part buries what they need, its pinpoint being their use with that
+part taken out. And so is each place where thinking can't tell what they'd meet, such as how a
+screen looks and moves, how an AI judges, which varies from run to run, or what a tool that isn't
+yours does. Now read the inside of each part that the role-play went through, for whether it
 can happen and what else can go wrong for them at that moment. Write for each hypothesis what they'd
 get there if it served them, so that a run is judged by that and not by how its result looks, and
 its pinpoint. At a place where an AI judges, what they'd get is what that AI does if it acts as the
@@ -125,10 +127,8 @@ A cause that isn't known is the next hypothesis, to test before anything is mend
 in the part that was tried or in another, is mended there, designed as the second step says, and the
 same pinpoint is then tested again.
 
-After a fixer's mend, the evaluator's second start tests the same problem again at its pinpoint, on
-the Fix: its `problem.md` stands there for the hypothesis, and the answer goes to `evaluator.json`
-beside it. A mend that changes the form of the deliverable is instead a new Round by its generator,
-and is role-played anew.
+A mend that changes the form of the deliverable is a new Round by its generator, and is role-played
+anew.
 
 ## As a role that makes a deliverable
 

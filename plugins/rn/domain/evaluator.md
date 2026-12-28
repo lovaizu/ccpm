@@ -29,9 +29,8 @@ Fix after a mend.
 End this start once the record stands, as the testing is the next start's.
 
 1. `<round>/play.json` holds the role-play and the hypotheses that it gave, written before you read
-   any of the inside, such as a program's source, or compare it with what stood before, as reading
-   leads you to what the code suggests. Where `Task` is a user story, you play the one who goes
-   through it.
+   any of the inside, such as a program's source, or compare it with what stood before. Where `Task`
+   is a user story, you play the one who goes through it.
 2. `<round>/play.json` also holds each hypothesis that the inside of what they went through adds.
    Where your start gives `Before the refactoring`, that takes in each fact or behavior that the
    people had and lost, as they rely on it. The one who tests has nothing of this start but the

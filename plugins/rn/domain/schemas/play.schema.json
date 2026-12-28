@@ -26,7 +26,7 @@
    }
   },
   "hypotheses": {
-   "description": "Each place where the deliverable may fail its people, those that keep them furthest from their aim first. Empty where there's none, as no one then tests.",
+   "description": "Each place where the deliverable may fail its people, and each part that they may do as well without, those that keep them furthest from their aim first. Empty where there's none, as no one then tests.",
    "type": "array",
    "items": {
     "type": "object",
@@ -38,7 +38,7 @@
     "additionalProperties": false,
     "properties": {
      "hypothesis": {
-      "description": "What they do, what they'd then meet, and what it keeps them from.",
+      "description": "What they do, what they'd then meet, and what it keeps them from, or the part without which they'd reach their aim as soon and as well.",
       "type": "string",
       "minLength": 1
      },
