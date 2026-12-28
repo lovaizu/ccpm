@@ -174,7 +174,7 @@
    "minLength": 1
   },
   "facts": {
-   "description": "Each fact that no decomposer was started with yet, in words: a role's result as rn's hook took it, what the orchestrator gave `steering plan`, what an aim changed of the tree or the flow's phases, or that the architect settled the design. Absent where none waits. While one waits and neither a plan nor a design is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
+   "description": "Each fact that no decomposer was started with yet, in words: what the orchestrator gave `steering plan`, that a task's end freed what waited on it whole, what an aim changed of the tree or the flow's phases, or that the architect settled the design. Absent where none waits. While one waits and neither a plan nor a design is out, `steering start` starts only a task under way, and while one waits or a plan is out, the flow stays where it stands.",
    "type": "array",
    "items": {
     "type": "string",
@@ -407,7 +407,7 @@
      ]
     },
     "next": {
-     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The plan says it where what was weighed decides it, and rn's hook where nothing is to weigh.",
+     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it by `steering weigh` where a result is to weigh, rn's hook where nothing is, and a plan where the division asks for it.",
      "enum": [
       "generator",
       "evaluator",
@@ -415,6 +415,10 @@
       "fixer",
       "refactorer"
      ]
+    },
+    "moved": {
+     "description": "true where the task went on to its next role, as a role ended or the orchestrator weighed it, while a plan was out, whose decomposer knew nothing of that, so that the plan leaves its next as it is. Absent once a plan is taken or a decomposer starts.",
+     "type": "boolean"
     },
     "evaluated": {
      "description": "How many of its Rounds of content an evaluator evaluated, none where it's absent, as a task takes at most LIMIT of them.",

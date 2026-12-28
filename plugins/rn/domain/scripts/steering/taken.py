@@ -77,18 +77,14 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 kept.written(work, running.done(held, task))
             return Untaken(
                 f"{_not_taken(task, entry, role)} {why}. To go on from what the role left in the"
-                f" worktree, give by `steering plan` the role to take task {task} next, or that"
-                " it's completed where what was made holds.",
+                f" worktree, say by `steering weigh` who takes task {task} next, or that it's"
+                " completed where what was made holds.",
                 closed=False,
             )
         steering, completed = record.moved(held, task, role, result, rounds.evaluated(work, task))
         steering = running.done(steering, task)
         closed.added(work, completed, schemas)
-        path = os.path.join(folder, rounds.RESULTS[role][0])
-        fact = f"task {task}'s {role} ended with {result['result']}: {path}"
-        if completed:
-            fact += " (the task has closed as completed, and its Rounds are gone)"
-        steering = flow.moved(record.with_fact(steering, fact))
+        steering = flow.moved(steering)
         if steering != held:
             kept.written(work, steering)
         return None

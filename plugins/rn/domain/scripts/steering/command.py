@@ -25,6 +25,9 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
        steering start <work> <part>...   (each as `due` names it; prints for each the agent, its
                                           model, and the prompt to start it with, as it stands;
                                           a fixer takes on stdin the problem to mend)
+       steering weigh <work> <task> <next>   (what you make of its result, taken at once with no
+                                              plan: completed, or who takes it next, generator,
+                                              fixer, or refactorer)
        steering make <work> <part>...   (what you make by yourself: tasks that `due` names, or a
                                          part that no plan holds yet, by a name of your own, with
                                          `<name>: <what it's for>` on stdin, as the user sees them)
@@ -60,6 +63,7 @@ def main(
         "design": lambda work: _design(work, argv[2:], plugin_root, stdin),
         "plan": lambda work: _plan(work, plugin_root, stdin),
         "start": lambda work: _start(work, argv[2:], plugin_root, stdin),
+        "weigh": lambda work: _weigh(work, argv[2], argv[3], plugin_root),
         "make": lambda work: _make(work, argv[2:], plugin_root, stdin),
         "aside": lambda work: _aside(work, argv[2], plugin_root, stdin),
         "done": lambda work: _done(work, argv[2], plugin_root),
@@ -178,6 +182,23 @@ def _make(
     return 0, "", ""
 
 
+def _weigh(work: WorkPlace, task: str, says: str, plugin_root: str) -> Answer:
+    held = flow.moved(kept.held(work, _schemas(plugin_root)))
+    if task not in {each["id"] for each in held["tasks"]}:
+        raise Wrong(f"no task has the id {task!r}; give it as `steering due` names it")
+    if task in running.ids(held):
+        raise Wrong(
+            f"task {task}'s role runs still; weigh it once it ends, or `steering done` it first"
+            " where it failed"
+        )
+    stand = rounds.stands(work, held["tasks"])[task]
+    steering, over = record.weighed(held, task, says, stand)
+    steering = flow.moved(steering)
+    kept.written(work, steering)
+    closed.added(work, over, _schemas(plugin_root))
+    return 0, _due_lines(work, steering), ""
+
+
 def _aside(work: WorkPlace, part: str, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
     kept.written(work, running.aside(held, part, stdin()))
@@ -286,6 +307,7 @@ _ARGUMENTS = {
     "aim": 2,
     "plan": 2,
     "aside": 3,
+    "weigh": 4,
     "done": 3,
     "stop": 2,
     "mark": 3,

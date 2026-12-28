@@ -143,7 +143,7 @@ def test_a_role_that_ends_again_before_a_plan_changes_nothing(made: WorkPlace) -
     """Given a steering whose command waits on its evaluator in 01-content, the generator's result
     there, and the generator ended once.
     When the generator ends again.
-    Then it gives 0, and changes nothing in the steering, as its fact waits already."""
+    Then it gives 0, and changes nothing in the steering."""
     working(made, next="evaluator")
     rn_files.write_json(result(made, "generator"), MADE)
     said = named(result(made, "generator"))
@@ -155,20 +155,15 @@ def test_a_role_that_ends_again_before_a_plan_changes_nothing(made: WorkPlace) -
         assert json.load(f) == first
 
 
-def fact(work: WorkPlace, role: str, word: str, task: str = rn_files.COMMAND_ID) -> str:
-    return f"task {task}'s {role} ended with {word}: {result(work, role, task)}"
-
-
-def test_a_roles_result_is_a_fact_that_waits(made: WorkPlace) -> None:
+def test_a_roles_result_asks_for_no_plan(made: WorkPlace) -> None:
     """Given a steering whose command works in 01-content, and the generator's result made there.
     When the generator ends.
-    Then the steering holds its result's word and path as a fact that waits."""
+    Then no fact waits for a plan, as the result leaves the division as it was."""
     working(made)
     rn_files.write_json(result(made, "generator"), MADE)
     assert ended("rn:generator", named(result(made, "generator"))) == (0, "", "")
     with open(made.steering, encoding="utf-8") as f:
-        held = json.load(f)
-    assert held["facts"] == [fact(made, "generator", "made")]
+        assert "facts" not in json.load(f)
 
 
 def test_what_a_generator_makes_on_the_answer_to_its_point_counts(made: WorkPlace) -> None:
@@ -203,6 +198,35 @@ def planned(work: WorkPlace, *tasks: dict[str, Any]) -> None:
     assert ended("rn:decomposer", work.plan) == (0, "", "")
 
 
+@pytest.mark.parametrize("ends_first", [False, True], ids=["runs-still", "ended-before-the-plan"])
+def test_a_plan_made_before_a_task_went_on_leaves_it_where_it_is(
+    made: WorkPlace, ends_first: bool
+) -> None:
+    """Given a command whose evaluator runs in 01-content while a plan is out.
+    When a plan that names its generator next, as it stood before, is taken before or after the
+    evaluator ends with findings.
+    Then the findings wait on the orchestrator in 01-content, and nothing says a plan was out."""
+    value = working(made, next="evaluator")
+    run = [{"part": rn_files.COMMAND_ID, "role": "evaluator"}, {"part": "decomposer"}]
+    rn_files.write_json(made.steering, {**value, "asked": ["The page is A4."], "running": run})
+    rn_files.write_json(result(made, "generator"), MADE)
+    rn_files.write_json(result(made, "evaluator"), MORE)
+    command, guide = rn_files.tasks()
+
+    def evaluator_ends() -> None:
+        assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
+
+    if ends_first:
+        evaluator_ends()
+    planned(made, {**command, "next": "generator"}, guide)
+    if not ends_first:
+        evaluator_ends()
+    with open(made.steering, encoding="utf-8") as f:
+        now = json.load(f)["tasks"][0]
+    want = {"next": "orchestrator", "entry": "01-content", "evaluated": 1}
+    assert now == {**command, **want}
+
+
 def test_a_result_counts_after_a_plan_that_copied_its_tasks_next(made: WorkPlace) -> None:
     """Given a command whose generator runs in 01-content, and a plan, taken meanwhile, that
     copied the command's next, generator, from the steering and added a task.
@@ -217,10 +241,9 @@ def test_a_result_counts_after_a_plan_that_copied_its_tasks_next(made: WorkPlace
     assert nexts(made)[0] == "evaluator"
 
 
-CLOSED = " (the task has closed as completed, and its Rounds are gone)"
 GO_ON = (
-    " To go on from what the role left in the worktree, give by `steering plan` the role to take"
-    " task 001 next, or that it's completed where what was made holds."
+    " To go on from what the role left in the worktree, say by `steering weigh` who takes task 001"
+    " next, or that it's completed where what was made holds."
 )
 
 
@@ -631,14 +654,13 @@ def test_arguments_of_another_form_give_the_usage() -> None:
     assert main([], "{}", rn_files.RN) == (2, "", USAGE)
 
 
-def test_a_task_that_ends_its_phase_moves_the_work_on_only_once_planned(made: WorkPlace) -> None:
+def test_a_task_that_ends_its_phase_moves_the_work_on(made: WorkPlace) -> None:
     """Given a steering standing in the architecture, which waits on no word of the user's, whose
     task waits on its evaluator in 01-content, and a task of the construction, and the evaluator's
     result with nothing more to mend.
-    When the evaluator ends, then a decomposer is started and its plan that keeps the task left is
-    taken.
+    When the evaluator ends.
     Then closed.json holds the architecture's task, completed, and the steering stands in the
-    architecture until the plan, then in the construction."""
+    construction with no plan due."""
     phases = [
         {"phase": "inception", "word": "given"},
         {"phase": "architecture"},
@@ -658,13 +680,8 @@ def test_a_task_that_ends_its_phase_moves_the_work_on_only_once_planned(made: Wo
     assert ended("rn:evaluator", named(result(made, "evaluator"))) == (0, "", "")
     with open(made.steering, encoding="utf-8") as f:
         ended_on = json.load(f)
-    closing = [f"{fact(made, 'evaluator', 'evaluated')}{CLOSED}"]
-    assert (ended_on["flow"], ended_on["facts"]) == (flow, closing)
-    argv = ["start", f".rn/{NAME}", "decomposer"]
-    assert steering.main(argv, made.worktree, rn_files.RN, str, run)[0] == 0
-    planned(made, command)
-    with open(made.steering, encoding="utf-8") as f:
-        assert json.load(f)["flow"] == rn_files.standing_at("construction", phases=phases)
+    assert ended_on["flow"] == rn_files.standing_at("construction", phases=phases)
+    assert "facts" not in ended_on
     with open(made.closed, encoding="utf-8") as f:
         closed = json.load(f)["tasks"]
     assert closed == [{"id": rn_files.COMMAND_ID, **design, "evaluated": 1, "closed": "completed"}]

@@ -90,6 +90,9 @@ def asked(steering: Steering) -> Steering:
     """A decomposer that stopped left no plan, so the next gets the same facts, with those that came
     since."""
     marked = copy.deepcopy(steering)
+    # A decomposer started now sees where each task stands.
+    for each in marked["tasks"]:
+        each.pop("moved", None)
     facts = [*marked.get("asked", []), *marked.pop("facts", [])]
     if not facts:
         raise Wrong("no fact waits for a plan; give the decomposer the new fact in words on stdin")
@@ -102,11 +105,23 @@ def planned(
     closed: list[dict[str, Any]],
     stands: Mapping[str, Stand],
 ) -> tuple[Steering, list[dict[str, Any]]]:
-    tasks, ended = _tasks_taken(steering["tasks"], plan["tasks"], closed, stands)
+    told = [_on_its_way(steering, each) for each in plan["tasks"]]
+    tasks, ended = _tasks_taken(steering["tasks"], told, closed, stands)
     marked = {**copy.deepcopy(steering), "tasks": tasks, "end": plan["end"]}
     marked = designing.planned(steering, marked)
     marked.pop("asked", None)
     return marked, ended
+
+
+def _on_its_way(steering: Steering, told: dict[str, Any]) -> dict[str, Any]:
+    """A plan made before a task moved on names the role that it waited on then, which would throw
+    away what a role makes now or has made since."""
+    if told.get("next") in (None, "completed"):
+        return told
+    went_on = {each["id"] for each in steering["tasks"] if "moved" in each}
+    if told.get("id") not in {*went_on, *running.ids(steering)}:
+        return told
+    return {key: value for key, value in told.items() if key != "next"}
 
 
 def _tasks_taken(
@@ -211,16 +226,40 @@ def _task(told: dict[str, Any], had: dict[str, Any] | None, stand: Stand | None)
 
 
 def made(steering: Steering, task: str) -> tuple[Steering, list[dict[str, Any]]]:
-    """A task that the orchestrator made by itself closes with no plan, and the decomposer is asked
-    only where that frees what it left coarse."""
+    """A task closes with no plan, and the decomposer is asked only where that frees what it left
+    coarse."""
     marked = copy.deepcopy(steering)
     each = next(each for each in marked["tasks"] if each["id"] == task)
     marked["tasks"].remove(each)
     left = {each["id"] for each in marked["tasks"]}
     coarse = [each for each in marked["tasks"] if "coarse" in each]
     if any(needs.lacked(each, left) == [] for each in coarse):
-        marked = with_fact(marked, f"task {task} is made, by the orchestrator itself")
+        marked = with_fact(
+            marked, f"task {task} is completed, and what waited on it can be divided"
+        )
     return marked, [{**each, "closed": "completed"}]
+
+
+def weighed(
+    steering: Steering, task: str, says: str, stand: Stand
+) -> tuple[Steering, list[dict[str, Any]]]:
+    """What the orchestrator makes of a task's result, which needs no plan, as it leaves the
+    division as it was."""
+    held = {each["id"]: each for each in steering["tasks"]}
+    if says == "completed":
+        _completed({"id": task, "task": held[task]["task"]}, {task: held[task]}, {task: stand})
+        return made(steering, task)
+    marked = copy.deepcopy(steering)
+    went_on = _task({**held[task], "next": says}, held[task], stand)
+    marked["tasks"] = [
+        _marked(marked, went_on) if each["id"] == task else each for each in marked["tasks"]
+    ]
+    return marked, []
+
+
+def _marked(steering: Steering, task: dict[str, Any]) -> dict[str, Any]:
+    """While a plan is out, as its decomposer knows nothing of the step."""
+    return {**task, "moved": True} if "asked" in steering else task
 
 
 def moved(
@@ -234,9 +273,11 @@ def moved(
         each["evaluated"] = evaluated
     goes_to = roles.after(each, role, result)
     if goes_to is None:
-        marked["tasks"].remove(each)
-        return marked, [{**each, "closed": "completed"}]
+        return made(marked, task)
     if goes_to == "refactorer":
         each.pop("entry")
     each["next"] = goes_to
+    marked["tasks"] = [
+        _marked(marked, held) if held["id"] == task else held for held in marked["tasks"]
+    ]
     return marked, []

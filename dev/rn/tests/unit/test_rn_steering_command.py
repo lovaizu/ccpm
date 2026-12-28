@@ -1546,6 +1546,66 @@ def test_tasks_the_orchestrator_makes_show_in_their_phase_and_close_with_no_plan
     assert [(each["id"], each["closed"]) for each in closed] == [(rn_files.COMMAND_ID, "completed")]
 
 
+def test_a_result_weighed_as_enough_closes_its_task_and_frees_the_next_at_once(
+    made: WorkPlace,
+) -> None:
+    """Given a command waiting on the weighing of what 01-content's evaluator found, and the guide,
+    which waits for it.
+    When the orchestrator weighs it as completed.
+    Then the command closes with no decomposer due, and the guide can start."""
+    at(made, next="orchestrator", entry="01-content", evaluated=1)
+    round_holding(made, {"generator": MADE, "evaluator": MORE})
+    assert call(made, "weigh", rn_files.COMMAND_ID, "completed") == (0, GUIDE_DUE, "")
+    with open(made.closed, encoding="utf-8") as f:
+        closed = json.load(f)["tasks"]
+    assert [(each["id"], each["closed"]) for each in closed] == [(rn_files.COMMAND_ID, "completed")]
+
+
+@pytest.mark.parametrize("out", [False, True], ids=["no-plan-out", "plan-out"])
+def test_a_result_weighed_as_short_goes_to_its_mend_at_once(made: WorkPlace, out: bool) -> None:
+    """Given a command waiting on the weighing of what 01-content's evaluator found, with a plan
+    out or none.
+    When the orchestrator gives it to a fixer.
+    Then its fixer is due, and a plan out, whose decomposer doesn't know, is told apart by the
+    task's mark, which goes as the next decomposer starts."""
+    at(made, next="orchestrator", entry="01-content", evaluated=1)
+    round_holding(made, {"generator": MADE, "evaluator": MORE})
+    if out:
+        running = [{"part": "decomposer"}]
+        steering(made, {**held(made), "asked": ["The page is A4."], "running": running})
+    code, due, _ = call(made, "weigh", rn_files.COMMAND_ID, "fixer")
+    assert (code, f"start\t{rn_files.COMMAND_ID}\tfixer\t" in due) == (0, True)
+    want = {**rn_files.tasks()[0], "evaluated": 1, "next": "fixer"}
+    assert command_of(made) == ({**want, "moved": True} if out else want)
+    if out:
+        assert call(made, "done", "decomposer")[0] == 0
+        assert call(made, "start", "decomposer")[0] == 0
+        assert command_of(made) == want
+
+
+@pytest.mark.parametrize(
+    ("task", "says", "runs", "why"),
+    [
+        ("009", "completed", False, "no task has the id '009'"),
+        (rn_files.COMMAND_ID, "completed", True, "'s role runs still"),
+        (rn_files.COMMAND_ID, "completed", False, "has made nothing to complete"),
+        (rn_files.COMMAND_ID, "nobody", False, "starts at the nobody"),
+    ],
+    ids=["no-task", "runs", "no-result", "no-role"],
+)
+def test_a_weighing_that_can_not_be_taken_is_refused_and_changes_nothing(
+    made: WorkPlace, task: str, says: str, runs: bool, why: str
+) -> None:
+    """Given a command with no result, whose role runs or not.
+    When a task that isn't there, one whose role runs, or one with nothing made is weighed, or is
+    given to a role that rn lacks.
+    Then it gives 1 saying why, and changes nothing."""
+    run_now = {"running": [{"part": rn_files.COMMAND_ID, "role": "generator"}]} if runs else {}
+    steering(made, {**rn_files.steering(), **run_now})
+    code, _, err = call(made, "weigh", task, says)
+    assert (code, why in err, unchanged(made)) == (1, True, True)
+
+
 def test_a_task_left_coarse_is_divided_once_what_it_waits_for_is_made(made: WorkPlace) -> None:
     """Given the walkthrough's steering whose guide waits for the command and is left coarse.
     When the orchestrator makes the command, and once the decomposer that it's then due has it, the
