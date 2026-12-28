@@ -12,11 +12,6 @@ rn brings its user there the soonest that it can be reached, at the same quality
 only what's theirs. Everything below serves that, and a part that stops serving it has no reason to
 stay.
 
-What brings those people closer is a guess until they use it. Each user story is one such shot at an
-objective and its key results. So a work on a product says first which story it serves, settles what
-must hold for that story in tests before the code, and asks at its end whether the story brought its
-people closer. Tests that pass answer only the middle one.
-
 ## How it's divided
 
 One part answers for the whole, and each other part for one thing, as one that does everything loses

@@ -15,13 +15,14 @@ what it leaves open or what stops you.
 
 Each step says what holds once it's done and why; how is yours.
 
-1. Before you change anything, you've role-played the people that the goal of `<refactor best practice>`
-   names in their use as things stand, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says,
-   such as a maintainer who didn't write the code and has to make a later change: uses that are
-   likely to come and between them reach each part of the deliverable, each followed from what
-   they'd see first to each place they'd have to open, before you read what they wouldn't.
-   `<round>/before.md` holds each use, its places, and where they were at a loss, so that your
-   changes go where a later one would stumble, not only where a condition reads as unmet.
+1. Before you change anything, you've role-played the people that the goal of `<refactor best
+   practice>` names in their use as things stand, as
+   `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, such as a maintainer who didn't write
+   the code and has to make a later change: uses that are likely to come and between them reach each
+   part of the deliverable, each followed from what they'd see first to each place they'd have to
+   open, before you read what they wouldn't. `<round>/before.md` holds each use, its places, and
+   where they were at a loss, so that your changes go where a later one would stumble, not only
+   where a condition reads as unmet.
 2. You refactor by every part of `<refactor best practice>/best-practice.json`, and the template
    that `<kind's best practice>/best-practice.json` names where it names one, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/generating-with-best-practices.md` says, so that the

@@ -26,10 +26,8 @@ Each step says what holds once it's done and why; how is yours.
 4. Each thing it holds that its purpose doesn't need is found, such as a change made by accident or
    one another pull request should carry, as a pull request with one purpose is the one a reviewer
    can judge.
-5. Each thing it leaves behind is found, such as a document, a commit not pushed, or, for a behavior
-   that it adds, changes, or mends, a test whose Given, When, and Then says what must hold and,
-   where the product numbers its user stories, names the one it serves, as a reviewer can judge only
-   what reached the pull request.
+5. Each thing it leaves behind is found, such as a test, a document, or a commit not pushed, as a
+   reviewer can judge only what reached the pull request.
 
 rn's rules for these steps:
 

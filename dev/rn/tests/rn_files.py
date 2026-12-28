@@ -30,9 +30,6 @@ DECISION = "Talk in Japanese, and write in English."
 PURPOSE = {
     "what": "I hand the printing of invoices over to the accountants.",
     "why": "The accountants wait each month's end for a developer to print their invoices.",
-    "stories": [
-        "US1. As an accountant, I want to print an invoice, so that it's sent at month's end. (O1)"
-    ],
 }
 SETTLED = {
     "purposes": [

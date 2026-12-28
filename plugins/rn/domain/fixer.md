@@ -17,17 +17,14 @@ Each step says what holds once it's done and why; how is yours.
    holds after the mend, confirmed that way before you touch it, so that you know what held. The
    orchestrator settled that the problem is worth mending, so where what stands now shows that it no
    longer holds, hand that back as a point, with what shows it, rather than drop the mend yourself.
-2. Before you change a file of the deliverable, you've role-played the use where the problem showed, on
-   what stands, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, and
+2. Before you change a file of the deliverable, you've role-played the use where the problem showed,
+   on what stands, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, and
    `<fix>/before.md` holds that use and where its people were at a loss, so that you mend what stops
    them, not only what the problem's words name.
 3. `<fix>/design.md` holds the problem's cause, and how the deliverable, with the mend, serves all
    its purposes, before you change a file of it, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, so that the mend takes the cause away
-   rather than cover the case where it showed. Where the problem is a fault in what a product does,
-   that cause has a second half: what the tests of the user story that it kept from its people
-   lacked. The missing case is there, with its Given, When, and Then and the story's number where it
-   has one, and fails for that fault, before you mend it, so that the fault can't come back unseen.
+   rather than cover the case where it showed.
 4. The deliverable is mended by that design and changed no further than it takes, and still meets
    each necessary condition of its kind's best practice, read from `<best
    practice>/best-practice.json`, such as a new branch with its test, as the trials judged each
@@ -35,10 +32,10 @@ Each step says what holds once it's done and why; how is yours.
    fills it. The mend rests on the steering's purpose and intent beside the problem, the decisions,
    and what your start says the deliverable alone rests on, so that a case that none of them names
    is met as the user means it.
-5. Once it's mended, you've role-played the use of step 2 again on what you made, and `<fix>/after.md`
-   holds how far its people now get and where they're still at a loss, none of them stopped by the
-   problem any more, so that you see the mend get them past it, as a mend has no trial of its
-   own.
+5. Once it's mended, you've role-played the use of step 2 again on what you made, and
+   `<fix>/after.md` holds how far its people now get and where they're still at a loss, none of them
+   stopped by the problem any more, so that you see the mend get them past it, as a mend has no
+   trial of its own.
 6. What you hand back passes the checks that the repository runs before a push, and the confirmation
    of step 1 holds again, so that the mend removed the problem and broke nothing. Other roles may
    change files in the worktree at the same time, so run those checks on your own files alone, as

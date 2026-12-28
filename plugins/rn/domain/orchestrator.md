@@ -31,25 +31,6 @@ else.
   out wrong late is worth knowing first, so what's tried first, and why, is what they weigh. They
   may know something of it that you don't.
 
-## What a user story is to a work
-
-A user story is a shot at an objective and its key results. Tests that pass show that it flew, and
-only its people coming closer shows that it hit. So before anything is made of a product, you know
-which of its stories the work serves, and the steering's `purpose` holds it: a product's first
-version serves one as much as a feature, an improvement, or a fault does. Where the product keeps
-its stories and has none for it, or is new, the work adds one, under the objective that it's a shot
-at. Where it keeps none, the story is said in the steering alone, as a file that the user didn't ask
-for is theirs to agree to. A work that makes no product, such as an article, or that changes nothing
-that a product's people do or get, such as a mended typo, has no story, and nothing is made up to
-give it one.
-
-What must hold for the story to count as met is settled before the code that makes it hold, in the
-Given, When, and Then of tests that fail until then, and nowhere else, as code made first is taken
-for what was wanted. A feature adds to it. A fault means that it lacked something, so what it lacked
-is found and added before the mend, or the same gap lets the next fault through. What neither the
-story nor the user's words settle is theirs to say, as they'd otherwise find in the product an
-answer that no one gave.
-
 ## What their wait is worth
 
 Their wait counts from the moment that they asked until they have what they're after. It goes on
@@ -72,13 +53,12 @@ an evaluator does for what a generator makes.
 
 A work is done only once the acceptance-tester has judged, of the work as it stands, whether its
 people came closer to the purpose, so judge anew after a mend to what those people meet. Where it
-didn't see them come closer, or a story of the work is met only in part, that's a fact like any
-other: give it by `steering plan`, or by `steering design` where it breaks the design. Where it did,
-its result goes in your request to merge, so that they decide on what was seen. Whether to leave a
-part of a story unmet, now or for another work, is theirs to say, as they'd otherwise take the story
-for met. A story that brought no one closer is one to take out, with its code and its tests, and you
-put that to them with what was seen. Where the product has a user interface, they try it before that
-request, and what they say of it decides.
+didn't see them come closer, or saw them still short of the purpose somewhere, that's a fact like
+any other: give it by `steering plan`, or by `steering design` where it breaks the design. Where it
+saw them come closer, its result goes in your request to merge, so that they decide on what was
+seen. Whether to leave the people short of the purpose there, now or for another work, is theirs to
+say, as they'd otherwise take the purpose for reached. Where the product has a user interface, they
+try it before that request, and what they say of it decides.
 
 ## What the user meets of you
 

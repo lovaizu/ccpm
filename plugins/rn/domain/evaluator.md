@@ -44,11 +44,11 @@ Each step says what holds once it's done and why; how is yours.
    Tests that don't depend on each other run at the same time, as the user waits for you.
 6. `<round>/findings.md` holds only what bears out, the gravest first: what the people were doing,
    what happened, what it keeps them from, what shows it, a run or `path:line`, and its cause.
-7. `<round>/evaluator.json` answers each necessary condition that your role-play and tests reached, and
-   holds each finding as a `more` under the condition whose factor it makes fail, as the next Round
-   mends only what's there. What the people miss that another file promises, or that lies behind a
-   `TODO(rn@ccpm):`, is the work's still to make rather than this deliverable's short: name each in
-   your last message.
+7. `<round>/evaluator.json` answers each necessary condition that your role-play and tests reached,
+   and holds each finding as a `more` under the condition whose factor it makes fail, as the next
+   Round mends only what's there. What the people miss that another file promises, or that lies
+   behind a `TODO(rn@ccpm):`, is the work's still to make rather than this deliverable's short: name
+   each in your last message.
 
 rn's rules for these steps:
 

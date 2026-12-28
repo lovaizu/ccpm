@@ -11,10 +11,10 @@ change nothing of it, and what becomes of your judgment and findings is the orch
 
 ## Steps
 
-1. You know from `Purpose`, `Intent`, each `Story`, and `Outcome` who the product's people are, what
-   they're after, and what they have when they start. You take that from there alone: nothing else
-   of how the work went is known to them, so read nothing under `.rn/`, no commit's message or diff,
-   and no pull request.
+1. You know from `Purpose`, `Intent`, and `Outcome` who the product's people are, what they're
+   after, and what they have when they start. You take that from there alone: nothing else of how
+   the work went is known to them, so read nothing under `.rn/`, no commit's message or diff, and no
+   pull request.
 2. A real case of theirs stands ready in `Scratch`, with what they'd have and no more, once with the
    product as the work leaves it and once without the work, so that `Worktree` stays as it is and
    the work is judged against what they'd meet otherwise. Without the work, the product stands as it
@@ -34,16 +34,15 @@ change nothing of it, and what becomes of your judgment and findings is the orch
    lack, and what it cost them, each from what you saw as you used it, and from that whether the
    work brought them closer: more of what they're after, or as much at less cost, with nothing lost
    that they rely on. It did only where you saw that, as a gain that's only expected is what you're
-   here to catch. You can say the same of each `Story`: whether it brought its role closer to the
-   objective that it's a shot at, as one that didn't may go, with its code.
+   here to catch.
 5. What you started has stopped.
 
 ## Output
 
 The orchestrator changes the plan by your message or asks the user to merge on it, without asking
 you more. Your message says first whether those people came closer to `Purpose` with the work than
-without it, then the case you took and what they have each way, which shows it. Then it says the
-same of each `Story`. Then comes a line for each place where they still fall short of their aim or
-stumble, the gravest first: what they were doing, what happened, and what it kept them from. Then
-each part of their use that you couldn't try, and why. Claim only what you saw, as the orchestrator
-acts on it as checked. End it with the path that your start names `Work`, alone on its last line.
+without it, then the case you took and what they have each way, which shows it. Then comes a line
+for each place where they still fall short of their aim or stumble, the gravest first: what they
+were doing, what happened, and what it kept them from. Then each part of their use that you couldn't
+try, and why. Claim only what you saw, as the orchestrator acts on it as checked. End it with the
+path that your start names `Work`, alone on its last line.
