@@ -20,18 +20,36 @@ def message(steering: Steering) -> str:
     """The purpose comes last, and only once it's new, as what the user does now has to be seen
     first."""
     words = of(steering["flow"])
+    proposed = _proposal(steering, words)
+    asks = "\n\n".join(each for each in (proposed, steering.get("asks", "")) if each)
     parts = [
         _where(steering, words),
-        _titled(words["for_you"], steering.get("asks", ""), words),
+        _titled(words["for_you"], asks, words),
         _titled(words["in_progress"], _list(running.shown(steering, words)), words),
         f"**{words['left']}:** {_left(steering, words)}",
     ]
-    if "untold" in steering:
+    if "untold" in steering and not proposed:
         purpose = steering["purpose"]
         parts.append(
             f"**{words['purpose']}:** {purpose['what']}\n\n**{words['intent']}:** {purpose['why']}"
         )
     return "\n\n".join(parts) + "\n"
+
+
+def _proposal(steering: Steering, words: Words) -> str:
+    """What the user agrees to as the work starts, asked until an aim gives the phases that their
+    agreement settles."""
+    way = steering["flow"].get("way")
+    if steering["flow"].get("at") != "inception" or way is None or "purpose" not in steering:
+        return ""
+    purpose = steering["purpose"]
+    said = (
+        (words["purpose"], purpose["what"]),
+        (words["intent"], purpose["why"]),
+        (words["way"], way["what"]),
+        (words["because"], way["why"]),
+    )
+    return "\n".join([words["agree"], *(f"- **{name}:** {each}" for name, each in said)])
 
 
 def _where(steering: Steering, words: Words) -> str:
@@ -41,6 +59,9 @@ def _where(steering: Steering, words: Words) -> str:
     now = {flow.get("at", BASIC[-1]), *_running(steering)}
     # What the work skips is known only once its phases are settled.
     settled = len(taken) > 1
+    if not settled and "way" in flow:
+        without = flow["way"].get("without", [])
+        taken, settled = [each for each in BASIC if each not in without], True
     line = _BETWEEN.join(_said(each, words, not settled or each in taken, now) for each in BASIC)
     return "\n".join([line, *(words["phases"][each]["says"] for each in BASIC if each in now)])
 

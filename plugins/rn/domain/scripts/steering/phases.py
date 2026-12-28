@@ -22,10 +22,11 @@ _ALWAYS = ("architecture", "inspection")
 
 
 def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
-    """An aim opens the flow with the language of the talk alone, as the user sees where the work
-    stands from its start. An aim gives the flow's phases only once the way of the
-    work is settled, so their coming ends the inception. Once the flow has ended, they open it
-    anew for the next target, as the way is settled with the user only as the work starts."""
+    """An aim opens the flow with the language of the talk, as the user sees where the work stands
+    from its start, and with the way that they're asked to agree to. An aim gives the flow's phases
+    only once the way of the work is settled, so their coming ends the inception. Once the flow has
+    ended, they open it anew for the next target, as the way is settled with the user only as the
+    work starts."""
     if told is None:
         if flow is None:
             raise Wrong(
@@ -33,7 +34,7 @@ def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
                 " talk alone, as the user sees where the work stands from its start"
             )
         return flow
-    spoken = {key: copy.deepcopy(told[key]) for key in ("language", "words") if key in told}
+    spoken = {key: copy.deepcopy(told[key]) for key in ("language", "words", "way") if key in told}
     if "phases" not in told:
         if flow is None or "at" not in flow:
             return {
@@ -50,6 +51,9 @@ def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
             " on, and at the work's start give the language alone first"
         )
     chosen = [{"phase": "inception", "word": "given"}, *(_held(each) for each in _checked(told))]
+    # Whoever goes on finds the way agreed in the record, but a new target has its own.
+    if _inception_open(flow) and "way" in flow:
+        spoken = {"way": copy.deepcopy(flow["way"]), **spoken}
     return {"phases": chosen, "at": "inception", **spoken}
 
 

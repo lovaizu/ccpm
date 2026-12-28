@@ -16,6 +16,9 @@
   "not_divided": "known once the work is divided",
   "purpose": "Purpose",
   "intent": "Intent",
+  "way": "Way",
+  "because": "Why this way",
+  "agree": "Are this understanding and this way right? Tell me about anything that isn't.",
   "parts": {
    "architect": {"name": "Design of the whole", "for": "so that what's new fits all that's there"},
    "decomposer": {"name": "Division of the work", "for": "so that whatever can go on at once does"},
@@ -40,6 +43,9 @@
   "not_divided": "作業を分けると分かります",
   "purpose": "目的",
   "intent": "意図",
+  "way": "進め方",
+  "because": "この道の理由",
+  "agree": "この理解と進め方でよいですか？違うところがあれば教えてください。",
   "parts": {
    "architect": {"name": "全体の設計", "for": "新しいことが、今あるもの全部と無理なく合うようにするため"},
    "decomposer": {"name": "作業の分担", "for": "同時に進められるものを、待たせないため"},

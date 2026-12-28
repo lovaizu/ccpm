@@ -35,7 +35,7 @@
    }
   },
   "purpose": {
-   "description": "What the user wants to do by the work, and why they want it, as they agreed to them, against which each decision is weighed. It isn't the outcome, what the work's people get. The orchestrator gives it only with the user's word, which alone changes it. Absent while the work's first inception is open, before the user agrees to it, and in a work that an older rn wrote, which awaits it while its flow hasn't ended. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "description": "What the user wants to do by the work, and why they want it, as the orchestrator reads them until the user agrees and as they agreed to them from then on, against which each decision is weighed. It isn't the outcome, what the work's people get. Once agreed, only the user's word changes it. Absent before the orchestrator has read it from the request, and in a work that an older rn wrote, which awaits it while its flow hasn't ended. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
    "type": "object",
    "required": [
     "what",
@@ -44,12 +44,12 @@
    "additionalProperties": false,
    "properties": {
     "what": {
-     "description": "The purpose: what the user wants to do by the work, a sentence, in the language of the talk, as the user sees it.",
+     "description": "The purpose: what the user wants to do by the work, a sentence in the language of the talk, as they'd picture it: what someone meets once the work is done. How it's brought about isn't the purpose.",
      "type": "string",
      "minLength": 1
     },
     "why": {
-     "description": "The intent: why the user wants to do it, a sentence, in the language of the talk.",
+     "description": "The intent: why the user wants to do it, a sentence in the language of the talk, by what they meet now that they don't want to.",
      "type": "string",
      "minLength": 1
     }
@@ -455,6 +455,35 @@
      "description": "The phase where the work stands, which steering alone moves on; absent once the flow has ended.",
      "$ref": "#/definitions/phase/properties/phase"
     },
+    "way": {
+     "description": "The way of going about the work, as it's proposed to the user at the work's start, and as they agreed to it. The message asks for their agreement to it, with the purpose and the intent, while the inception is open.",
+     "type": "object",
+     "required": [
+      "what",
+      "why"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "what": {
+       "description": "What's tried first, a sentence, and what follows once it holds, another, in the language of the talk, in words that the user can picture without knowing rn, the code, or the parts of the request.",
+       "type": "string",
+       "minLength": 1
+      },
+      "why": {
+       "description": "Why this way reaches the purpose the soonest: what isn't known yet and would waste the most if it were found out late, a sentence in the language of the talk.",
+       "type": "string",
+       "minLength": 1
+      },
+      "without": {
+       "description": "The phases that this way leaves out. Absent where it takes them all.",
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/definitions/phase/properties/phase"
+       }
+      }
+     }
+    },
     "language": {
      "description": "The language of the talk, by its code, such as ja.",
      "type": "string",
@@ -509,6 +538,9 @@
     "not_divided",
     "purpose",
     "intent",
+    "way",
+    "because",
+    "agree",
     "parts"
    ],
    "additionalProperties": false,
@@ -632,6 +664,15 @@
      "$ref": "#/definitions/said"
     },
     "intent": {
+     "$ref": "#/definitions/said"
+    },
+    "way": {
+     "$ref": "#/definitions/said"
+    },
+    "because": {
+     "$ref": "#/definitions/said"
+    },
+    "agree": {
      "$ref": "#/definitions/said"
     },
     "parts": {

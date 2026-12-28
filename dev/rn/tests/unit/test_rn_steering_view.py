@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from functools import partial
 from typing import Any
 
 import pytest
@@ -55,6 +56,49 @@ def test_the_inception_asks_its_question_and_shows_no_phase_as_left_out(made: Wo
         "\n"
         "**残り:** 作業を分けると分かります\n"
     )
+
+
+def test_the_start_asks_for_the_purpose_and_the_way_in_one_proposal_until_they_are_agreed(
+    made: WorkPlace,
+) -> None:
+    """Given an aim that opens a work with its purpose and the way proposed, without a refactoring.
+    When `steering say` has nothing more to ask, and again once an aim gives the phases agreed.
+    Then the first message asks for the purpose, the intent, the way, and why that way, with the
+    refactoring shown as left out and the purpose said once, the second asks nothing, and the record
+    keeps the way."""
+    way = {"what": "まず一枚だけ印刷する。", "why": "規則に合うかがまだ分からないため。"}
+    opening = {"language": "ja", "way": {**way, "without": ["refactoring"]}}
+    aims = [
+        {**rn_files.aim(), "purpose": PURPOSE, "flow": opening},
+        {
+            **rn_files.aim(),
+            "flow": rn_files.told_flow([*rn_files.CHOSEN[:2], rn_files.CHOSEN[-1]]),
+        },
+    ]
+    messages = []
+    for each in aims:
+        code, _, err = main(
+            ["aim", made.folder], made.worktree, rn_files.RN, partial(json.dumps, each), run
+        )
+        assert (code, err) == (0, "")
+        messages.append(say(made, held(made), ""))
+    assert messages[0] == (
+        "**[方向付け]** › アーキテクチャ › 構築 › リファクタリング (省略) › インスペクション\n"
+        "目的と意図、進め方を決めます。\n"
+        "\n"
+        "**お願い**\n"
+        "この理解と進め方でよいですか？違うところがあれば教えてください。\n"
+        f"- **目的:** {PURPOSE['what']}\n"
+        f"- **意図:** {PURPOSE['why']}\n"
+        f"- **進め方:** {way['what']}\n"
+        f"- **この道の理由:** {way['why']}\n"
+        "\n"
+        "**進行中:** 今はありません\n"
+        "\n"
+        "**残り:** 作業を分けると分かります\n"
+    )
+    assert "**お願い:** 今はありません" in messages[1]
+    assert held(made)["flow"]["way"] == opening["way"]
 
 
 def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_once(

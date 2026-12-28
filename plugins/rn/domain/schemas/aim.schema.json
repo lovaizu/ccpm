@@ -19,7 +19,7 @@
    }
   },
   "purpose": {
-   "description": "The work's purpose and intent, given only once the user's request, an issue that it names, their standing instructions, or their agreement gives them, as only the user's word sets or changes them. Absent, the steering keeps the purpose it holds.",
+   "description": "The work's purpose and intent, as the orchestrator reads them from the user's request before they agree, and from then on only as their word changes them. Absent, the steering keeps the purpose it holds.",
    "$ref": "steering.schema.json#/properties/purpose"
   },
   "tasks": {
@@ -86,7 +86,7 @@
    "$ref": "steering.schema.json#/properties/decisions"
   },
   "flow": {
-   "description": "The work's flow as its inception gives it: as the inception starts, the language of the talk alone; and once the way of going about the work is settled, the phases it takes too, which end the inception. Once the flow has ended, the next target's phases open it anew. The language alone, given while the flow hasn't ended, changes the language and leaves the flow as it stands. Absent, the work's flow stays as the steering holds it.",
+   "description": "The work's flow as its inception gives it: as the inception starts, the language of the talk, with the way that's proposed to the user; and once they've agreed or their word settles it already, the phases it takes, which end the inception. Once the flow has ended, the next target's phases open it anew. The language alone, given while the flow hasn't ended, changes the language and leaves the flow as it stands. Absent, the work's flow stays as the steering holds it.",
    "type": "object",
    "required": [
     "language"
@@ -115,6 +115,9 @@
     },
     "words": {
      "$ref": "steering.schema.json#/definitions/words"
+    },
+    "way": {
+     "$ref": "steering.schema.json#/definitions/flow/properties/way"
     }
    }
   }
