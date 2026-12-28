@@ -14,7 +14,7 @@ from repository.todo import MARK
 from role.command import main as role_main
 from steering import words as view_words
 from steering.closed import held as held_closed
-from steering.command import USAGE, main
+from steering.command import TO_KNOW, USAGE, main
 
 NAME = "20261126-invoice-from-statement"
 FOLDER = f".rn/{NAME}"
@@ -791,6 +791,31 @@ def test_a_new_target_after_the_flow_ended_opens_its_inception_in_its_place(
     assert held(made) == {**rn_files.flowing([], opening), **changed}
 
 
+def test_an_inspection_of_what_no_plan_divided_goes_on_to_the_merge(made: WorkPlace) -> None:
+    """Given a designed work whose facts wait for a plan, and no task, as the orchestrator made it
+    whole.
+    When the inspector starts, and the message is asked, then once it ended, asked again.
+    Then the work stands in the inspection with no fact, what the merge needs known is told at the
+    start, what the merge's request is to say only once nothing inspects, and it can be signed."""
+    at = rn_files.standing_at("architecture")
+    steering(made, {**rn_files.flowing([], at), "facts": ["A fact."]})
+    assert "slowest of all" in call(made, "start", "inspector")[2]
+    assert ("facts" in held(made), held(made)["flow"]["at"]) == (False, "inspection")
+    assert "its merge" not in call(made, "say")[2]
+    assert call(made, "done", "inspector") == (0, INSPECT, "")
+    assert "its merge" in call(made, "say", words="Merge it?")[2]
+    assert call(made, "mark", "signed")[0] == 0
+
+
+def test_an_inspection_beside_a_task_leaves_what_waits_for_a_plan(made: WorkPlace) -> None:
+    """Given a work with a task left and a fact that waits for a plan.
+    When the inspector starts.
+    Then the fact still waits."""
+    steering(made, {**rn_files.steering(), "facts": ["A fact."]})
+    assert call(made, "start", "inspector")[0] == 0
+    assert held(made)["facts"] == ["A fact."]
+
+
 def test_an_older_rns_work_in_the_users_hands_goes_on_along_its_course(made: WorkPlace) -> None:
     """Given a steering that an older rn wrote with no flow, its target in the user's hands and no
     task left.
@@ -1500,7 +1525,7 @@ def test_the_inspector_and_the_acceptance_tester_get_all_in_their_lines(made: Wo
             f"rn:inspector\tsonnet\t{work}; Steering: {made.steering}\n"
             f"rn:acceptance-tester\tsonnet\t{work}; {asked}\n"
         ),
-        "",
+        TO_KNOW,
     )
 
 
@@ -1754,7 +1779,7 @@ def test_a_search_that_a_stop_cut_off_is_due_until_it_starts_again(made: WorkPla
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
     call(made, "start", "acceptance-tester")
     aside(made, "search", "調査: 作り直さないため")
-    assert call(made, "stop") == (0, f"{INSPECT}again\tsearch\t調査\n", "")
+    assert call(made, "stop") == (0, f"{INSPECT}cut-off\tsearch\t調査\n", "")
     aside(made, "search", "調査: 作り直さないため")
     assert call(made, "due") == (0, INSPECT, "")
 

@@ -12,7 +12,7 @@ from steering.record import held_back, plan_due, unplanned
 
 def due(steering: Steering, begun: set[str]) -> list[str]:
     tasks = _tasks(steering, begun)
-    cut = [f"again\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
+    cut = [f"cut-off\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
     return [*_tried_first(steering), *_asked_first(steering), *_phase(steering), *cut, *tasks]
 
 

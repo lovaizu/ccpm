@@ -53,7 +53,8 @@ def started(
         given = _of_the_whole(work, marked["asked"], ("Plan", work.plan))
         return running.begun(marked, part), _line(part, os.path.dirname(work.plan), given)
     if part in running.OF_RN:
-        return running.begun(steering, part), _of_what_is_made(work, steering, part)
+        marked = record.undivided(steering)
+        return running.begun(marked, part), _of_what_is_made(work, steering, part)
     return _task_started(work, steering, part, words, plugin_root)
 
 

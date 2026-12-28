@@ -68,6 +68,27 @@ OF_THEN = (
     " taken. What waits, and what's tried next, stands as it looked then: no part of rn has asked"
     " since whether it's still the soonest.\n"
 )
+# These were tried one after another, and the repository's own checks last of all, so the merge
+# waited for the sum of them.
+TO_KNOW = (
+    "The merge waits for the slowest of all that has to be known before it: this, and whatever else"
+    " it rests on, such as the whole of the repository's own checks. None of it waits for another."
+    " Each tells of the work as it stands now, and nothing of what's mended after.\n"
+)
+MERGE_ASKED = (
+    "The work stands at its inspection, and nothing inspects it now. Where they're asked for its"
+    " merge, they decide on it from this alone: first what changes for the people it's for, how far"
+    " that reaches the purpose, and where it falls short, then what's weak in it. How it was made"
+    " and checked they've left to you. The pull request is a draft until they mark it ready. What's"
+    " said has to be known of the work as the remote holds it now, not as it was before the last"
+    " mend, and whatever you or a part of yours left behind is yours to clear, never theirs.\n"
+)
+# A message that opened with nothing to do hid the question under it.
+OPENS_WITH = (
+    "Whatever waits for an answer, they look at its first words to see whether they're to do"
+    " something and what waits: so it opens with what's to be decided, and, where another answers"
+    " for them, with who that is.\n"
+)
 AS_BEGUN = (
     "It gives {} as said when last named. Where a result has since changed what one is for, first"
     " say it anew by `steering make` or `steering aside`, then run this again.\n"
@@ -264,9 +285,16 @@ def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     steering.pop("untold", None)
     kept.written(work, steering)
     # Apart from the message, and told where it's needed.
-    told = UNSEEN if "asks" in steering else UNSEEN + NOTHING_ASKED
+    told = UNSEEN + (OPENS_WITH if "asks" in steering else NOTHING_ASKED)
+    if _nears_the_merge(steering):
+        told += MERGE_ASKED
     named = [each["part"] for each in steering.get("running", []) if "name" in each]
     return 0, said, told + (AS_BEGUN.format(", ".join(named)) if named else "")
+
+
+def _nears_the_merge(steering: record.Steering) -> bool:
+    looks = running.INSPECTS & set(running.ids(steering))
+    return steering["flow"].get("at") in (None, "inspection") and not looks
 
 
 def _answered(work: WorkPlace, plugin_root: str) -> Answer:
@@ -304,8 +332,8 @@ def _start(
         for folder in _folders(work, parts) - before:
             shutil.rmtree(folder, ignore_errors=True)
         raise
-    kept.written(work, steering)
-    return 0, "".join(lines), ""
+    kept.written(work, flow.moved(steering))
+    return 0, "".join(lines), TO_KNOW if running.INSPECTS & set(parts) else ""
 
 
 def _folders(work: WorkPlace, parts: Sequence[str]) -> set[str]:

@@ -97,6 +97,16 @@ def unplanned(steering: Steering) -> bool:
     return "facts" in steering or "asked" in steering or designing.is_open(steering)
 
 
+def undivided(steering: Steering) -> Steering:
+    """An inspection started with no task planned says that the orchestrator made the whole by
+    itself, so no plan will ever take the facts that wait for one, and the work would stand still
+    before its inspection."""
+    marked = copy.deepcopy(steering)
+    if not marked["tasks"] and "asked" not in marked and not designing.is_open(marked):
+        marked.pop("facts", None)
+    return marked
+
+
 def asked(steering: Steering) -> Steering:
     """A decomposer that stopped left no plan, so the next gets the same facts, with those that came
     since."""

@@ -22,7 +22,9 @@ of it, and what becomes of a finding is the orchestrator's.
    product itself leads them to, the way that they'd reach it, such as its README, its page, or its
    command. Where you're at a loss, so are they: note it before you look for the way on. What the
    product did for them before this work is tried only where it lies on that way, as the user waits
-   while you try.
+   while you try. For the same reason, what they'd come for on separate occasions goes on at once,
+   each from a start of its own, so that the user waits for the longest of them and not for all in
+   turn. You wait for what the product does, never for a time that you guessed.
 4. You can say of what they're after what they now have on the real thing, what they don't, and what
    it cost them, each from what you saw as you used it.
 5. What you started has stopped, and the folder that you made is gone.

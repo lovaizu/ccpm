@@ -13,7 +13,8 @@ from fault import Wrong
 Steering = dict[str, Any]
 # Where the orchestrator makes a planned task by itself, its part runs this role.
 BY_ITSELF = "orchestrator"
-OF_RN = ("architect", "decomposer", "inspector", "acceptance-tester")
+INSPECTS = frozenset(("inspector", "acceptance-tester"))
+OF_RN = ("architect", "decomposer", *sorted(INSPECTS))
 
 
 def begun(steering: Steering, part: str, **said: str) -> Steering:
