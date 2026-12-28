@@ -1,5 +1,3 @@
-"""Decides what waits now in the work, from its steering and which tasks are under way."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -13,7 +11,6 @@ from steering.record import held_back, plan_due, unplanned
 def due(steering: Steering, begun: set[str]) -> list[str]:
     tasks = _tasks(steering, begun)
     cut = [f"cut-off\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
-    # First, as the user's answer is the slowest of all to come.
     asks = [
         "\t".join(["ask", str(number), *(_one_line(said) for said in each.values())])
         for number, each in enumerate(designing.undecided(steering), 1)
@@ -23,7 +20,6 @@ def due(steering: Steering, begun: set[str]) -> list[str]:
 
 
 def _tried_first(steering: Steering) -> list[str]:
-    """What the way tries first is known as soon as the way is, so it waits for no plan."""
     way = steering["flow"].get("way")
     if way is None or "begun" in way or steering["tasks"] or steering["flow"].get("at") is None:
         return []
@@ -38,10 +34,8 @@ def _asked_first(steering: Steering) -> list[str]:
 def _phase(steering: Steering) -> list[str]:
     phase = standing(steering["flow"])
     if phase is not None and phase["phase"] == "inception":
-        # One settled only waits for the plan of its phases.
         agree = "agree\tthe purpose, the intent, or the way with the user"
         return [agree] if phase["word"] == "awaited" else []
-    # A phase inspected before its plan may lack what the plan adds to it.
     if unplanned(steering):
         return []
     if phase is None:
@@ -50,7 +44,6 @@ def _phase(steering: Steering) -> list[str]:
     if phase["phase"] != "inspection" or left:
         return []
     runs = running.ids(steering)
-    # Each is due until the inspection is signed, as the record can't tell whether it ended well.
     return [f"start\t{each}" for each in ("inspector", "acceptance-tester") if each not in runs]
 
 
@@ -71,7 +64,6 @@ def _waits_for(steering: Steering, task: dict[str, Any], begun: bool) -> str | N
     if task["id"] in designing.broken(steering):
         return "the design, then its plan"
     lacked = needs.lacked(task, {each["id"] for each in steering["tasks"]})
-    # One under way had what it needs as it started, even where an older rn named none.
     if lacked is None and begun:
         lacked = []
     if lacked != []:
@@ -100,5 +92,4 @@ def _said(lacked: list[dict[str, str]] | None) -> str:
 
 
 def _one_line(words: str) -> str:
-    # A line each, whatever breaks or tabs the words hold.
     return " ".join(words.split())

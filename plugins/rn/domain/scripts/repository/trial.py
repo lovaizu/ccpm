@@ -1,5 +1,3 @@
-"""The folder in which an evaluator tries a deliverable as its people would meet it."""
-
 from __future__ import annotations
 
 import contextlib
@@ -10,8 +8,7 @@ from fault import CantRun, Wrong
 from host import Host, checked
 from place import WorkPlace, temporary
 
-# The folder of `.rn/` that the repository keeps for its later work, as practice.py reads it.
-_KEPT = "best-practices"
+_KEPT_FOR_LATER_WORK = "best-practices"
 
 
 def folder(work: WorkPlace, round_: str) -> str:
@@ -23,24 +20,23 @@ def folder(work: WorkPlace, round_: str) -> str:
 
 
 def starting_state(work: WorkPlace, round_: str, host: Host) -> str:
-    """The clone takes the worktree's changes not yet committed, as a trial can start before the
-    orchestrator commits them, such as while another role still runs."""
     made = folder(work, round_)
     if os.path.exists(made):
         shutil.rmtree(made)
     clone = ["git", "clone", "-q", work.worktree, made]
     checked(host, clone, work.worktree, CantRun, f"git can't clone the work's worktree into {made}")
     _changes_copied(work, made, host)
-    _records_removed(made)
+    _records_of_works_removed(made)
     return made
 
 
 def _changes_copied(work: WorkPlace, made: str, host: Host) -> None:
     what = "git can't list the worktree's changes"
-    # --no-renames lists a rename staged by `git mv` as its old path gone, which the clone drops.
-    since = ["git", "diff", "-z", "--name-only", "--no-renames", "HEAD"]
+    with_each_rename_as_a_removal = ["git", "diff", "-z", "--name-only", "--no-renames", "HEAD"]
     others = ["git", "ls-files", "-z", "--others", "--exclude-standard"]
-    changed = checked(host, since, work.worktree, CantRun, what).out.split("\0")
+    changed = checked(host, with_each_rename_as_a_removal, work.worktree, CantRun, what).out.split(
+        "\0"
+    )
     changed += checked(host, others, work.worktree, CantRun, what).out.split("\0")
     for each in filter(None, changed):
         target = os.path.join(made, each)
@@ -52,14 +48,13 @@ def _changes_copied(work: WorkPlace, made: str, host: Host) -> None:
             shutil.copy2(os.path.join(work.worktree, each), target)
 
 
-def _records_removed(made: str) -> None:
-    # So that no work's records reach the one who tries the clone.
+def _records_of_works_removed(made: str) -> None:
     rn = os.path.join(made, ".rn")
-    if not os.path.isdir(os.path.join(rn, _KEPT)):
+    if not os.path.isdir(os.path.join(rn, _KEPT_FOR_LATER_WORK)):
         shutil.rmtree(rn, ignore_errors=True)
         return
     for each in os.listdir(rn):
-        if each == _KEPT:
+        if each == _KEPT_FOR_LATER_WORK:
             continue
         path = os.path.join(rn, each)
         if os.path.isdir(path):
@@ -69,9 +64,7 @@ def _records_removed(made: str) -> None:
 
 
 def removed(work: WorkPlace, round_: str) -> None:
-    """Leaves the trials of the work's other Rounds, as their roles may still try in them."""
     shutil.rmtree(folder(work, round_), ignore_errors=True)
-    # rmdir refuses a folder that still holds another Round's trial, which stays.
     with contextlib.suppress(OSError):
         os.rmdir(_trials(work))
 

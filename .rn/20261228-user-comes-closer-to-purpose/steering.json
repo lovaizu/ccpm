@@ -58,29 +58,6 @@
       "entry": "01-content"
     },
     {
-      "id": "012",
-      "name": "rnのコードのコメント整理",
-      "for": "rnを直す人が、名前とテストだけで意図を読めるようにするため",
-      "task": "Remove every comment from rn's code and tests, putting what only it told into a name, a type, a test's case or rn's ARCHITECTURE.md, with behavior unchanged.",
-      "kind": "code",
-      "needs": [
-        {
-          "what": "変更し終えたrnの進行の仕組み",
-          "task": "001"
-        },
-        {
-          "what": "移動後のrnの設計文書",
-          "task": "005"
-        }
-      ],
-      "rests_on": [
-        "Own files: plugins/rn/ code, dev/rn/tests/, plugins/rn/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "013",
       "name": "dogのコードのコメント整理",
       "for": "dogを直す人が、名前とテストだけで意図を読めるようにするため",
@@ -554,10 +531,6 @@
       "name": "新しいやり方の比較試行",
       "for": "使う人になりきって試すやり方が、spotの過去のコードで不具合を今までより多く見つけられるかを確かめるため",
       "phase": "construction"
-    },
-    {
-      "part": "012",
-      "role": "generator"
     },
     {
       "part": "013",

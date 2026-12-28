@@ -1,14 +1,10 @@
-"""The entry by which repository runs as a script."""
-
 from __future__ import annotations
 
 import os
 import sys
 
-# Python puts this folder first on the import path. The code imports its packages from scripts/,
-# this folder's parent, so that folder takes its place.
-SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[0] = SCRIPTS
+PACKAGES_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[0] = PACKAGES_ROOT
 
 from fault import end
 from host import run
@@ -16,4 +12,8 @@ from host import run
 from repository.command import main
 
 if __name__ == "__main__":
-    end(lambda: main(sys.argv[1:], os.getcwd(), os.path.dirname(os.path.dirname(SCRIPTS)), run))
+    end(
+        lambda: main(
+            sys.argv[1:], os.getcwd(), os.path.dirname(os.path.dirname(PACKAGES_ROOT)), run
+        )
+    )

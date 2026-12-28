@@ -6,12 +6,19 @@ from typing import Any
 import pytest
 import rn_files
 from fault import Wrong
-from steering.record import LIMIT, aimed, asked, moved, planned, taken_in, with_fact
+from steering.record import (
+    EVALUATED_ROUNDS_LIMIT,
+    aimed,
+    asked,
+    moved,
+    planned,
+    taken_in,
+    with_fact,
+)
 from steering.rounds import Stand
 
-# What the record holds of a plan just taken, with no task completed.
-PLANNED = {
-    "end": rn_files.END,
+PLANNED_WITH_NONE_COMPLETED = {
+    "end": rn_files.PLAN_END,
     "planned": {"completed": 0, "decisions": len(rn_files.steering()["decisions"])},
 }
 MADE_IN = Stand(waits_on_role=None, has_result=True)
@@ -268,7 +275,8 @@ def test_a_need_of_a_task_that_gives_nothing_is_refused(
     """Given a task that needs what one gives that this plan leaves out, that was canceled before,
     or that never was.
     When the plan is taken in.
-    Then Wrong is raised, naming both tasks and the need."""
+    Then Wrong is raised, naming both tasks and the need, so that no task waits on what can never
+    come."""
     plan = rn_files.plan(rn_files.tasks((rn_files.COMMAND_ID,)))
     plan["tasks"][0]["needs"] = [{"what": "the words of the guide", "task": given_by}]
     with pytest.raises(Wrong) as refused:
@@ -345,20 +353,21 @@ def test_what_the_plan_says_comes_next_is_planned(
 
 
 def test_a_round_past_the_limit_is_refused() -> None:
-    """Given a steering whose command has its LIMIT Rounds evaluated.
+    """Given a steering whose command has its EVALUATED_ROUNDS_LIMIT Rounds evaluated.
     When an plan that has it made again on what was weighed is taken in.
-    Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again."""
-    held = holding(next="orchestrator", evaluated=LIMIT, entry="02-content")
+    Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again, so
+    that remaking that brings no remedy comes to an end."""
+    held = holding(next="orchestrator", evaluated=EVALUATED_ROUNDS_LIMIT, entry="02-content")
     with pytest.raises(Wrong, match="say fixer to mend what they left, or leave it out"):
         planned(held, told("generator"), [], {})
 
 
 def test_a_refactoring_past_the_limit_is_refused() -> None:
-    """Given a steering whose refactoring task has its LIMIT Rounds evaluated.
+    """Given a steering whose refactoring task has its EVALUATED_ROUNDS_LIMIT Rounds evaluated.
     When a plan that has it refactored again is taken in.
     Then Wrong is raised, saying that a fixer mends what's left or a new task makes it again."""
     task = {**rn_files.REFACTORING, "id": "001", "next": "orchestrator", "entry": "02-refactor"}
-    held = {**rn_files.steering(), "tasks": [{**task, "evaluated": LIMIT}]}
+    held = {**rn_files.steering(), "tasks": [{**task, "evaluated": EVALUATED_ROUNDS_LIMIT}]}
     held["flow"] = rn_files.standing_at("refactoring")
     plan = rn_files.plan([{**task, "next": "refactorer"}])
     with pytest.raises(Wrong, match="say fixer to mend what they left, or leave it out"):
@@ -461,7 +470,10 @@ def test_a_plan_at_the_inception_starts_each_task_at_its_phases_first_role() -> 
         {"id": "001", **rn_files.ARCHITECTURE, "next": "generator"},
         {"id": "002", **rn_files.REFACTORING, "next": "refactorer"},
     ]
-    assert (made, canceled) == ({**at_the_purpose(), "tasks": tasks, **PLANNED}, [])
+    assert (made, canceled) == (
+        {**at_the_purpose(), "tasks": tasks, **PLANNED_WITH_NONE_COMPLETED},
+        [],
+    )
 
 
 def test_a_target_deep_in_the_tree_is_found() -> None:
@@ -507,7 +519,7 @@ def test_the_aim_the_user_agreed_to_gives_the_purpose() -> None:
         "tasks": [],
         "decisions": [rn_files.DECISION],
         "flow": rn_files.held_flow(
-            [{"phase": "inception", "word": "given"}, *rn_files.HELD[1:]], "inception"
+            [{"phase": "inception", "word": "given"}, *rn_files.HELD_AWAITING_PASS[1:]], "inception"
         ),
         "redesign": {"facts": ["an aim changed the purpose"]},
         "facts": ["an aim changed the tree, the flow's phases"],
@@ -551,7 +563,12 @@ def test_an_aim_leaves_the_tasks_and_what_waits_on_a_design_or_plan_as_they_stan
     that waits for a design, and what the last plan says ends the work.
     When an aim that changes the decisions and the language alone is taken in.
     Then the steering holds each of them as it stood."""
-    planning = {"end": rn_files.END, "facts": ["a"], "asked": ["b"], "redesign": {"facts": ["c"]}}
+    planning = {
+        "end": rn_files.PLAN_END,
+        "facts": ["a"],
+        "asked": ["b"],
+        "redesign": {"facts": ["c"]},
+    }
     held: dict[str, Any] = {**rn_files.steering(), **planning}
     del held["rn"]
     aim = {**rn_files.aim(), "decisions": [], "flow": rn_files.told_flow(language="en")}
@@ -581,4 +598,12 @@ def test_a_plan_takes_the_facts_its_decomposer_had() -> None:
     Then the fact it had is gone, and the one that came since still waits."""
     held = {**rn_files.steering(), "asked": ["a"], "facts": ["b"]}
     made, _ = planned(held, rn_files.plan(rn_files.tasks()), [], {})
-    assert made == {**rn_files.steering(), "facts": ["b"], **PLANNED}
+    assert made == {**rn_files.steering(), "facts": ["b"], **PLANNED_WITH_NONE_COMPLETED}
+
+
+def test_a_fact_that_a_decomposer_already_has_waits_again() -> None:
+    """Given a steering with a fact that a decomposer was started with.
+    When that fact is taken again.
+    Then it waits for the next plan, as the plan still out may have missed it."""
+    held = {**rn_files.steering(), "asked": ["a"]}
+    assert with_fact(held, "a") == {**held, "facts": ["a"]}

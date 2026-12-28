@@ -50,7 +50,8 @@ def test_a_role_told_that_its_phase_runs_is_taken(phase: str, told: str) -> None
     """Given a task in the architecture told to make again, one in the construction told to mend,
     one in the refactoring told to refactor, or one in the inspection told to make.
     When its first role is asked.
-    Then it's the role told."""
+    Then it's the role told, and the inspection makes what its last try finds missing, as the
+    work never moves back."""
     assert first(phase, told) == told
 
 
@@ -122,10 +123,10 @@ def test_a_trial_of_a_refactoring_that_finds_more_goes_to_the_orchestrators_weig
 
 @pytest.mark.parametrize("phase", ["refactoring", "construction"], ids=["in-a-flow", "older-rn"])
 def test_a_good_trial_of_a_refactoring_closes_its_task(phase: str) -> None:
-    """Given a task that names refactor-code, of the refactoring or of an older rn's
-    construction, whose evaluator tried 01-refactor.
+    """Given a task that names refactor-code, of the refactoring or of an older rn's construction,
+    whose evaluator tried 01-refactor.
     When the evaluator ends, finding nothing more.
-    Then the task closes."""
+    Then the task closes, as another refactoring would come to no end."""
     task = {**task_in(phase), "refactor": "refactor-code", "entry": "02-refactor"}
     assert after(task, "evaluator", GOOD) is None
 

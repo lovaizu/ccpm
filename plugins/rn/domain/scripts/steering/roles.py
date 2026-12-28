@@ -1,5 +1,3 @@
-"""Which role takes a task next in each phase of the flow."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -8,12 +6,10 @@ from fault import Wrong
 
 REFACTOR = "refactor"
 
-# A fixer's mend closes its task in any phase, and the inception is the orchestrator's alone.
 _RUNS = {
     "architecture": ("generator", "fixer"),
     "construction": ("generator", "fixer"),
     "refactoring": ("refactorer", "fixer"),
-    # What the last try finds missing is made there, as the work never moves back.
     "inspection": ("fixer", "generator"),
 }
 
@@ -43,10 +39,6 @@ def judges_a_refactoring(task: dict[str, Any]) -> bool:
 
 
 def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None:
-    """A task that names a refactor goes to its refactorer once the trial of what was made finds it
-    good, as an older rn refactored each task's deliverables once they settled, and its records hold
-    such tasks part way. The trial of a refactoring ends the task, as another refactoring would
-    come to no end."""
     if result["result"] == "point":
         return "orchestrator"
     if role in ("generator", "refactorer"):

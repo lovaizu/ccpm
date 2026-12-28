@@ -1,6 +1,3 @@
-"""What starting a part of the work makes and gives, so that the orchestrator starts each role in
-the same way and a new role adds nothing for it to know."""
-
 from __future__ import annotations
 
 import json
@@ -21,8 +18,6 @@ from steering.record import aimed, held_back
 _SORT = {"generator": rounds.CONTENT, "refactorer": rounds.REFACTOR, "fixer": rounds.FIX}
 
 
-# Each agent that rn starts, by the role that it takes, with the model that it runs on unless the
-# user names another. A fork takes the conversation's own, and no plugin's agent can inherit it.
 _AGENT = "rn:{}\tsonnet"
 _FORK = "fork\t-"
 _GIVEN = "given.md"
@@ -31,8 +26,6 @@ _GIVEN = "given.md"
 def started(
     work: WorkPlace, steering: Steering, part: str, words: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
-    """One line for the orchestrator, the agent, its model, and all that its start says, as each
-    role knows by its own part what it does with what it gets, which waits for it in a file."""
     if part in running.ids(steering):
         raise Wrong(
             f"{part} runs already; where its role failed, `steering done` it first, and start it"
@@ -60,8 +53,6 @@ def started(
 
 
 def _of_what_is_made(work: WorkPlace, steering: Steering, role: str) -> str:
-    """The inspector meets the change by the design, and the acceptance-tester the product by the
-    purpose alone, as its users know nothing of how it was made."""
     given = [("Work", work.folder), ("Worktree", work.worktree)]
     if role == "inspector":
         given.append(("Steering", work.steering))
@@ -77,10 +68,6 @@ def _of_what_is_made(work: WorkPlace, steering: Steering, role: str) -> str:
 def _task_started(
     work: WorkPlace, steering: Steering, task: str, words: Callable[[], str], plugin_root: str
 ) -> tuple[Steering, str]:
-    """An evaluator gets only what it judges by, with the outcome and the target once the work has
-    a tree, as it meets only what the people would. A refactorer gets each best practice of its
-    kind beside its refactoring's, as a refactoring keeps the form that each of its kind's
-    templates gives."""
     each = startable(work, steering, task)
     root = rounds.folder_of(work, task)
     role = roles.next_role(each)
@@ -99,7 +86,6 @@ def _task_started(
         given = [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
         return running.begun(steering, task, role=role), _line(role, folder, given)
     practices = _practices(work, plugin_root, steering, each, role)
-    # Read for a Fix alone, as the orchestrator gives words on stdin to no other start.
     problem = _problem(words()) if role == "fixer" else None
     folder = _entry(root, role, each, os.path.join(plugin_root, "domain", "schemas"))
     if problem is not None:
@@ -108,7 +94,6 @@ def _task_started(
     marked = running.begun(steering, task, role=role)
     _task(marked, task)["entry"] = os.path.basename(folder)
     place = "Fix" if role == "fixer" else "Round"
-    # The evaluator isn't told, as it meets the deliverable without a word of what's meant.
     what_for = [("For", each["for"])] if "for" in each else []
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
@@ -195,8 +180,6 @@ def _task(steering: Steering, task: str) -> dict[str, Any]:
 def _entry(root: str, role: str, each: dict[str, Any], schemas: str) -> str:
     sort = _SORT[role]
     entry = each.get("entry", "")
-    # An entry of the role's own sort still waits on the role, as a stop or the role's point left
-    # it, since rn's hook moves the task on once the role has made it.
     if entry.endswith(f"-{sort}"):
         return os.path.join(root, entry)
     made = rounds.entries(root, schemas)

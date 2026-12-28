@@ -1,6 +1,3 @@
-"""The words of what the user sees, the same in every work: the user's own in Japanese, their
-meaning in English, and for any other language those that the aim gives."""
-
 from __future__ import annotations
 
 import json
@@ -31,6 +28,5 @@ def checked(told: dict[str, Any]) -> None:
         )
 
 
-def spoken(names: dict[str, str]) -> str:
-    """The language of an older rn's record, which held the phases' names alone."""
+def language_of(names: dict[str, str]) -> str:
     return "ja" if any(_KANA.search(each) for each in names.values()) else "en"

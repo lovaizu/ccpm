@@ -127,6 +127,63 @@ orchestrator judges by the same file, so it lies in what the user installs.
 <!-- TODO(rn@ccpm): domain/references/one-way.md, the evaluator's trial of a refactoring, the
 acceptance-tester's judgment, and the best practices' account of users and trial. -->
 
+#### Choices inside the scripts
+
+- A command raises one of three faults by who can clear it: `Wrong` for an input that whoever ran it
+  mends, `Missing` for something outside the work that the user clears, and `CantRun` for a step
+  that couldn't run, so that no command claims what it didn't do.
+- The form check refuses a schema keyword that it doesn't check, rather than pass what it didn't
+  check.
+- git and gh are the only programs outside rn that it runs, both through `host`, so that a test can
+  put a double in their place.
+- rn gives each part its place outside the worktree and removes it whole, as a role that chose its
+  own left hundreds of megabytes that nothing told the owner of.
+- The mark of a part still to make is `TODO(rn@ccpm):`, as a plain `TODO:` is someone else's note and
+  a bare `rn` can be someone's nickname. The source builds it from its owner, so that no line of rn's
+  own stops the hand-over of a work that changes rn.
+- What must happen each time a role ends is a hook's, so that no instruction to a role holds it.
+  Claude Code tells the hook of the work only by the role's reply, and hands what the hook says only
+  to the role that ends.
+- A task that closes loses its Rounds and Fixes, so that the pull request holds only the work's
+  changes. No later step reads them. Its record stays, so that no id is given again.
+- Each write of the Steering ends by moving the flow, so that no other part decides where the work
+  stands. While a Fact isn't planned, the work stays, as a phase's tasks may be missing.
+- A write locks the work's folder itself, as roles of different tasks end at the same moment as the
+  orchestrator writes, and a lock file in the folder would go into the pull request. Each record
+  replaces the old one whole, as a read takes no lock.
+- An agent that rn starts runs on the model of its line unless the user names another. A fork takes
+  the conversation's own, which no plugin's agent can inherit.
+- What a role gets waits for it in a file, so that the line that starts it stays one line, and a new
+  role adds nothing for the orchestrator to know. A refactorer gets each best practice of its kind
+  beside its refactoring's, as a refactoring keeps the form that each template of its kind gives.
+- A task waits only until an architect or a decomposer is asked, so that neither is skipped, while
+  what the last plan freed and no Fact breaks goes on as they design and plan.
+- A change of the tree or of the flow's phases is a Fact, so that the decomposer is asked whether or
+  not the orchestrator sees to it.
+- Steering's writes refuse records that another version of rn wrote until they read into this rn's
+  form, so that no step meets another form part way.
+- A stop keeps only the parts that the orchestrator named, as the rest of the record says what else
+  is due again.
+
+#### What steering tells the orchestrator
+
+Beside its answer, `steering` tells the orchestrator what an AI has been seen to miss:
+
+| Notice | Why |
+|---|---|
+| The user hasn't seen the message | An AI took the user to have read what a command printed, or ended its turn with a summary of its own that left out what waited for them. |
+| Nothing is asked, or what's asked opens the message | An AI that had asked something went on without a look at what the message still said, and a message that opened with nothing to do hid the question under it. |
+| The plan is as it was made | An AI went on with a plan's next line, though what was learned since spoke against it. It's told only where the orchestrator looks at what's next, as a question at each small step would never be acted on. |
+| What the merge waits for | What had to be known was tried one part after another, so the merge waited for the sum of it. |
+| The work is under way | A pull request opened only at the inspection left the reviewer nothing to read and had CI start last. |
+| The user's decisions are gone | An AI wrote anew what the user had decided under an older rn. |
+| What a part showed stands only here | A conversation cut off lost what its own trial had shown, and the user never weighed it before the merge. It's part of the command's answer, as an AI threw away what it printed beside that. |
+
+The Steering of an older rn reads into this rn's form before its schema checks it. `requirements` and
+`design` become the architecture, which holds what they settled, and a prototype phase goes, as the
+plan has the least tried early. A record that names no needs is told by the records, not the version,
+as the version rises only at a release.
+
 Pylint fails on an import cycle between the scripts, and no tool checks the direction between the
 layers.
 
@@ -314,5 +371,10 @@ dev/rn/                      what only rn's developers need
 | Configuration testing | Product | Quality | During the work, as it runs the unit tests and not rn whole | Every unit test passes on Python 3.9 and on the newest Python, both on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work, as it takes seconds and doesn't run rn | The host's validator of plugins finds 0 faults. |
 | Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md), and whether the Steering stays short enough to read whole as long work goes on. |
+
+The unit tests take their shared values from the walkthrough of [the README](README.md), in
+`dev/rn/tests/rn_files.py`, and write what rn's documents name, nothing of how its code reads it, so
+that a case calls rn only through its interfaces. `dev/checks/scripts/practices.py`, not these
+tests, holds each best practice to its schema, whose shape `dev/rn/best-practice.schema.json` gives.
 
 <!-- TODO(rn@ccpm): the lint's check that refuses comments in code. -->

@@ -34,7 +34,8 @@ def test_end_of_a_main_that_raises_an_unexpected_error_exits_2_with_its_tracebac
     """Given a command's main that raises an error that no fault names, a KeyError
     When the command ends with it
     Then it raises SystemExit with 2, as a role reads 2 as a check that couldn't check, having
-    written nothing on stdout and the error's traceback on stderr"""
+    written nothing on stdout and the error's traceback on stderr, and a rerun would run no
+    better"""
 
     def main() -> Answer:
         raise KeyError("cut")

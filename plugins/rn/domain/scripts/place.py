@@ -1,5 +1,3 @@
-"""Where rn's work and its records lie, what the work is called, and which rn writes them."""
-
 from __future__ import annotations
 
 import hashlib
@@ -12,8 +10,7 @@ from datetime import date
 
 from fault import Wrong
 
-# The work's slug, at most five words, so that its folder's name stays short enough to read.
-_SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+){0,4}")
+_SLUG_OF_ONE_TO_FIVE_WORDS = re.compile(r"[a-z0-9]+(-[a-z0-9]+){0,4}")
 _FOLDER = re.compile(r"(.+)/\.rn/([0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4})")
 
 
@@ -48,9 +45,6 @@ class WorkPlace:
 
 
 def temporary(work: WorkPlace, prefix: str) -> str:
-    """The work's own folder in the system's temporary folder, the same after a stop. Works of two
-    repositories can share a name, and removing one's folder would take the other's with it, so the
-    name tells where the work lies too."""
     where = hashlib.sha256(os.path.realpath(work.folder).encode()).hexdigest()[:16]
     return os.path.join(tempfile.gettempdir(), f"{prefix}-{work.name}-{where}")
 
@@ -61,7 +55,7 @@ def version(plugin_root: str) -> str:
 
 
 def named(today: date, slug: str) -> str:
-    if not _SLUG.fullmatch(slug):
+    if not _SLUG_OF_ONE_TO_FIVE_WORDS.fullmatch(slug):
         raise Wrong(
             f"the slug {slug!r} isn't the name of rn's work; give one to five lower-case English"
             " words joined by -, such as see-it-work-early"

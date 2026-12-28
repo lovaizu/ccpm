@@ -1,6 +1,3 @@
-"""Whether the work goes on from what a role ends with, and what the orchestrator is told where it
-doesn't."""
-
 from __future__ import annotations
 
 import os
@@ -14,8 +11,7 @@ from steering import closed, designing, flow, kept, record, rounds, running
 
 
 class Untaken(NamedTuple):
-    # One line, so that a role hands it on whole.
-    words: str
+    words_on_one_line: str
     closed: bool
 
 
@@ -39,7 +35,6 @@ def planned(work: WorkPlace, schemas: str) -> None:
         left = {each["id"] for each in steering["tasks"]}
         for part in {each["id"] for each in held["tasks"]} - left:
             steering = running.done(steering, part)
-        # So that a plan of no task is taken even where the flow ended while its decomposer ran.
         if steering["tasks"]:
             steering = flow.phased(steering)
         kept.written(work, flow.moved(steering))
@@ -57,7 +52,6 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
     with kept.alone(work):
         how = closed.how(work, task, schemas)
         if how is not None:
-            # What a role writes once its task closed would else stay among the work's records.
             closed.cleared(work, task)
             return Untaken(
                 f"{_not_taken(task, entry, role)} the task has closed as {how}. Where the work"
@@ -66,13 +60,11 @@ def untaken(work: WorkPlace, folder: str, role: str, schemas: str) -> Untaken | 
                 closed=True,
             )
         result = rounds.result(folder, role, schemas)
-        # A work with no steering is before its first aim, with no task to move on.
         if not os.path.isfile(work.steering):
             return None
         held = kept.held(work, schemas)
         why = _left(held, task, folder, role)
         if why is not None:
-            # The role that ended may be the one that the record says runs, or one before it.
             if {"part": task, "role": role} in held.get("running", []):
                 kept.written(work, running.done(held, task))
             return Untaken(

@@ -1,5 +1,3 @@
-"""What the inception makes of the work's flow, from the basic flow's phases in their order."""
-
 from __future__ import annotations
 
 import copy
@@ -16,17 +14,11 @@ BASIC = (
     "refactoring",
     "inspection",
 )
-# Every other phase after the first ends with its last task, so that the work waits on no one.
-_WAITED = "inspection"
+_ENDS_ON_A_WORD = "inspection"
 _ALWAYS = ("architecture", "inspection")
 
 
 def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
-    """An aim opens the flow with the language of the talk, as the user sees where the work stands
-    from its start, and with the way that they're asked to agree to. An aim gives the flow's phases
-    only once the way of the work is settled, so their coming ends the inception. Once the flow has
-    ended, they open it anew for the next target, as the way is settled with the user only as the
-    work starts."""
     if told is None:
         if flow is None:
             raise Wrong(
@@ -42,7 +34,6 @@ def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
                 "at": "inception",
                 **spoken,
             }
-        # The words of a language that rn doesn't know go with that language.
         kept = {key: held for key, held in copy.deepcopy(flow).items() if key != "words"}
         return {**kept, **spoken}
     if flow is None or not (_inception_open(flow) or "at" not in flow):
@@ -51,7 +42,6 @@ def heard(flow: Flow | None, told: dict[str, Any] | None) -> Flow:
             " on, and at the work's start give the language alone first"
         )
     chosen = [{"phase": "inception", "word": "given"}, *(_held(each) for each in _checked(told))]
-    # Whoever goes on finds the way agreed in the record, but a new target has its own.
     if _inception_open(flow) and "way" in flow:
         spoken = {"way": copy.deepcopy(flow["way"]), **spoken}
     return {"phases": chosen, "at": "inception", **spoken}
@@ -65,7 +55,6 @@ def standing(flow: Flow) -> dict[str, Any] | None:
 
 
 def takes(flow: Flow, phase: str) -> bool:
-    """Any while the phases aren't settled yet, as the flow holds the inception alone."""
     names = [each["phase"] for each in flow["phases"]]
     return names == ["inception"] or phase in names
 
@@ -97,6 +86,6 @@ def _checked(told: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _held(chosen: dict[str, Any]) -> dict[str, Any]:
     held: dict[str, Any] = {"phase": chosen["phase"]}
-    if chosen["phase"] == _WAITED:
+    if chosen["phase"] == _ENDS_ON_A_WORD:
         held["word"] = "awaited"
     return held

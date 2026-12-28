@@ -28,11 +28,12 @@ def standing(
 
 
 def test_a_mend_of_an_ended_phase_goes_in_the_phase_where_the_work_stands() -> None:
-    """Given a work standing in the construction, and tasks given to a mend in the
-    design, which ended, and to the refactoring, after it.
+    """Given a work standing in the construction, and tasks given to a mend in the design, which
+    ended, and to the refactoring, after it.
     When the tasks are phased.
     Then the mend belongs to the construction, as the work never moves back, and the
-    refactoring's task stays in the refactoring."""
+    refactoring's task stays in the refactoring, as a mend alone takes the work back to no ended
+    phase."""
     steering = standing("construction", tasks=[MEND, REFACTORING])
     assert phased(steering) == standing(
         "construction",
@@ -53,17 +54,17 @@ def test_a_task_that_no_phase_of_the_flow_can_hold_is_refused(
     When the tasks are phased.
     Then Wrong is raised, as each task belongs to one phase of the flow, and a target added after
     the inspection opens the flow anew."""
-    phases = [each for each in rn_files.HELD if each["phase"] != "refactoring"]
+    phases = [each for each in rn_files.HELD_AWAITING_PASS if each["phase"] != "refactoring"]
     steering = standing(at, tasks=[task], phases=phases)
     with pytest.raises(Wrong):
         phased(steering)
 
 
 def test_the_inception_takes_tasks_of_the_phases_after_it() -> None:
-    """Given a work whose flow holds the inception alone, its phases not yet agreed, and tasks
-    in the architecture and in the construction.
+    """Given a work whose flow holds the inception alone, its phases not yet agreed, and tasks in
+    the architecture and in the construction.
     When the tasks are phased.
-    Then each keeps its phase."""
+    Then each keeps its phase, as its phases aren't settled yet."""
     flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
     steering = rn_files.flowing([SOFTWARE_DESIGN, COMMAND], flow)
     assert phased(steering) == steering

@@ -12,7 +12,6 @@ from steering import view, words
 from steering.command import main
 
 NAME = "20261126-invoice-from-statement"
-# The user's lines in the walkthrough's Japanese, as they read them.
 PURPOSE = {
     "what": "請求書の印刷を経理担当者に任せたい。",
     "why": "月末のたびに開発者の手を待っているため。",
@@ -109,8 +108,8 @@ def test_the_construction_shows_what_runs_and_what_is_left_and_the_new_purpose_o
     running, and its guide left.
     When `steering say` is given nothing to ask, twice.
     Then the first message names what runs and what for, counts every part left with what they wait
-    for, and ends with the purpose and intent, and the second has all but the purpose and
-    intent."""
+    for, and ends with the purpose and intent, as what the user does now has to be seen first, and
+    the second has all but the purpose and intent."""
     search = {"part": "search", "name": "既存の道具の調査", "for": "作り直さないため"}
     value = {
         **rn_files.flowing(rn_files.TASKS, rn_files.standing_at("construction")),
@@ -202,7 +201,7 @@ def test_a_phase_that_the_flow_leaves_out_is_marked_so() -> None:
     """Given a flow with its phases settled, with no refactoring, standing in the architecture.
     When the message is built.
     Then the line marks the refactoring as left out."""
-    phases = [each for each in rn_files.HELD if each["phase"] != "refactoring"]
+    phases = [each for each in rn_files.HELD_AWAITING_PASS if each["phase"] != "refactoring"]
     value = rn_files.flowing([], rn_files.standing_at("architecture", phases=phases))
     assert view.message(value).startswith(
         "方向付け › **[アーキテクチャ]** › 構築 › リファクタリング (省略) › インスペクション\n"

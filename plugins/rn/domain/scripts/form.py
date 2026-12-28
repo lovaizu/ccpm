@@ -1,7 +1,3 @@
-"""Whether a record holds to the form that one of rn's schemas gives, by the keywords of JSON Schema
-that rn's schemas use. A schema that uses another keyword is a fault of rn's own, which the check
-refuses rather than pass what it didn't check."""
-
 from __future__ import annotations
 
 import json
@@ -12,7 +8,6 @@ from typing import Any
 
 from fault import Wrong
 
-# A bool is an int in Python, so `_is` holds a bool apart from each type but `boolean`.
 _TYPES: dict[str, tuple[type, ...]] = {
     "object": (dict,),
     "array": (list,),
@@ -21,7 +16,7 @@ _TYPES: dict[str, tuple[type, ...]] = {
     "boolean": (bool,),
     "null": (type(None),),
 }
-_CHECKED = {
+_CONSTRAINTS = {
     "type",
     "required",
     "properties",
@@ -34,8 +29,7 @@ _CHECKED = {
     "pattern",
     "$ref",
 }
-# Keywords that say only what a value is, not what it takes, so they hold nothing to check.
-_TOLD = {"$schema", "title", "description", "definitions", "$defs"}
+_ANNOTATIONS = {"$schema", "title", "description", "definitions", "$defs"}
 
 
 def held(
@@ -73,7 +67,7 @@ class _Check:
         self.root = root
 
     def faults(self, value: Any, schema: dict[str, Any], at: str) -> list[str]:
-        unknown = set(schema) - _CHECKED - _TOLD
+        unknown = set(schema) - _CONSTRAINTS - _ANNOTATIONS
         if unknown:
             raise ValueError(f"the schema uses {sorted(unknown)}, which rn's form check doesn't")
         if "$ref" in schema:

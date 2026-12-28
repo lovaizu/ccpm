@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import pathlib
 from typing import Any
 
 import pytest
@@ -72,3 +73,11 @@ def test_a_remote_that_names_no_default_branch_is_missing(made: WorkPlace) -> No
     git(made.worktree, "remote", "set-head", "origin", "--delete")
     with pytest.raises(Missing, match="git remote set-head origin --auto"):
         left(made.worktree, run)
+
+
+def test_no_file_of_rns_source_holds_the_mark_whole() -> None:
+    """Given rn's Python source.
+    When each file is searched for the mark.
+    Then none holds it whole, as a work that changes rn would else be stopped at its hand-over."""
+    source = pathlib.Path(rn_files.RN, "domain", "scripts").rglob("*.py")
+    assert [path for path in source if MARK in path.read_text(encoding="utf-8")] == []

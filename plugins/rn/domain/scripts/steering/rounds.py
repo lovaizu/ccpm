@@ -1,6 +1,3 @@
-"""Where each Round and each Fix of a task lies in the work's folder, and what it holds. Its number
-comes first in its folder's name, so that they list in the order made."""
-
 from __future__ import annotations
 
 import glob
@@ -18,7 +15,6 @@ from steering import roles
 CONTENT = "content"
 REFACTOR = roles.REFACTOR
 FIX = "fix"
-# In the order in which the roles of one entry give their results.
 RESULTS = {
     "generator": ("generator.json", "generator-round.schema.json"),
     "refactorer": ("refactorer.json", "generator-round.schema.json"),
@@ -82,14 +78,12 @@ def result(folder: str, role: str, schemas: str) -> dict[str, Any]:
 
 
 def given(folder: str) -> list[str]:
-    """Read by the files' names alone, as another role may still be writing its own."""
     return [
         role for role, (file, _) in RESULTS.items() if os.path.isfile(os.path.join(folder, file))
     ]
 
 
 def evaluated(work: WorkPlace, task: str) -> int:
-    """Counted from the Rounds, so that one whose evaluator ends again counts once."""
     file, _ = RESULTS["evaluator"]
     return sum(
         len(glob.glob(os.path.join(folder_of(work, task), f"*-{sort}", file)))
@@ -113,7 +107,5 @@ def _waits_on(task: dict[str, Any], folder: str) -> str | None:
     role = roles.next_role(task)
     if role != "orchestrator":
         return role
-    # The orchestrator weighs either an evaluator's findings, which end the Round, or a point, whose
-    # role goes on once it has the answer.
     last = given(folder)[-1:]
     return None if last in ([], ["evaluator"]) else last[0]

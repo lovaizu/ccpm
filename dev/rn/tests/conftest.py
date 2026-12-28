@@ -1,7 +1,3 @@
-"""What every level of rn's cases shares: the folder of rn's code on the import path, as each of its
-commands puts `domain/scripts/` there, the top of the repository, and this folder, where rn's bench
-and helpers lie, as the type checker finds each there."""
-
 from __future__ import annotations
 
 import os

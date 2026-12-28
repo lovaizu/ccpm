@@ -132,7 +132,6 @@ def test_a_weighing_that_an_older_rn_wrote_is_read_as_the_orchestrators(made: Wo
 
 
 def working(work: WorkPlace, **fields: Any) -> dict[str, Any]:
-    """The steering written with the command at 01-content, as the fields say."""
     value = rn_files.steering()
     value["tasks"][0].update({"entry": "01-content", **fields})
     rn_files.write_json(work.steering, value)
@@ -205,7 +204,8 @@ def test_a_plan_made_before_a_task_went_on_leaves_it_where_it_is(
     """Given a command whose evaluator runs in 01-content while a plan is out.
     When a plan that names its generator next, as it stood before, is taken before or after the
     evaluator ends with findings.
-    Then the findings wait on the orchestrator in 01-content, and nothing says a plan was out."""
+    Then the findings wait on the orchestrator in 01-content, and nothing says a plan was out, as
+    the plan's next would throw away what the role made since."""
     value = working(made, next="evaluator")
     run = [{"part": rn_files.COMMAND_ID, "role": "evaluator"}, {"part": "decomposer"}]
     rn_files.write_json(made.steering, {**value, "asked": ["The page is A4."], "running": run})
@@ -266,12 +266,13 @@ GO_ON = (
 def test_a_result_not_taken_keeps_the_role_going_until_its_reply_says_so(
     made: WorkPlace, fields: dict[str, Any], results: dict[str, Any], why: str
 ) -> None:
-    """Given a command that has let go of 01-content, or whose evaluator gave its result there
-    after its generator's.
+    """Given a command that has let go of 01-content, or whose evaluator gave its result there after
+    its generator's.
     When 01-content's generator ends, then ends again, its reply carrying the steering's words
     broken over lines.
     Then the first end gives 2 with the words, why, and the aim that goes on, and the second gives
-    0, with the steering as it was."""
+    0, with the steering as it was, as the reply alone reaches the orchestrator: Claude Code hands
+    what this hook says to the role that ends."""
     value = working(made, **fields)
     for role, given in results.items():
         rn_files.write_json(result(made, role), given)
