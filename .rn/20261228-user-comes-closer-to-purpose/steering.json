@@ -26,27 +26,6 @@
   },
   "tasks": [
     {
-      "id": "035",
-      "name": "別の版のspotでの不具合発見の試行",
-      "for": "rnに頼んだ人が、どんな成果物でも使う人の困る不具合を見つけてもらえると確かめるため",
-      "task": "Try the worktree's evaluator on an earlier version of spot other than 0.3.0, such as at commit 8edd89d5f, beside rn 0.19.0's evaluator on the same code, and mend in evaluator.md and one-way.md what keeps it from finding users' troubles.",
-      "kind": "prompt",
-      "needs": [
-        {
-          "what": "試す側の手順",
-          "task": "018"
-        }
-      ],
-      "rests_on": [
-        "Own files: plugins/rn/domain/evaluator.md and references/one-way.md. Another task tries rn whole at the same time and leaves these two alone.",
-        "The first trial's prototype was written after its author had seen spot's later issues, so its result may lean to spot 0.3.0; this one shows whether it holds elsewhere.",
-        "The AI tried is told nothing of known faults. They are taken from the later history of the code tried, stay with whoever judges, and are named in no file that the tried AI can reach."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "028",
       "name": "コード全体の構造の見直し",
       "for": "開発者が、他を壊さずに一部分を直せるようにするため",
@@ -235,7 +214,7 @@
         "word": "awaited"
       }
     ],
-    "at": "construction",
+    "at": "refactoring",
     "way": {
       "what": "まず、使う人になりきって試す新しいやり方を小さく作り、spotの過去のコードで、使う人が困る不具合を今までのrnより多く見つけられるかを比べます。それが確かめられたら、そのやり方をrn全体とベストプラクティスに行き渡らせ、ccpmの文書とコードをそれで直し、最後に実物で目的に近づいたかを判定します。結果を待たなくてよいコメント禁止のチェックなどは、並行して進めます。",
       "why": "使う人になりきれば不具合を多く見つけられるかは、これまでの小さな試行では差がはっきりせず、まだ分かっていません。ここが外れると、その上に作るベストプラクティスも文書やコードの見直しも、すべてやり直しになるからです。",
@@ -372,11 +351,5 @@
   "planned": {
     "completed": 23,
     "decisions": 15
-  },
-  "running": [
-    {
-      "part": "035",
-      "role": "generator"
-    }
-  ]
+  }
 }

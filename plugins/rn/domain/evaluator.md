@@ -16,21 +16,29 @@ Each step says what holds once it's done and why; how is yours.
 1. You judge by each part of what you judge by for its purpose, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/evaluating-with-best-practices.md` says, so that your
    answers rest on the practice, not on what you recall of the kind.
-2. `<round>/people.md` holds, before you open the deliverable, who its people are, what each is
-   after, what they have when they start, or else the least they could have, and where they'd be at
-   a loss, so that you read it for that and not for what it answers. Its people are those that each
-   goal of what you judge by names. The outcome and the solution you're given say what the
-   deliverable is for in the work, such as what a maintainer of the code changes it toward, and the
-   repository's records show the uses that really come up.
-3. `<round>/play.md` holds a play of each of those people, in their folder, from their start to what
-   they're after, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says: what they do at each
-   moment, what they see and have then, and what they take from it, with each thing that you
-   couldn't run and why. You meet the deliverable only by the moves their use leads to, as a fault
-   that no one meets costs a Round to mend, and one that only their use shows is missed by reading.
-4. `<round>/trial.md` holds, before your first test, each hypothesis of where the deliverable fails
-   them, the gravest first, as the one way says, each with its pinpoint, the state that its run
-   starts from, and the judgment that ends it, so that what a run was to show is told from what it
-   showed.
+2. `<round>/people.md` holds, written from what you're given alone, before you read any file, diff,
+   or commit of the worktree, who the deliverable's people are, what each is after, what they have
+   when they start, or else the least they could have, and where they'd be at a loss, so that you
+   read the deliverable for that and not for what it answers. Its people are first those whose aim
+   the outcome you're given names, as the work is for them, and then those that each goal of what
+   you judge by names. The solution says what the deliverable is for in the work.
+3. `<round>/play.md` holds a play of each of those people, in their folder, from their start to
+   what they're after, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says: what they do at
+   each moment, what they see and have then, and what they take from it, with each thing that you
+   couldn't run and why. Write each moment there as you play it, before you read any of the
+   deliverable that they don't, such as a program's source, as reading leads you to what the code
+   suggests, and a play written afterwards to what you then know. The first people's play comes
+   first and is the fullest. You meet the deliverable only by the moves their use leads to, as a
+   fault that no one meets costs a Round to mend, and one that only their use shows is missed by
+   reading.
+4. `<round>/trial.md` holds, once the plays end and before your first test, each hypothesis of where
+   the deliverable fails them: each place where a play stopped them or gave them other than what
+   they're after, and what the inside of the parts that the plays went through adds, those that keep
+   them furthest from their aim first. Each has its pinpoint, the state that its run starts from,
+   and the judgment that ends it, so that what a run was to show is told from what it showed. Where
+   your start gives `Before the refactoring`, a commit of the worktree as it stood then, compare the
+   two only after the plays, for a fact or a behavior that the people had and lost, as they rely on
+   it.
 5. `<round>/trial.md` holds for each hypothesis what you ran, what you saw, where its record lies,
    and whether it bears out, tested as the one way says, so that no doubt passes for a fault. One
    that you couldn't run says why, and what you know of it by reading. Tests that don't depend on
@@ -50,7 +58,8 @@ rn's rules for these steps:
 - `<work>` and `<round>` are the folders that your start names `Work` and `Round`, and what you
   judge by is the file it names `Judges by`, which holds under `goals` the goal of each kind that
   the deliverable takes, by its kind. The people have nothing else of the work, so read nothing
-  else of it.
+  else of it, its steering and design among it, as they tell what the maker meant. A finding's
+  cause is what the deliverable says or does.
 - `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/repository trial <work> <round>` makes the people's
   folder and prints its path.
 - Write only your files in `<round>`, the people's folder, and `Scratch`, where each run has a new

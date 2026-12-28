@@ -21,9 +21,9 @@ a loss with. A maker who hasn't met it makes for what the request names and what
 
 The `goal` of the best practice that you work by says who they are and what they achieve, and where
 it has `at_a_loss` and `trial`, what they're at a loss with and how a use of it is played. Take a
-use that really comes up, from your start, the steering, or what the repository records, not one
-made up to fit what you'd make. Go through it as they would, toward their aim, with only what they
-have when they start, making only the moves that what's there leads them to, and write where they're
+use that really comes up, from what you're given or what the repository records, not one made up
+to fit what you'd make. Go through it as they would, toward their aim, with only what they have
+when they start, making only the moves that what's there leads them to, and write where they're
 at a loss as you meet it. Where nothing is there yet, play how they get by without it. Troubles
 listed from reading what's there aren't a play, as they hold only what you already had in mind.
 
@@ -69,11 +69,13 @@ another who wasn't told that can take this step and the next, they're theirs.
 
 Play it on the real thing, as the best practice's `trial` says in `play`. Play a day of theirs
 rather than a demonstration, which leaves out what they did before, what goes on beside them while
-they act, and what they do next.
+they act, and what they do next. Write the play down before you read the inside of the deliverable,
+as a play written afterwards holds what the reading suggested, not what its people meet.
 
 - A stand-in does only what its writer believes the real thing does, so it hides each fault that
-  lies in the difference. Put none where the real thing can run. It can run where it reaches only
-  what's yours to change, as a run that others would see, or that can't be undone, harms them.
+  lies in the difference, as a test that replays recorded answers does. Put none where the real
+  thing can run. It can run where it reaches only what's yours to change, as a run that others would
+  see, or that can't be undone, harms them.
 - See that what the product hands on arrived, such as its instructions in the record of the AI that
   they're for, as a use goes on without them and may still look right.
 - Where its people meet it on a screen, look at the screen itself while you work in it, such as in
