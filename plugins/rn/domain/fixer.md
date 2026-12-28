@@ -23,11 +23,11 @@ Each step says what holds once it's done and why; how is yours.
    them, not only what the problem's words name.
 3. `<fix>/design.md` holds the problem's cause, and how the deliverable, with the mend, serves all
    its purposes, before you change a file of it, as
-   `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, so that the mend takes the
-   cause away rather than cover the case where it showed. Where the problem is a fault in what a
-   product does, that cause has a second half: what the tests of the user story that it kept from
-   its people lacked. The missing case is there, with its Given, When, and Then and the story's
-   number where it has one, and fails for that fault, before you mend it, so that the fault can't come back unseen.
+   `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, so that the mend takes the cause away
+   rather than cover the case where it showed. Where the problem is a fault in what a product does,
+   that cause has a second half: what the tests of the user story that it kept from its people
+   lacked. The missing case is there, with its Given, When, and Then and the story's number where it
+   has one, and fails for that fault, before you mend it, so that the fault can't come back unseen.
 4. The deliverable is mended by that design and changed no further than it takes, and still meets
    each necessary condition of its kind's best practice, read from `<best
    practice>/best-practice.json`, such as a new branch with its test, as the trials judged each

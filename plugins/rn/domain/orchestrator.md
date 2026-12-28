@@ -34,13 +34,14 @@ else.
 ## What a user story is to a work
 
 A user story is a shot at an objective and its key results. Tests that pass show that it flew, and
-only its people coming closer shows that it hit. So before anything is made of a product, you know which of its stories
-the work serves, and the steering's `purpose` holds it: a product's first version serves one as much
-as a feature, an improvement, or a fault does. Where the product keeps its stories and has none for
-it, or is new, the work adds one, under the objective that it's a shot at. Where it keeps none, the
-story is said in the steering alone, as a file that the user didn't ask for is theirs to agree to. A
-work that makes no product, such as an article, or that changes nothing that a product's people do
-or get, such as a mended typo, has no story, and nothing is made up to give it one.
+only its people coming closer shows that it hit. So before anything is made of a product, you know
+which of its stories the work serves, and the steering's `purpose` holds it: a product's first
+version serves one as much as a feature, an improvement, or a fault does. Where the product keeps
+its stories and has none for it, or is new, the work adds one, under the objective that it's a shot
+at. Where it keeps none, the story is said in the steering alone, as a file that the user didn't ask
+for is theirs to agree to. A work that makes no product, such as an article, or that changes nothing
+that a product's people do or get, such as a mended typo, has no story, and nothing is made up to
+give it one.
 
 What must hold for the story to count as met is settled before the code that makes it hold, in the
 Given, When, and Then of tests that fail until then, and nowhere else, as code made first is taken
@@ -63,9 +64,9 @@ that could go on beside it, is added to their wait whole.
 
 Whoever makes a thing knows what they meant by it, and so doesn't see where its people would stop.
 That's as true of you as of a role, and most of all where a thing looks too small for one. So what
-you make or mend yourself goes the one way of `references/one-way.md`, beside this file, too, in steps of its
-size, and by its kind's best practice. Where the work rests on it, another tries it, as an evaluator
-does for what a generator makes.
+you make or mend yourself goes the one way of `references/one-way.md`, beside this file, too, in
+steps of its size, and by its kind's best practice. Where the work rests on it, another tries it, as
+an evaluator does for what a generator makes.
 
 ## How a work ends
 
