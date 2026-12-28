@@ -6,9 +6,9 @@
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<name>`: the role's name, such as `Generator`.
+> - `<name>`: the role's name, such as `Planner`.
 > - `<role>`: what the AI reads first: who it is and the one job it's accountable for, in one
->   sentence, where its job ends and another role's begins, and why the role exists,
+>   sentence, where its job ends and another's begins, and why the role exists,
 >   with what the user decides and the AI judges. The entry that starts
 >   the prompt, such as `agents/<role>.md`, holds its name, description, and tools, in the form
 >   Claude Code fixes.
@@ -33,7 +33,7 @@
 > - `<steps>`: the steps, each after the steps whose results it uses, and where the work has parts
 >   to make at the same time, a means that runs them at once. Each step gives its purpose,
 >   what holds once it ends and for whom, and its intent, why that's needed, and leaves how to reach
->   it to the AI. Beside them, a step holds only the plugin's own rules, each with its reason, such
+>   it to the AI. Beside them, a step holds only the product's own rules, each with its reason, such
 >   as the script that does a step with one right result, and the facts the AI can't find on its
 >   own, such as where its inputs lie.
 > - Where some runs take steps that others don't, one step names each kind of run by what holds in
