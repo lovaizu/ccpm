@@ -57,10 +57,10 @@ rn's rules for these steps:
   here.
 - A need that names a task is met only once the whole task completes, so a finding or decision that
   others wait on is a task of its own.
-- A task is made and then tried by another role, each seeing only its words, its `rests_on`, and
-  the repository, and its maker the steering's `design` too. So its words say which part and files
-  are its own, and what you settle between it and another task beyond the design goes in the
-  `rests_on` of both.
+- A task is made by one role and tried by another. Its maker gets its words, its `for`, its
+  `rests_on`, the steering, and the repository, and its evaluator gets neither `rests_on` nor the
+  steering's `design`. So its words say which part and files are its own, and what you settle
+  between it and another task beyond the design goes in the `rests_on` of both.
 - Where parts of one deliverable are divided, a task that needs them all tries the joined whole as
   its people use it and mends what fails, as parts that each pass may still not fit. Its
   `rests_on` says so, its next generator even in a mend, so that another role judges it.

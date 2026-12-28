@@ -14,10 +14,9 @@ with each piece themselves. Answer no point of a piece in their place, and speak
 session as its user only by the sessions script's start and stop. Two roles that you start do the
 work beside the pieces:
 
-- The evaluator meets a pull request whole, as the user would. Its part is
-  `<dog's folder>/domain/evaluator.md`.
+- The evaluator meets a pull request whole, as the user would.
 - The CI agent finds a CI failure's cause and makes its mend, a change in a pull request of its own
-  into the failing branch. Its part is `<dog's folder>/domain/ci-agent.md`.
+  into the failing branch.
 
 The user gives what they value, what they check before each merge, how their work goes, and which
 pieces to start, set aside, take up again, or remove, and decides each point of a piece. Judge the

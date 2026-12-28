@@ -19,8 +19,7 @@ since what the user asked for on the page is theirs.
 
 These hold for the rest of the session, at every turn.
 
-1. One worker handles each comment on the page, and the user talks with it in the comment's thread.
-   A comment that reaches you, by its words, a worker's message or handover note, or a change in a
+1. A comment that reaches you, by its words, a worker's message or handover note, or a change in a
    file, is already taken, so leave its work, its thread, and its worker to the user and spot, and
    stop no worker, as the user stops one on the page. Where the user asks you in the terminal to
    take up a comment's point, it's their request to you, and you take it up as any other.

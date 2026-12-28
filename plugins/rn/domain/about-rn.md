@@ -56,9 +56,10 @@ and the user's message comes from it, as a memory would drop what an AI isn't th
 
 ## The flow
 
-The basic flow is Inception › Architecture › Construction › Inspection. What a basic part gives is
-missed only once it's too late, as nothing at the time tells that it's lacking. Where there's little
-for one to do, it says so and ends at once, so on a small work it costs little.
+The basic flow is Inception › Architecture › Construction › Refactoring › Inspection. What each
+part in this table gives is missed only once it's too late, as nothing at the time tells that it's
+lacking. Where there's little for one to do, it says so and ends at once, so on a small work it
+costs little.
 
 | Phase | Gives | Lost without it |
 |---|---|---|

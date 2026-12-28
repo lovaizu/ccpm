@@ -134,55 +134,6 @@
       "next": "refactorer"
     },
     {
-      "id": "031",
-      "name": "プロンプトの見直し",
-      "for": "rn・dog・spotのAIが、重複や矛盾なく動くようにするため",
-      "task": "Refactor the prompts of rn, dog and spot so that each holds what its own reader needs and no other place holds, with behavior unchanged.",
-      "kind": "prompt",
-      "needs": [
-        {
-          "what": "通しで確かめた新しいやり方",
-          "task": "026"
-        },
-        {
-          "what": "別の版でも確かめた試し方",
-          "task": "035"
-        }
-      ],
-      "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's. Best practice files are another task's.",
-        "Own files: the Markdown prompts. Code files are other tasks', the text in them that an AI reads among it: name in the result what needs a change there."
-      ],
-      "refactor": "refactor-doc",
-      "phase": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
-      "id": "032",
-      "name": "ベストプラクティスの見直し",
-      "for": "どの基準も単独で良い成果物を作れるようにするため",
-      "task": "Refactor rn's best practices as a whole so that each holds only what is its kind's and works alone.",
-      "kind": "meta",
-      "needs": [
-        {
-          "what": "通しで確かめた新しいやり方",
-          "task": "026"
-        },
-        {
-          "what": "別の版でも確かめた試し方",
-          "task": "035"
-        }
-      ],
-      "rests_on": [
-        "Work by the worktree's one-way.md and best practices, not the installed rn's."
-      ],
-      "refactor": "refactor-doc",
-      "phase": "refactoring",
-      "next": "refactorer",
-      "entry": "01-refactor"
-    },
-    {
       "id": "034",
       "name": "開発ルール文書の見直し",
       "for": "開発者とAIが、今の構成に合ったルールに従えるようにするため",
@@ -382,14 +333,6 @@
     "decisions": 15
   },
   "running": [
-    {
-      "part": "031",
-      "role": "refactorer"
-    },
-    {
-      "part": "032",
-      "role": "refactorer"
-    },
     {
       "part": "028",
       "role": "refactorer"

@@ -64,9 +64,8 @@ rn's rules for these steps:
   folder and prints its path.
 - Write only your files in `<round>`, the people's folder, and `Scratch`, where each run has a new
   folder of its own, gone once you've judged the run, so that no copy of the user's files piles up
-  there. A run's transcript stays where Claude Code keeps it, as rn's orchestrator may read it to
-  weigh your answer. The deliverable stays as it was. Write `${CLAUDE_PLUGIN_ROOT}` out in full, as
-  your agent definition gives it.
+  there. A run's transcript stays where Claude Code keeps it. The deliverable stays as it was. Write
+  `${CLAUDE_PLUGIN_ROOT}` out in full, as your agent definition gives it.
 - Stop what you started, and only that, before you end, as other roles run beside you.
 
 ## Output
