@@ -1,6 +1,3 @@
-"""What records takes for a secret, a token, a key, or a password, by the forms that their makers
-give them, so that none enters the private repository."""
-
 from __future__ import annotations
 
 import re
@@ -14,8 +11,6 @@ _SECRETS = (
         ),
     ),
     ("a private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
-    # A value of eight characters or more, as a shorter one, such as "password: ask", is more
-    # likely the words of a value than a password.
     (
         "a password",
         re.compile(

@@ -1,5 +1,3 @@
-"""How dog's scripts run git on a folder, and which of its failures stop them."""
-
 from __future__ import annotations
 
 import program
@@ -14,9 +12,8 @@ def run(folder: str, *args: str) -> Ran:
 def must(folder: str, *args: str) -> str:
     ran = run(folder, *args)
     if ran.code:
-        # git tells some failures on stdout, such as the files where a rebase conflicts.
-        said = f"{ran.out}{ran.said}".strip()
-        raise CantRun(f"git {' '.join(args)} in {folder} failed: {said}")
+        said_on_either_stream = f"{ran.out}{ran.said}".strip()
+        raise CantRun(f"git {' '.join(args)} in {folder} failed: {said_on_either_stream}")
     return ran.out
 
 

@@ -1,8 +1,3 @@
-"""The unit cases of watch's `pulls`, by which dog hears, with no model and within GitHub's rate
-limit, of each new CI failure on the pull request of a piece on this computer or of its mend, of
-each mend that CI passed, of each piece's pull request merged or closed, and of GitHub out of
-reach."""
-
 from __future__ import annotations
 
 import io
@@ -21,8 +16,7 @@ from watch.command import USAGE, main
 CCPM = "lovaizu/ccpm"
 PIECE = "237-spot-types"
 MEND = "e2e-traces-on-failure"
-# The reset of GitHub's GraphQL limit in the record of `gh api rate_limit`.
-RESET = 1797087113.0
+RECORDED_GRAPHQL_RESET = 1797087113.0
 FIVE_MINUTES = 300.0
 
 FAILING_250 = {
@@ -40,14 +34,11 @@ OFFLINE = (
 )
 
 
-class _Enough(Exception):
-    """Ends a watch, which runs until it's stopped, once the case's looks are made."""
+class _LooksRanOut(Exception):
+    pass
 
 
 class _Looks:
-    """The clock of a case: each pause takes the case's step before the next look, such as gh's
-    answers of it, and the pause after the last look ends the watch."""
-
     def __init__(self, now: float, later: list[Callable[[], None]]) -> None:
         self.fixed = now
         self.later = later
@@ -59,7 +50,7 @@ class _Looks:
     def _pause(self, seconds: float) -> None:
         self.paused.append(seconds)
         if not self.later:
-            raise _Enough
+            raise _LooksRanOut
         self.later.pop(0)()
 
 
@@ -71,13 +62,11 @@ class _Bench:
         self.capsys = capsys
 
     def runs(self, branch: str, kind: str = register.SESSIONS, repository: str = CCPM) -> None:
-        """A piece's session, or a mend's worktree, on this computer, as sessions keeps it."""
         piece = Piece(repository, branch, os.path.join(self.folder, "checkout"))
         worktree = os.path.join(self.folder, "worktrees", branch)
         register.write(self.data, Place(piece, worktree, "herdr", {}), kind)
 
     def answers(self, **recorded: str) -> Callable[[], None]:
-        """gh's answers from the next look on, by the branch that each is of."""
 
         def give() -> None:
             for branch, name in recorded.items():
@@ -86,11 +75,9 @@ class _Bench:
         return give
 
     def told(self) -> list[dict[str, Any]]:
-        """Each finding that the watch printed, in the order it printed them."""
         return [json.loads(line) for line in self.capsys.readouterr().out.splitlines()]
 
     def looked_at(self) -> list[str]:
-        """The branch of each pull request list that the watch asked gh for, in order."""
         return [
             call["args"][call["args"].index("--head") + 1]
             for call in self.double.calls()
@@ -109,11 +96,12 @@ def bench(
 
 
 def _watch(
-    bench: _Bench, later: list[Callable[[], None]] | None = None, now: float = RESET - 3600
+    bench: _Bench,
+    later: list[Callable[[], None]] | None = None,
+    now: float = RECORDED_GRAPHQL_RESET - 3600,
 ) -> _Looks:
-    """`watch pulls` as dog's conversation runs it, through each look that the case gives."""
     looks = _Looks(now, list(later or []))
-    with pytest.raises(_Enough):
+    with pytest.raises(_LooksRanOut):
         _ran(bench, ["pulls"], looks.clock())
     return looks
 
@@ -127,7 +115,7 @@ def _never(_: float) -> None:
     raise AssertionError("the watch paused, where it should have stopped")
 
 
-_STOPPED = Clock(lambda: RESET, _never)
+_STOPPED = Clock(lambda: RECORDED_GRAPHQL_RESET, _never)
 
 
 def test_a_first_look_prints_a_finding_of_a_piece_s_failing_pull_request(bench: _Bench):
@@ -353,7 +341,7 @@ def test_the_watch_widens_its_pause_where_little_of_the_limit_is_left(bench: _Be
     Then it pauses 10 minutes, so that its looks till the reset take a tenth of what's left"""
     bench.runs(PIECE)
     bench.double.answer("gh api rate_limit", "api rate_limit, little left")
-    assert _watch(bench, now=RESET - 1800).paused == [600.0]
+    assert _watch(bench, now=RECORDED_GRAPHQL_RESET - 1800).paused == [600.0]
 
 
 def test_the_watch_widens_its_pause_by_the_pull_requests_it_looks_at(bench: _Bench):
@@ -363,7 +351,7 @@ def test_the_watch_widens_its_pause_by_the_pull_requests_it_looks_at(bench: _Ben
     bench.runs(PIECE)
     bench.runs(MEND)
     bench.double.answer("gh api rate_limit", "api rate_limit, little left")
-    assert _watch(bench, now=RESET - 1800).paused == [1200.0]
+    assert _watch(bench, now=RECORDED_GRAPHQL_RESET - 1800).paused == [1200.0]
 
 
 def test_the_watch_pauses_till_the_reset_where_none_of_the_limit_is_left(bench: _Bench):
@@ -372,7 +360,7 @@ def test_the_watch_pauses_till_the_reset_where_none_of_the_limit_is_left(bench: 
     Then it pauses till the reset"""
     bench.runs(PIECE)
     bench.double.answer("gh api rate_limit", "api rate_limit, none left")
-    assert _watch(bench, now=RESET - 1200).paused == [1200.0]
+    assert _watch(bench, now=RECORDED_GRAPHQL_RESET - 1200).paused == [1200.0]
 
 
 def test_the_watch_looks_again_in_five_minutes_where_gh_cant_tell_the_limit(bench: _Bench):

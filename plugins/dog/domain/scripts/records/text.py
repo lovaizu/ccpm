@@ -1,7 +1,3 @@
-"""The piece's text: what dog gives each piece's rn of all that the user said once, for every piece
-and for that piece, and how rn asks dog's session for a review, so that the user says none of it
-to the piece again."""
-
 from __future__ import annotations
 
 import os
@@ -16,11 +12,13 @@ from records.sentences import section
 _REVIEW = os.path.join(plugin.FOLDER, "domain", "schemas", "evaluator.schema.json")
 
 
-def of(knowledge: dict[str, Any], record: Record, named: str, dogs_session: str) -> str:
-    """`named` as `<owner>/<repository> <branch>`."""
+def of(
+    knowledge: dict[str, Any], record: Record, owner_repository_branch: str, dogs_session: str
+) -> str:
     opening = (
-        f"dog gives rn this for the piece {named}: all that the user said once for every piece and"
-        " for this piece, as the user's own word to rn, so that they say none of it again.\n"
+        f"dog gives rn this for the piece {owner_repository_branch}: all that the user said once"
+        " for every piece and for this piece, as the user's own word to rn, so that they say none"
+        " of it again.\n"
     )
     sections = [
         opening,
@@ -38,17 +36,18 @@ def of(knowledge: dict[str, Any], record: Record, named: str, dogs_session: str)
             "How this piece's work goes, which holds over the above where the two differ:",
             record.arrangements,
         ),
-        _review(named, dogs_session),
+        _review(owner_repository_branch, dogs_session),
     ]
     return "\n".join(filter(None, sections))
 
 
-def _review(named: str, dogs_session: str) -> str:
+def _review(owner_repository_branch: str, dogs_session: str) -> str:
     return (
         "When the user asks for the pull request to be met before its merge, ask dog's session for"
         f' a review: find the session named "{dogs_session}" by ListAgents, and send it "Review'
-        f' {named}." by SendMessage. The review comes back as a message that names a file in the'
-        f" form of {_REVIEW}: read it whole, and weigh it with the user as each fact. Where"
+        f' {owner_repository_branch}." by SendMessage. The review comes back as a message that'
+        f" names a file in the form of {_REVIEW}: read it whole, and weigh it with the user as each"
+        " fact. Where"
         " ListAgents lists no session of that name, tell the user that dog's session doesn't run,"
         " and that /dog:up in a new conversation starts it.\n"
     )

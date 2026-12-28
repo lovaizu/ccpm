@@ -1,6 +1,3 @@
-"""What of an ended piece goes, and what counts as work that its end would lose, so that the piece
-goes whole, with its mend, here and on GitHub, and no work is lost that the user didn't let go."""
-
 from __future__ import annotations
 
 import os
@@ -24,7 +21,6 @@ class _Going(NamedTuple):
 
     @property
     def worktree(self) -> str | None:
-        """None too where the user removed it by hand."""
         if self.place is None or not os.path.isdir(self.place.worktree):
             return None
         return self.place.worktree
@@ -37,8 +33,6 @@ def clear(data: str, piece: Piece, loss_confirmed: bool) -> None:
     )
     mends_branch = mend.branch_of(branch)
     mends = register.read(data, repository, mends_branch, MENDS)
-    # The mend first, as GitHub moves an open pull request into a merged branch that goes onto the
-    # branch that the merge went into, where the mend's would stay open.
     going = [_Going(mends_branch, mends), _Going(branch, own)]
     checkout.fetch(piece.checkout, _TO_END)
     _refuse_a_branch_held_outside(piece, going)
@@ -60,7 +54,7 @@ def clear(data: str, piece: Piece, loss_confirmed: bool) -> None:
 def _refuse_a_branch_held_outside(piece: Piece, going: list[_Going]) -> None:
     for each in going:
         worktree = each.place.worktree if each.place else None
-        folder = checkout.held_outside(piece.checkout, each.branch, worktree)
+        folder = checkout.folder_keeping_branch_from_deletion(piece.checkout, each.branch, worktree)
         if folder:
             raise Refused(
                 f"{piece.named} isn't ended, and nothing of it was removed, as {folder}, which dog"
@@ -100,7 +94,7 @@ def _lost(piece: Piece, going: list[_Going]) -> list[str]:
 
 def _pull_heads(piece: Piece, branches: list[str]) -> list[str]:
     try:
-        pulls = [github.pull_of(piece.repository, branch) for branch in branches]
+        pulls = [github.newest_pull_of(piece.repository, branch) for branch in branches]
     except github.Unreached as unreached:
         raise CantRun(f"GitHub can't be reached, and {_TO_END}: {unreached}") from None
     return checkout.pull_heads(piece.checkout, [pull.number for pull in pulls if pull], _TO_END)

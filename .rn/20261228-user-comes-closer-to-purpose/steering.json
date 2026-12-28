@@ -58,25 +58,6 @@
       "entry": "01-content"
     },
     {
-      "id": "013",
-      "name": "dogのコードのコメント整理",
-      "for": "dogを直す人が、名前とテストだけで意図を読めるようにするため",
-      "task": "Remove every comment from dog's code and tests, putting what only it told into a name, a type, a test's case or dog's ARCHITECTURE.md, with behavior unchanged.",
-      "kind": "code",
-      "needs": [
-        {
-          "what": "移動後のdogの設計文書",
-          "task": "006"
-        }
-      ],
-      "rests_on": [
-        "Own files: plugins/dog/ code, dev/dog/tests/, plugins/dog/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "018",
       "name": "使う人になりきって試す手順",
       "for": "評価する人が、使う人が困る不具合を見つけられるようにするため",
@@ -531,10 +512,6 @@
       "name": "新しいやり方の比較試行",
       "for": "使う人になりきって試すやり方が、spotの過去のコードで不具合を今までより多く見つけられるかを確かめるため",
       "phase": "construction"
-    },
-    {
-      "part": "013",
-      "role": "generator"
     },
     {
       "part": "011",

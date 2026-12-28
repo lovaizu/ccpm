@@ -1,6 +1,3 @@
-"""The unit cases of records' `piece text`, by which each piece's rn gets all that the user said
-once for every piece and for that piece, and how to ask dog's session for a review."""
-
 from __future__ import annotations
 
 import json
@@ -38,7 +35,6 @@ _OPENING = (
 
 
 def _desktop(github: str, tmp_path: Any, knowledge: str) -> Outside:
-    """The desktop, where dog's session is named, the knowledge is kept, and the piece runs."""
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "session", "name", "dog on desktop")
     records(desktop, "knowledge", "keep", given=knowledge)

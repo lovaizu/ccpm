@@ -1,11 +1,7 @@
-"""The form of the sentences that dog keeps in the user's name, the same for every piece's in the
-knowledge and for one piece's in its record."""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
 
-# The lists that the user settles both for every piece and for one piece.
 SETTLED = ("evaluations", "arrangements")
 
 

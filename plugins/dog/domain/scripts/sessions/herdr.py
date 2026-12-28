@@ -1,7 +1,3 @@
-"""How a piece's session runs where dog's own conversation runs in herdr: as herdr's agent in the
-workspace of the piece's worktree, which stays once the session ends, so that the user sees and
-opens it where they run the rest of their work."""
-
 from __future__ import annotations
 
 import json
@@ -17,13 +13,8 @@ from sessions.register import Piece, Place
 from sessions.turn import Shown
 
 WAY = "herdr"
-# herdr's code for an agent that stopped at a question of its interface as it started, such as
-# Claude Code's question whether to trust the folder.
-_NOT_READY = "agent_not_ready"
-# Claude Code's own command that ends it, which leaves the pane at its shell, so that the
-# workspace and its worktree stay where the user works, as herdr ends an agent only with its pane.
-_EXIT = "/exit"
-# herdr's word for an agent at rest is done until the user has seen it there, and idle after.
+_AGENT_STOPPED_AT_A_STARTUP_QUESTION = "agent_not_ready"
+_CLAUDE_EXIT_COMMAND = "/exit"
 _AT_REST = ("idle", "done")
 
 
@@ -34,7 +25,6 @@ class _Failed(Exception):
 
 
 def made(piece: Piece, _: str) -> Place:
-    """By herdr, where herdr puts it, as herdr shows the user only the worktrees that it made."""
     return _place(
         piece,
         _herdr(
@@ -56,11 +46,14 @@ def opened(piece: Piece, worktree: str) -> Place:
 def start(launch: Launch) -> Place:
     piece = launch.place.piece
     try:
-        # Opened again, as the user may have closed its workspace, which leaves the worktree.
         session = _open(piece, launch.place.worktree)
         _run_agent(session.ids["pane"], launch)
     except _Failed as failed:
-        said = launch.at_a_question() if failed.code == _NOT_READY else str(failed)
+        said = (
+            launch.advice_on_claudes_startup_question()
+            if failed.code == _AGENT_STOPPED_AT_A_STARTUP_QUESTION
+            else str(failed)
+        )
         raise CantRun(f"herdr didn't start the session of {piece.named}: {said}") from None
     return session
 
@@ -82,7 +75,7 @@ def say(session: Place, word: str, _: Clock, __: float) -> None:
 
 
 def end(session: Place) -> None:
-    _prompt(session, _EXIT)
+    _prompt(session, _CLAUDE_EXIT_COMMAND)
 
 
 def remove(place: Place, loss_confirmed: bool) -> None:
@@ -90,8 +83,6 @@ def remove(place: Place, loss_confirmed: bool) -> None:
     try:
         _herdr("worktree", "remove", "--workspace", place.ids["workspace"], *force)
     except _Failed:
-        # The user may have closed the workspace in herdr, which ends the session and leaves the
-        # worktree behind.
         checkout.remove(place.piece.checkout, place.worktree, loss_confirmed)
 
 
@@ -118,12 +109,10 @@ def _place(piece: Piece, told: dict[str, Any]) -> Place:
 
 
 def _run_agent(pane: str, launch: Launch) -> None:
-    # herdr names an agent by a name unique among its live agents, as each pane's ID is. A name
-    # takes lowercase letters alone, while a pane's ID such as wB:p1 holds capitals.
-    name = "dog-" + pane.replace(":", "-").lower()
+    unique_lowercase_name = "dog-" + pane.replace(":", "-").lower()
     options = ("--", *launch.options) if launch.options else ()
-    _herdr("agent", "start", name, "--kind", "claude", "--pane", pane, *options)
-    _herdr("agent", "prompt", pane, launch.word)
+    _herdr("agent", "start", unique_lowercase_name, "--kind", "claude", "--pane", pane, *options)
+    _herdr("agent", "prompt", pane, launch.first_word)
 
 
 def _herdr(*args: str) -> dict[str, Any]:

@@ -1,6 +1,3 @@
-"""The unit cases of sessions' `session stop`, by which /dog:dn ends a piece's session once all it
-made lies on GitHub, keeping its worktree."""
-
 from __future__ import annotations
 
 import os
@@ -18,11 +15,11 @@ from sessions_bench import (
     herdr_worktree,
     outside,
     own_worktree,
-    run_piece,
     session_pushes,
     sessions,
     shows,
     start,
+    start_piece_forgetting_calls,
     stop,
     turn_begins,
     turn_ends,
@@ -45,7 +42,7 @@ def test_stop_with_herdr_gives_rn_s_stop_and_ends_claude_keeping_the_workspace_o
     Then it exits 0, having given rn's stop as the user's word and ended Claude Code by its /exit
     once that turn ended, with herdr's workspace and its worktree kept, and no session of the piece
     runs"""
-    worktree = run_piece(shop, herdr=True)
+    worktree = start_piece_forgetting_calls(shop, herdr=True)
     waits = Waits([turn_begins(shop), turn_ends(shop, session_pushes(worktree))])
     assert stop(shop, True, waits) == (0, "", "")
     assert calls(shop) == [
@@ -68,7 +65,7 @@ def test_stop_without_herdr_wakes_the_session_with_rn_s_stop_and_removes_it_once
     the stop
     Then it exits 0, having stopped the session and woken it with rn's stop, then stopped and
     removed it once that turn ended, with its worktree kept"""
-    worktree = run_piece(shop, herdr=False)
+    worktree = start_piece_forgetting_calls(shop, herdr=False)
     waits = Waits([turn_begins(shop), turn_ends(shop, session_pushes(worktree))])
     assert stop(shop, False, waits) == (0, "", "")
     assert calls(shop) == [
@@ -94,7 +91,7 @@ def test_stop_where_rn_had_nothing_to_push_ends_the_session_once_its_turn_ended(
     When sessions runs `session stop`, and rn's stop pushes nothing
     Then it exits 0 at the first look after the turn that took the stop ended, and no session of the
     piece runs"""
-    run_piece(shop, herdr)
+    start_piece_forgetting_calls(shop, herdr)
     waits = Waits([turn_begins(shop), turn_ends(shop)])
     assert stop(shop, herdr, waits) == (0, "", "")
     assert waits.paused == [0.25, 5.0]
@@ -107,7 +104,7 @@ def test_stop_before_the_turn_that_takes_it_begins_waits_for_that_turn(shop: Ben
     looks after rn's stop
     When sessions runs `session stop`
     Then it exits 0 only once that turn began and ended"""
-    run_piece(shop, herdr)
+    start_piece_forgetting_calls(shop, herdr)
     no_turn_yet = shows(
         shop, "agent get, before a turn", "agents --json --all, once woken, before a turn"
     )
@@ -120,7 +117,7 @@ def test_stop_with_herdr_whose_turn_fell_between_two_looks_ends_the_session(shop
     """Given a session that herdr runs, whose turn on rn's stop begins and ends between two looks
     When sessions runs `session stop`
     Then it exits 0 at the next look"""
-    run_piece(shop, herdr=True)
+    start_piece_forgetting_calls(shop, herdr=True)
     waits = Waits([turn_ends(shop)])
     assert stop(shop, True, waits) == (0, "", "")
     assert waits.paused == [0.25]
@@ -131,7 +128,7 @@ def test_stop_with_herdr_whose_ended_turn_the_user_saw_ends_the_session(shop: Be
     ended
     When sessions runs `session stop`
     Then it exits 0 at the first look after that"""
-    run_piece(shop, herdr=True)
+    start_piece_forgetting_calls(shop, herdr=True)
     seen = shows(
         shop,
         "agent get, once the user saw the ended turn",
@@ -147,7 +144,7 @@ def test_stop_whose_turn_stops_at_a_question_waits_for_that_turn_to_end(shop: Be
     """Given a session with all it made on GitHub, whose turn on rn's stop asks its user a question
     When sessions runs `session stop`, and the turn ends once the user answered
     Then it exits 0 only once that turn ended"""
-    run_piece(shop, herdr)
+    start_piece_forgetting_calls(shop, herdr)
     asks = shows(
         shop,
         "agent get, at a question in the turn",
@@ -171,7 +168,7 @@ def test_stop_whose_turn_goes_on_for_ten_minutes_is_refused_leaving_the_session(
     When sessions runs `session stop`
     Then it exits 1 after ten minutes saying that rn's stop hasn't ended, and the worktree and the
     session stay"""
-    worktree = run_piece(shop, herdr)
+    worktree = start_piece_forgetting_calls(shop, herdr)
     waits = Waits([turn_begins(shop)])
     assert stop(shop, herdr, waits) == (
         1,
@@ -191,7 +188,7 @@ def test_stop_with_herdr_of_a_session_in_a_turn_gives_rn_s_stop_once_the_turn_en
     When sessions runs `session stop`
     Then it exits 0 once the next turn, which took rn's stop, ended, having given the stop only once
     the first turn ended"""
-    run_piece(shop, herdr=True)
+    start_piece_forgetting_calls(shop, herdr=True)
     turn_begins(shop)()
     claude = "agents --json --all, once the turn ended"
     next_begins = shows(shop, "agent get, while the next turn runs", claude)
@@ -209,7 +206,7 @@ def test_stop_without_herdr_of_a_session_in_a_turn_gives_rn_s_stop_once_the_turn
     When sessions runs `session stop`
     Then it exits 0 once the next turn, which took rn's stop, ended, having woken the session with
     the stop only once the first turn ended"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     turn_begins(shop)()
     waits = Waits([turn_ends(shop), turn_begins(shop), turn_ends(shop)])
     assert stop(shop, False, waits) == (0, "", "")
@@ -222,7 +219,7 @@ def test_stop_without_herdr_of_a_session_at_a_question_gives_rn_s_stop_at_once(s
     When sessions runs `session stop`
     Then it exits 0 once the turn that took rn's stop ended, having stopped the session at its
     question and woken it with the stop, with no wait for an answer"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     shop.double.answer("claude agents", "agents --json --all, at a question in the turn")
     waits = Waits([turn_begins(shop), turn_ends(shop)])
     assert stop(shop, False, waits) == (0, "", "")
@@ -236,7 +233,7 @@ def test_stop_without_herdr_wakes_the_session_only_once_it_ended(shop: Bench):
     When sessions runs `session stop`
     Then it exits 0, having woken the session with rn's stop only once Claude Code had no more logs
     of it"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     shop.double.answer("claude logs", "logs, while the stopped session is still ending")
 
     def session_ended() -> None:
@@ -253,7 +250,7 @@ def test_stop_without_herdr_of_a_session_whose_clear_ended_gives_rn_s_stop_at_on
     but still working
     When sessions runs `session stop`
     Then it exits 0, having waited only for the turn that took the stop"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     shop.double.answer("claude agents", "agents --json --all, once the clear ended")
     waits = Waits([turn_begins(shop), turn_ends(shop)])
     assert stop(shop, False, waits) == (0, "", "")
@@ -266,7 +263,7 @@ def test_stop_of_a_session_whose_turn_outlasts_ten_minutes_is_refused(shop: Benc
     When sessions runs `session stop`
     Then it exits 1 after ten minutes saying to stop it again once the turn ends, having given no
     word, and the worktree stays"""
-    worktree = run_piece(shop, herdr)
+    worktree = start_piece_forgetting_calls(shop, herdr)
     turn_begins(shop)()
     waits = Waits([])
     assert stop(shop, herdr, waits) == (
@@ -290,7 +287,7 @@ def test_stop_of_a_piece_with_changes_not_committed_is_refused_leaving_it_runnin
     When sessions runs `session stop`
     Then it exits 1 after ten minutes saying that the worktree holds changes not committed, and the
     worktree and the session stay"""
-    worktree = run_piece(shop, herdr)
+    worktree = start_piece_forgetting_calls(shop, herdr)
 
     def push_and_leave_a_change() -> None:
         session_pushes(worktree)()
@@ -316,7 +313,7 @@ def test_stop_of_a_piece_with_commits_not_on_github_names_how_many(shop: Bench, 
     after rn's stop
     When sessions runs `session stop`
     Then it exits 1 saying how many commits aren't on GitHub"""
-    worktree = run_piece(shop, herdr)
+    worktree = start_piece_forgetting_calls(shop, herdr)
     for message in ("one", "two"):
         git(worktree, "commit", "--quiet", "--allow-empty", "--message", message)
     assert stop(shop, herdr, Waits([turn_begins(shop), turn_ends(shop)])) == (
@@ -336,7 +333,7 @@ def test_stop_where_a_later_turn_pushes_what_was_left_ends_once_that_turn_ended(
     """Given a session whose turn on rn's stop left a commit not pushed
     When sessions runs `session stop`, and the session pushes it early in a later turn
     Then it exits 0 only once that turn ended too"""
-    worktree = run_piece(shop, herdr)
+    worktree = start_piece_forgetting_calls(shop, herdr)
     git(worktree, "commit", "--quiet", "--allow-empty", "--message", "one")
 
     def later_turn_pushes() -> None:
@@ -359,7 +356,7 @@ def test_stop_with_herdr_where_the_agent_waits_at_a_question_gives_herdrs_words(
     """Given a session that herdr runs, waiting at a question of Claude Code's interface
     When sessions runs `session stop`
     Then it exits 2 at once with herdr's words, and the worktree stays"""
-    run_piece(shop, herdr=True)
+    start_piece_forgetting_calls(shop, herdr=True)
     shop.double.answer("herdr agent get", "agent get, at a question in the turn")
     shop.double.answer(
         "herdr agent prompt", "agent prompt, while the agent waits at a question of its interface"
@@ -382,7 +379,7 @@ def test_stop_without_herdr_of_a_session_deleted_in_agent_view_keeps_its_worktre
     nothing unpushed
     When sessions runs `session stop`
     Then it exits 0 at once, having given no word and stopped nothing, with the worktree kept"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     shop.double.answer("claude agents", "agents --json --all, with no background session")
     assert sessions(shop, False, "session", "stop", SHOP, BRANCH) == (0, "", "")
     assert calls(shop) == [LIST, LIST, LIST]
@@ -394,7 +391,7 @@ def test_stop_without_herdr_of_a_session_deleted_once_it_took_rn_s_stop_ends(sho
     Code's agent view just after it took rn's stop, before a look shows its turn
     When sessions runs `session stop`
     Then it exits 0 at the next look, with the worktree kept"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
 
     def deleted() -> None:
         shop.double.answer("claude agents", "agents --json --all, with no background session")
@@ -409,7 +406,7 @@ def test_stop_with_herdr_of_an_agent_that_the_user_ended_gives_herdrs_words(shop
     """Given a session that herdr ran, whose Claude Code the user ended in its pane
     When sessions runs `session stop`
     Then it exits 2 with herdr's words, and the worktree stays"""
-    run_piece(shop, herdr=True)
+    start_piece_forgetting_calls(shop, herdr=True)
     shop.double.answer("herdr agent get", "agent get, of a pane whose agent ended")
     assert stop(shop, True, Waits([])) == (
         2,
@@ -427,7 +424,7 @@ def test_stop_without_herdr_where_claude_cant_stop_the_session_gives_claudes_wor
     where the user deleted it in agent view at that moment
     When sessions runs `session stop`
     Then it exits 2 with claude's words, leaving the worktree"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     shop.double.answer("claude stop", "stop, of a session that isn't there")
     assert stop(shop, False, Waits([])) == (
         2,
@@ -448,7 +445,7 @@ def test_stop_without_herdr_where_claude_starts_a_copy_removes_it_and_says_to_st
     When sessions runs `session stop`
     Then it exits 2 saying to stop it again, with Claude Code's words, having stopped and removed
     the copy, and the worktree stays"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     shop.double.answer("claude --resume", "--resume --bg, while the session still runs")
     assert stop(shop, False, Waits([])) == (
         2,
@@ -473,7 +470,7 @@ def test_a_piece_set_aside_once_stopped_keeps_its_worktree_and_branch_and_starts
     When sessions runs `session start` for it
     Then it exits 1 as the piece runs on no computer, having run no program, with its worktree on
     its branch as the stop left it"""
-    worktree = run_piece(shop, herdr)
+    worktree = start_piece_forgetting_calls(shop, herdr)
     waits = Waits([turn_begins(shop), turn_ends(shop, session_pushes(worktree))])
     stop(shop, herdr, waits)
     stood = git(worktree, "rev-parse", "HEAD")

@@ -1,6 +1,3 @@
-"""The unit cases of what records takes from outside before it acts: its arguments and dog's data
-folder."""
-
 from __future__ import annotations
 
 from typing import Any

@@ -376,6 +376,26 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "013",
+      "name": "dogのコードのコメント整理",
+      "for": "dogを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from dog's code and tests, putting what only it told into a name, a type, a test's case or dog's ARCHITECTURE.md, with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "移動後のdogの設計文書",
+          "task": "006"
+        }
+      ],
+      "rests_on": [
+        "Own files: plugins/dog/ code, dev/dog/tests/, plugins/dog/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

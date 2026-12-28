@@ -1,7 +1,3 @@
-"""The unit cases of sessions' `session start`, by which dog starts a piece's session in the
-worktree that session ready made or a stop kept, with rn's start and the piece's text, where the
-user has herdr and where they don't."""
-
 from __future__ import annotations
 
 import io
@@ -13,7 +9,8 @@ import pytest
 from command_line import Outside
 from dog_files import TOP
 from outside_double import PANE
-from private_bench import BRANCH, RECORD, SHOP, on_github, record_of, records
+from private_bench import BRANCH, RECORD, SHOP, on_github, records, written_record
+from sessions import register
 from sessions.command import main
 from sessions_bench import (
     REQUEST,
@@ -27,12 +24,12 @@ from sessions_bench import (
     own_worktree,
     pushed_elsewhere,
     ready,
-    run_piece,
     sessions,
     set_up_data,
     start,
     start_given,
-    stopped_piece,
+    start_piece_forgetting_calls,
+    stopped_and_retaken_piece,
     text,
 )
 
@@ -194,14 +191,14 @@ def test_start_of_a_piece_going_on_where_claude_asks_a_question_first_leaves_it_
         f" {shop.checkout} once and answer it.{_TAKEN_BACK}"
     )
     assert os.path.isdir(own_worktree(shop, BRANCH))
-    assert on_github(shop.github, RECORD) == record_of(None)
+    assert on_github(shop.github, RECORD) == written_record(None)
 
 
 def test_start_of_a_piece_whose_session_runs_here_is_refused(shop: Bench):
     """Given a session of lovaizu/shop 12-invoice-csv that runs on this computer
     When sessions runs `session start` for it again
     Then it exits 1 saying to stop it first, and starts nothing"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     assert start(shop, herdr=False) == (
         1,
         "",
@@ -227,7 +224,7 @@ def test_start_of_a_piece_with_no_worktree_here_is_refused(shop: Bench):
         ),
     )
     assert (shop.double.calls(), branches(shop)) == ([], ["main"])
-    assert on_github(shop.github, RECORD) == record_of("desktop")
+    assert on_github(shop.github, RECORD) == written_record("desktop")
 
 
 def test_start_where_github_cant_be_reached_starts_nothing(shop: Bench):
@@ -303,7 +300,7 @@ def test_start_given_out_of_its_form_is_refused_and_starts_nothing(shop: Bench, 
         f"sessions: the start {_GIVEN_FORM}",
     )
     assert shop.double.calls() == []
-    assert on_github(shop.github, RECORD) == record_of("desktop")
+    assert on_github(shop.github, RECORD) == written_record("desktop")
 
 
 def test_start_given_what_isn_t_json_is_refused(shop: Bench):
@@ -325,7 +322,7 @@ def test_start_with_herdr_after_a_stop_goes_on_in_the_kept_worktree_brought_up_t
     When sessions runs `session start` for it with no request
     Then it exits 0 printing the kept worktree, which holds the pushed commit, having had herdr open
     it and started claude in the workspace's pane with rn's start and the piece's text"""
-    worktree = stopped_piece(shop, herdr=True)
+    worktree = stopped_and_retaken_piece(shop, herdr=True)
     before = len(calls(shop))
     pushed = pushed_elsewhere(shop, str(tmp_path))
     assert start(shop, herdr=True, request=None) == (0, worktree + "\n", "")
@@ -347,7 +344,7 @@ def test_start_with_herdr_after_the_user_closed_the_kept_workspace_goes_on_in_on
     When sessions runs `session start` for it with no request
     Then it exits 0 printing the kept worktree, with claude started in the pane of the workspace
     that herdr opened for it anew"""
-    worktree = stopped_piece(shop, herdr=True)
+    worktree = stopped_and_retaken_piece(shop, herdr=True)
     shop.double.answer(
         "herdr worktree open", "worktree open, of a worktree whose workspace the user closed"
     )
@@ -371,7 +368,7 @@ def test_start_without_herdr_after_a_stop_runs_a_background_session_in_the_kept_
     Then it exits 0 printing the kept worktree, which still holds the file, where Claude Code runs
     a background session named after the piece, whose first word is rn's start, then the piece's
     text"""
-    worktree = stopped_piece(shop, herdr=False)
+    worktree = stopped_and_retaken_piece(shop, herdr=False)
     with open(os.path.join(shop.checkout, ".git", "info", "exclude"), "a", encoding="utf-8") as f:
         f.write(".env\n")
     with open(os.path.join(worktree, ".env"), "w", encoding="utf-8") as f:
@@ -394,7 +391,7 @@ def test_start_in_a_kept_worktree_where_claude_asks_a_question_first_keeps_the_w
     dog took the piece again
     Then the first exits 2 saying to have the question answered, having removed nothing, and the
     second exits 0 printing the same kept worktree"""
-    worktree = stopped_piece(shop, herdr=True)
+    worktree = stopped_and_retaken_piece(shop, herdr=True)
     shop.double.answer(
         "herdr agent start",
         "agent start, blocked at startup by Claude Code's question whether to trust the folder",
@@ -421,7 +418,7 @@ def test_start_with_herdr_of_a_kept_worktree_that_herdr_cant_open_gives_herdrs_w
     When sessions runs `session start` for it
     Then it exits 2 with herdr's words, saying that dog's records no longer hold the piece here,
     and starts nothing"""
-    stopped_piece(shop, herdr=True)
+    stopped_and_retaken_piece(shop, herdr=True)
     shop.double.answer("herdr worktree open", "worktree open, of a worktree that isn't there")
     assert start(shop, herdr=True, request=None) == (
         2,
@@ -445,3 +442,17 @@ def test_a_subcommand_with_no_data_folder_is_refused(shop: Bench):
         "sessions: CLAUDE_PLUGIN_DATA isn't set: run sessions with dog's data folder in it.\n",
     )
     assert shop.double.calls() == []
+
+
+def test_start_keeps_the_checkout_as_this_start_names_it(shop: Bench, tmp_path: Any):
+    """Given a piece's worktree that session ready made from one path of the user's checkout
+    When sessions runs `session start` naming that checkout by another path
+    Then the session is kept with the path that this start named"""
+    ready(shop, herdr=False)
+    renamed = os.path.join(str(tmp_path), "shop-by-another-path")
+    os.symlink(shop.checkout, renamed)
+    argv = ("session", "start", SHOP, BRANCH, renamed)
+    assert sessions(shop, False, *argv, given=start_given(shop))[0] == 0
+    kept = register.read(shop.data, SHOP, BRANCH, register.SESSIONS)
+    assert kept is not None
+    assert kept.piece.checkout == renamed

@@ -1,6 +1,3 @@
-"""The command line of sessions: each subcommand's arguments, what it prints, and in which order it
-checks, acts, and keeps what it did."""
-
 from __future__ import annotations
 
 import json
@@ -47,7 +44,7 @@ _Run = Callable[[list[str], TextIO, Outside, Clock], Answer]
 
 
 def main(argv: Sequence[str], given: TextIO, outside: Outside, clock: Clock = SYSTEM) -> Answer:
-    run = _SUBCOMMANDS.get((*argv[:2], len(argv)))
+    run = _BY_WORDS_AND_ARGUMENT_COUNT.get((*argv[:2], len(argv)))
     if run is None:
         return 2, "", USAGE
     return answered("sessions", partial(run, list(argv[2:]), given, outside, clock))
@@ -67,15 +64,15 @@ def _ready(args: list[str], _: TextIO, outside: Outside, __: Clock) -> Answer:
         kept = _readied(data, outside, piece)
         register.write(data, kept, KEPT)
     else:
-        checkout.bring_up_worktree(piece.checkout, kept.worktree, piece.branch)
+        checkout.fast_forward_worktree(piece.checkout, kept.worktree, piece.branch)
     return 0, kept.worktree + "\n", ""
 
 
 def _readied(data: str, outside: Outside, piece: Piece) -> Place:
     way = ways.here(outside)
-    held = checkout.worktree_holding(piece.checkout, piece.branch)
+    held = checkout.linked_worktree_holding(piece.checkout, piece.branch)
     if held is not None:
-        checkout.bring_up_worktree(piece.checkout, held, piece.branch)
+        checkout.fast_forward_worktree(piece.checkout, held, piece.branch)
         return way.opened(piece, held)
     checkout.bring_up_branch(piece.checkout, piece.branch)
     return way.made(piece, data)
@@ -93,12 +90,14 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
             f"{piece.named} has no worktree on this computer to start in: make it by session ready"
             " first."
         )
-    # The checkout as this start names it, so that each later step uses the clone that the user has
-    # now.
-    place = kept._replace(piece=piece)
+    place_in_the_checkout_named_now = kept._replace(piece=piece)
     try:
-        checkout.bring_up_worktree(piece.checkout, place.worktree, piece.branch)
-        session = ways.of(place).start(launch.of(place, start, data))
+        checkout.fast_forward_worktree(
+            piece.checkout, place_in_the_checkout_named_now.worktree, piece.branch
+        )
+        session = ways.of(place_in_the_checkout_named_now).start(
+            launch.of(place_in_the_checkout_named_now, start, data)
+        )
     except CantRun as failed:
         raise CantRun(_taken_back(outside, piece, start, failed)) from None
     register.write(data, session, SESSIONS)
@@ -107,11 +106,9 @@ def _start(args: list[str], given: TextIO, outside: Outside, _: Clock) -> Answer
 
 
 def _taken_back(outside: Outside, piece: Piece, start: Given, failed: CantRun) -> str:
-    """So that no record holds the piece on a computer where no session runs it."""
     said = str(failed).rstrip(".")
-    # A request goes only to a piece whose session never started, whose record the take before
-    # this start made.
-    take_back = pieces.stop if start.request is None else pieces.forget
+    never_started = start.request is not None
+    take_back = pieces.forget_never_started if never_started else pieces.stop
     try:
         take_back(outside, piece.repository, piece.branch)
     except (Refused, CantRun) as kept:
@@ -202,8 +199,7 @@ def _refuse_unstartable(data: str, piece: Piece) -> None:
     checkout.check(piece.checkout, piece.repository)
 
 
-# By a subcommand's two words and how many arguments it's run with, its words among them.
-_SUBCOMMANDS: dict[tuple[object, ...], _Run] = {
+_BY_WORDS_AND_ARGUMENT_COUNT: dict[tuple[object, ...], _Run] = {
     ("session", "check", 5): _check,
     ("session", "ready", 5): _ready,
     ("session", "start", 5): _start,

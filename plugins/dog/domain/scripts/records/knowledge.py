@@ -1,7 +1,3 @@
-"""The form of the user's knowledge, the values and what holds for every piece, in one JSON file,
-so that every piece goes as the user said once, and the file never piles up a rule for each
-case."""
-
 from __future__ import annotations
 
 import json
@@ -37,8 +33,7 @@ def write(clone: str, knowledge: dict[str, Any]) -> None:
         f.write(json.dumps(knowledge, ensure_ascii=False, indent=2) + "\n")
 
 
-def held(clone: str) -> dict[str, Any]:
-    """Read leniently, so that a start goes on and asks the user only for what it can't read."""
+def read_leniently(clone: str) -> dict[str, Any]:
     try:
         with open(os.path.join(clone, FILE), encoding="utf-8") as f:
             read = json.load(f)
@@ -53,8 +48,7 @@ def sentences_of(knowledge: dict[str, Any], field: str) -> list[str]:
 
 
 def shown(clone: str) -> str:
-    """For each start of dog, which has them in front of it before it acts on a piece."""
-    knowledge = held(clone)
+    knowledge = read_leniently(clone)
     values = section("values:", sentences_of(knowledge, "values"))
     return (
         (values or "values: none kept. Ask the user what few things they value in their work.\n")
@@ -70,8 +64,6 @@ def shown(clone: str) -> str:
 
 
 def _in_form(read: Any) -> bool:
-    """The values alone must be there, as the user's first word to dog holds them alone, and each
-    other list starts only once the user settles its first sentence."""
     return (
         isinstance(read, dict)
         and set(read) <= {"values", *SETTLED}
