@@ -85,6 +85,7 @@
       "what": "Is each line of the test's code that the request adds or changes, the tests of its checks included, free of comments and docstrings, except directives to tools, license notices, and each test's Given, When, and Then?",
       "why": "Where a stage doesn't hold, a developer mends the harness, the report, or a check, and a comment there is a second place to change with each mend. Once it no longer matches, it misleads them into mending the wrong part. The items follow Martin Fowler's [Function Length](https://martinfowler.com/bliki/FunctionLength.html), which names a function after what its code does, and depart from [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), which keeps comments on why, as a test fails when a reason is undone and a comment stays silent.",
       "items": [
+       "Comments in the code around yours are no reason to write or keep one in what you change, as each exception lets the next in. Only a rule that the repository has written down is.",
        "Where a piece of the harness, the report, or a check needs words, say them by a name: extract it into a function or a constant, such as `wait_for_session_end()` in place of `# wait until the session ends`, with a unit or a base in the name too, such as `timeoutMs`.",
        "Where you would write why the harness does something, hold it by a test of the harness whose name says it, so that whoever undoes it sees a failure."
       ]

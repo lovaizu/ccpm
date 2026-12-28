@@ -1824,8 +1824,8 @@ def test_a_mend_after_the_inspection_is_read_once_more_alone_before_the_merge(
     made: WorkPlace,
 ) -> None:
     """Given a work in its inspection, whose inspector has ended.
-    When what's due is asked, a mend is committed, an aim adds a decision, the work is signed, and the inspector is started
-    and ends again.
+    When what's due is asked, a mend is committed, an aim adds a decision, the work is signed, and
+    the inspector is started and ends again.
     Then the inspector is due only from the mend until its new end, the signing is refused in
     between, naming the mended file, and the second start names the commit that the first read, so
     that each inspection reads less than the one before and the inspections come to an end."""
