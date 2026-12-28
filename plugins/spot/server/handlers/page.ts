@@ -1,8 +1,17 @@
 import { join, normalize } from "node:path";
-import { PROBE_PATH, proofOf } from "../../contract/address";
+import { proofOf } from "../../contract/address";
 import { isThreadCommand, pageCommandOf } from "../../contract/commands";
 import { preferencesChangeOf } from "../../contract/preferences";
-import { HTML_PATH, type HtmlAddress } from "../../contract/reads";
+import type { HtmlAddress } from "../../contract/reads";
+import {
+  API_PATH,
+  HTML_PATH,
+  IMAGE_PATH,
+  PAGE_ROUTES,
+  PROBE_PATH,
+  THREAD_PATH,
+  THREAD_STOP_PATH,
+} from "../../contract/routes";
 import { permittedOf } from "../../contract/thread";
 import { viewOf } from "../../contract/view";
 import { Refusal } from "../domain/refusal";
@@ -11,10 +20,6 @@ import { addressOf, type Expected, openedBy, refusalOf } from "./guard";
 import type { Served } from "./served";
 import type { Stream } from "./stream";
 import { liftTimeLimit, type Timeouts } from "./timeLimit";
-
-const IMAGE_PATH = "/api/images/";
-const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
-const STOP_PATH = /^\/api\/threads\/([^/]+)\/stop$/;
 
 const PAGE_HEADERS = {
   "Content-Security-Policy":
@@ -81,32 +86,32 @@ function resolve(domain: PageDomain, id: string): Response {
 }
 
 const ROUTES: Record<string, Route> = {
-  "GET /api/tree": async ({ files }) => Response.json(await files.tree()),
-  "GET /api/file": async ({ files }, _request, url) =>
+  [`GET ${PAGE_ROUTES.tree}`]: async ({ files }) => Response.json(await files.tree()),
+  [`GET ${PAGE_ROUTES.file}`]: async ({ files }, _request, url) =>
     Response.json(await files.lines(url.searchParams.get("path") ?? "")),
-  "GET /api/keys": ({ settings }) => Response.json(settings.keys()),
-  "GET /api/pull-request": async ({ diffs }) => Response.json(await diffs.pullRequest()),
-  "GET /api/diff": async ({ diffs }, _request, url) =>
+  [`GET ${PAGE_ROUTES.keys}`]: ({ settings }) => Response.json(settings.keys()),
+  [`GET ${PAGE_ROUTES.pullRequest}`]: async ({ diffs }) => Response.json(await diffs.pullRequest()),
+  [`GET ${PAGE_ROUTES.diff}`]: async ({ diffs }, _request, url) =>
     Response.json(
       await diffs.diff(url.searchParams.get("base") ?? "", url.searchParams.get("path") ?? ""),
     ),
-  "POST /api/commands": async ({ threads, commands }, request) => {
+  [`POST ${PAGE_ROUTES.commands}`]: async ({ threads, commands }, request) => {
     const command = pageCommandOf(await messageIn(request, "a command"));
     const held = isThreadCommand(command) ? threads.take(command) : command;
     commands.hold(held);
     return Response.json({ id: held.id }, { status: 202 });
   },
-  "POST /api/permissions": async ({ threads, permissions }, request) => {
+  [`POST ${PAGE_ROUTES.permissions}`]: async ({ threads, permissions }, request) => {
     const { id, request: asked, decision } = permittedOf(await messageIn(request, "a decision"));
     threads.endPermission(id, asked, decision);
     permissions.settle(asked, decision);
     return new Response(null, { status: 202 });
   },
-  "PUT /api/view": async ({ threads }, request) => {
+  [`PUT ${PAGE_ROUTES.view}`]: async ({ threads }, request) => {
     threads.keepView(viewOf(await messageIn(request, "a view")));
     return noContent();
   },
-  "PATCH /api/preferences": async ({ settings }, request) => {
+  [`PATCH ${PAGE_ROUTES.preferences}`]: async ({ settings }, request) => {
     const change = preferencesChangeOf(await messageIn(request, "preferences"));
     return Response.json(settings.change(change));
   },
@@ -176,16 +181,16 @@ function named(
   const { method } = request;
   if (method === "GET") {
     if (pathname.startsWith(IMAGE_PATH)) return image(domain, pathname);
-    if (pathname === "/api/html") return htmlAddress(url, page.expected.token);
+    if (pathname === PAGE_ROUTES.html) return htmlAddress(url, page.expected.token);
     if (pathname.startsWith(HTML_PATH)) return shownFile(domain, pathname, page.expected.token);
   }
   const thread = THREAD_PATH.exec(pathname)?.[1];
   if (thread !== undefined && method === "DELETE") {
     return resolve(domain, decodeURIComponent(thread));
   }
-  const stopped = STOP_PATH.exec(pathname)?.[1];
+  const stopped = THREAD_STOP_PATH.exec(pathname)?.[1];
   if (stopped !== undefined && method === "POST") return stop(domain, decodeURIComponent(stopped));
-  if (pathname.startsWith("/api/")) return refused(404, "no such API");
+  if (pathname.startsWith(API_PATH)) return refused(404, "no such API");
   return built(page.dist, pathname);
 }
 
@@ -199,7 +204,7 @@ export function pageHandler(domain: PageDomain, page: PageServer) {
     if (refusal !== undefined) return refusal;
     const asked = `${request.method} ${url.pathname}`;
     return answeringRefusals(() => {
-      if (asked === "GET /api/events") return events(domain, page, request, timeouts);
+      if (asked === `GET ${PAGE_ROUTES.events}`) return events(domain, page, request, timeouts);
       return ROUTES[asked]?.(domain, request, url) ?? named(domain, page, request, url);
     });
   };

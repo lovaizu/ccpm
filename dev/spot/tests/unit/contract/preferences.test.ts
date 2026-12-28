@@ -34,7 +34,7 @@ test("Given the workers' model haiku, when preferencesOf reads it, then it gives
   expect(preferencesOf({ model: "haiku" })).toEqual({ model: "haiku" });
 });
 
-test("Given the workers' model named by a full id, when preferencesOf reads it, then it refuses, naming the aliases and the session's model", () => {
+test("US12. Given the workers' model named by a full id, when preferencesOf reads it, then it refuses, naming the aliases and the session's model", () => {
   expect(thrown(() => preferencesOf({ model: "claude-opus-5-5" }))).toEqual({
     type: WrongMessage,
     message:

@@ -9,9 +9,9 @@ mock.module("shiki/langs/diff.mjs", () => {
 });
 
 test("Given the server stopped before a grammar loads, when a file in its language opens, then its lines show plain, with nothing thrown", async () => {
-  const { useRuns } = await import("../../../../../src/features/sheet/highlight");
-  const runs = createRoot(() =>
-    useRuns(
+  const { useTokens } = await import("../../../../../src/features/sheet/highlight");
+  const tokens = createRoot(() =>
+    useTokens(
       () => "a.diff",
       () => ["+a"],
     ),
@@ -19,5 +19,5 @@ test("Given the server stopped before a grammar loads, when a file in its langua
   flush();
   await settle();
   await settle();
-  expect(runs(0, "+a")).toBeUndefined();
+  expect(tokens(0, "+a")).toBeUndefined();
 });

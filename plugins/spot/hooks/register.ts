@@ -1,6 +1,7 @@
 import type { EngineInterface, Register } from "claude-code";
 import { pull } from "./commands";
-import { THREAD_DESCRIPTION, THREAD_INPUT } from "./domain/prompts";
+import { SAID_SCHEMA } from "../contract/thread";
+import { THREAD_DESCRIPTION } from "./domain/prompts";
 import { type Around, down, follow, resume, up } from "./lifecycle";
 import { answerFromCard, inputOf, watchingCall } from "./permissions";
 import { refresh, setBusy, tellReview } from "./session";
@@ -42,7 +43,7 @@ export const register: Register = (on) => {
     await $.tool.register({
       name: "thread",
       description: THREAD_DESCRIPTION,
-      inputSchema: THREAD_INPUT,
+      inputSchema: SAID_SCHEMA,
     });
     return next(e);
   });

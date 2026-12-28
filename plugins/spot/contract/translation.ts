@@ -1,6 +1,6 @@
 import * as v from "../packages/valibot.js";
 import { PickedLanguage } from "./languages";
-import { JsonObject, parsed } from "./message";
+import { eitherOf, JsonObject, parsed } from "./message";
 import { PickedModel } from "./models";
 
 export const WAY_OF_PASSAGES = 10;
@@ -123,12 +123,11 @@ export type Block = v.InferOutput<typeof Block>;
 
 export const SOURCE_TITLE_ID = 0;
 
+const FORMS = ["markdown", "html", "source"] as const;
+
 const fileFields = (what: string) => ({
-  language: PickedLanguage(`${what}'s "language" must be "en" or "ja"`),
-  form: v.picklist(
-    ["markdown", "html", "source"],
-    `${what}'s "form" must be "markdown", "html", or "source"`,
-  ),
+  language: PickedLanguage(`${what}'s "language"`),
+  form: v.picklist(FORMS, `${what}'s "form" must be ${eitherOf(FORMS)}`),
   whole: v.array(Block, `${what}'s "whole" must hold the blocks of the whole file`),
 });
 

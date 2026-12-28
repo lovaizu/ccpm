@@ -1,9 +1,10 @@
 import type { EngineInterface, HttpResponse } from "claude-code";
-import { PROBE_PATH, proofOf, tokenIn } from "../../contract/address";
+import { proofOf, tokenIn } from "../../contract/address";
 import { type Command, commandsOf } from "../../contract/commands";
 import { jsonOf } from "../../contract/message";
 import { bodyOf, type ToldByMod } from "../../contract/mod";
 import { modelAnswerOf, type WorkerModel } from "../../contract/models";
+import { MOD_ROUTES, PROBE_PATH } from "../../contract/routes";
 import {
   type Decision,
   permissionAnswerOf,
@@ -54,15 +55,16 @@ export function serverClient($: EngineInterface, socket: string): ServerClient {
   }
 
   return {
-    commands: async () => commandsOf(jsonOf(await answerTo("/commands"), "the server's commands")),
-    review: async () => threadsOf(jsonOf(await answerTo("/review"), "the server's review")),
+    commands: async () =>
+      commandsOf(jsonOf(await answerTo(MOD_ROUTES.commands), "the server's commands")),
+    review: async () => threadsOf(jsonOf(await answerTo(MOD_ROUTES.review), "the server's review")),
     model: async () =>
-      modelAnswerOf(jsonOf(await answerTo("/model"), "the server's workers' model")).model,
+      modelAnswerOf(jsonOf(await answerTo(MOD_ROUTES.model), "the server's workers' model")).model,
     tell: async (told) => {
       await answerTo(told.to, { method: "POST", body: JSON.stringify(bodyOf(told)) });
     },
     ask: async (request) => {
-      const answered = await answerTo("/permissions", {
+      const answered = await answerTo(MOD_ROUTES.permissions, {
         method: "POST",
         body: JSON.stringify(request),
         timeoutMs: LONGEST_ENGINE_FETCH_MS,
@@ -71,7 +73,7 @@ export function serverClient($: EngineInterface, socket: string): ServerClient {
         .decision;
     },
     stop: async () => {
-      await answerTo("/stop", { method: "POST" });
+      await answerTo(MOD_ROUTES.stop, { method: "POST" });
     },
   };
 }

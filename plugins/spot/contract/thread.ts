@@ -1,5 +1,14 @@
 import * as v from "../packages/valibot.js";
-import { fieldsOf, JsonObject, JsonRecord, parsed, Text, Words, WrongMessage } from "./message";
+import {
+  eitherOf,
+  fieldsOf,
+  JsonObject,
+  JsonRecord,
+  parsed,
+  Text,
+  Words,
+  WrongMessage,
+} from "./message";
 
 export const STATES = ["waiting", "doing", "done"] as const;
 
@@ -63,13 +72,42 @@ export function permissionAnswerOf(value: unknown): v.InferOutput<typeof Permiss
 
 export function permittedOf(value: unknown): { id: string; request: string; decision: Decision } {
   return fieldsOf(value, "a decision", {
-    decision: v.message(Decision, 'a decision\'s "decision" must be "allow" or "deny"'),
+    decision: v.message(Decision, `a decision's "decision" must be ${eitherOf(Decision.options)}`),
     id: CommandId("a decision"),
     request: RequestId("a decision"),
   });
 }
 
 export type Said = { text: string } | { questions: Question[] };
+
+const OPTION = {
+  type: "object",
+  properties: { label: { type: "string" }, description: { type: "string" } },
+  required: ["label", "description"],
+  additionalProperties: false,
+};
+
+const QUESTION = {
+  type: "object",
+  properties: {
+    question: { type: "string" },
+    header: { type: "string", description: "A short tag of the question." },
+    options: { type: "array", minItems: 1, items: OPTION },
+    multiSelect: { type: "boolean", description: "Whether the user may pick several options." },
+    recommended: { type: "string", description: "The label of the option that you recommend." },
+  },
+  required: ["question", "header", "options", "multiSelect", "recommended"],
+  additionalProperties: false,
+};
+
+export const SAID_SCHEMA = {
+  type: "object",
+  properties: {
+    text: { type: "string" },
+    questions: { type: "array", minItems: 1, items: QUESTION },
+  },
+  additionalProperties: false,
+};
 
 const OnlyWords = v.object({ text: Words(), questions: v.optional(v.undefined()) });
 

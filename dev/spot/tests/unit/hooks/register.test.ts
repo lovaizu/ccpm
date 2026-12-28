@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import * as v from "valibot";
 import { register } from "../../../../../plugins/spot/hooks/register";
-import { THREAD_DESCRIPTION, THREAD_INPUT } from "../../../../../plugins/spot/hooks/domain/prompts";
+import { SAID_SCHEMA } from "../../../../../plugins/spot/contract/thread";
+import { THREAD_DESCRIPTION } from "../../../../../plugins/spot/hooks/domain/prompts";
 import { namesRequest, passageRequest } from "../../../../../plugins/spot/hooks/domain/translation";
 import { engineFor, eventOf, settle } from "./engine";
 import { postedTo, pull, started, up } from "./mod";
@@ -31,7 +32,7 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
           inputSchema: { type: "object", properties: {}, additionalProperties: false },
         },
       ],
-      [{ name: "thread", description: THREAD_DESCRIPTION, inputSchema: THREAD_INPUT }],
+      [{ name: "thread", description: THREAD_DESCRIPTION, inputSchema: SAID_SCHEMA }],
     ],
     [eventOf("session.start")],
   ]);

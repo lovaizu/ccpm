@@ -1,5 +1,5 @@
 import * as v from "../packages/valibot.js";
-import { JsonObject, parsed } from "./message";
+import { eitherOf, JsonObject, parsed } from "./message";
 
 export const WORKER_MODELS = ["opus", "sonnet", "haiku"] as const;
 
@@ -32,10 +32,8 @@ export const MODEL_TRAITS: Readonly<Record<TranslationModel, Traits>> = {
   haiku: { name: "Haiku", passagesAfterFirst: "short" },
 };
 
-const IN_WORDS = TRANSLATION_MODELS.map((model) => `"${model}"`).join(" or ");
-
 export const PickedModel = (what: string, orElse = "") =>
-  v.picklist(TRANSLATION_MODELS, `${what} must be ${IN_WORDS}${orElse}`);
+  v.picklist(TRANSLATION_MODELS, `${what} must be ${eitherOf(TRANSLATION_MODELS)}${orElse}`);
 
 function nextOf<T>(all: readonly [T, ...T[]], one: T): T {
   return all[all.indexOf(one) + 1] ?? all[0];

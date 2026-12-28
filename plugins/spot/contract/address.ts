@@ -39,8 +39,6 @@ export function tokenIn(fragment: string): string | undefined {
   return fragment.startsWith(TOKEN_FRAGMENT) && isToken(token) ? token : undefined;
 }
 
-export const PROBE_PATH = "/spot-probe";
-
 export async function proofOf(token: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");

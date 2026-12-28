@@ -15,7 +15,7 @@ import Markdown, {
 import Pickable from "../../elements/Pickable";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import ColoredLine from "./ColoredLine";
-import { useRuns } from "./highlight";
+import { useTokens } from "./highlight";
 import { linePicker } from "./linePick";
 import type { OpenFile } from "./open";
 
@@ -29,7 +29,7 @@ function CodeLines(props: {
   onPick: (range: LineRange) => void;
 }) {
   const lines = () => props.code.split("\n");
-  const runsAt = useRuns(() => `block.${props.language}`, lines);
+  const tokensAt = useTokens(() => `block.${props.language}`, lines);
   const linesOf = linePicker();
   return (
     <CodeBlock>
@@ -43,7 +43,7 @@ function CodeLines(props: {
               selected={props.isSelected(number())}
               onPick={(event) => props.onPick(linesOf(number(), event.shiftKey, props.first))}
             >
-              <ColoredLine line={line()} runs={runsAt(index, line())} />
+              <ColoredLine line={line()} tokens={tokensAt(index, line())} />
             </Pickable>
           );
         }}

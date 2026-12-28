@@ -90,7 +90,7 @@ The user stories that these choices bring about are in [the product vision](PROD
 - main loop (prompt): answers for the talk in the terminal keeping the Review in mind and undoing no
   worker's fix.
 - contract (valibot schemas): answers for the form of what the page, the server, and the mod send
-  one another.
+  one another, and the paths that carry it.
 
 Oxlint fails on an import cycle and on an import that goes against the direction of the layers.
 

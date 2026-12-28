@@ -11,8 +11,8 @@ import PaneHeader from "../../elements/PaneHeader";
 import { showError } from "../../elements/notices";
 import { useWords, type Words } from "../../i18n/words";
 import type { LineRange, Thread } from "../../../../../plugins/spot/contract/thread";
-import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
-import { beyondOf, type View } from "./edges";
+import { anchorOf, cardsOf, groupsOf, threadsIn } from "./cards";
+import { beyondOf, type Visible } from "./edges";
 import { namePartsOf } from "./place";
 import { type Feedback, hasUnseenMessage, stateOfThread } from "./feedback";
 import StateLabel from "./StateLabel";
@@ -127,11 +127,11 @@ export default function ThreadLane(props: {
   let aside: HTMLElement | undefined;
   let topEdge: HTMLDivElement | undefined;
   let bottomEdge: HTMLDivElement | undefined;
-  const [view, setView] = createSignal<View>({ topPx: 0, bottomPx: 0 });
+  const [visible, setVisible] = createSignal<Visible>({ topPx: 0, bottomPx: 0 });
   const measure = () => {
     if (aside === undefined || topEdge === undefined || bottomEdge === undefined) return;
     const from = aside.getBoundingClientRect().top;
-    setView({
+    setVisible({
       topPx: topEdge.getBoundingClientRect().top - from,
       bottomPx: bottomEdge.getBoundingClientRect().bottom - from,
     });
@@ -146,7 +146,9 @@ export default function ThreadLane(props: {
     };
   });
   const beyond = createMemo(() =>
-    beyondOf(groups(), view(), (thread: Thread) => hasUnseenMessage(thread, props.feedback.isSeen)),
+    beyondOf(groups(), visible(), (thread: Thread) =>
+      hasUnseenMessage(thread, props.feedback.isSeen),
+    ),
   );
   const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {
@@ -202,7 +204,7 @@ export default function ThreadLane(props: {
                     ref={(element) => boxes.set(card().key, element)}
                     class="flex scroll-mt-20 scroll-mb-12 flex-col gap-1"
                   >
-                    <For each={threadsOf(card())} keyed={(thread) => thread.id}>
+                    <For each={threadsIn(card())} keyed={(thread) => thread.id}>
                       {(thread) => (
                         <Fold
                           value={thread().id}

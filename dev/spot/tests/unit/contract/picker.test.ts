@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import {
-  heardOf,
+  fromPickerOf,
   pointMessage,
   reloadMessage,
   restoreMessage,
@@ -18,7 +18,7 @@ test("Given Point turned off, when the page tells the picker, then the message s
 });
 
 test("Given a part picked, when the page hears the picker, then it hears the marks, nearest first, and the source the frame shows", () => {
-  expect(heardOf({ spot: "picked", marks: ["2:3", "1:1"], shown: "<h1>Deck</h1>" })).toEqual({
+  expect(fromPickerOf({ spot: "picked", marks: ["2:3", "1:1"], shown: "<h1>Deck</h1>" })).toEqual({
     kind: "picked",
     marks: ["2:3", "1:1"],
     shown: "<h1>Deck</h1>",
@@ -26,7 +26,7 @@ test("Given a part picked, when the page hears the picker, then it hears the mar
 });
 
 test("Given a pick that names no marks, when the page hears it, then it hears a pick of no marks", () => {
-  expect(heardOf({ spot: "picked", marks: [], shown: "" })).toEqual({
+  expect(fromPickerOf({ spot: "picked", marks: [], shown: "" })).toEqual({
     kind: "picked",
     marks: [],
     shown: "",
@@ -34,39 +34,39 @@ test("Given a pick that names no marks, when the page hears it, then it hears a 
 });
 
 test("Given a pick whose marks aren't a list, when the page hears it, then it hears nothing", () => {
-  expect(heardOf({ spot: "picked", marks: "2:3", shown: "" })).toBeUndefined();
+  expect(fromPickerOf({ spot: "picked", marks: "2:3", shown: "" })).toBeUndefined();
 });
 
 test("Given a pick whose marks hold other than text, when the page hears it, then it hears nothing", () => {
-  expect(heardOf({ spot: "picked", marks: ["2:3", 1], shown: "" })).toBeUndefined();
+  expect(fromPickerOf({ spot: "picked", marks: ["2:3", 1], shown: "" })).toBeUndefined();
 });
 
 test("Given a pick with no source the frame shows, when the page hears it, then it hears nothing", () => {
-  expect(heardOf({ spot: "picked", marks: ["2:3"] })).toBeUndefined();
+  expect(fromPickerOf({ spot: "picked", marks: ["2:3"] })).toBeUndefined();
 });
 
 test("Given a pick whose source the frame shows isn't text, when the page hears it, then it hears nothing", () => {
-  expect(heardOf({ spot: "picked", marks: ["2:3"], shown: 1 })).toBeUndefined();
+  expect(fromPickerOf({ spot: "picked", marks: ["2:3"], shown: 1 })).toBeUndefined();
 });
 
 test("Given Esc pressed in the frame, when the page hears the picker, then it hears that Point stopped", () => {
-  expect(heardOf({ spot: "point", on: false })).toEqual({ kind: "stopped" });
+  expect(fromPickerOf({ spot: "point", on: false })).toEqual({ kind: "stopped" });
 });
 
 test("Given a message that turns Point on, when the page hears it from the frame, then it hears nothing", () => {
-  expect(heardOf({ spot: "point", on: true })).toBeUndefined();
+  expect(fromPickerOf({ spot: "point", on: true })).toBeUndefined();
 });
 
 test("Given a message of the file's own script, when the page hears it, then it hears nothing", () => {
-  expect(heardOf({ slide: 3 })).toBeUndefined();
+  expect(fromPickerOf({ slide: 3 })).toBeUndefined();
 });
 
 test("Given a message that isn't an object, when the page hears it, then it hears nothing", () => {
-  expect(heardOf("picked")).toBeUndefined();
+  expect(fromPickerOf("picked")).toBeUndefined();
 });
 
 test("Given a message of null, when the page hears it, then it hears nothing", () => {
-  expect(heardOf(null)).toBeUndefined();
+  expect(fromPickerOf(null)).toBeUndefined();
 });
 
 test("Given a change to the file, when the page tells the picker that it shows the file again, then the message says reload", () => {
@@ -79,19 +79,19 @@ test("Given the scrolls that the picker told, when the page sends them back, the
 });
 
 test("Given the frame loaded files, when the page hears the picker, then it hears their addresses", () => {
-  expect(heardOf({ spot: "used", addresses: ["/html/key/deck.css"] })).toEqual({
+  expect(fromPickerOf({ spot: "used", addresses: ["/html/key/deck.css"] })).toEqual({
     kind: "used",
     addresses: ["/html/key/deck.css"],
   });
 });
 
 test("Given files used whose addresses hold other than text, when the page hears it, then it hears nothing", () => {
-  expect(heardOf({ spot: "used", addresses: ["/html/key/deck.css", 1] })).toBeUndefined();
+  expect(fromPickerOf({ spot: "used", addresses: ["/html/key/deck.css", 1] })).toBeUndefined();
 });
 
 test("Given the place of the file shown, when the page hears the picker, then it hears the # and the scrolls as they were", () => {
   const scrolls = [{ at: [], left: 0, top: 120 }];
-  expect(heardOf({ spot: "place", hash: "#/3", scrolls })).toEqual({
+  expect(fromPickerOf({ spot: "place", hash: "#/3", scrolls })).toEqual({
     kind: "place",
     hash: "#/3",
     scrolls,
@@ -99,7 +99,7 @@ test("Given the place of the file shown, when the page hears the picker, then it
 });
 
 test("Given a place with no # in the address, when the page hears it, then it hears an empty #", () => {
-  expect(heardOf({ spot: "place", hash: "", scrolls: [] })).toEqual({
+  expect(fromPickerOf({ spot: "place", hash: "", scrolls: [] })).toEqual({
     kind: "place",
     hash: "",
     scrolls: [],
@@ -107,16 +107,16 @@ test("Given a place with no # in the address, when the page hears it, then it he
 });
 
 test("Given a place whose # doesn't start with #, when the page hears it, then it hears nothing, as it would name another file", () => {
-  expect(heardOf({ spot: "place", hash: "/../other.html", scrolls: [] })).toBeUndefined();
+  expect(fromPickerOf({ spot: "place", hash: "/../other.html", scrolls: [] })).toBeUndefined();
 });
 
 test("Given a place whose # isn't text, when the page hears it, then it hears nothing", () => {
-  expect(heardOf({ spot: "place", hash: 3, scrolls: [] })).toBeUndefined();
+  expect(fromPickerOf({ spot: "place", hash: 3, scrolls: [] })).toBeUndefined();
 });
 
 test("Given a selection of text ended in the frame, when the page hears the picker, then it hears the marks around its first and last text, the text, the source the frame shows, and the point in the frame where the click ended it", () => {
   expect(
-    heardOf({
+    fromPickerOf({
       spot: "selected",
       first: ["2:3", "1:1"],
       last: ["3:3", "1:1"],
@@ -138,44 +138,68 @@ test("Given a selection of text ended in the frame, when the page hears the pick
 
 test("Given a selection whose point across isn't a number, when the page hears it, then it hears nothing", () => {
   expect(
-    heardOf({ spot: "selected", first: [], last: [], text: "Deck", shown: "", x: "1", y: 2 }),
+    fromPickerOf({ spot: "selected", first: [], last: [], text: "Deck", shown: "", x: "1", y: 2 }),
   ).toBeUndefined();
 });
 
 test("Given a selection whose point down isn't a finite number, when the page hears it, then it hears nothing", () => {
   expect(
-    heardOf({ spot: "selected", first: [], last: [], text: "Deck", shown: "", x: 1, y: NaN }),
+    fromPickerOf({ spot: "selected", first: [], last: [], text: "Deck", shown: "", x: 1, y: NaN }),
   ).toBeUndefined();
 });
 
 test("Given a selection whose first marks aren't a list of text, when the page hears it, then it hears nothing", () => {
   expect(
-    heardOf({ spot: "selected", first: "2:3", last: ["2:3"], text: "Deck", shown: "", x: 1, y: 2 }),
+    fromPickerOf({
+      spot: "selected",
+      first: "2:3",
+      last: ["2:3"],
+      text: "Deck",
+      shown: "",
+      x: 1,
+      y: 2,
+    }),
   ).toBeUndefined();
 });
 
 test("Given a selection whose last marks aren't a list of text, when the page hears it, then it hears nothing", () => {
   expect(
-    heardOf({ spot: "selected", first: ["2:3"], last: [1], text: "Deck", shown: "", x: 1, y: 2 }),
+    fromPickerOf({
+      spot: "selected",
+      first: ["2:3"],
+      last: [1],
+      text: "Deck",
+      shown: "",
+      x: 1,
+      y: 2,
+    }),
   ).toBeUndefined();
 });
 
 test("Given a selection whose text is a number, when the page hears it, then it hears nothing", () => {
   expect(
-    heardOf({ spot: "selected", first: ["2:3"], last: ["2:3"], text: 1, shown: "", x: 1, y: 2 }),
+    fromPickerOf({
+      spot: "selected",
+      first: ["2:3"],
+      last: ["2:3"],
+      text: 1,
+      shown: "",
+      x: 1,
+      y: 2,
+    }),
   ).toBeUndefined();
 });
 
 test("Given a selection with no source the frame shows, when the page hears it, then it hears nothing", () => {
   expect(
-    heardOf({ spot: "selected", first: ["2:3"], last: ["2:3"], text: "Deck", x: 1, y: 2 }),
+    fromPickerOf({ spot: "selected", first: ["2:3"], last: ["2:3"], text: "Deck", x: 1, y: 2 }),
   ).toBeUndefined();
 });
 
 const TEXTS = [{ text: "資料です", headingLevel: 1 }, { text: '<a href="#next">次へ</a>' }];
 
 test("Given the texts that the frame draws, when the page hears the picker, then it hears each text, a heading with its level", () => {
-  expect<unknown>(heardOf({ spot: "texts", texts: TEXTS })).toEqual({
+  expect<unknown>(fromPickerOf({ spot: "texts", texts: TEXTS })).toEqual({
     kind: "texts",
     texts: TEXTS,
   });
@@ -185,7 +209,7 @@ test.each([
   ["a text that isn't one", { text: 1 }],
   ["a heading of a level that HTML has none of", { text: "資料です", headingLevel: 7 }],
 ])("Given texts with %s, when the page hears them, then it hears nothing", (_, wrong) => {
-  expect(heardOf({ spot: "texts", texts: [...TEXTS, wrong] })).toBeUndefined();
+  expect(fromPickerOf({ spot: "texts", texts: [...TEXTS, wrong] })).toBeUndefined();
 });
 
 test.each([

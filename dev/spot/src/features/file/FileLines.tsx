@@ -4,7 +4,7 @@ import Pickable from "../../elements/Pickable";
 import { useWords } from "../../i18n/words";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import ColoredLine from "../sheet/ColoredLine";
-import { useRuns } from "../sheet/highlight";
+import { useTokens } from "../sheet/highlight";
 import { linePicker } from "../sheet/linePick";
 
 export default function FileLines(props: {
@@ -15,7 +15,7 @@ export default function FileLines(props: {
 }) {
   const t = useWords();
   const linesOf = linePicker();
-  const runsAt = useRuns(
+  const tokensAt = useTokens(
     () => props.path,
     () => props.lines,
   );
@@ -35,7 +35,7 @@ export default function FileLines(props: {
                     selected={isSelected(number)}
                     onPick={(event) => props.onPick(linesOf(number, event.shiftKey, 1))}
                   >
-                    <ColoredLine line={line()} runs={runsAt(index, line())} />
+                    <ColoredLine line={line()} tokens={tokensAt(index, line())} />
                   </Pickable>
                 </li>
               );

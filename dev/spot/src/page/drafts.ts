@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import type { Thread } from "../../../../plugins/spot/contract/thread";
-import type { Draft, DraftPlace, Picks } from "../features/feedback/feedback";
+import type { Choices, Draft, DraftPlace } from "../features/feedback/feedback";
 
 export type Drafts = { at(place: DraftPlace): Draft; forget(thread: Thread): void };
 
@@ -14,15 +14,15 @@ function keyOf(place: DraftPlace): string {
 
 function makeDraft(): Draft {
   const [text, setText] = createSignal("");
-  const [picks, setPicks] = createSignal<Picks>([]);
+  const [choices, setChoices] = createSignal<Choices>([]);
   return {
     text,
     write: (next) => setText(next),
-    picks,
-    pick: (next) => setPicks(() => next),
+    choices,
+    choose: (next) => setChoices(() => next),
     clear() {
       setText("");
-      setPicks([]);
+      setChoices([]);
     },
   };
 }

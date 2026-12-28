@@ -83,22 +83,3 @@ export type HtmlAddress = v.InferOutput<typeof HtmlAddress>;
 export function htmlAddressOf(value: unknown): HtmlAddress {
   return parsed(HtmlAddress, value);
 }
-
-export const HTML_PATH = "/html/";
-
-export function htmlPathOf(key: string, path: string): string {
-  return `${HTML_PATH}${key}/${path.split("/").map(encodeURIComponent).join("/")}`;
-}
-
-export function htmlPartsOf(pathname: string): { key: string; path: string | undefined } {
-  const [key = "", ...parts] = pathname.startsWith(HTML_PATH)
-    ? pathname.slice(HTML_PATH.length).split("/")
-    : [];
-  try {
-    return { key, path: decodeURIComponent(parts.join("/")) };
-  } catch (error) {
-    /* istanbul ignore if -- decodeURIComponent throws URIError alone */
-    if (!(error instanceof URIError)) throw error;
-    return { key, path: undefined };
-  }
-}

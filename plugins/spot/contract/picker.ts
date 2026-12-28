@@ -86,11 +86,11 @@ const FromPicker = v.union([
   ),
 ]);
 
-export type Heard = v.InferOutput<typeof FromPicker>;
+export type FromPicker = v.InferOutput<typeof FromPicker>;
 
-export function heardOf(data: unknown): Heard | undefined {
-  const heard = v.safeParse(FromPicker, data);
-  return heard.success ? heard.output : undefined;
+export function fromPickerOf(data: unknown): FromPicker | undefined {
+  const read = v.safeParse(FromPicker, data);
+  return read.success ? read.output : undefined;
 }
 
 const Scroll = v.object({
@@ -115,6 +115,6 @@ const FromPage = v.variant("spot", [
 export type ToPicker = v.InferOutput<typeof FromPage>;
 
 export function toPickerOf(data: unknown): ToPicker | undefined {
-  const heard = v.safeParse(FromPage, data);
-  return heard.success ? heard.output : undefined;
+  const read = v.safeParse(FromPage, data);
+  return read.success ? read.output : undefined;
 }

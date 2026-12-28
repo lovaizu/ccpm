@@ -1,6 +1,6 @@
 import * as v from "../packages/valibot.js";
 import { PickedLanguage } from "./languages";
-import { JsonObject, parsed } from "./message";
+import { eitherOf, JsonObject, parsed } from "./message";
 import { PickedModel, WORKER_MODELS } from "./models";
 
 export const SCHEMES = ["system", "light", "dark"] as const;
@@ -17,17 +17,14 @@ const WIDTH =
 const widthPx = v.pipe(v.number(WIDTH), v.finite(WIDTH), v.gtValue(0, WIDTH));
 
 const FIELDS = {
-  scheme: v.picklist(
-    SCHEMES,
-    'the preference "scheme" must be "system", "light", or "dark", or left out',
-  ),
-  language: PickedLanguage('the preference "language" must be "en" or "ja", or left out'),
+  scheme: v.picklist(SCHEMES, `the preference "scheme" must be ${eitherOf(SCHEMES)}, or left out`),
+  language: PickedLanguage('the preference "language"', ", or left out"),
   files: widthPx,
   filesHidden: v.boolean('the preference "filesHidden" must be true or false, or left out'),
   lane: widthPx,
   model: v.picklist(
     WORKER_MODELS,
-    'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model',
+    `the preference "model" must be ${eitherOf(WORKER_MODELS)}, or left out for the session's model`,
   ),
   translationModel: PickedModel(
     'the preference "translationModel"',

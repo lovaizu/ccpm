@@ -10,7 +10,7 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
-export type Run = { text: string; style: JSX.CSSProperties };
+export type Token = { text: string; style: JSX.CSSProperties };
 
 type Language = {
   id: BundledLanguage;
@@ -96,7 +96,7 @@ export function languageIdOf(path: string): BundledLanguage | undefined {
   return languageOf(path)?.id;
 }
 
-async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefined> {
+async function tokensOf(path: string, lines: string[]): Promise<Token[][] | undefined> {
   const language = languageOf(path);
   if (language === undefined) return undefined;
   const shiki = await highlighterOf();
@@ -123,13 +123,13 @@ function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSPro
   };
 }
 
-export function useRuns(
+export function useTokens(
   path: () => string,
   lines: () => string[],
-): (indexFrom0: number, line: string) => Run[] | undefined {
-  const runs = createDeferred(() => runsOf(path(), lines()), { loadingValue: undefined });
+): (indexFrom0: number, line: string) => Token[] | undefined {
+  const tokens = createDeferred(() => tokensOf(path(), lines()), { loadingValue: undefined });
   return (indexFrom0, line) => {
-    const read = runs()?.[indexFrom0];
-    return read?.map((run) => run.text).join("") === line ? read : undefined;
+    const read = tokens()?.[indexFrom0];
+    return read?.map((token) => token.text).join("") === line ? read : undefined;
   };
 }

@@ -52,6 +52,6 @@ export function anchorOf(
   return groups.find((group) => group.threads.some((thread) => thread.id === open))?.key;
 }
 
-export function threadsOf(card: LaneCard): Thread[] {
+export function threadsIn(card: LaneCard): Thread[] {
   return card.kind === "threads" ? card.threads : [];
 }

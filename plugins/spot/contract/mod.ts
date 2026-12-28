@@ -1,5 +1,5 @@
 import * as v from "../packages/valibot.js";
-import { fieldsOf, parsed, Words } from "./message";
+import { eitherOf, fieldsOf, parsed, Words } from "./message";
 import { type SessionStatus, sessionStatusOf } from "./session";
 import {
   CommandId,
@@ -9,6 +9,7 @@ import {
   saidIn,
   type Said,
   State,
+  STATES,
 } from "./thread";
 
 export type ToldByMod =
@@ -55,7 +56,7 @@ const READERS: { [To in ToldTo]: (body: unknown) => Extract<ToldByMod, { to: To 
     to: "/states",
     ...fieldsOf(body, TOLD_NAMES["/states"], {
       id: CommandId(TOLD_NAMES["/states"]),
-      state: v.message(State, 'a state\'s "state" must be "waiting", "doing", or "done"'),
+      state: v.message(State, `a state's "state" must be ${eitherOf(STATES)}`),
     }),
   }),
   "/messages": (body) => ({

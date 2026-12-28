@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { posix } from "node:path";
 import { TOKEN_HEADER } from "../../contract/address";
-import { HTML_PATH, htmlPartsOf, htmlPathOf } from "../../contract/reads";
+import { API_PATH, HTML_PATH, htmlPartsOf, htmlPathOf } from "../../contract/routes";
 import { Refusal } from "../domain/refusal";
 import { refused } from "./answer";
 
@@ -25,7 +25,7 @@ export function refusalOf(request: Request, expected: Expected): Response | unde
   if (origin === null ? changes : origin !== `http://${expected.host}` && !fromHtml) {
     return refused(403, `refused a request from ${origin ?? "no page"}`);
   }
-  const api = pathname.startsWith("/api/");
+  const api = pathname.startsWith(API_PATH);
   if (api && !sameInConstantTime(request.headers.get(TOKEN_HEADER) ?? "", expected.token)) {
     return refused(401, "refused a request without this session's token");
   }

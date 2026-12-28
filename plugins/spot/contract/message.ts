@@ -10,6 +10,13 @@ export function shown(value: unknown): string {
   return text.length > MOST_CHARS_SHOWN ? `${text.slice(0, MOST_CHARS_SHOWN)}…` : text;
 }
 
+export function eitherOf(values: readonly string[]): string {
+  const quoted = values.map((value) => `"${value}"`);
+  const before = quoted.slice(0, -1);
+  const comma = before.length > 1 ? "," : "";
+  return `${before.join(", ")}${comma} or ${quoted.slice(-1).join()}`;
+}
+
 export function parsed<const TSchema extends v.GenericSchema>(
   schema: TSchema,
   value: unknown,

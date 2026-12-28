@@ -17,6 +17,12 @@ import {
   pullRequestFilesOf,
   treeOf,
 } from "../../../../plugins/spot/contract/reads";
+import {
+  imagePathOf,
+  PAGE_ROUTES,
+  threadPathOf,
+  threadStopPathOf,
+} from "../../../../plugins/spot/contract/routes";
 import type { Decision } from "../../../../plugins/spot/contract/thread";
 import type { View } from "../../../../plugins/spot/contract/view";
 import { Unshown, type Words } from "../i18n/words";
@@ -121,11 +127,9 @@ export function makeClient(token: string, t: Words): Client {
     return answer;
   }
 
-  const thread = (id: string) => `/api/threads/${encodeURIComponent(id)}`;
-
   return {
     async *events(signal) {
-      const response = await asked("/api/events", { signal });
+      const response = await asked(PAGE_ROUTES.events, { signal });
       const body =
         response.body ??
         /* istanbul ignore next -- the server answers the stream with a body */ new ReadableStream();
@@ -144,40 +148,40 @@ export function makeClient(token: string, t: Words): Client {
       }
     },
     async command(id, command) {
-      const response = await sent("/api/commands", "POST", { id, ...command });
+      const response = await sent(PAGE_ROUTES.commands, "POST", { id, ...command });
       await freeConnection(response);
     },
     async resolve(id) {
-      await asked(thread(id), { method: "DELETE" });
+      await asked(threadPathOf(id), { method: "DELETE" });
     },
     async stop(id) {
-      await asked(`${thread(id)}/stop`, { method: "POST" });
+      await asked(threadStopPathOf(id), { method: "POST" });
     },
     async permit(id, request, decision) {
-      await sent("/api/permissions", "POST", { id, request, decision });
+      await sent(PAGE_ROUTES.permissions, "POST", { id, request, decision });
     },
     keepView: (view) =>
-      inTurn("/api/view", async () => {
-        await sent("/api/view", "PUT", view);
+      inTurn(PAGE_ROUTES.view, async () => {
+        await sent(PAGE_ROUTES.view, "PUT", view);
       }),
     changePreferences: (change) =>
-      inTurn("/api/preferences", async () => {
-        const response = await sent("/api/preferences", "PATCH", change);
+      inTurn(PAGE_ROUTES.preferences, async () => {
+        const response = await sent(PAGE_ROUTES.preferences, "PATCH", change);
         const kept: unknown = await response.json();
         return readByServer(preferencesOf, kept, (why) => t("notice.badAnswer", why));
       }),
-    tree: async () => (await read("/api/tree", treeOf)).paths,
+    tree: async () => (await read(PAGE_ROUTES.tree, treeOf)).paths,
     lines: async (path) =>
-      (await read(`/api/file?${new URLSearchParams({ path })}`, fileLinesOf)).lines,
-    keys: () => read("/api/keys", keysOf),
-    pullRequest: () => read("/api/pull-request", pullRequestFilesOf),
-    diff: (base, path) => read(`/api/diff?${new URLSearchParams({ base, path })}`, diffOf),
+      (await read(`${PAGE_ROUTES.file}?${new URLSearchParams({ path })}`, fileLinesOf)).lines,
+    keys: () => read(PAGE_ROUTES.keys, keysOf),
+    pullRequest: () => read(PAGE_ROUTES.pullRequest, pullRequestFilesOf),
+    diff: (base, path) =>
+      read(`${PAGE_ROUTES.diff}?${new URLSearchParams({ base, path })}`, diffOf),
     async image(path) {
-      const encoded = path.split("/").map(encodeURIComponent).join("/");
       const request = { headers: headers() };
       let response: Response;
       try {
-        response = await fetch(`/api/images/${encoded}`, request);
+        response = await fetch(imagePathOf(path), request);
       } catch (error) {
         /* istanbul ignore if -- fetch() throws TypeError alone */
         if (!(error instanceof TypeError)) throw error;
@@ -187,6 +191,6 @@ export function makeClient(token: string, t: Words): Client {
       return response.blob();
     },
     htmlAddress: async (path) =>
-      (await read(`/api/html?${new URLSearchParams({ path })}`, htmlAddressOf)).address,
+      (await read(`${PAGE_ROUTES.html}?${new URLSearchParams({ path })}`, htmlAddressOf)).address,
   };
 }

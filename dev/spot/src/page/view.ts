@@ -35,8 +35,8 @@ export type ViewState = {
   links: FileLinks;
 };
 
-function textOf({ seen, picked, rendered, mode, open }: View): string {
-  return JSON.stringify([seen, picked, rendered, mode, open]);
+function textOf(view: View): string {
+  return JSON.stringify(Object.entries(view).sort(([one], [other]) => one.localeCompare(other)));
 }
 
 export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile): ViewState {

@@ -6,6 +6,7 @@ import {
   type ToldByMod,
   toldByModOf,
 } from "../../contract/mod";
+import { MOD_ROUTES } from "../../contract/routes";
 import { answeringRefusals, messageIn, noContent, refused } from "./answer";
 import type { Served } from "./served";
 import type { Stream } from "./stream";
@@ -28,9 +29,9 @@ export type ModServer = {
 };
 
 function give(domain: ModDomain, pathname: string): Response | undefined {
-  if (pathname === "/commands") return Response.json(domain.commands.take());
-  if (pathname === "/review") return Response.json(domain.threads.review());
-  if (pathname !== "/model") return undefined;
+  if (pathname === MOD_ROUTES.commands) return Response.json(domain.commands.take());
+  if (pathname === MOD_ROUTES.review) return Response.json(domain.threads.review());
+  if (pathname !== MOD_ROUTES.model) return undefined;
   const { model } = domain.settings.preferences();
   return Response.json(model === undefined ? {} : { model });
 }
@@ -97,12 +98,12 @@ export function modHandler(domain: ModDomain, mod: ModServer) {
       const given = request.method === "GET" ? give(domain, pathname) : undefined;
       if (given !== undefined) return given;
       if (request.method !== "POST") return refused(404, "no such request");
-      if (pathname === "/permissions") return waitForDecision(domain, request, timeouts);
+      if (pathname === MOD_ROUTES.permissions) return waitForDecision(domain, request, timeouts);
       if (isToldTo(pathname)) {
         take(domain, mod, toldByModOf(pathname, await messageIn(request, TOLD_NAMES[pathname])));
         return noContent();
       }
-      if (pathname === "/stop") {
+      if (pathname === MOD_ROUTES.stop) {
         stopOnceAnswerHasGone(mod);
         return noContent();
       }
