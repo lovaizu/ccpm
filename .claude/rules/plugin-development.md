@@ -58,7 +58,7 @@ sequenceDiagram
 ├── .claude/rules/plugin-development.md this document, which Claude Code loads on the plugins' files
 ├── README.md                           leads users to each plugin's README, and developers to dev/ <Markdown>
 ├── LICENSE                             the repository's license
-├── plugins/                            what runs on users' machines, installed by Claude Code
+├── plugins/                            each folder is what Claude Code copies to users' machines
 │   └── <plugin>/
 │       ├── .claude-plugin/plugin.json  the manifest, holding the version and the dependencies <JSON>
 │       ├── skills/<command>/SKILL.md   a typed command's entry, pointing to the orchestrator's part <Markdown>
@@ -66,19 +66,18 @@ sequenceDiagram
 │       ├── domain/                     the knowledge and rules of the plugin's work, apart from Claude Code
 │       │   ├── <role>.md               a role's part: the steps it follows <Markdown>
 │       │   └── scripts/<script>/       a command that a role runs, its `__main__.py` and its code <Python 3>
-│       ├── images/                     the README's figures and screen recordings <SVG, GIF>
+│       ├── images/                     the figures of the README and ARCHITECTURE.md, and screen recordings <SVG, GIF>
 │       ├── LICENSE                     the plugin's own copy of the repository's license
 │       ├── README.md                   for the plugin's users <Markdown>
-│       └── CHANGELOG.md                what changed for users in each version <Markdown>
-└── dev/                                what only the developers need, never installed
+│       ├── CHANGELOG.md                what changed for users in each version <Markdown>
+│       ├── PRODUCT.md                  the plugin's product vision, where it keeps one <Markdown>
+│       └── ARCHITECTURE.md             its architecture strategy, where it keeps one <Markdown>
+└── dev/                                what builds and checks the plugins, never installed
     ├── README.md                       how to build and check the plugins <Markdown>
     ├── images/                         the figures' style, and this document's figures <CSS, SVG>
     ├── checks/                         what the plugins' checks share, entered by check.sh and tests.sh
     └── <plugin>/                       one for each folder in plugins/
         ├── README.md                   how to build and check the plugin <Markdown>
-        ├── product-vision.md           the plugin's product vision, where it keeps one <Markdown>
-        ├── architecture-strategy.md    the plugin's architecture strategy <Markdown>
-        ├── images/                     the architecture strategy's figures <SVG>
         └── tests/unit/                 the unit tests of the plugin's code <Python 3>
 ```
 
@@ -88,8 +87,9 @@ such as the command a person types. A part is named by the role it holds, so a r
 `agents/<role>.md` points to `domain/<role>.md`, and the orchestrator's skill points to
 `domain/orchestrator.md`.
 
-Installing a plugin copies only its folder, so what only developers need stays in `dev/`. A
-repository of one plugin keeps the same tree with one folder in `plugins/`.
+Installing a plugin copies only its folder, so what builds and checks it stays in `dev/`.
+`PRODUCT.md` and `ARCHITECTURE.md` lie in the folder, as they say what the plugin is. A repository
+of one plugin keeps the same tree with one folder in `plugins/`.
 
 ## Principles
 
@@ -463,11 +463,14 @@ it, where a lane of each step that the plugin takes leaves them to find that poi
 ## Test
 
 A plugin's code is checked by machines on each push. Its prompts are tried as they're made, at each
-point where a prompt's AI judges, by one who didn't make the prompt, as the last condition of
-[the prompt best practice](../../plugins/rn/domain/best-practices/prompt/best-practice.json) says,
-and last by the user's end-to-end (E2E) run of the whole product. Its architecture strategy's Test
-strategy sets each check of the code, that run, and their criteria. This section holds only what
-every plugin adds to them.
+point where a prompt's AI judges, by one who didn't make the prompt, as
+[rn's one way](../../plugins/rn/domain/references/one-way.md) says, and last by the user's
+end-to-end (E2E) run of the whole product. The Test strategy in the plugin's `ARCHITECTURE.md` sets
+each check of the code, that run, and their criteria. This section holds only what every plugin
+adds to them.
+
+TODO(rn@ccpm): one-way.md's third and fourth steps, which say how to play what you made and how to
+test each hypothesis at its pinpoint.
 
 *Why*: a script gives one right result for each input, so a unit test checks it whole and in a
 moment. A prompt's result varies from run to run, and a test that plays a prompt's part checks

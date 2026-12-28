@@ -11,6 +11,22 @@ It says who uses the deliverable and what they achieve with it. Every choice you
 achievement. Where no other part of the best practice settles a choice, take the one that brings
 the goal's people closer to it.
 
+## `at_a_loss`
+
+It says what the goal's people are at a loss with when they have no good deliverable of the kind.
+Your deliverable is there to end that, so look for where this work's people meet that trouble, and
+make what gets them past it, as a deliverable that leaves them in it hasn't served them. Where a
+best practice holds no `at_a_loss`, take the trouble from its `goal` and from what the repository
+shows of those people.
+
+## `trial`
+
+It says, for this kind, how a use of the deliverable is played, and how a hypothesis of where it
+fails its people is tested at its pinpoint, the one point where that shows. Play a use, or test a
+hypothesis, as it says, since the people of each kind meet its faults in their own way, which a
+play made another way can miss. Where a best practice holds no `trial`, play the use as the `goal`'s
+people use such a deliverable.
+
 ## `critical_success_factors`
 
 Each is one of the few things that must all hold for the people to reach the goal. Spend your

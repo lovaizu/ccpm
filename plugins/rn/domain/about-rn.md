@@ -7,9 +7,10 @@ developers change rn by it.
 
 An AI that's asked for a work makes something that runs, tells its user that it's done, and leaves
 them to find what's missing, say how to go about it, and wait while one thing is done after another.
-rn brings its user to what they're after the soonest that it can be reached, at the same quality,
-with them deciding only what's theirs. Everything below serves that, and a part that stops serving
-it has no reason to stay.
+What they're after isn't something that runs, but that the people it's for come closer to their aim.
+rn brings its user there the soonest that it can be reached, at the same quality, with them deciding
+only what's theirs. Everything below serves that, and a part that stops serving it has no reason to
+stay.
 
 ## How it's divided
 
@@ -27,7 +28,8 @@ sight of what it isn't doing at the moment.
     mend what was decided to be mended, and leave it easy to change.
 - Making sure of the whole
   - inspector: finds what's missing or out of step in the change, as its developers would.
-  - acceptance-tester: finds whether the whole product reached the purpose, as its users would.
+  - acceptance-tester: finds whether the work brought the product's users closer to its purpose,
+    by using the product as they would.
 - Weighing the results: takes no finding at face value, and has only the few that matter mended.
 
 Steering the work and weighing the results are the orchestrator's own judgment, as only it holds
@@ -64,7 +66,14 @@ for one to do, it says so and ends at once, so on a small work it costs little.
 | Architecture, by the architect | What's new joins every purpose that stands. | Each new thing is laid on top of the last, and the whole comes out inconsistent and patched. The AI at work on the case at hand doesn't notice. |
 | Construction, divided by the decomposer | The deliverables are made and tried, as many at once as can be. | An AI busy with the work goes through it in a row and sees no other way, so the user waits for the sum of its parts. |
 | Inspection, by the inspector | What's missing, left behind, or out of step is found. | The user's reviewers find it. |
-| Inspection, by the acceptance-tester | What parts that each pass still lack together is found. | The user finds that the product runs and doesn't get its people there. |
+| Inspection, by the acceptance-tester | Whether the product's people came closer to the purpose than without the work is seen on the real thing, with what parts that each pass still lack together. | The user finds that the product runs and gets its people no nearer. |
+
+Every work ends on the acceptance-tester's judgment, as what runs right, and passes each check, may
+still get its people no nearer, and only use of the whole shows it. One who was told what was meant
+reads it into what they see, so the orchestrator's own try can't stand in. How a product with a user interface
+feels to use no AI can settle for the user, so there the judgment comes before their own try, and
+theirs is the last word. Elsewhere the judgment stands, so that the user isn't the one who has to
+find the faults.
 
 The rest comes in where the work gives it a reason, as a role started for a little thing costs more
 than the thing. Otherwise the orchestrator makes and mends by itself.
@@ -77,6 +86,7 @@ than the thing. Otherwise the orchestrator makes and mends by itself.
 | refactorer, in a Refactoring phase | What was made fast and became hard to change |
 
 A change that touches neither the structure nor what its people meet, such as a mended typo, can do
-without the decomposer and the inspection's roles too, with why in the decisions. The architect
-always comes, as whatever its size, a change is seen against the structure and all the purposes
-before it's made.
+without the decomposer and the inspector too, with why in the decisions. The architect and the
+acceptance-tester always come, as whatever its size, a change is seen against the structure and all
+the purposes before it's made, and judged by what its people get once it is. On a small work each
+takes a moment.

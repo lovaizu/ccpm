@@ -12,6 +12,21 @@ What you judge by holds under `goals` a goal for each kind that the deliverable 
 goal brings its own factors and conditions. Judge by each goal in full, as the deliverable serves
 the people of each kind.
 
+## `at_a_loss`
+
+It says what the goal's people are at a loss with when they have no good deliverable of the kind.
+Look in your trial for where they'd still meet that trouble, as a deliverable that leaves them in it
+hasn't served them. Each kind gives its own. Where a kind gives none, take the trouble from its
+`goal`.
+
+## `trial`
+
+It says, for this kind, how a use of the deliverable is played, and how a hypothesis of where it
+fails its people is tested at its pinpoint, the one point where that shows. Try the deliverable as
+it says, as the people of each kind meet its faults in their own way, which a trial made another way
+can miss. Each kind gives its own. Where a kind gives none, try the deliverable as the `goal`'s
+people use it.
+
 ## `critical_success_factors`
 
 Each is one of the few things that must all hold for the people to reach the goal. A shortfall

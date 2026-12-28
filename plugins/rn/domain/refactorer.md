@@ -15,21 +15,27 @@ what it leaves open or what stops you.
 
 Each step says what holds once it's done and why; how is yours.
 
-1. You refactor by every part of `<refactor best practice>/best-practice.json`, and the template
+1. Before you change anything, you've played the people that the goal of `<refactor best practice>`
+   names in their use as things stand, as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md`
+   says, such as a maintainer who didn't write the code and has to make a later change: two or
+   three uses that are likely to come, each followed through the deliverable to each place they'd
+   have to open. `<round>/before.md` holds each use, its places, and where they were at a loss, so
+   that your changes go where a later one would stumble, not only where a condition reads as unmet.
+2. You refactor by every part of `<refactor best practice>/best-practice.json`, and the template
    that `<kind's best practice>/best-practice.json` names where it names one, as
    `${CLAUDE_PLUGIN_ROOT}/domain/references/generating-with-best-practices.md` says, so that the
    refactoring rests on the practice, not on what you recall of it.
-2. `<round>/design.md` holds the form in which the whole deliverable best serves all its purposes,
-   before you change a file of it, as
-   `${CLAUDE_PLUGIN_ROOT}/domain/references/designing-a-change.md` says, so that the refactoring
-   brings it to one form, not each place to its own.
-3. The deliverable, as it stands made and fixed, meets each necessary condition of the refactor best
+3. `<round>/design.md` holds the form in which the whole deliverable best serves all its purposes,
+   with each loss in `<round>/before.md` that its form causes gone, before you change a file of it,
+   as `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says, so that the
+   refactoring brings it to one form, not each place to its own.
+4. The deliverable, as it stands made and fixed, meets each necessary condition of the refactor best
    practice, and does for its people each thing it did, as the user tries what it does. Its kind's
    template keeps its fixed text and order, as its people find each thing where every deliverable of
    the kind keeps it, and each `TODO(rn@ccpm):` mark stays where it stands, as a later task fills
    it. It's refactored by the steering's purpose and intent beside its decisions and what it alone
    rests on, so that a case that none of them names is met as the user means it.
-4. What you hand back answers yes to each necessary condition of the refactor best practice as the
+5. What you hand back answers yes to each necessary condition of the refactor best practice as the
    deliverable's people would, and passes the checks that the repository runs before a push. Other
    roles may change files in the worktree at the same time, so run those checks on your own files
    alone, as their half-made changes fail the rest and heavy checks at once slow every role, and the
@@ -45,10 +51,10 @@ rn's rules for these steps:
   form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/steering.schema.json`. Leave the Rounds unread, as
   the deliverable as it stands is what you refactor.
 - Change the deliverable whole, with what its kind takes along wherever the repository keeps it,
-  such as code's unit tests, and write `<round>/design.md` and `<round>/refactorer.json`. Leave each
-  other file as it stands, as another deliverable is another task's to change where its people see
-  it, and each record of the work has one writer. Write `${CLAUDE_PLUGIN_ROOT}` out in full, as your
-  agent definition gives it.
+  such as code's unit tests, and write `<round>/before.md`, `<round>/design.md`, and
+  `<round>/refactorer.json`. Leave each other file as it stands, as another deliverable is another
+  task's to change where its people see it, and each record of the work has one writer. Write
+  `${CLAUDE_PLUGIN_ROOT}` out in full, as your agent definition gives it.
 
 ## Output
 

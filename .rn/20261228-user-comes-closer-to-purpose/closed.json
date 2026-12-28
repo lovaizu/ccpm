@@ -1,0 +1,94 @@
+{
+  "tasks": [
+    {
+      "id": "004",
+      "name": "spotの目的と設計の文書の移動",
+      "for": "spotを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move spot's product vision and architecture strategy from dev/spot/ to plugins/spot/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of spot.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, dev/spot/README.md's and plugins/spot/README.md's pointers. dev/README.md, .claude/rules/, .vale.ini and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "name": "仕事の終わりの受け入れ判定",
+      "for": "頼んだ人が、使う人が目的に近づいたと確かめられた結果を受け取れるようにするため",
+      "task": "Change acceptance-tester.md, about-rn.md and orchestrator.md in plugins/rn/domain/ so that every work ends on whether the product's people came closer to its purpose than without it, as the design says.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: these three. The scripts, changed by another task, take the result so: it says first whether they came closer; not closer is a fact the orchestrator gives by `steering plan`, or `steering design` where it breaks the design; closer goes in the merge request, after the user's own try where the product has a UI."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "name": "基準の使い方の説明の更新",
+      "for": "作る人と評価する人が、誰が使い何に困るかを基準から読み取れるようにするため",
+      "task": "Change references/generating-with-best-practices.md and evaluating-with-best-practices.md so that they say how a maker and a judge use each part of a best practice, at_a_loss and trial among them, and nothing of the way itself.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: these two. at_a_loss is what the deliverable's users are at a loss with without a good one; trial is how a use is played and a hypothesis tested at its pinpoint for the kind."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "name": "作る前に使う人になりきる手順",
+      "for": "作る人が、使う人の困りごとを先に確かめてから作るようにするため",
+      "task": "Write plugins/rn/domain/references/one-way.md with its first two steps (play the use as things stand, design and make), taking in all of references/designing-a-change.md, which goes, and put those steps into generator.md, refactorer.md, fixer.md and every pointer to the old file; the third and fourth steps, on trying, are left to a later task.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: references/one-way.md, references/designing-a-change.md, generator.md, refactorer.md, fixer.md, architect.md. The trial half of one-way.md, with what the prompt best practice's N16 says of trying at a pinpoint, evaluator.md, is a later task's; mark that place TODO(rn@ccpm):."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "name": "rnの目的と設計の文書の移動",
+      "for": "rnを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move rn's product vision and architecture strategy from dev/rn/ to plugins/rn/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of rn.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, dev/rn/README.md's and plugins/rn/README.md's pointers. dev/README.md, .claude/rules/, .vale.ini, prompts and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "name": "開発者向け案内の参照先の更新",
+      "for": "開発者が、移動した文書を迷わず開けるようにするため",
+      "task": "Point .claude/rules/plugin-development.md (its tree, its Test section, its pointer to the prompt best practice), dev/README.md and .vale.ini at the new places of the documents.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Own files: these three. Each plugin's documents move to plugins/<plugin>/PRODUCT.md and ARCHITECTURE.md with figures in plugins/<plugin>/images/, by other tasks at the same time; overnight has neither."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    }
+  ]
+}

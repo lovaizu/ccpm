@@ -1,35 +1,6 @@
 # spot architecture strategy
 
-## User stories
-
-- As a user, I want what catches my eye in Claude Code's work fixed as I meant it, by saying only
-  what to fix, so that I don't spend time telling which place I mean.
-- As a user, I want to give the next piece of feedback without waiting for the answer to the last,
-  so that I'm done with my review sooner.
-- As a user, I want to read each answer beside what it's about, when it suits me, and see which
-  feedback is done, so that an answer doesn't take me away from what I'm reading.
-- As a user, I want to judge what Claude Code made as its readers meet it, such as a document as it
-  reads or a slide deck as it works, so that what to fix catches my eye.
-- As a user, I want to review what my branch's pull request changes, with each fix as it's made, so
-  that I can point at a changed line and talk it through there.
-- As a user, I want each fix to reach my branch's pull request without asking for it, so that my
-  review waits for no other person.
-- As a user, I want to read what Claude Code made in English or Japanese, as if it had been written
-  in that language, so that I understand it at the first read and can review by it.
-- As a user, I want to give each piece of feedback once, and have it followed from then on, so that
-  the same faults don't come back with later work.
-- As a user, I want to talk in the terminal about my feedback without telling it again, so that I
-  can go on from the page to the terminal in one talk.
-- As a user, I want to stop reviewing and pick it up later where I left off, so that I review at the
-  time that suits me.
-- As a user, I want to review without leaving the way I already work in Claude Code, so that I can
-  start at once, with nothing new to set up or learn.
-- As a user, I want to pay for no more than I ask for, so that my usage is left for the work that I
-  choose.
-- As a user, I want my code to reach no one else, so that I can trust the page with what Claude Code
-  made.
-- As a developer of spot, I want to change one part of spot without breaking another, so that its
-  users get each fix soon and lose no feedback.
+These choices bring about the user stories in [PRODUCT.md](PRODUCT.md).
 
 ## Solution strategy
 
@@ -97,7 +68,7 @@
 - Domain takes of Infra at most its types, as the server's entry point and the mod's Handler hand it
   what it calls, so that a developer tries what spot decides without Git or a running server.
 - Each state has one holder, and a second copy stays only for a reason, given in the table of states
-  below or in the module that holds it, so that no two copies disagree unnoticed.
+  below, so that no two copies disagree unnoticed.
 - The page shows the Threads, the Session status, Files, and Diffs only as the server last gave
   them, and the server reads each File and Diff anew at each request, so that no older copy stands
   in for the working tree's.
@@ -124,8 +95,10 @@
 Oxlint fails on an import cycle and on an import that goes against the direction of the layers.
 
 A state that only a part's drawing needs, and by whose loss the user loses nothing, such as a
-measured height or a button's wait, lives in that part while it's drawn and has no row here. Any
-other state that the table leaves out has its reason in the module that holds it.
+measured height or a button's wait, lives in that part while it's drawn and has no row here. Each
+other state has its row here, with why it's held.
+
+TODO(rn@ccpm): add a row for each such state whose reason only its module's comment gives now.
 
 | State | Held by | For how long | Why it's held |
 |---|---|---|---|
@@ -245,7 +218,8 @@ their repository, and opens the address that it gives in their browser.
 - The plugin holds the page and the packages as built, so that the user installs Bun and no package.
 
 ```text
-plugins/spot/                what Claude Code installs for the user
+plugins/spot/                what Claude Code installs for the user, with PRODUCT.md and ARCHITECTURE.md
+├── images/                  the figures of ARCHITECTURE.md and the README
 ├── skills/                  commands
 ├── agents/                  worker
 ├── domain/                  main loop
@@ -279,7 +253,7 @@ dev/spot/                    what only spot's developers need
 
 | Check | Test target | Kind | When | Exit criteria or measure |
 |---|---|---|---|---|
-| Lint | Parts | Quality | During the work | 0 findings. |
+| Lint | Parts | Quality | During the work | 0 findings, where a comment in code is one, unless it's a directive to a tool, a license notice, or a test's Given, When, and Then. TODO(rn@ccpm): the ast-grep scan that finds comments, run by `dev/checks/check.sh`. |
 | Static analysis | Parts | Quality | During the work | 0 findings. |
 | Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
 | Unit testing | Parts | Quality | During the work | Every case passes, those that join the real mod to the real server among them. |
@@ -292,4 +266,4 @@ dev/spot/                    what only spot's developers need
 | Configuration testing | Product | Quality | During the work, as each setting is a case that runs in seconds | Every case passes inside a Docker Sandbox, outside one, and at an address that the user sets, all on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work | The host's validator of plugins finds 0 faults. |
 | Performance testing | Product | Benchmark | At stages | The wait and the cost of what the user asks for, such as a Translation. |
-| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](product-vision.md). |
+| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md). |

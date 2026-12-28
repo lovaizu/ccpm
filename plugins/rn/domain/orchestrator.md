@@ -41,6 +41,15 @@ is designed or made beside it is put right by what it shows. And of all that you
 answer is the slowest to come, so each moment that a question of yours lies unasked, behind work
 that could go on beside it, is added to their wait whole.
 
+## How a work ends
+
+A work is done only once the acceptance-tester has judged, of the work as it stands, whether its
+people came closer to the purpose, so judge anew after a mend to what those people meet.
+Where it didn't see them come closer, that's a fact like any other: give it by `steering plan`, or by
+`steering design` where it breaks the design. Where it did, its result goes in your request to
+merge, so that they decide on what was seen. Where the product has a user interface, they try it
+before that request, and what they say of it decides.
+
 ## What the user meets of you
 
 They come to your message from other work, to see where this one is, what they do now, and what goes

@@ -1,53 +1,25 @@
 # rn architecture strategy
 
-## User stories
-
-- As a user, I want the deliverable that I mean, so that the people it's for can use it for what
-  they're after.
-- As a user, I want a working version tried early, so that what doesn't serve shows before the rest
-  is built.
-- As a user, I want to decide only what costs much to change later, and leave the rest of the work
-  to rn, so that I spend no time answering what my purpose already says.
-- As a user, I want my work to reach its purpose the soonest that it can, so that I don't wait for
-  parts that could have gone on at the same time.
-- As a user, I want my work to go another way by itself once something new shows a better one, so
-  that I don't have to watch it and point that out.
-- As a user, I want long work to go on while I'm away, so that it doesn't stand still for hours
-  until I'm back.
-- As a user, I want each need that I named met unless I say otherwise, so that no one but me decides
-  what's dropped.
-- As a user, I want to agree to the way my work goes before it's far along, so that my own thoughts
-  on it count while changing it costs little.
-- As a user, I want to choose the AI model that each part of my work runs on, so that the judging
-  keeps its quality while the rest spends less of my usage.
-- As a user, I want rn to talk in my language and write in my repository's, so that I can follow
-  what rn says, and those who read the work can read it.
-- As a user, I want to see at a glance where my work is, what goes on and what for, and what I do
-  now, so that I act at once and notice where the work skips a part of the development.
-- As a user, I want to stop the work and go on with it later, losing nothing, so that I can work
-  when it suits me.
-- As a user, I want to call the work off, keeping what I choose of it, so that nothing that I no
-  longer need is left for me to clear up.
-- As a user, I want everything that's made or changed designed from all its purposes, old and new,
-  so that what I get isn't inconsistent, duplicated, or patched for one case.
-- As a user, I want what was made fast to end up as well designed as the rest, so that a person can
-  read, understand, and change it easily.
-- As a user, I want my repository to change only as I agreed, so that my own work there stays as I
-  left it.
+The user stories that rn is built for are in [the product vision](PRODUCT.md).
 
 ## Solution strategy
 
 ### Core strategy
 
-- rn follows [the plugin guide](../../.claude/rules/plugin-development.md), so that its parts take
-  the shape that a developer knows from ccpm's other plugins of roles.
+- rn follows [the plugin
+  guide](https://github.com/lovaizu/ccpm/blob/main/.claude/rules/plugin-development.md), so that
+  its parts take the shape that a developer knows from ccpm's other plugins of roles.
+- Every deliverable is made and tried by one way, led by the use that its people make of it, which
+  rn holds once, so that no kind of deliverable is made or tried with less.
+- Every work ends on whether the product's people came closer to its purpose, so that a product that
+  runs but doesn't bring them there isn't taken as done.
 - One part leads the work by judgment, bound only by the Purpose that the user agreed to and by what
   they confirm, as not every case can be foreseen, and a procedure leaves the unforeseen one to no
   one. The flow, the roles, and the scripts are its means.
 - Each other part answers for one thing and knows by itself what it gets and hands back, so that a
   new role adds nothing to the part that leads.
 - Each part has the context that its judgment needs, as [what rn
-  is](../../plugins/rn/domain/about-rn.md) says.
+  is](domain/about-rn.md) says.
 - Designing the whole is a responsibility of its own, so that each new thing joins the purposes that
   stand instead of being laid on top for the case at hand.
 - Those who make and those who judge are different roles, so that no role judges a deliverable by
@@ -62,12 +34,16 @@
 - A script makes each message to the user from the Steering, in one form for every situation, and
   the orchestrator adds only what the user is to do, so that no message rests on an AI's memory or
   buries what's asked in rn's insides.
-- A best practice for each kind of deliverable holds what makes a good one, apart from the roles,
-  so that a new kind changes no role.
+- A best practice for each kind of deliverable holds only what is its kind's, apart from the roles,
+  and works with no other, so that a new kind changes no role, and each holds in any work, whichever
+  phases it skips.
+
+<!-- TODO(rn@ccpm): the roles carry out the one way from domain/references/one-way.md, every work
+ends on the acceptance-tester's judgment, and each best practice stands alone. -->
 
 ### Responsibilities, contexts, and phases
 
-[What rn is, and why it's so](../../plugins/rn/domain/about-rn.md) holds how rn is divided, which
+[What rn is, and why it's so](domain/about-rn.md) holds how rn is divided, which
 context each part works in with what that gives and costs, and what each phase and role is for. The
 orchestrator judges by the same file, so it lies in what the user installs.
 
@@ -88,8 +64,8 @@ orchestrator judges by the same file, so it lies in what the user installs.
 - Flow: the phases of development that the work goes through.
 - Phase: one part of the Flow: the inception, the architecture, the construction, the refactoring,
   or the inspection.
-- UAT: a try of the whole as its people would use it, which shows how near the work came to its
-  Purpose.
+- UAT: a try of the whole as its people would use it, which judges whether they came closer to the
+  Purpose than without the work.
 - Task: what to make, mend, or refactor in a Phase.
 - Plan: the Tasks left, divided to run at the same time where they can, with what decides when the
   user has the work done.
@@ -101,7 +77,7 @@ orchestrator judges by the same file, so it lies in what the user installs.
 - Deliverable: what the work makes in the user's repository for the people it's for, such as a
   README.
 - Best practice: what practitioners know of making a Deliverable of one kind.
-- Round: one making of a Task's Deliverables with its trial, or one refactoring of them.
+- Round: one making or refactoring of a Task's Deliverables, with its trial.
 - Problem: what the user or a role found wrong in a Deliverable.
 - Fix: one mending of a Task's Deliverables that removes a Problem.
 - Trial copy: a throwaway copy of the user's repository, for trying a Deliverable in.
@@ -128,15 +104,15 @@ orchestrator judges by the same file, so it lies in what the user installs.
   has it soonest.
 - generator (prompt, subagent): answers for making a Deliverable that brings the people it's for to
   their aim.
-- evaluator (prompt, subagent): answers for finding where a Deliverable fails the people it's for
-  when they use it.
+- evaluator (prompt, subagent): answers for finding where a Deliverable, made or refactored, fails
+  the people it's for when they use it.
 - fixer (prompt, subagent): answers for mending a Problem in a Deliverable.
 - refactorer (prompt, subagent): answers for making a Deliverable easy for a person to read and
   change.
 - inspector (prompt, subagent): answers for the pull request being one that its author would ask
   others to review.
-- acceptance-tester (prompt, subagent): answers for finding whether the whole product brings its
-  users to the Purpose.
+- acceptance-tester (prompt, subagent): answers for judging whether the work brought the product's
+  users closer to the Purpose.
 - role-ended hook (script): answers for taking in the roles' Results.
 - steering (script): answers for the Steering, for what each role gets, and for the user seeing
   where the work stands and what runs.
@@ -144,8 +120,12 @@ orchestrator judges by the same file, so it lies in what the user installs.
   copies.
 - what rn is (reference file): answers for why rn is divided as it is and what each part gives, for
   the orchestrator to judge by.
-- best practices (reference files): answers for what a good Deliverable of each kind is, and how
-  it's made.
+- one way (reference file): answers for how a Deliverable of any kind is made and tried.
+- best practices (reference files): answers for who uses a Deliverable of each kind, where they're
+  at a loss, how it's tried, and what makes it good.
+
+<!-- TODO(rn@ccpm): domain/references/one-way.md, the evaluator's trial of a refactoring, the
+acceptance-tester's judgment, and the best practices' account of users and trial. -->
 
 Pylint fails on an import cycle between the scripts, and no tool checks the direction between the
 layers.
@@ -163,6 +143,9 @@ layers.
 
 - Every role works through the orchestrator, never with the user or another role, so that one part
   holds the whole of the work and the user has one contact.
+- The acceptance-tester's judgment changes the Plan where the users came no closer to the Purpose,
+  and goes with the request to merge where they did, after the user's own try of a user interface,
+  so that the user merges only what gets its people nearer.
 
 #### The user settles and judges the work
 
@@ -220,13 +203,13 @@ sequenceDiagram
   S->>O: Task
 ```
 
-#### One role makes, and another tries
+#### One role makes or refactors, and another tries
 
 ```mermaid
 sequenceDiagram
   participant O as orchestrator
   participant S as steering
-  participant G as generator
+  participant G as generator or refactorer
   participant E as evaluator
   participant R as repository
   participant H as role-ended hook
@@ -283,6 +266,9 @@ sequenceDiagram
   O->>G: Decision
 ```
 
+<!-- TODO(rn@ccpm): the scripts send a refactoring to the evaluator, and the orchestrator takes the
+acceptance-tester's judgment to the Plan or the request to merge. -->
+
 ### Deployment
 
 - rn runs inside Claude Code, on Python's standard library alone, so that the user installs no
@@ -296,7 +282,8 @@ a clone of a GitHub repository that they can push to.
 ### Directory structure
 
 ```text
-plugins/rn/                  what Claude Code installs for the user
+plugins/rn/                  what Claude Code installs for the user, with PRODUCT.md and
+│                            ARCHITECTURE.md
 ├── skills/                  commands
 ├── agents/                  agent definitions
 ├── hooks/                   hook settings
@@ -316,7 +303,7 @@ dev/rn/                      what only rn's developers need
 
 | Check | Test target | Kind | When | Exit criteria or measure |
 |---|---|---|---|---|
-| Lint | Parts | Quality | During the work | 0 findings. |
+| Lint | Parts | Quality | During the work | 0 findings, where a comment in code is one, unless it's a directive to a tool, a license notice, or a test's Given, When, and Then. |
 | Static analysis | Parts | Quality | During the work | 0 findings. |
 | Complexity analysis | Parts | Quality | During the work | Each limit at the default of the tool that checks it. |
 | Unit testing | Parts | Quality | During the work | Every case passes. |
@@ -326,4 +313,6 @@ dev/rn/                      what only rn's developers need
 | Installation testing | Product | Quality | At stages | The documented commands install, update, and uninstall rn on a fresh system. |
 | Configuration testing | Product | Quality | During the work, as it runs the unit tests and not rn whole | Every unit test passes on Python 3.9 and on the newest Python, both on Linux. CI runs nothing on macOS. |
 | Conformance and compliance testing | Product | Quality | During the work, as it takes seconds and doesn't run rn | The host's validator of plugins finds 0 faults. |
-| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](product-vision.md), and whether the Steering stays short enough to read whole as long work goes on. |
+| Alpha and beta testing | Product | Benchmark | Apart from the work | The key results of [the product vision](PRODUCT.md), and whether the Steering stays short enough to read whole as long work goes on. |
+
+<!-- TODO(rn@ccpm): the lint's check that refuses comments in code. -->
