@@ -1,6 +1,3 @@
-"""The cases of one work's runs, which support the cases of the `overnight` command in
-test_overnight_command.py."""
-
 from __future__ import annotations
 
 import os
@@ -9,16 +6,15 @@ from datetime import datetime
 
 import pytest
 from claude import claude_double
-from conftest import TOOLS, Clock, log_of, state_of
-from overnight import record, work
+from conftest import TOOLS, VirtualClock, log_of, state_of
+from overnight import command, record, work
 
 PROMPT = "Move the tests in tests/unittest_old/ to pytest"
 SESSION_ID = claude_double.SESSION_ID
 
 
-class Stopped(Exception):
-    """What stops overnight's process in a case, as the system stops it when the computer
-    restarts."""
+class ComputerRestarted(Exception):
+    pass
 
 
 def test_a_work_whose_first_run_ends_with_no_error_is_done_after_one_run(
@@ -86,7 +82,7 @@ def test_a_work_waiting_for_its_retry_is_recorded_as_running_after_its_runs(
     When overnight waits for its retry
     Then the work's state.json says it's running, in that conversation, after 1 run."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED)
-    clock = Clock()
+    clock = VirtualClock()
     record_dir = record.start(clock.now(), work_dir)
     seen: list[dict[str, object]] = []
 
@@ -159,6 +155,25 @@ def test_the_waits_are_5_then_10_then_60_minutes_each(
     )
 
 
+def test_the_default_retries_go_on_for_12_hours_and_15_minutes_past_the_5_hour_limit(
+    double: claude_double.Double, work_dir: str
+) -> None:
+    """Given a work with the command's default retries, each of whose runs the usage limit stops
+    When overnight carries it from 23:00
+    Then it fails only after 15 runs, the last at 11:15 the next day, 12 hours and 15 minutes
+    later, so that a night's stop of the 5-hour limit, or of a weekly limit that lifts within
+    those hours, is outlasted."""
+    double.answer(*[claude_double.LIMIT] * 15)
+
+    record_dir = carry(work_dir, command.RETRIES)
+
+    assert log_of(record_dir).splitlines()[-3:] == [
+        "11:15 run 15 started",
+        f"11:15 run 15 stopped: {claude_double.LIMIT_TEXT}. No retries left.",
+        "work 20261128-230012 failed after 15 runs",
+    ]
+
+
 def test_a_work_done_on_its_last_retry_is_done(double: claude_double.Double, work_dir: str) -> None:
     """Given a work with 1 retry, whose first run the usage limit stops
     When its one retry ends with no error
@@ -224,7 +239,7 @@ def test_a_run_stopped_before_claude_code_names_its_conversation_is_retried_in_i
     When overnight retries it
     Then it asks Claude Code to go on, by --resume in the conversation that overnight named for
     the first run."""
-    double.answer(claude_double.KILLED, claude_double.RESUMED)
+    double.answer(claude_double.KILLED_BY_SIGNAL_WITH_NO_RECORD, claude_double.RESUMED)
 
     carry(work_dir, 7)
 
@@ -242,7 +257,7 @@ def test_a_first_run_that_couldnt_start_is_retried_by_starting_its_conversation_
     prompt, by --session-id, and the work is done after 2 runs."""
     double.answer(claude_double.NO_CONVERSATION, claude_double.DONE)
     monkeypatch.setenv("PATH", "")
-    clock = Clock()
+    clock = VirtualClock()
     record_dir = record.start(clock.now(), work_dir)
 
     def back(seconds: float) -> None:
@@ -283,7 +298,7 @@ def test_a_work_recorded_as_running_goes_on_in_its_conversation_as_a_retry(
     Then its next run is run 2, asking Claude Code to go on by --resume in that conversation, and
     the work is done after 2 runs."""
     double.answer(claude_double.RESUMED)
-    clock = Clock()
+    clock = VirtualClock()
     record_dir = record.start(clock.now(), work_dir)
     record.write(record_dir, record.State("running", work_dir, SESSION_ID, 1))
 
@@ -307,7 +322,7 @@ def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversat
     --resume in the conversation that overnight named for the first run, and the work is done
     after 2 runs."""
     double.answer(claude_double.DONE, claude_double.RESUMED)
-    clock = Clock()
+    clock = VirtualClock()
     record_dir = record.start(clock.now(), work_dir)
     times = iter([clock.now()])
 
@@ -315,9 +330,9 @@ def test_a_work_whose_carrying_stopped_in_its_first_run_goes_on_in_its_conversat
         try:
             return next(times)
         except StopIteration:
-            raise Stopped from None
+            raise ComputerRestarted from None
 
-    with pytest.raises(Stopped):
+    with pytest.raises(ComputerRestarted):
         work.carry(
             record_dir, work.Work(work_dir, TOOLS, PROMPT, 7), work.Clock(stopping, clock.sleep)
         )
@@ -346,7 +361,7 @@ def test_a_waiting_work_is_recorded_as_running_after_1_run_as_its_first_run_star
     a new one, after 1 run, which counts the run that starts, so that a stop cuts no run
     uncounted."""
     double.answer(claude_double.DONE)
-    clock = Clock()
+    clock = VirtualClock()
     record_dir = record.start(clock.now(), work_dir)
     seen: list[dict[str, object]] = []
 
@@ -367,7 +382,7 @@ def named(double: claude_double.Double) -> str:
 
 
 def carry(work_dir: str, retries: int) -> str:
-    clock = Clock()
+    clock = VirtualClock()
     record_dir = record.start(clock.now(), work_dir)
     work.carry(
         record_dir,

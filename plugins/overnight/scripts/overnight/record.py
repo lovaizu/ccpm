@@ -1,5 +1,3 @@
-"""Where overnight keeps what outlasts its process, and the form of a work's state and log."""
-
 from __future__ import annotations
 
 import json
@@ -7,9 +5,7 @@ import os
 from dataclasses import asdict, dataclass
 from datetime import datetime
 
-# Where the user's tools keep their state, as the XDG Base Directory Specification's default of
-# $XDG_STATE_HOME says, apart from the folder that the work runs in.
-_STATES = os.path.join("~", ".local", "state", "overnight")
+_XDG_DEFAULT_STATES = os.path.join("~", ".local", "state", "overnight")
 _STATE = "state.json"
 LOG = "log"
 _ENDED = ("done", "failed")
@@ -28,7 +24,7 @@ class State:
 
 
 def folder() -> str:
-    states = os.path.expanduser(_STATES)
+    states = os.path.expanduser(_XDG_DEFAULT_STATES)
     os.makedirs(states, exist_ok=True)
     return states
 
@@ -59,12 +55,10 @@ def read(record_dir: str) -> State:
 
 
 def write(record_dir: str, state: State) -> None:
-    write_whole(os.path.join(record_dir, _STATE), asdict(state))
+    replace_json_atomically(os.path.join(record_dir, _STATE), asdict(state))
 
 
-def write_whole(path: str, value: object) -> None:
-    """Replaces the file whole, so that a reader at any moment finds it as it was before or as it
-    is after."""
+def replace_json_atomically(path: str, value: object) -> None:
     with open(path + ".new", "w", encoding="utf-8") as f:
         json.dump(value, f, indent=2)
         f.write("\n")

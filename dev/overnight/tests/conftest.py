@@ -15,10 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PLUGIN = os.path.join(TOP, "plugins", "overnight")
 SCRIPTS = os.path.join(PLUGIN, "scripts")
-# overnight's code imports its package from `scripts/`, as its command puts that folder on the
-# import path, and the cases import the double of claude from this folder; the type checker finds
-# each where the import path holds it.
-for folder in (SCRIPTS, HERE):
+IMPORT_ROOTS_OF_CASES_AND_TYPE_CHECKER = (SCRIPTS, HERE)
+for folder in IMPORT_ROOTS_OF_CASES_AND_TYPE_CHECKER:
     if folder not in sys.path:
         sys.path.insert(0, folder)
 
@@ -62,16 +60,12 @@ def work_dir(tmp_path: Any) -> str:
 
 @pytest.fixture
 def api_dir(tmp_path: Any) -> str:
-    """The folder that the case's second work runs in."""
     folder = os.path.join(str(tmp_path), "api")
     os.makedirs(folder)
     return folder
 
 
-class Clock:
-    """The case's own clock, so that a run of Claude Code takes no time on it, and the works that
-    run at once wake in the order of their moments."""
-
+class VirtualClock:
     def __init__(self) -> None:
         self.time = START
         self.during_sleep: Callable[[], None] = lambda: None
@@ -83,15 +77,15 @@ class Clock:
         return self.time
 
     def sleep(self, seconds: float) -> None:
-        self._until(seconds, None)
+        self._wake_in_time_order(seconds, None)
 
     def wait(self, event: threading.Event, seconds: float) -> None:
-        self._until(seconds, event)
+        self._wake_in_time_order(seconds, event)
 
     def of_work(self) -> work.Clock:
         return work.Clock(self.now, self.sleep, self.wait)
 
-    def _until(self, seconds: float, event: threading.Event | None) -> None:
+    def _wake_in_time_order(self, seconds: float, event: threading.Event | None) -> None:
         self.during_sleep()
         with self._turn:
             wake = self.time + timedelta(seconds=seconds)
@@ -103,13 +97,13 @@ class Clock:
                     for at, by in self._asleep.values()
                     if at > self.time and (by is None or not by.is_set())
                 ]
-                if len(asleep) == self._threads():
+                if len(asleep) == self._count_of_threads_that_can_sleep():
                     self.time = min(asleep)
                 else:
                     self._turn.wait(0.001)
             del self._asleep[key]
 
-    def _threads(self) -> int:
+    def _count_of_threads_that_can_sleep(self) -> int:
         return 1 + sum(1 for thread in threading.enumerate() if thread not in self._before)
 
 
@@ -120,8 +114,9 @@ def folders(top: str, count: int) -> list[str]:
     return made
 
 
-def add_to_queue(work_dir: str, prompt: str, retries: int, start: datetime | None = None) -> str:
-    """For a case that needs a work in the queue with no runner to run it."""
+def add_to_queue_without_a_runner(
+    work_dir: str, prompt: str, retries: int, start: datetime | None = None
+) -> str:
     record_dir = record.start(START, work_dir)
     with queue.held() as held:
         entry = queue.Entry(record_dir, work.Work(work_dir, TOOLS, prompt, retries), start)

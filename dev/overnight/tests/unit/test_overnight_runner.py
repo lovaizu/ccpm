@@ -1,6 +1,3 @@
-"""The cases of which works of the queue run when, which support the cases of the `overnight`
-command in test_overnight_command.py."""
-
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -10,7 +7,15 @@ from typing import Any
 
 import pytest
 from claude import claude_double
-from conftest import Clock, add_to_queue, cwds, first_line, folders, run_at_once, state_of
+from conftest import (
+    VirtualClock,
+    add_to_queue_without_a_runner,
+    cwds,
+    first_line,
+    folders,
+    run_at_once,
+    state_of,
+)
 from overnight import queue, record, runner, work
 
 SHOP = "Move the tests in tests/unittest_old/ to pytest"
@@ -30,10 +35,10 @@ def test_a_queue_that_runs_1_work_at_once_runs_its_works_one_after_another_in_th
     work."""
     double.answer(claude_double.DONE, claude_double.DONE)
     run_at_once(1)
-    shop = add_to_queue(work_dir, SHOP, 7)
-    api = add_to_queue(api_dir, API, 7)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    api = add_to_queue_without_a_runner(api_dir, API, 7)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (cwds(double), status_runs(shop), status_runs(api), queued()) == (
         [work_dir, api_dir],
@@ -54,16 +59,14 @@ def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_ord
     double.answer(claude_double.LIMIT, claude_double.RESUMED, *[claude_double.DONE] * 9)
     dirs = folders(str(tmp_path), 10)
     run_at_once(1)
-    added = [add_to_queue(dirs[0], SHOP, 7)]
-    clock = Clock()
+    added = [add_to_queue_without_a_runner(dirs[0], SHOP, 7)]
+    clock = VirtualClock()
 
-    def add_nine_then_sleep(seconds: float) -> None:
-        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
-        # run is stopped, so the nine are added once, after its first run and before its retry.
-        added.extend(add_to_queue(d, SHOP, 7) for d in dirs[1:])
+    def add_nine_in_the_first_works_retry_sleep(seconds: float) -> None:
+        added.extend(add_to_queue_without_a_runner(d, SHOP, 7) for d in dirs[1:])
         clock.sleep(seconds)
 
-    runner.run(work.Clock(clock.now, add_nine_then_sleep, clock.wait))
+    runner.run(work.Clock(clock.now, add_nine_in_the_first_works_retry_sleep, clock.wait))
 
     assert (cwds(double), [status_runs(record_dir) for record_dir in added], queued()) == (
         [dirs[0], *dirs],
@@ -81,10 +84,10 @@ def test_a_work_whose_retries_run_out_lets_the_next_run(
     Then the first work is failed after 1 run, and the second runs after it and is done."""
     double.answer(claude_double.LIMIT, claude_double.DONE)
     run_at_once(1)
-    shop = add_to_queue(work_dir, SHOP, 0)
-    api = add_to_queue(api_dir, API, 7)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 0)
+    api = add_to_queue_without_a_runner(api_dir, API, 7)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (cwds(double), status_runs(shop), status_runs(api)) == (
         [work_dir, api_dir],
@@ -102,19 +105,17 @@ def test_a_runner_started_while_another_runs_runs_nothing(
     Then the other runs no work, and the second work still waits its turn."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
     run_at_once(1)
-    add_to_queue(work_dir, SHOP, 7)
-    api = add_to_queue(api_dir, API, 7)
-    clock = Clock()
+    add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    api = add_to_queue_without_a_runner(api_dir, API, 7)
+    clock = VirtualClock()
     seen: list[tuple[int, str]] = []
 
-    def another_runner_then_sleep(seconds: float) -> None:
-        # Only a work sleeps, for its retry, as the runner waits instead, and only the first work's
-        # run is stopped, so the other runner starts once, after its first run and before its retry.
+    def start_another_runner_in_the_retry_sleep(seconds: float) -> None:
         runner.run(clock.of_work())
         seen.append((len(double.calls()), state_of(api)["status"]))
         clock.sleep(seconds)
 
-    runner.run(work.Clock(clock.now, another_runner_then_sleep, clock.wait))
+    runner.run(work.Clock(clock.now, start_another_runner_in_the_retry_sleep, clock.wait))
 
     assert seen == [(1, "waiting")]
 
@@ -126,10 +127,10 @@ def test_a_runner_that_found_the_queue_empty_lets_the_next_runner_run(
     When a work is added and a runner starts
     Then the new runner runs the work, and it's done."""
     double.answer(claude_double.DONE)
-    runner.run(Clock().of_work())
-    shop = add_to_queue(work_dir, SHOP, 7)
+    runner.run(VirtualClock().of_work())
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert status_runs(shop) == ("done", 1)
 
@@ -144,11 +145,11 @@ def test_a_stopped_queue_goes_on_from_its_running_work_in_its_conversation(
     then the second runs its prompt and is done after 1 run."""
     double.answer(claude_double.RESUMED, claude_double.DONE)
     run_at_once(1)
-    shop = add_to_queue(work_dir, SHOP, 7)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7)
     record.write(shop, record.State("running", work_dir, SESSION_ID, 1))
-    api = add_to_queue(api_dir, API, 7)
+    api = add_to_queue_without_a_runner(api_dir, API, 7)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     first, second = double.calls()
     assert (
@@ -170,10 +171,10 @@ def test_an_ended_work_left_in_the_queue_runs_no_more(
     """Given a queue that stopped as its one work ended, leaving it recorded as done in the queue
     When a runner runs the queue
     Then no work runs, and the queue holds no work."""
-    shop = add_to_queue(work_dir, SHOP, 7)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7)
     record.write(shop, record.State("done", work_dir, SESSION_ID, 1))
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (double.calls(), queued()) == ([], [])
 
@@ -194,12 +195,12 @@ def test_a_work_added_as_the_one_before_ends_runs(
         monkeypatch.setattr(queue, "held", held)
         with held() as the_queue:
             yield the_queue
-        added.append(add_to_queue(work_dir, SHOP, 7))
-        runner.run(Clock().of_work())
+        added.append(add_to_queue_without_a_runner(work_dir, SHOP, 7))
+        runner.run(VirtualClock().of_work())
 
     monkeypatch.setattr(queue, "held", held_then_add)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (cwds(double), status_runs(added[0])) == ([work_dir], ("done", 1))
 
@@ -212,10 +213,10 @@ def test_a_work_set_to_start_later_holds_back_no_work_after_it_that_can_start_no
     Then the second runs first, at 23:00, then the first at 04:30, each done, and the queue holds
     no work."""
     double.answer(claude_double.DONE, claude_double.DONE)
-    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
-    api = add_to_queue(api_dir, API, 7)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7, AT_0430)
+    api = add_to_queue_without_a_runner(api_dir, API, 7)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (cwds(double), first_line(api), first_line(shop), queued()) == (
         [api_dir, work_dir],
@@ -232,10 +233,10 @@ def test_where_no_work_can_start_the_runner_waits_for_the_next_start_time(
     When the runner runs the queue at 23:00
     Then the second runs at 01:00, then the first at 04:30, each done."""
     double.answer(claude_double.DONE, claude_double.DONE)
-    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
-    api = add_to_queue(api_dir, API, 7, AT_0100)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7, AT_0430)
+    api = add_to_queue_without_a_runner(api_dir, API, 7, AT_0100)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (cwds(double), first_line(api), first_line(shop)) == (
         [api_dir, work_dir],
@@ -252,10 +253,10 @@ def test_works_whose_start_time_comes_at_once_run_in_the_order_added(
     Then the first added runs at 01:00, then the second, once the first ends, each done."""
     double.answer(claude_double.DONE, claude_double.DONE)
     run_at_once(1)
-    shop = add_to_queue(work_dir, SHOP, 7, AT_0100)
-    api = add_to_queue(api_dir, API, 7, AT_0100)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7, AT_0100)
+    api = add_to_queue_without_a_runner(api_dir, API, 7, AT_0100)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (cwds(double), first_line(shop), first_line(api)) == (
         [work_dir, api_dir],
@@ -271,13 +272,13 @@ def test_a_work_added_while_the_runner_waits_for_a_start_time_runs_within_a_minu
     When a work with no start time is added at 23:00
     Then the added work runs within a minute, at 23:01, then the first at 04:30, each done."""
     double.answer(claude_double.DONE, claude_double.DONE)
-    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7, AT_0430)
     added: list[str] = []
-    clock = Clock()
+    clock = VirtualClock()
 
     def add_once() -> None:
         if not added:
-            added.append(add_to_queue(api_dir, API, 7))
+            added.append(add_to_queue_without_a_runner(api_dir, API, 7))
 
     clock.during_sleep = add_once
 
@@ -297,9 +298,9 @@ def test_a_work_whose_start_time_passed_while_the_queue_was_stopped_runs_at_once
     When a runner runs the queue at 23:00 that day
     Then the work runs at once, at 23:00, not at 22:00 the next day, and is done."""
     double.answer(claude_double.DONE)
-    shop = add_to_queue(work_dir, SHOP, 7, datetime(2026, 11, 28, 22, 0))
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7, datetime(2026, 11, 28, 22, 0))
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (first_line(shop), status_runs(shop)) == ("23:00 run 1 started", ("done", 1))
 
@@ -311,8 +312,8 @@ def test_a_stopped_queue_that_goes_on_before_a_works_start_time_starts_it_at_tha
     When a runner runs the queue at 02:00 that day, as the queue goes on
     Then the work starts at 04:30 that day, not at once and not a day later, and is done."""
     double.answer(claude_double.DONE)
-    shop = add_to_queue(work_dir, SHOP, 7, AT_0430)
-    clock = Clock()
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7, AT_0430)
+    clock = VirtualClock()
     clock.time = datetime(2026, 11, 29, 2, 0)
 
     carried: list[tuple[datetime, list[str]]] = []
@@ -334,10 +335,10 @@ def test_a_work_whose_start_time_comes_while_its_count_of_works_run_starts_once_
     Then the first goes on at 23:05 and is done, and only then the second starts, at 23:05."""
     double.answer(claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
     run_at_once(1)
-    shop = add_to_queue(work_dir, SHOP, 7)
-    api = add_to_queue(api_dir, API, 7, datetime(2026, 11, 28, 23, 2))
+    shop = add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    api = add_to_queue_without_a_runner(api_dir, API, 7, datetime(2026, 11, 28, 23, 2))
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (cwds(double), status_runs(shop), first_line(api)) == (
         [work_dir, work_dir, api_dir],
@@ -359,9 +360,9 @@ def test_up_to_3_works_run_at_once_where_no_count_was_given(
     double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(dirs[2], claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(dirs[3], claude_double.DONE)
-    one, two, three, four = [add_to_queue(d, SHOP, 7) for d in dirs]
+    one, two, three, four = [add_to_queue_without_a_runner(d, SHOP, 7) for d in dirs]
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (first_line(one), first_line(two), first_line(three), first_line(four)) == (
         "23:00 run 1 started",
@@ -384,9 +385,9 @@ def test_the_queue_runs_as_many_works_at_once_as_its_count(
     double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(dirs[2], claude_double.DONE)
     run_at_once(2)
-    one, two, three = [add_to_queue(d, SHOP, 7) for d in dirs]
+    one, two, three = [add_to_queue_without_a_runner(d, SHOP, 7) for d in dirs]
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (first_line(one), first_line(two), first_line(three)) == (
         "23:00 run 1 started",
@@ -410,9 +411,9 @@ def test_waiting_works_start_as_running_ones_end_in_the_order_added(
     double.answer_in(dirs[2], claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(dirs[3], claude_double.DONE)
     run_at_once(2)
-    one, two, three, four = [add_to_queue(d, SHOP, 7) for d in dirs]
+    one, two, three, four = [add_to_queue_without_a_runner(d, SHOP, 7) for d in dirs]
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (
         (first_line(one), first_line(two), first_line(three), first_line(four)),
@@ -437,11 +438,11 @@ def test_a_work_in_the_folder_of_a_running_work_starts_once_that_ends(
     Then the second starts at 23:05, once the first goes on and is done, and is done."""
     double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
     double.answer_in(api_dir, claude_double.DONE)
-    add_to_queue(work_dir, SHOP, 7)
-    second = add_to_queue(work_dir, SHOP, 7)
-    add_to_queue(api_dir, API, 7)
+    add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    second = add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    add_to_queue_without_a_runner(api_dir, API, 7)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (first_line(second), status_runs(second)) == ("23:05 run 1 started", ("done", 1))
 
@@ -455,11 +456,11 @@ def test_a_work_waiting_for_its_folder_holds_back_no_work_after_it_in_another_fo
     Then the third starts at 23:00, as the second waits, and is done."""
     double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED, claude_double.DONE)
     double.answer_in(api_dir, claude_double.DONE)
-    add_to_queue(work_dir, SHOP, 7)
-    add_to_queue(work_dir, SHOP, 7)
-    third = add_to_queue(api_dir, API, 7)
+    add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    third = add_to_queue_without_a_runner(api_dir, API, 7)
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (first_line(third), status_runs(third)) == ("23:00 run 1 started", ("done", 1))
 
@@ -473,10 +474,10 @@ def test_a_work_whose_start_time_comes_while_fewer_than_its_count_run_starts_the
     Then the second starts at 23:02, as the first waits for its retry, and is done."""
     double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(api_dir, claude_double.DONE)
-    add_to_queue(work_dir, SHOP, 7)
-    api = add_to_queue(api_dir, API, 7, datetime(2026, 11, 28, 23, 2))
+    add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    api = add_to_queue_without_a_runner(api_dir, API, 7, datetime(2026, 11, 28, 23, 2))
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (first_line(api), status_runs(api)) == ("23:02 run 1 started", ("done", 1))
 
@@ -491,9 +492,9 @@ def test_a_count_given_while_the_queue_runs_holds_for_the_works_after_it(
     double.answer_in(work_dir, claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(api_dir, claude_double.DONE)
     run_at_once(1)
-    add_to_queue(work_dir, SHOP, 7)
-    api = add_to_queue(api_dir, API, 7)
-    clock = Clock()
+    add_to_queue_without_a_runner(work_dir, SHOP, 7)
+    api = add_to_queue_without_a_runner(api_dir, API, 7)
+    clock = VirtualClock()
     clock.during_sleep = lambda: run_at_once(2)
 
     runner.run(clock.of_work())
@@ -514,8 +515,8 @@ def test_a_count_lowered_below_the_works_running_starts_no_work_until_fewer_run(
     double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(dirs[2], claude_double.LIMIT, claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(dirs[3], claude_double.DONE)
-    *_, four = [add_to_queue(d, SHOP, 7) for d in dirs]
-    clock = Clock()
+    *_, four = [add_to_queue_without_a_runner(d, SHOP, 7) for d in dirs]
+    clock = VirtualClock()
     clock.during_sleep = lambda: run_at_once(1)
 
     runner.run(clock.of_work())
@@ -536,10 +537,10 @@ def test_a_stopped_queue_goes_on_with_as_many_works_at_once_as_it_was_given(
     double.answer_in(dirs[1], claude_double.LIMIT, claude_double.RESUMED)
     double.answer_in(dirs[2], claude_double.DONE)
     run_at_once(2)
-    one, two, three = [add_to_queue(d, SHOP, 7) for d in dirs]
+    one, two, three = [add_to_queue_without_a_runner(d, SHOP, 7) for d in dirs]
     record.write(one, record.State("running", dirs[0], SESSION_ID, 1))
 
-    runner.run(Clock().of_work())
+    runner.run(VirtualClock().of_work())
 
     assert (
         (first_line(one), first_line(two), first_line(three)),

@@ -1,6 +1,3 @@
-"""The cases of how a run is asked of Claude Code and how its reply is read, which support the cases
-of one work in test_overnight_work.py."""
-
 from __future__ import annotations
 
 import os
@@ -142,7 +139,7 @@ def test_reads_a_run_killed_with_no_word_as_stopped_with_its_exit_code(
     """Given Claude Code that a signal kills before it says a word
     When overnight reads its reply
     Then the run stopped for the exit code that it ended with."""
-    double.answer(claude_double.KILLED)
+    double.answer(claude_double.KILLED_BY_SIGNAL_WITH_NO_RECORD)
 
     reply = claude_reply_of(work_dir, new=True)
 

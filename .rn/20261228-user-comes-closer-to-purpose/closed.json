@@ -276,6 +276,21 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "014",
+      "name": "overnightのコードのコメント整理",
+      "for": "overnightを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from overnight's code and tests, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/overnight/ code, dev/overnight/tests/. overnight gets no ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

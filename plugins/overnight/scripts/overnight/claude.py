@@ -1,5 +1,3 @@
-"""How a run is asked of Claude Code, and how its reply is read."""
-
 from __future__ import annotations
 
 import json
@@ -7,9 +5,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Any
 
-# How claude's reply begins where `--resume` names a conversation that Claude Code never kept, as
-# Claude Code 2.1.332 says it.
-_NO_CONVERSATION = "No conversation found with session ID"
+_NO_CONVERSATION_IN_CLAUDE_CODE_2_1_332 = "No conversation found with session ID"
 
 
 @dataclass(frozen=True)
@@ -41,7 +37,7 @@ def go_on(
     work_dir: str, allowed_tools: str, prompt: str, go_on_prompt: str, session_id: str
 ) -> Reply:
     reply = ask(work_dir, allowed_tools, go_on_prompt, session_id, new=False)
-    if not reply.reason.startswith(_NO_CONVERSATION):
+    if not reply.reason.startswith(_NO_CONVERSATION_IN_CLAUDE_CODE_2_1_332):
         return reply
     return ask(work_dir, allowed_tools, prompt, session_id, new=True)
 

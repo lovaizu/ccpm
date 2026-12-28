@@ -1,6 +1,3 @@
-"""The command line of `overnight`, which has the queue run in a session of its own, so that
-closing Claude Code doesn't stop it."""
-
 from __future__ import annotations
 
 import argparse
@@ -14,13 +11,10 @@ from datetime import datetime, time, timedelta
 
 from overnight import queue, record, runner, work
 
-# The retries of a work where the user gives no count: with the waits of the work module, 14 retries
-# wait 12 hours and 15 minutes in all, a night after any stop, past the 5-hour limit and a weekly
-# limit that lifts within it.
 RETRIES = 14
-# The queue's process takes `scripts/` as its one argument, so that it finds overnight's code
-# wherever the plugin lies.
-_RUNNER = "import sys; sys.path.insert(0, sys.argv[1]); from overnight import runner; runner.main()"
+_RUN_RUNNER_FROM_THE_SCRIPTS_DIR_ARGUMENT = (
+    "import sys; sys.path.insert(0, sys.argv[1]); from overnight import runner; runner.main()"
+)
 _AT = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])")
 
 
@@ -52,11 +46,8 @@ def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -
     with queue.held() as held:
         _keep(held, args.jobs)
         held.entries.append(entry)
-        # No work is given as running, as the works that run are among those that haven't ended,
-        # all before this one in the order added, so that they take the count and their folders
-        # first.
-        starts = entry in runner.startable(_unended(held.entries), held.jobs, [], now)
-        _run_queue(root, held.entries)
+        starts = _starts_now_as_running_works_precede_it(entry, held, now)
+        _start_runner_in_own_session(root, held.entries)
     work_id = record.work_id(entry.record_dir)
     start_time = entry.start_time
     if start_time is not None and not entry.has_come(now):
@@ -67,6 +58,12 @@ def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -
     else:
         print(f"overnight: work {work_id} started in {entry.work.dir}")
     print(f"overnight: state and log in {entry.record_dir}/")
+
+
+def _starts_now_as_running_works_precede_it(
+    entry: queue.Entry, held: queue.Queue, now: datetime
+) -> bool:
+    return entry in runner.startable(_unended(held.entries), held.jobs, [], now)
 
 
 def _entry(parser: argparse.ArgumentParser, args: argparse.Namespace, now: datetime) -> queue.Entry:
@@ -96,7 +93,7 @@ def _resume(root: str, jobs: int | None) -> None:
         _keep(held, jobs)
         count = len(_unended(held.entries))
         if count:
-            _run_queue(root, held.entries)
+            _start_runner_in_own_session(root, held.entries)
     if count == 0:
         print("overnight: the queue holds no work")
     else:
@@ -112,13 +109,15 @@ def _unended(entries: list[queue.Entry]) -> list[queue.Entry]:
     return [entry for entry in entries if not record.read(entry.record_dir).ended]
 
 
-def _run_queue(root: str, entries: list[queue.Entry]) -> None:
-    # The runner's errors before runner.main sends them to the logs of the works it takes go to the
-    # log of the queue's first work, as no one reads the stderr of a process in a session of its
-    # own.
+def _start_runner_in_own_session(root: str, entries: list[queue.Entry]) -> None:
     with open(os.path.join(entries[0].record_dir, record.LOG), "a", encoding="utf-8") as log:
         subprocess.Popen(
-            [sys.executable, "-c", _RUNNER, os.path.join(root, "scripts")],
+            [
+                sys.executable,
+                "-c",
+                _RUN_RUNNER_FROM_THE_SCRIPTS_DIR_ARGUMENT,
+                os.path.join(root, "scripts"),
+            ],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=log,
@@ -139,8 +138,6 @@ def _parser(version: str) -> argparse.ArgumentParser:
         help="what the work is, as you would ask Claude, which overnight adds to its queue; with no"
         " prompt, overnight resumes a stopped queue",
     )
-    # Each option of a work defaults to None, so that one given with no prompt is refused, and the
-    # help gives its default.
     parser.add_argument(
         "--dir",
         help="the folder the work runs in (default: the folder overnight is started in)",
