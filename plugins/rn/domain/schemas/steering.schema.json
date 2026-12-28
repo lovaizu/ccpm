@@ -293,6 +293,15 @@
     "$ref": "#/properties/running/items"
    }
   },
+  "awaited": {
+   "description": "What an older rn asked the user for, or had a task wait for, that they haven't given yet, a line each, read from its record. `steering settle` takes each answer into the decisions. Absent where nothing is left.",
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
   "asks": {
    "description": "All that the user is to do now, in their language, as the last message said it, until they've done it, what waits with whoever answers for them among it.",
    "type": "string",
@@ -568,6 +577,7 @@
     "phases",
     "left_out",
     "for_you",
+    "to_decide",
     "in_progress",
     "nothing",
     "left",
@@ -690,6 +700,10 @@
     },
     "left": {
      "$ref": "#/definitions/said"
+    },
+    "to_decide": {
+     "type": "string",
+     "pattern": "^[^{}]*\\{\\}[^{}]*$"
     },
     "count": {
      "type": "string",

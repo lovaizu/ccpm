@@ -15,7 +15,7 @@ from repository.todo import MARK
 from role.command import main as role_main
 from steering import words as view_words
 from steering.closed import held as held_closed
-from steering.command import AGREED, LEARNED, MERGE_ASKED, TO_KNOW, USAGE, main
+from steering.command import AGREED, LEARNED, MERGE_ASKED, THEIRS_GONE, TO_KNOW, USAGE, main
 
 NAME = "20261126-invoice-from-statement"
 FOLDER = f".rn/{NAME}"
@@ -869,6 +869,23 @@ def test_a_question_the_design_leaves_to_the_user_is_due_until_they_settle_it(
     assert held(made)["facts"] == [decided]
 
 
+def test_the_message_tells_how_many_decisions_wait_and_each_is_settled_by_its_number(
+    made: WorkPlace,
+) -> None:
+    """Given a judgment that an older rn asked for and two questions that the design holds open.
+    When the message asks the first, and then the third, by its number, is settled.
+    Then the message tells that three wait, and the judgment and the first question are left."""
+    other = {"question": "Which font?", "recommended": "The built-in one."}
+    value = rn_files.steering()
+    value["awaited"] = ["their judgment of the draft"]
+    value["design"] = {**value["design"], "open": [LIBRARY, other]}
+    steering(made, value)
+    assert "全部で3件" in call(made, "say", words="下書きはこれでよいですか。")[1]
+    assert call(made, "settle", "3", words="Noto.")[0] == 0
+    left = held(made)
+    assert (left["awaited"], left["design"]["open"]) == (value["awaited"], [LIBRARY])
+
+
 def test_an_answer_that_no_task_waits_for_calls_for_no_plan(made: WorkPlace) -> None:
     """Given a design that holds a question open, which no task needs.
     When the user's answer is taken.
@@ -910,20 +927,22 @@ def test_an_older_rns_work_in_the_users_hands_goes_on_along_its_course(made: Wor
     """Given a steering that an older rn wrote with no flow, its target in the user's hands and no
     task left.
     When `steering due` runs.
-    Then the inspector and the acceptance-tester are due in the course of the inception, the
-    construction, and the inspection, as no phase waits on the user's word now, and the steering
-    stays as it was."""
+    Then the user's judgment is due first, with the inspector and the acceptance-tester beside it,
+    as no phase waits on the user's word now, and the steering stays as it was."""
     steering(made, rn_files.older(ids=(), stage="trying"))
-    assert call(made, "due") == (0, INSPECT, "")
+    code, out, _ = call(made, "due")
+    asked = "ask\t1\ttheir judgment"
+    assert (code, out.startswith(asked), out.endswith(INSPECT)) == (0, True, True)
     assert unchanged(made)
 
 
 def test_a_work_that_waited_on_the_users_word_goes_on(made: WorkPlace) -> None:
     """Given a steering of rn 0.19.0, standing in the construction with what it made in the
     user's hands and no task left.
-    When `steering due` runs, then the work is marked signed.
-    Then the inspector and the acceptance-tester are due, leaving the steering as it was, and then
-    the flow has ended."""
+    When the message is asked with nothing to ask, the work is marked signed, the message is asked
+    with a question, an aim gives a decision, and the user's judgment is settled and then signed.
+    Then the first two are refused, the question stays in the message after the aim, and once it's
+    settled the message asks nothing and the flow ends."""
     older_phases = [
         {"stage": "hearing", "word": "given"},
         {"stage": "development-and-tests", "word": "handed"},
@@ -931,11 +950,30 @@ def test_a_work_that_waited_on_the_users_word_goes_on(made: WorkPlace) -> None:
     ]
     held_by_older = rn_files.flowing([], rn_files.older_flow("development-and-tests", older_phases))
     steering(made, held_by_older)
-    assert call(made, "due") == (0, INSPECT, "")
+    for argv in (("say",), ("mark", "signed")):
+        code, out, err = call(made, *argv)
+        assert (code, out, "their judgment" in err) == (1, "", True)
     assert unchanged(made)
+    question = "投稿文はこのままでよいですか。"
+    assert question in call(made, "say", words=question)[1]
+    decisions = [*rn_files.aim()["decisions"], "A fact."]
+    assert call(made, "aim", words=json.dumps({"decisions": decisions}))[0] == 0
+    assert question in call(made, "say")[1]
+    assert call(made, "settle", "1", words="Yes, as they are.")[1] == INSPECT
+    assert ("awaited" in held(made), question in call(made, "say")[1]) == (False, False)
     ended = rn_files.standing_at(None, phases=rn_files.COURSE, language="ja")
     assert call(made, "mark", "signed") == (0, MERGE_ASKED + "merge\tpropose it to the user\n", "")
-    assert held(made) == rn_files.flowing([], ended)
+    assert held(made)["flow"] == ended
+
+
+def test_an_aim_that_drops_what_the_user_decided_names_it(made: WorkPlace) -> None:
+    """Given a work whose decisions hold one of the user's and one of rn's own.
+    When an aim leaves both out.
+    Then its answer names the user's alone."""
+    theirs, own = "The user chose yen.", "One file holds the rules."
+    steering(made, {**rn_files.steering(), "decisions": [theirs, own]})
+    out = call(made, "aim", words=json.dumps({"decisions": ["A fact."]}))[1]
+    assert (THEIRS_GONE + f"- {theirs}\n" in out, own in out) == (True, False)
 
 
 def test_a_refactoring_of_code_in_a_flow_takes_each_best_practice_that_made_it(

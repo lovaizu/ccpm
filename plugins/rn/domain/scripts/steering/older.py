@@ -19,6 +19,13 @@ _STAGES = {
     "design": "architecture",
     "development-and-tests": "construction",
 }
+# Said to the orchestrator, as the older record holds no words of what it asked.
+_JUDGE = (
+    "their judgment of what the work made in its {}, which rn handed to them before this version"
+    " and which they haven't given yet; the work's folder, commits, and pull request show what that"
+    " was"
+)
+_NEEDED = "{}, which task {} has waited for since before this version"
 # Those whose end waits on a word, as an older rn had more of them wait on the user's.
 _WAITED = ("inception", "inspection")
 
@@ -32,7 +39,8 @@ def read(value: Any) -> Any:
     if renamed is value:
         return renamed
     if "flow" in renamed:
-        return {**renamed, "flow": _flow(renamed["flow"])}
+        # Taken before the stages go, as nothing in this rn's flow says that the user was asked.
+        return _awaiting({**renamed, "flow": _flow(renamed["flow"])}, _awaited(renamed))
     opportunities = renamed.get("ost", {}).get("opportunities")
     targets = [each for each in solutions(opportunities) if each.get("target") is True]
     if len(targets) != 1:
@@ -45,7 +53,31 @@ def read(value: Any) -> Any:
         if isinstance(each, dict):
             each.setdefault("phase", "construction")
     flowed["flow"] = _course(stage == "inspected", bool(flowed["tasks"]))
-    return flowed
+    return _awaiting(flowed, [_JUDGE.format("making")] if stage == "trying" else [])
+
+
+def _awaiting(steering: dict[str, Any], awaited: list[str]) -> dict[str, Any]:
+    return {**steering, "awaited": awaited} if awaited else steering
+
+
+def _awaited(value: dict[str, Any]) -> list[str]:
+    """What the user was asked for and hasn't answered: a stage in their hands, and each need of a
+    task that no task meets."""
+    flow = value["flow"]
+    if not isinstance(flow, dict) or not isinstance(flow.get("stages"), list):
+        return []
+    handed = [
+        _JUDGE.format(each.get("stage"))
+        for each in flow["stages"]
+        if isinstance(each, dict) and each.get("word") == "handed"
+    ]
+    waiting: dict[str, list[str]] = {}
+    for task in value["tasks"]:
+        needs = task.get("needs") if isinstance(task, dict) else None
+        for need in needs if isinstance(needs, list) else []:
+            if isinstance(need, dict) and "task" not in need and "what" in need:
+                waiting.setdefault(str(need["what"]), []).append(str(task.get("id")))
+    return [*handed, *(_NEEDED.format(what, ", ".join(ids)) for what, ids in waiting.items())]
 
 
 def closed(value: Any) -> Any:

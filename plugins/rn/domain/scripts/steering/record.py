@@ -28,6 +28,7 @@ _PLANNING = (
     "running",
     "cut",
     "asks",
+    "awaited",
     "untold",
 )
 
@@ -54,6 +55,12 @@ def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
         told = designing.with_fact(told, "an aim changed the purpose")
     changed = _changed(held, told)
     return with_fact(told, f"an aim changed {', '.join(changed)}") if changed else told
+
+
+def of_the_user_gone(held: Steering | None, told: Steering) -> list[str]:
+    """Those that name the user, as only their word changes what they decided."""
+    before = (held or {}).get("decisions", [])
+    return [each for each in before if each not in told["decisions"] and "user" in each]
 
 
 def _changed(held: Steering, told: Steering) -> list[str]:

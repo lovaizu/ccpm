@@ -7,6 +7,14 @@ import rn_files
 from steering.older import closed, read
 
 
+def judge(stage: str) -> str:
+    return (
+        f"their judgment of what the work made in its {stage}, which rn handed to them before this"
+        " version and which they haven't given yet; the work's folder, commits, and pull request"
+        " show what that was"
+    )
+
+
 def course(at: str | None, word: str | None = None) -> dict[str, Any]:
     return rn_files.standing_at(at, word, rn_files.COURSE, "en")
 
@@ -47,8 +55,10 @@ def test_an_older_rns_work_reads_into_its_course_where_its_facts_put_it(
     When it's read.
     Then it holds the course of the inception, given, then the construction and the inspection, in
     English, standing in the construction where tasks are left, in the inspection where none is, and
-    at the end where it was inspected, each task in the construction, and no stage on the target."""
-    assert read(rn_files.older(ids, stage)) == as_read(ids, flow)
+    at the end where it was inspected, each task in the construction, and no stage on the target,
+    and only what was in the user's hands still awaits their judgment."""
+    awaited = {"awaited": [judge("making")]} if stage == "trying" else {}
+    assert read(rn_files.older(ids, stage)) == {**as_read(ids, flow), **awaited}
 
 
 def test_a_stage_on_a_solution_that_is_no_longer_the_target_goes() -> None:
@@ -91,12 +101,13 @@ def test_a_steering_with_a_flow_keeps_it() -> None:
 
 
 @pytest.mark.parametrize("word", ["awaited", "handed", "given"])
-def test_a_word_that_an_older_rn_awaited_of_the_user_goes(word: str) -> None:
+def test_only_a_word_that_an_older_rn_asked_the_user_for_is_still_awaited(word: str) -> None:
     """Given a steering of an older rn, standing in development and tests, whose requirements and
     development and tests each hold a word of the user's, under its stage names.
     When it's read.
     Then each stage is a phase of its name now, the requirements the architecture, neither of the
-    two holds a word, the inception and the inspection keep theirs, and the language is Japanese."""
+    two holds a word, the inception and the inspection keep theirs, the language is Japanese, and
+    the user's judgment is still awaited only where the older rn had handed them what to judge."""
     then = rn_files.older_flow(
         "development-and-tests",
         [
@@ -108,7 +119,24 @@ def test_a_word_that_an_older_rn_awaited_of_the_user_goes(word: str) -> None:
         ],
     )
     now = rn_files.standing_at("construction", language="ja")
-    assert read(rn_files.flowing([], then)) == rn_files.flowing([], now)
+    awaited = {"awaited": [judge("development-and-tests")]} if word == "handed" else {}
+    assert read(rn_files.flowing([], then)) == {**rn_files.flowing([], now), **awaited}
+
+
+def test_what_an_older_rns_tasks_waited_for_from_no_task_is_still_awaited() -> None:
+    """Given a steering of an older rn with two tasks that wait for the user's word on a trial, one
+    of which waits for the other too.
+    When it's read.
+    Then it awaits that word once, with both tasks named, and nothing of what a task gives."""
+    word = {"what": "the user's word on the trial"}
+    first, second = rn_files.tasks((rn_files.COMMAND_ID, rn_files.GUIDE_ID))
+    first["needs"] = [word]
+    second["needs"] = [word, {"what": "the command", "task": rn_files.COMMAND_ID}]
+    stages = [{"stage": "hearing", "word": "given"}, {"stage": "inspection", "word": "awaited"}]
+    then = rn_files.flowing([first, second], rn_files.older_flow("inspection", stages))
+    ids = f"{rn_files.COMMAND_ID}, {rn_files.GUIDE_ID}"
+    said = f"{word['what']}, which task {ids} has waited for since before this version"
+    assert read(then)["awaited"] == [said]
 
 
 def test_an_older_rns_requirements_beside_a_design_are_read_as_one_architecture_stage() -> None:

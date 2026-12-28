@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from steering import running
+from steering import designing, running
 from steering.designing import Steering
 from steering.phases import BASIC
 from steering.record import unplanned
@@ -20,8 +20,11 @@ def message(steering: Steering) -> str:
     """The purpose comes last, and only once it's new, as what the user does now has to be seen
     first."""
     words = of(steering["flow"])
-    proposed = _proposal(steering, words)
-    asks = "\n\n".join(each for each in (proposed, steering.get("asks", "")) if each)
+    proposed = _proposal(steering, words) if proposes(steering) else ""
+    # One is asked at a time, so the others would come as a surprise.
+    count = len(designing.undecided(steering))
+    all_told = words["to_decide"].format(count) if count > 1 else ""
+    asks = "\n\n".join(each for each in (proposed, steering.get("asks", ""), all_told) if each)
     parts = [
         _where(steering, words),
         _titled(words["for_you"], asks, words),
@@ -36,13 +39,14 @@ def message(steering: Steering) -> str:
     return "\n\n".join(parts) + "\n"
 
 
+def proposes(steering: Steering) -> bool:
+    """The user is asked to agree until an aim gives the phases that their agreement settles."""
+    flow = steering["flow"]
+    return flow.get("at") == "inception" and "way" in flow and "purpose" in steering
+
+
 def _proposal(steering: Steering, words: Words) -> str:
-    """What the user agrees to as the work starts, asked until an aim gives the phases that their
-    agreement settles."""
-    way = steering["flow"].get("way")
-    if steering["flow"].get("at") != "inception" or way is None or "purpose" not in steering:
-        return ""
-    purpose = steering["purpose"]
+    purpose, way = steering["purpose"], steering["flow"]["way"]
     said = (
         (words["purpose"], purpose["what"]),
         (words["intent"], purpose["why"]),

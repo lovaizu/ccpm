@@ -15,7 +15,7 @@ def due(steering: Steering, begun: set[str]) -> list[str]:
     cut = [f"cut-off\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
     # First, as the user's answer is the slowest of all to come.
     asks = [
-        f"ask\t{number}\t{_one_line(each['question'])}\t{_one_line(each['recommended'])}"
+        "\t".join(["ask", str(number), *(_one_line(said) for said in each.values())])
         for number, each in enumerate(designing.undecided(steering), 1)
     ]
     first = [*asks, *_tried_first(steering), *_asked_first(steering)]

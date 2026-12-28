@@ -24,8 +24,8 @@ usage: steering aim <work>   (the aim on stdin, as aim.schema.json says)
        steering plan <work>   (on stdin, what's new for the decomposer)
        steering due <work>   (what can start or be settled now)
        steering settle <work> <number>   (on stdin, what the user decided of the question that `due`
-                                          names `ask` by this number, with the answer that you
-                                          recommend, as only they can decide it)
+                                          names `ask` by this number, with the answer that is
+                                          recommended where one is, as only they can decide it)
        steering start <work> <part>...   (each as `due` names it; prints for each the agent, its
                                           model, and the prompt to start it with, as it stands;
                                           a fixer takes on stdin the problem to mend)
@@ -83,6 +83,11 @@ TO_KNOW = (
 AGREED = (
     "The work is under way. With its pull request open as a draft from now on, they can read it as"
     " it grows, and CI runs beside the making in place of after it.\n"
+)
+# An AI wrote anew what the user had decided under an older rn, and went on by its own words.
+THEIRS_GONE = (
+    "This aim leaves out or changes decisions that name the user. What they decided holds until"
+    " they say otherwise, so unless their own words changed it, give it back by another aim:\n"
 )
 # In what the command answers with, as an AI threw away what it printed beside that.
 # A conversation cut off had kept what its own trial showed to itself, so the next made the trial
@@ -203,7 +208,9 @@ def _aim(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     kept.written(work, {**steering, "rn": version(plugin_root)})
     closed.added(work, [], schemas, aim.get("closed", []))
     agreed = "phases" in aim.get("flow", {})
-    return 0, (AGREED if agreed else "") + _due_lines(work, steering), ""
+    gone = "".join(f"- {each}\n" for each in record.of_the_user_gone(held, steering))
+    told = (AGREED if agreed else "") + (THEIRS_GONE + gone if gone else "")
+    return 0, told + _due_lines(work, steering), ""
 
 
 def _design(
@@ -320,6 +327,13 @@ def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
     asks = stdin().strip()
     if asks:
         steering["asks"] = asks
+    undecided = _undecided(steering)
+    # They read that nothing waited for them, while it did.
+    if undecided and "asks" not in steering and not view.proposes(steering):
+        raise Wrong(
+            f"the user would read that nothing waits for them, while this does: {undecided}; run"
+            " this again with the first that they can decide now on stdin, in their language"
+        )
     said = view.message(steering)
     steering.pop("untold", None)
     kept.written(work, steering)
@@ -329,6 +343,10 @@ def _say(work: WorkPlace, plugin_root: str, stdin: Callable[[], str]) -> Answer:
         told += MERGE_ASKED
     named = [each["part"] for each in steering.get("running", []) if "name" in each]
     return 0, said, told + (AS_BEGUN.format(", ".join(named)) if named else "")
+
+
+def _undecided(steering: record.Steering) -> str:
+    return "; ".join(each["question"] for each in designing.undecided(steering))
 
 
 def _nears_the_merge(steering: record.Steering) -> bool:
@@ -344,12 +362,11 @@ def _answered(work: WorkPlace, plugin_root: str) -> Answer:
 
 def _mark(work: WorkPlace, plugin_root: str, host: Host) -> Answer:
     held = kept.held(work, _schemas(plugin_root))
-    undecided = [each["question"] for each in designing.undecided(held)]
+    undecided = _undecided(held)
     if undecided:
         raise Wrong(
-            "the design stands on what only the user decides, and they haven't yet: "
-            + "; ".join(undecided)
-            + "; ask them, then give each answer by `steering settle`"
+            f"the work stands on what only the user decides, and they haven't yet: {undecided};"
+            " ask them, then give each answer by `steering settle`"
         )
     steering = flow.moved(flow.signed(flow.moved(held)))
     left = todo.left(work.worktree, host)

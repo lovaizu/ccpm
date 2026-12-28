@@ -155,6 +155,7 @@ layers.
 | The Steering | steering | Until the user deletes it |
 | The Facts that no Design or Plan has taken | steering | Until one takes them |
 | The Tasks that a Fact broke | steering | Until a Plan along the new Design is taken |
+| What the user was asked and hasn't answered | steering | Until `steering settle` takes the answer |
 | Which parts run now | steering | Until each ends, or the work stops |
 | The Rounds and Fixes that the roles leave one another | steering | Until their Task closes |
 

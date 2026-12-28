@@ -126,7 +126,9 @@ def is_open(steering: Steering) -> bool:
 
 
 def undecided(steering: Steering) -> list[dict[str, str]]:
-    return list(steering.get("design", {}).get("open", []))
+    """What rn asked before this version comes first, as the user has waited on it the longest."""
+    awaited = [{"question": each} for each in steering.get("awaited", [])]
+    return [*awaited, *steering.get("design", {}).get("open", [])]
 
 
 def settled(steering: Steering, number: str, answer: str) -> Steering:
@@ -138,7 +140,16 @@ def settled(steering: Steering, number: str, answer: str) -> Steering:
     if not answer:
         raise Wrong("the answer is empty; give what the user decided in words on stdin")
     marked = copy.deepcopy(steering)
-    question = " ".join(marked["design"]["open"].pop(int(number) - 1)["question"].split())
+    question = " ".join(left[int(number) - 1]["question"].split())
+    awaited = marked.pop("awaited", [])
+    if int(number) <= len(awaited):
+        awaited.pop(int(number) - 1)
+    else:
+        marked["design"]["open"].pop(int(number) - 1 - len(awaited))
+    if awaited:
+        marked["awaited"] = awaited
+    # The message would go on asking what they've answered.
+    marked.pop("asks", None)
     decided = f"The user's, asked {question!r}: {answer}"
     marked["decisions"] = [*marked["decisions"], decided]
     # Only a plan frees a task from a need that no other task meets.
