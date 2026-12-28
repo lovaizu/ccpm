@@ -1,8 +1,3 @@
-"""Keeps every figure's look in one place, dev/images/figures.css.
-
-A page shows a figure through `<img>`, which reads no other file, so each SVG that git holds
-carries a copy of the style in its own `<style>`."""
-
 from __future__ import annotations
 
 import re
@@ -29,7 +24,7 @@ def own_looks(path: str, svg: str) -> list[str]:
     ]
 
 
-def styled(svg: str, style: str) -> str:
+def with_copy_of_style(svg: str, style: str) -> str:
     indented = "\n".join("    " + line if line else line for line in style.rstrip("\n").split("\n"))
     return BLOCK.sub(lambda m: m.group(1) + indented + m.group(3), svg, count=1)
 
@@ -48,7 +43,7 @@ def main(argv: list[str]) -> int:
             behind.append(f"{path}: no <style> to hold {STYLE}")
             continue
         behind += own_looks(path, svg)
-        made = styled(svg, style)
+        made = with_copy_of_style(svg, style)
         if made == svg:
             continue
         if argv == ["write"]:

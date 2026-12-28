@@ -1,6 +1,3 @@
-// What the page does for an HTML file otherwise than for every file: it shows the file as a browser
-// does, where Point picks a part of it for a comment on the part's source lines, and translates the
-// text that it draws, and its Source view and its diff by their lines.
 import { toast } from "@ui-sdk/solid/toast";
 import { createSignal, onSettled, Show } from "solid-js";
 import Toggle from "../../../elements/Toggle";
@@ -15,8 +12,7 @@ import { partOf, spanOf, type Part } from "./htmlLines";
 import type { DrawnText, Translated } from "../../../../../../plugins/spot/contract/picker";
 import { words } from "./words";
 
-// A browser opens a file of these extensions from the disk as HTML.
-const HTML = /\.html?$/i;
+const HTML_EXTENSION = /\.html?$/i;
 
 type Say = ReturnType<typeof useWordsOf<(typeof words)["en"]>>;
 
@@ -37,24 +33,20 @@ function withNew(before: DrawnText[], texts: DrawnText[]): DrawnText[] {
 }
 
 export const html: Kind = {
-  takes: (path) => HTML.test(path),
+  takes: (path) => HTML_EXTENSION.test(path),
   file: (handed) => {
     const say = useWordsOf(words);
-    // Off again at each switch of the view, so that a file shown again starts with Point off.
     const [pointing, setPointing] = createSignal(() => {
       handed.rendered();
       return false;
     });
-    // Esc turns Point off where focus lies on the page, as the picker in the frame does where it
-    // lies there.
-    const stopOnEsc = (event: KeyboardEvent) => {
+    const stopPointingOnEsc = (event: KeyboardEvent) => {
       if (event.key === "Escape") setPointing(false);
     };
     onSettled(() => {
-      document.addEventListener("keydown", stopOnEsc);
-      return () => document.removeEventListener("keydown", stopOnEsc);
+      document.addEventListener("keydown", stopPointingOnEsc);
+      return () => document.removeEventListener("keydown", stopPointingOnEsc);
     });
-    // What the frame has handed since it last started to translate.
     const [texts, setTexts] = createSignal<DrawnText[]>([]);
     const { translation, parts } = createRenderedTranslation(handed, () =>
       htmlProse(handed.path, texts()),
@@ -102,7 +94,6 @@ export const html: Kind = {
         </Show>
       ),
       body: () => (handed.rendered() ? shown : undefined),
-      // Its threads lie beside its header.
       elements: () => (handed.rendered() ? [] : undefined),
     };
   },

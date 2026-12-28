@@ -1,8 +1,6 @@
 import { expect, test } from "bun:test";
 import { LONGEST_RUN, runsOf } from "../../../../../src/features/sheet/runs";
 
-// The lines of a run of `characters` characters in all, its line ends among them: a first line,
-// then one that fills the rest, indented under it.
 function runOfLength(characters: number): string[] {
   const first = "notes:";
   return [first, `  ${"x".repeat(characters - first.length - "\n  ".length)}`];

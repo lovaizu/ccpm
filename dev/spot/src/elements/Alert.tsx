@@ -1,12 +1,9 @@
-// How one of GitHub's alerts looks in rendered Markdown, as GitHub shows each kind.
 import type { JSX } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 import { useWords } from "../i18n/words";
 import { Bulb, Info, Speech, Stop, Warning } from "./Icons";
 import type { AlertKind } from "./rendered";
 
-// GitHub's hues, as App.css dulls them toward the page's grays, but a warning and a caution in the
-// colors of a state.
 const KINDS: Record<
   AlertKind,
   { color: string; icon: () => JSX.Element; title: `markdown.${AlertKind}` }

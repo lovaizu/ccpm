@@ -1,4 +1,3 @@
-// How the user writes a comment and sends it to the Claude Code session, which opens its thread.
 import { toast } from "@ui-sdk/solid/toast";
 import { createMemo, Show } from "solid-js";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";

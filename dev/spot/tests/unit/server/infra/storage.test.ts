@@ -30,7 +30,7 @@ test("Given a repository with no .spot/, when the work is read, then it gives no
   expect(storageIn(top, data).readWork()).toEqual({ threads: [], view: { seen: [] } });
 });
 
-test("Given a repository with no .spot/, when the work is kept, then .spot/ holds a .gitignore of * and state.json with the work", () => {
+test("Given a repository with no .spot/, when the work is kept, then .spot/ holds a .gitignore of * and state.json with the work, so that git leaves it out of any repository with no line of the user's", () => {
   const work = { threads: [THREAD], view: { seen: ["t1"], picked: "README.md" } };
   storageIn(top, data).keepWork(work);
   expect([
@@ -66,8 +66,6 @@ test("Given a data folder not yet made, when preferences are kept, then preferen
   ]).toEqual(['{\n  "language": "en"\n}\n', { language: "en" }, false]);
 });
 
-// A limit on the size of a file that a process writes stops its write part of the way, as a full disk
-// does, so the write runs in a process of its own.
 function keptPastTheLimit(work: unknown) {
   const storage = join(PLUGIN, "server", "infra", "storage.ts");
   const script = `import { storageIn } from ${JSON.stringify(storage)};

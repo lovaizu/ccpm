@@ -1,10 +1,7 @@
-// How a lane beside a document draws its cards, at the tops that stack.ts gives them by the heights
-// that the page lays them out at.
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 import { stack, type CardTop } from "./stack";
 
-/** `cards` come in their order down the document. */
 export default function Lane<T extends CardTop>(props: {
   cards: T[];
   anchor: string | undefined;

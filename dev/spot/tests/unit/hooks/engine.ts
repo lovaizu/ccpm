@@ -1,6 +1,3 @@
-// The double of Claude Code's engine that spot's mod runs in, whose every answer is one the real
-// engine gave, so that a case checks spot against the real thing. A call that the case gave no
-// answer fails, so that a body that calls the engine once too often shows it.
 import type { Register } from "claude-code";
 import * as v from "valibot";
 import recorded from "./recorded/claude-code-2.1.334.json";
@@ -42,10 +39,6 @@ type ResultName = {
   [Name in CallName]: (typeof answers)[Name] extends { result: unknown } ? Name : never;
 }[CallName];
 
-/**
- * `more` is only for a field that a case's Given names, such as a turn's answer or the turn it ties
- * to; what the engine answers always comes from a record as it is.
- */
 export function eventOf<Name extends EventName>(name: Name, more: Record<string, unknown> = {}) {
   return { ...structuredClone(events[name]), ...more };
 }
@@ -70,7 +63,6 @@ function routeOf(call: string, args: unknown[]): string {
 
 export type Engine = ReturnType<typeof engineFor>;
 
-/** Microtasks alone settle the hooks' tasks, as the double answers each call at once. */
 export async function settle(): Promise<void> {
   for (let round = 0; round < 1000; round++) await Promise.resolve();
 }
@@ -101,7 +93,6 @@ export function engineFor(register: Register) {
     const { answer } = answerOf(call, args);
     await acts.get(routeOf(call, args))?.();
     if ("error" in answer && answer.error !== undefined) throw errorOf(answer.error);
-    // A record holds null where the engine gave nothing, as JSON holds no undefined.
     return "result" in answer ? (answer.result ?? undefined) : undefined;
   }
 
@@ -109,7 +100,6 @@ export function engineFor(register: Register) {
     const { name, answer } = answerOf("process.spawn", [request]);
     if (!("chunks" in answer)) throw new Error(`${name} holds no process's output`);
     const { chunks, done, error } = { done: undefined, error: undefined, ...answer };
-    // A record of a server that ran until it was stopped ends only once the test stops it.
     const stopped = name.includes("then stopped")
       ? new Promise<void>((resolve) => running.add(resolve))
       : Promise.resolve();
@@ -142,7 +132,6 @@ export function engineFor(register: Register) {
       hookEnv: () => respond("process.hookEnv"),
     },
     http: {
-      // A call keeps the arguments that spot gave, and no more, so that a case reads each as given.
       fetch: (...args: unknown[]) => respond("http.fetch", ...args),
     },
     env: { get: (name: unknown) => respond("env.get", name) },
@@ -178,7 +167,6 @@ export function engineFor(register: Register) {
     },
   };
 
-  // The engine gives each hook a registration, whose catch spot never sets.
   const on = (name: string, ...rest: unknown[]) => {
     const hook = v.parse(v.function(), rest.pop());
     const [matcher] = rest;
@@ -199,10 +187,6 @@ export function engineFor(register: Register) {
     answer: (route: string, ...names: CallName[]): void => {
       once.set(route, [...(once.get(route) ?? []), ...names.map((name) => ({ name }))]);
     },
-    /**
-     * Only for a case whose Given names what the real thing never gave, such as a review
-     * that is no list.
-     */
     answerWith: (route: string, name: CallName, more: Record<string, unknown>): void => {
       once.set(route, [...(once.get(route) ?? []), { name, more }]);
     },
@@ -228,18 +212,10 @@ export function engineFor(register: Register) {
     },
     argsOf: (call: string): unknown[][] =>
       calls.filter((each) => each.call === call).map((each) => each.args),
-    /**
-     * For an event that the session raises while spot waits for a call, such as a turn that starts
-     * before a submission resolves. A model's reply waits so once it's written, before it ends.
-     */
     during: (route: string, act: () => Promise<unknown> | unknown): void => {
       acts.set(route, act);
     },
     stopProcesses,
-    /**
-     * /exit in the order of the real engine: each process that the mod spawned ends, and only then
-     * does session.end reach the mod.
-     */
     exit: async (): Promise<void> => {
       stopProcesses();
       await settle();

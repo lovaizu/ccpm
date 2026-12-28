@@ -1,5 +1,3 @@
-// Which blocks of Markdown, as GitHub reads it, are leaves, and the lines of the text that each
-// comes from.
 import type { Code, Nodes, Root } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
@@ -20,10 +18,6 @@ const LEAF_KINDS = [
   "table",
 ] as const;
 
-/**
- * A leaf block, as CommonMark names a block that holds no other block, GitHub's front matter, tables,
- * and blocks of math among them, so that each text of the Markdown lies in one leaf.
- */
 export type Leaf = Extract<Nodes, { type: (typeof LEAF_KINDS)[number] }>;
 
 const LEAVES: ReadonlySet<string> = new Set(LEAF_KINDS);
@@ -40,8 +34,6 @@ function isDigit(code: number | null): boolean {
   return code !== null && code >= 48 && code <= 57;
 }
 
-// GitHub ends no formula at a dollar sign right after a space or right before a digit, so that
-// prices stay text, beside a formula too.
 function mathOfGitHub(): ReturnType<typeof math> {
   const read = math();
   const formulas = [read.text?.[DOLLAR] ?? /* istanbul ignore next -- math() reads formulas */ []];
@@ -96,9 +88,7 @@ export function codeStartFrom1Of(code: Code, text: string): number {
   return FENCE.test(first.slice(start.column - 1)) ? start.line + 1 : start.line;
 }
 
-// The languages of a code block that GitHub draws as a picture but the page doesn't, by the name of
-// what it draws.
-const UNRENDERED: Readonly<Record<string, string>> = {
+const UNDRAWN_DIAGRAMS: Readonly<Record<string, string>> = {
   geojson: "GeoJSON",
   topojson: "TopoJSON",
   stl: "STL",
@@ -113,5 +103,5 @@ export function drawingOf(code: Code): "diagram" | "formula" | undefined {
 
 export function unrenderedOf(code: Code): string | undefined {
   const language = code.lang?.toLowerCase() ?? "";
-  return Object.hasOwn(UNRENDERED, language) ? UNRENDERED[language] : undefined;
+  return Object.hasOwn(UNDRAWN_DIAGRAMS, language) ? UNDRAWN_DIAGRAMS[language] : undefined;
 }

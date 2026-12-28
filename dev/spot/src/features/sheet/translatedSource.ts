@@ -1,6 +1,3 @@
-// How a file's source and its diff read in the page's language: each run that sourceProse() takes
-// shows from its translation once it has come, and as written until then, and so does each line that
-// its translation doesn't fit into, or each line of the passage that wraps over it.
 import { createMemo } from "solid-js";
 import type { FileProse, FitsLine } from "./fileProse";
 import type { Diff } from "../../../../../plugins/spot/contract/reads";
@@ -29,10 +26,8 @@ function translatedLinesOf(
   return laidOverLines(withRuns(texts, translatedRunsOf(prose, translation)));
 }
 
-/** What a kind holds each line of a file to, by the file's lines. */
 type LineRuleOf = (lines: readonly string[]) => FitsLine | undefined;
 
-/** For a kind's `file`. */
 export const translatesFile = ((
   { path, lines, translated, translate },
   lineRuleOf?: LineRuleOf,
@@ -57,10 +52,6 @@ export const translatesFile = ((
 
 type DiffTranslation = { shown: () => Diff; isComing: FileTranslation["isComing"] };
 
-/**
- * Read where a computation runs, as `Translate` is. Undefined for a diff that holds neither
- * side's file whole, as one too large, whose lines no run of a side's file holds.
- */
 function translationOfDiff(
   path: string,
   diff: Diff,
@@ -79,8 +70,6 @@ function translationOfDiff(
     sourceProse(path, oldJoined.texts, lineRuleOf?.(old)),
     sourceProse(path, newJoined.texts, lineRuleOf?.(next)),
   ];
-  // The new side first, as the file's names come from the side that goes first, and the user reviews
-  // what the change brings.
   const translation = translate.sides([newProse, oldProse]);
   return {
     shown: () =>
@@ -92,7 +81,6 @@ function translationOfDiff(
   };
 }
 
-/** For a kind's `diff`, or the part of it that shows the diff's lines. */
 export const translatesDiff = ((handed, lineRuleOf?: LineRuleOf) => {
   const translation = createMemo(() =>
     handed.translated()

@@ -113,7 +113,6 @@ async function send(): Promise<unknown> {
   return bodiesAsked().at(-1);
 }
 
-// The text of the file's `line`, which a selection starts or ends in.
 function textAt(line: number): Node {
   const walker = document.createTreeWalker(
     page?.querySelector(`[data-line="${line}"]`) ?? document.body,
@@ -143,7 +142,6 @@ test("Given lines 5 to 30 selected, when the user sends a comment on them, then 
   });
 });
 
-// Its comment carries no lines seen, so its card stays at line 3, which the other card passes.
 const OLDER_THREAD: Thread = {
   id: "older",
   path: PATH,

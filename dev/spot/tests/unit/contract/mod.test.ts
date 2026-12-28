@@ -3,7 +3,6 @@ import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import { isToldTo, permissionAskedOf, toldByModOf } from "../../../../../plugins/spot/contract/mod";
 import { thrown } from "../thrown";
 
-// Each body as the mod writes it, read from its JSON as the server reads it.
 function told(to: Parameters<typeof toldByModOf>[0], body: string): unknown {
   return toldByModOf(to, JSON.parse(body));
 }

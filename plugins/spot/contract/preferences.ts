@@ -1,10 +1,8 @@
-// What is kept of what the user prefers of the page and its workers, and how a change of it reads.
 import * as v from "../packages/valibot.js";
 import { PickedLanguage } from "./languages";
 import { JsonObject, parsed } from "./message";
 import { PickedModel, WORKER_MODELS } from "./models";
 
-/** In the order that the header's button turns through them. */
 export const SCHEMES = ["system", "light", "dark"] as const;
 
 export type Scheme = (typeof SCHEMES)[number];
@@ -16,7 +14,7 @@ export function nextScheme(scheme: Scheme): Scheme {
 const WIDTH =
   'the preferences "files" and "lane" must each be a width in pixels above 0, or left out';
 
-const width = v.pipe(v.number(WIDTH), v.finite(WIDTH), v.gtValue(0, WIDTH));
+const widthPx = v.pipe(v.number(WIDTH), v.finite(WIDTH), v.gtValue(0, WIDTH));
 
 const FIELDS = {
   scheme: v.picklist(
@@ -24,11 +22,9 @@ const FIELDS = {
     'the preference "scheme" must be "system", "light", or "dark", or left out',
   ),
   language: PickedLanguage('the preference "language" must be "en" or "ja", or left out'),
-  /** In CSS pixels. */
-  files: width,
+  files: widthPx,
   filesHidden: v.boolean('the preference "filesHidden" must be true or false, or left out'),
-  /** In CSS pixels. */
-  lane: width,
+  lane: widthPx,
   model: v.picklist(
     WORKER_MODELS,
     'the preference "model" must be "opus", "sonnet", or "haiku", or left out for the session\'s model',
@@ -60,18 +56,18 @@ export function preferencesOf(value: unknown): Preferences {
   return parsed(Preferences, value);
 }
 
-const change = <TSchema extends v.GenericSchema>(field: TSchema) => v.optional(v.nullable(field));
+const keptWhereLeftOutRemovedWhereNull = <TSchema extends v.GenericSchema>(field: TSchema) =>
+  v.optional(v.nullable(field));
 
-/** A field left out stays as it's kept, and `null` takes it away. */
 const PreferencesChange = JsonObject(
   {
-    scheme: change(FIELDS.scheme),
-    language: change(FIELDS.language),
-    files: change(FIELDS.files),
-    filesHidden: change(FIELDS.filesHidden),
-    lane: change(FIELDS.lane),
-    model: change(FIELDS.model),
-    translationModel: change(FIELDS.translationModel),
+    scheme: keptWhereLeftOutRemovedWhereNull(FIELDS.scheme),
+    language: keptWhereLeftOutRemovedWhereNull(FIELDS.language),
+    files: keptWhereLeftOutRemovedWhereNull(FIELDS.files),
+    filesHidden: keptWhereLeftOutRemovedWhereNull(FIELDS.filesHidden),
+    lane: keptWhereLeftOutRemovedWhereNull(FIELDS.lane),
+    model: keptWhereLeftOutRemovedWhereNull(FIELDS.model),
+    translationModel: keptWhereLeftOutRemovedWhereNull(FIELDS.translationModel),
   },
   NOT_OBJECT,
 );

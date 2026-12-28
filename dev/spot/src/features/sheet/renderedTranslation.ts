@@ -1,15 +1,9 @@
-// When a file that its kind renders goes to be translated as rendered, and when as its source: each
-// only while the user reads it so, as the other then shows nowhere.
 import { type Accessor, createMemo } from "solid-js";
 import type { FileProse } from "./fileProse";
 import type { FileHanded, FileParts } from "./kind";
 import type { FileTranslation } from "./open";
 import { translatesFile } from "./translatedSource";
 
-/**
- * For a kind's `file`. `translation` is the Rendered view's, and `parts` are those that every kind
- * that renders its files gives alike.
- */
 export function createRenderedTranslation(
   handed: FileHanded,
   prose: Accessor<FileProse>,

@@ -1,17 +1,10 @@
-/* The page's tokens, as dev/spot/DESIGN.md plans them. They replace Tailwind's own, so a class
-   names only a token, and UI SDK's look takes them too, beneath Tailwind's utilities, as UI SDK's
-   installation says. */
 @layer ui-sdk;
 
-/* Tailwind looks for class names in the page's source alone, as dev/spot also holds the tests and
-   the video's scripts, whose words would add classes that the page doesn't use. */
 @import "tailwindcss" source(".");
 @import "@ui-sdk/core/web.css" layer(components);
 
 @theme static {
   --color-*: initial;
-  /* One gray family, a rose ash with a plum ink, its steps running the other way on dark, where
-     they lift to about the lightness of GitHub's dark dimmed. */
   --color-canvas: light-dark(#f3ebef, #241e23);
   --color-sheet: light-dark(#fdfafb, #2a2429);
   --color-raised: light-dark(#fdfafb, #352e33);
@@ -22,22 +15,17 @@
   --color-rule: light-dark(#e5d8de, #4f454c);
   --color-input: light-dark(#8c7884, #968893);
   --color-hover: light-dark(#ebdfe5, #40373e);
-  /* A step past hover, for a quiet button, which rests on hover's gray, under the pointer. */
   --color-hover-deep: light-dark(#dfd0d7, #4d434a);
   --color-focus: light-dark(#2b1f27, #e3d8de);
-  /* The one accent, a peony, and the colors that only say a state. The tab's icon in Document.tsx
-     repeats spot and on-spot, as an icon is an image of its own that reads no CSS variable. */
   --color-spot: light-dark(#c4185f, #f574aa);
   --color-on-spot: light-dark(#ffffff, #2a0716);
   --color-mark: light-dark(#fbe3ed, #552a40);
   --color-warn: light-dark(#9a4a00, #eba640);
   --color-danger: light-dark(#b3261e, #ff9488);
-  /* The hues of GitHub's alerts of a note, a tip, and what's important, dulled toward the grays. */
   --color-note: light-dark(#3b6597, #94b6e0);
   --color-tip: light-dark(#3a734a, #8fc79c);
   --color-important: light-dark(#7448a3, #c4a6ea);
 
-  /* Japanese comes in the comments, so each stack ends with faces that hold kana and kanji. */
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
   --font-mono:
@@ -52,8 +40,6 @@
   --text-code--line-height: 1.5rem;
   --text-title: 1rem;
   --text-title--line-height: 1.5rem;
-  /* A rendered document's text and its headings, at about GitHub's sizes, the lines a little apart
-     for kana and kanji. */
   --text-document: 1rem;
   --text-document--line-height: 1.75rem;
   --text-heading-1: 1.875rem;
@@ -67,20 +53,16 @@
 
   --spacing: 0.25rem;
 
-  /* Small corners, each a step rounder than the shape inside it. */
   --radius-*: initial;
   --radius-control: 0.25rem;
   --radius-panel: 0.375rem;
   --radius-bubble: 0.625rem;
 
   --shadow-*: initial;
-  /* The faint glow on the frame of the element under the mouse cursor: the muted gray, thin. */
   --shadow-glow:
     0 0 0 1px light-dark(#6d5b6633, #b0a1aa33), 0 0 6px 1px light-dark(#6d5b6622, #b0a1aa22);
 
   --animate-*: initial;
-  /* The two motions that come unasked: the dot of an answer not yet read pops in once, and the
-     ring turns while Claude Code works on a comment. */
   --animate-pop: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-spin: spin 1s linear infinite;
 
@@ -122,7 +104,6 @@
   --ui-destructive: var(--color-danger);
   --ui-ring: var(--color-focus);
   --ui-ring-border: var(--color-focus);
-  /* Lines draw the structure, so nothing of UI SDK casts a shadow. */
   --ui-shadow: none;
   --ui-radius: var(--radius-control);
   --ui-spacing: var(--spacing);
@@ -131,8 +112,6 @@
   --ui-font-mono: var(--font-mono);
 }
 
-/* A thinner focus ring than UI SDK's 4px one; a class of a control still sets its own, as
-   Tailwind's utilities come after this layer. */
 @layer components {
   :where([data-slot]):focus-visible {
     outline-width: 2px;

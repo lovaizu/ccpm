@@ -14,7 +14,6 @@ function namingWords(words: object, under = ""): Array<[string, (...args: unknow
   );
 }
 
-// One set of arguments for both languages, as English and Japanese name the same things.
 const ARGS = [7, 9, true] as const;
 
 test.each([
@@ -99,4 +98,25 @@ test("Given words to turn to in Latin letters and in Japanese, when the Japanese
     "言語: 日本語（クリックで English に切り替え）",
     "配色: ライト（クリックでダークに切り替え）",
   ]);
+});
+
+function textsOf(words: object): string[] {
+  return Object.values(words).flatMap((value: unknown) =>
+    typeof value === "string"
+      ? [value]
+      : typeof value === "object" && value !== null
+        ? textsOf(value)
+        : [],
+  );
+}
+
+const JAPANESE = String.raw`[\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Han}]`;
+const LATIN = "[A-Za-z0-9]";
+const WRONGLY_SPACED = new RegExp(
+  `${JAPANESE}${LATIN}|${LATIN}${JAPANESE}|${JAPANESE} +${JAPANESE}`,
+  "u",
+);
+
+test("Given the Japanese words that take nothing, when they're read, then a space sets off each Latin word or number from the Japanese beside it, and none comes between two Japanese words", () => {
+  expect(textsOf(ja).filter((text) => WRONGLY_SPACED.test(text))).toEqual([]);
 });

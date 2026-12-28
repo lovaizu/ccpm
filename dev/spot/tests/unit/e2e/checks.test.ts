@@ -1,5 +1,3 @@
-// The checks of a run of the E2E test, on the records of each case's pilot run, which ran as the
-// case means, and on copies of them broken in each way that a check must catch.
 import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,7 +16,6 @@ const HTML_FILE_PILOT = join(PILOTS, "html-file");
 const TRANSLATION_PILOT = join(PILOTS, "translation");
 const CARDS_PILOT = join(PILOTS, "cards");
 
-// A case changes a line as it pleases, so a line is read with all its fields, of any form.
 const Line = v.record(v.string(), v.unknown());
 type Line = v.InferOutput<typeof Line>;
 

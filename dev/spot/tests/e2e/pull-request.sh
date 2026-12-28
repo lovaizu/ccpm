@@ -1,7 +1,4 @@
 #!/bin/sh
-# main follows origin's main, as the local branch of the pull request's base does in a clone.
-#
-#   sh dev/spot/tests/e2e/pull-request.sh <folder>
 set -e
 [ -n "$1" ] && [ ! -e "$1" ] && [ ! -e "$1.git" ] ||
   { echo "pull-request.sh: give a folder that doesn't exist yet, nor with .git after it" >&2; exit 2; }

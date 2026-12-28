@@ -3,7 +3,7 @@ import { markedHtml } from "../../../../../../plugins/spot/server/domain/marks";
 
 const SCRIPT = "<script>picker</script>";
 
-test("Given elements on several lines, when the file is marked, then each start tag carries the line and column of its <", () => {
+test("Given elements on several lines, when the file is marked, then each start tag carries the line and column of its <, each counted from 1", () => {
   expect(markedHtml("<section>\n  <h1>Deck</h1>\n</section>\n", SCRIPT)).toBe(
     `${SCRIPT}<section data-spot-at="1:1">\n  <h1 data-spot-at="2:3">Deck</h1>\n</section>\n`,
   );

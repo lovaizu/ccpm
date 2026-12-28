@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { cut, LINES_AROUND, rangeNow } from "../../../../../src/features/sheet/linesSeen";
 
-// A pick of one line with the lines seen around it, as the page's route takes them.
 function pickedAt(line: number, lines: string[]) {
   const seen = lines.flatMap((text, index) =>
     Math.abs(line - index - 1) <= LINES_AROUND ? [`${index + 1}\t${cut(text)}`] : [],

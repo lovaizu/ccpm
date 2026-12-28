@@ -1,6 +1,3 @@
-// Which block goes to which model when, and what is kept, so that a block goes once to each model
-// in each language, and a file opened again, or edited, sends only the blocks that the model hasn't
-// put into it yet.
 import { type Accessor, createSignal } from "solid-js";
 import type { Language } from "../../../../plugins/spot/contract/languages";
 import type { TranslationModel } from "../../../../plugins/spot/contract/models";
@@ -32,19 +29,15 @@ type Passage = { side: FileProse; blocks: readonly FileBlock[] };
 type Asking = {
   by: Written;
   sides: readonly FileProse[];
-  /** Holds what's still coming too, which the browser's storage doesn't, as it keeps whole ones. */
   shownByText: Map<string, Accessor<Shown>>;
   unsentByText: Map<string, (shown: Shown) => void>;
-  /** While the first passage's first translation, or the file's names, are still to come. */
   isOpening: boolean;
-  /** The blocks whose asking has ended with no whole translation. */
   unfinished: Set<string>;
 };
 
 const askingKeyOf = (by: Written) => JSON.stringify([by.model, by.language, by.form, by.path]);
 
 function shownLater({ unsentByText }: Asking, text: string): Accessor<Shown> {
-  // A part of a passage leaves most of its blocks as they show already.
   const equals = (one: Shown, other: Shown) =>
     one.translation === other.translation && one.isComing === other.isComing;
   const [shown, setShown] = createSignal<Shown>({ isComing: true }, { equals });
@@ -74,7 +67,6 @@ function unsentPassages({ sides, unsentByText }: Asking, mostChars: number): Pas
   });
 }
 
-// So few that a long file sends no burst that the API's rate limit turns away.
 const REQUESTS_AT_ONCE = 16;
 
 type Show = (
@@ -93,11 +85,9 @@ export function makeTranslations({
   ask: Ask;
   language: Accessor<Language>;
   model: Accessor<TranslationModel>;
-  /** As a lost link has told the user why already, so no translation tells it again. */
   link: Link["state"];
   t: Words;
 }): Translate & {
-  /** For Page alone, which calls it right before it turns `translated` on. */
   askAgain(path: string): void;
 } {
   const askings = new Map<string, Asking>();
@@ -130,13 +120,10 @@ export function makeTranslations({
     } catch (error) {
       /* istanbul ignore if -- askForNames() and keepNames() throw Error alone */
       if (!(error instanceof Error)) throw error;
-      // The translation goes on without them, so nothing that the user asked for has failed.
       return undefined;
     }
   }
 
-  // Both models translate by one list, so a file asks for it once, whichever of them is picked as it
-  // comes.
   function namesOf(by: Written, side: FileProse): Promise<Name[] | undefined> {
     const key = namesKeyOf(by);
     const coming =
@@ -145,7 +132,6 @@ export function makeTranslations({
     return coming;
   }
 
-  // Every passage of a file fails alike, which would tell the user one reason many times.
   const told = new Set<string>();
 
   function tellOnce(error: Error): void {
@@ -176,7 +162,6 @@ export function makeTranslations({
     if (again !== undefined) show(again.blocks, again.reply.shownById(), true);
     const askedAgain = new Set(again?.blocks.map(({ id }) => id));
     for (const { id, text } of blocks) {
-      // A run with nothing to translate is kept as it's written, so that it doesn't go again.
       if (idsToKeep.has(id)) keepTranslation(by, text, shownById.get(id) ?? text);
       else if (!askedAgain.has(id)) unfinished.add(text);
     }
@@ -222,10 +207,8 @@ export function makeTranslations({
     const kept = keptNames(asking.by, asking.sides);
     const { firstCameOrEnded } = translatePassage(asking, opening, kept, "ahead");
     const names = kept ?? (await namesOf(asking.by, opening.side));
-    // By then the API holds the whole file in its cache, where the others find it.
     await firstCameOrEnded;
     asking.isOpening = false;
-    // As the file stands now, as an edit meanwhile gives `asking` other sides.
     for (const passage of unsentPassages(asking, laterPassageCharsOf(asking.by.model))) {
       translatePassage(asking, passage, names);
     }

@@ -1,5 +1,3 @@
-// How the page shows a file as it stands, with the threads on its lines beside them, or beside its
-// elements where the file's kind lays it out by elements.
 import { type Accessor, createMemo, untrack } from "solid-js";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import { useWords } from "../../i18n/words";
@@ -14,7 +12,6 @@ import FileLines from "./FileLines";
 export default function FileView(props: {
   file: OpenFile;
   feedback: Feedback;
-  /** Read again on each change to the file that the server tells, as Claude Code edits it. */
   lines: Accessor<string[]>;
   htmlAddress: FileHanded["htmlAddress"];
   hearChanges: FileHanded["hearChanges"];

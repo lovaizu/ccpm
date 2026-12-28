@@ -161,7 +161,6 @@ test("Given no answer to how a work stands, when the next server starts, then th
   ]);
 });
 
-// The call stays pending, as it does while the terminal's dialog waits on its permission.
 function pendingCall(engine: Engine): () => Promise<void> {
   let settleCall: (result: unknown) => void = () => undefined;
   const settled = new Promise<unknown>((resolve) => (settleCall = resolve));

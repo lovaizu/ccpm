@@ -1,5 +1,3 @@
-// How the parts of a JSON file look on the page as a document, and how the user picks each part for
-// a comment on its path and lines.
 import { dynamic, type JSX } from "@solidjs/web";
 import { createMemo, For, type ParentProps, Show } from "solid-js";
 import Pickable, { PickableGroup } from "../../../elements/Pickable";
@@ -49,21 +47,12 @@ function Frame(props: ParentProps<{ part: Placed; picking: Picking; kind: "block
   );
 }
 
-// The document's headings start one level below the pane's heading that names the file, as the
-// page's title is its first, so that no level is skipped.
 const PANE_HEADING_LEVEL = 2;
 
-// A level deeper than HTML's sixth is no heading, as ARIA's levels above 6 trouble screen readers,
-// and shows as a bold label, as Redoc shows deep nesting.
 const DEEPEST_HEADING_LEVEL = 6;
 
-// The deepest level that keeps Markdown's size for its heading. Each deeper one takes one size
-// between the text's and this level's, as more sizes would leave too little between the deepest
-// and a pair's bold name, and the content's indent behind a line shows each level instead.
 const LAST_SIZED_HEADING_LEVEL = 3;
 
-// One narrow step beside the line for each level, so that a deep file in a narrow pane keeps room
-// for its words, as the line already shows the level.
 const TITLED_CONTENT = "mb-4 border-l-2 border-rule pl-3 [&>:last-child]:mb-0";
 
 function headingClassOf(level: number): string {
@@ -75,8 +64,8 @@ function Heading(props: { level: number; name: string }) {
   return <Tag class={headingClassOf(props.level)}>{props.name}</Tag>;
 }
 
-function Titled(props: { depth: number; name: string; parts: Part[]; picking: Picking }) {
-  const level = () => PANE_HEADING_LEVEL + props.depth;
+function Titled(props: { depthFrom1: number; name: string; parts: Part[]; picking: Picking }) {
+  const level = () => PANE_HEADING_LEVEL + props.depthFrom1;
   return (
     <>
       <Show
@@ -92,8 +81,6 @@ function Titled(props: { depth: number; name: string; parts: Part[]; picking: Pi
   );
 }
 
-// An item that is one value or one paragraph shows it as the item's own text, as both name the same
-// place in the file.
 function Item(props: { parts: Part[]; picking: Picking }) {
   const text = () => (props.parts.length === 1 ? textOf(props.parts[0]) : undefined);
   return (
@@ -106,7 +93,6 @@ function Item(props: { parts: Part[]; picking: Picking }) {
   );
 }
 
-// An empty string shows as JSON writes it, as nothing after a name reads as a value left out.
 function shownOf(value: Leaf): string {
   return value.type === "string" && value.text === "" ? '""' : value.text;
 }
@@ -130,8 +116,6 @@ function Table(props: { table: TablePart; picking: Picking }) {
         <tbody>
           <For each={props.table.rows}>
             {(row) => (
-              // A frame for a selection across the row's cells and for the row's threads, as a
-              // row has no element of its own to pick.
               <tr
                 class={classOf("tr", "document")}
                 data-line={row.linesFrom1.start}
@@ -173,11 +157,17 @@ function List(props: { list: ListPart; picking: Picking }) {
   );
 }
 
-// Each part is drawn once, as the parts of a changed file are new parts that draw anew.
 function contentOf(part: Exclude<Part, Pair>, picking: Picking): JSX.Element {
   switch (part.type) {
     case "heading":
-      return <Titled depth={part.depth} name={part.name} parts={part.parts} picking={picking} />;
+      return (
+        <Titled
+          depthFrom1={part.depthFrom1}
+          name={part.name}
+          parts={part.parts}
+          picking={picking}
+        />
+      );
     case "value":
       return <p class={classOf("p", "document")}>{shownOf(part.value)}</p>;
     case "paragraph":
@@ -189,14 +179,10 @@ function contentOf(part: Exclude<Part, Pair>, picking: Picking): JSX.Element {
   }
 }
 
-// A list takes no number of its own, as in a Markdown file, since its number would lie on its first
-// item's.
 function kindOf(part: Part): "block" | "cell" {
   return part.type === "list" ? "cell" : "block";
 }
 
-// The pairs that stand together are one description list, so that a screen reader tells how many
-// it holds.
 function runsOf(parts: Part[]): Run[] {
   const runs: Run[] = [];
   for (const part of parts) {

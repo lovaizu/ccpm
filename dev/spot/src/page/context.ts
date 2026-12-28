@@ -1,4 +1,3 @@
-// What Page's two folders share: a context, as the router hands a route no props.
 import { type Accessor, createContext, useContext } from "solid-js";
 import type { Session } from "../../../../plugins/spot/contract/session";
 import type { View } from "../../../../plugins/spot/contract/view";
@@ -14,7 +13,6 @@ import type { Drafts } from "./drafts";
 import type { Reads } from "./reads";
 import type { ViewState } from "./view";
 
-/** What App hands SpotLayout as its props. */
 export type FromApp = {
   client: Client;
   ask: Ask;
@@ -24,13 +22,11 @@ export type FromApp = {
   link: Link["state"];
   session: Accessor<Session>;
   version: Accessor<string>;
-  /** As the first `ready` gave them, for Page to start from. */
   kept: { view: View; widthsPx: { files?: number; lane?: number }; filesHidden: boolean };
 };
 
 type Pane = { widthPx: Accessor<number | undefined>; onWidthPx(px: number): void };
 
-/** What SpotLayout makes of it, and gives the routes. */
 export type Page = FromApp & {
   view: ViewState;
   drafts: Drafts;

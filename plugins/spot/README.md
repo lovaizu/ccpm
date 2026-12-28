@@ -163,6 +163,8 @@ You review each file as its readers see it.
 ## Documentation
 
 - [Changelog](CHANGELOG.md): what changed in each version, for after an update.
+- [Product vision](PRODUCT.md): why spot is, and the user stories that it's built for.
+- [Architecture strategy](ARCHITECTURE.md): how spot is built and tested, for one who changes it.
 - [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault.
 
 ## License

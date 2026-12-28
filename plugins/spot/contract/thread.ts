@@ -1,9 +1,6 @@
-// What a thread, a message, a choice, a permission request, and a place hold, those that earlier
-// versions of spot kept among them.
 import * as v from "../packages/valibot.js";
 import { fieldsOf, JsonObject, JsonRecord, parsed, Text, Words, WrongMessage } from "./message";
 
-// In the order that a comment or reply goes on, as it never goes back.
 export const STATES = ["waiting", "doing", "done"] as const;
 
 export const State = v.picklist(STATES);
@@ -42,36 +39,28 @@ export function questionsIn(value: unknown): Question[] {
   );
 }
 
-/** What the user answers a permission request with, as Claude Code takes it. */
 export const Decision = v.picklist(["allow", "deny"]);
 
 export type Decision = v.InferOutput<typeof Decision>;
 
 const REQUEST = { request: Text(), tool: Text(), input: JsonRecord() };
 
-/** A request of Claude Code's to use a tool, under the id `request` that the mod gave it. */
 export const PermissionRequest = JsonObject(REQUEST);
 
 export type PermissionRequest = v.InferOutput<typeof PermissionRequest>;
 
-/**
- * A card of a permission request: open while it has no `ended`; once ended, with the page's
- * `decision`, or none where the request was settled elsewhere, as in the terminal's dialog.
- */
 export const PERMISSION = {
   ...REQUEST,
   decision: v.optional(Decision),
   ended: v.optional(v.literal(true)),
 };
 
-/** The server's answer to the wait on a permission request, with no decision where it has none. */
 const PermissionAnswer = JsonObject({ decision: v.optional(Decision) });
 
 export function permissionAnswerOf(value: unknown): v.InferOutput<typeof PermissionAnswer> {
   return parsed(PermissionAnswer, value);
 }
 
-/** The page's answer on a card of a permission request. */
 export function permittedOf(value: unknown): { id: string; request: string; decision: Decision } {
   return fieldsOf(value, "a decision", {
     decision: v.message(Decision, 'a decision\'s "decision" must be "allow" or "deny"'),
@@ -109,34 +98,22 @@ const JSON_PATH =
 const SEEN =
   'a comment\'s "seen" must be the numbered lines around its own as the user saw them, not empty, or left out';
 
-const line = (message?: string) =>
+const numberFrom1 = (message?: string) =>
   v.pipe(v.number(message), v.integer(message), v.minValue(1, message));
 
-/** A cell of a table in a rendered Markdown file, its texts as the page shows them. */
 const Cell = JsonObject({
-  /** Counted from 1. */
-  column: line(),
+  column: numberFrom1(),
   header: v.string(),
   text: v.string(),
 });
 
 export type Cell = v.InferOutput<typeof Cell>;
 
-/**
- * The lines a thread is on: with `side`, where they're lines of the pull request's diff, counted on
- * that side, `old`, the file where the branch left the pull request's base branch, which removed
- * lines are counted on, or `new`, the file in the working tree, which every other line of the diff
- * is counted on; with `cell`, where it's on one cell of the table's row that its one line holds;
- * with `jsonPath`, where it's on one part of a JSON file, which the lines hold; with `seen`, the
- * numbered lines around them as the user saw them, which find the part once a fix has moved it.
- */
 export const LineRange = v.pipe(
   JsonObject(
     {
-      /** Counted from 1. */
-      start: line(LINE),
-      /** Counted from 1. */
-      end: line(LINE),
+      start: numberFrom1(LINE),
+      end: numberFrom1(LINE),
       side: v.optional(v.picklist(["old", "new"], SIDE)),
       text: v.optional(Text(SELECTED)),
       cell: v.optional(v.message(Cell, CELL)),
@@ -149,7 +126,6 @@ export const LineRange = v.pipe(
     ({ start, end }) => end >= start,
     'a comment\'s "end" must be no line before its "start"',
   ),
-  // A cell lies on one line, its row's.
   v.check(({ start, end, cell }) => cell === undefined || start === end, CELL),
 );
 
@@ -187,7 +163,6 @@ const FILE =
 
 const NamedFile = JsonObject({ path: v.optional(Text(FILE)) });
 
-/** Where a thread lies: a file, its diff or the file as it stands, and lines of it. */
 export type Place = { path?: string; diff?: true; lines?: LineRange };
 
 export function placeIn(params: Record<string, unknown>): Place {
@@ -205,7 +180,6 @@ export function placeIn(params: Record<string, unknown>): Place {
   return { ...(path !== undefined && { path }), ...(diff && { diff }), ...(lines && { lines }) };
 }
 
-/** A place as a command's parameters name it, its lines' fields beside the rest. */
 export type PlaceParams = { path?: string; diff?: true } & Partial<LineRange>;
 
 export function placeParamsOf({ path, diff, lines }: Place): PlaceParams {
@@ -217,10 +191,9 @@ const Message = v.union([
   v.strictObject({ id: Text(), questions: Questions }),
 ]);
 
-const count = v.pipe(v.number(), v.integer(), v.minValue(0));
+const messagesBefore = v.pipe(v.number(), v.integer(), v.minValue(0));
 
-// `after` keeps where the card came among its worker's messages, which a list of its own loses.
-const PermissionCard = JsonObject({ ...PERMISSION, after: count });
+const PermissionCard = JsonObject({ ...PERMISSION, after: messagesBefore });
 
 const EXCHANGE = {
   id: Text(),
@@ -240,12 +213,10 @@ export type Message = v.InferOutput<typeof Message>;
 
 export type Permission = v.InferOutput<typeof PermissionCard>;
 
-// The page may stop work that is still to come or under way.
 export function isWorking(exchange: Exchange): boolean {
   return exchange.state !== "done";
 }
 
-// The page may send again a comment or reply whose work failed or was stopped.
 export function isUnfinished(exchange: Exchange): boolean {
   return exchange.stopped === true || exchange.failed !== undefined;
 }
@@ -263,27 +234,16 @@ const threadSchemaOf = <TExchange extends v.GenericSchema<unknown, Exchange>>(
       resolved: v.optional(v.literal(true)),
     }),
     v.check(({ path, lines }) => path !== undefined || lines === undefined),
-    // A diff is of a file, and lines on it lie on a side of it, as lines of a file lie on none.
     v.check(({ path, diff }) => diff === undefined || path !== undefined),
     v.check(
       ({ diff, lines }) => lines === undefined || (lines.side !== undefined) === (diff === true),
     ),
   );
 
-/**
- * A thread on the lines `lines` of the file at `path`, from the repository's top, or on the whole
- * file where `lines` is absent, or a question on no file where `path` is absent too. With `diff`,
- * it's on the pull request's diff of the file, its lines each on their side of the diff; without,
- * on the file as it stands, its lines on no side. Its id is the id of the command of the comment
- * that opened it. With `resolved`, it has left the page, and its talk still holds for each later
- * comment.
- */
 export const Thread = threadSchemaOf(Exchange);
 
 export type Thread = v.InferOutput<typeof Thread>;
 
-// The answer that spot 0.3.0 kept takes the exchange's id, so that the view's ids of what the user
-// had seen still name it.
 const ExchangeOfSpot030 = v.pipe(
   JsonObject({
     id: Text(),
@@ -304,7 +264,6 @@ const ExchangeOfSpot030 = v.pipe(
   })),
 );
 
-/** Takes what spot 0.3.0 kept into this form too, so that the threads it kept still read. */
 export const KeptThread = threadSchemaOf(v.union([Exchange, ExchangeOfSpot030]));
 
 export function threadOf(value: unknown): Thread {

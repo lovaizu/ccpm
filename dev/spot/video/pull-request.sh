@@ -1,8 +1,4 @@
 #!/bin/sh
-# Makes tidy, as demo.sh makes it, the branch of a pull request that adds --tabs, so that the video
-# shows the pull request's diff. main follows an origin of its own, as in a clone.
-#
-#   sh dev/spot/video/pull-request.sh <folder>
 set -e
 [ -n "$1" ] && [ ! -e "$1" ] && [ ! -e "$1.git" ] ||
   { echo "pull-request.sh: give a folder that doesn't exist yet, nor with .git after it" >&2; exit 2; }

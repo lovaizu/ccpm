@@ -33,7 +33,6 @@ const REPLY_TO_COMMENT = {
   params: { path: "README.md", start: 3, end: 3, thread: COMMENT, comment: "Make it 42." },
 };
 const REPLIED = { to: { agentId: WORKER }, text: "The user's reply in the thread:\n\nMake it 42." };
-// A worker of the engine's own that spot never started.
 const OTHERS = eventOf("agent.report, the subagent");
 
 async function reports(engine: Engine): Promise<unknown> {
@@ -236,7 +235,7 @@ test("Given a subagent that spot didn't start, when it reports, then the report 
   expect([passed, postedTo(engine, "/states").length]).toEqual([[OTHERS], 1]);
 });
 
-test("Given a comment waiting behind one on its file, when the worker before it reports, then its worker starts only once the hook has returned", async () => {
+test("Given a comment waiting behind one on its file, when the worker before it reports, then its worker starts only once the hook has returned, as a worker takes no message while its report is under way", async () => {
   const engine = await started();
   await up(engine);
   await commentWorking(engine);
@@ -396,7 +395,7 @@ test("Given a worker that the session can't reach, when a reply to its thread co
   ]);
 });
 
-test("Given a comment's worker at work, when it writes words to its thread, then they go to the comment's thread with no permission asked, and the tool says so", async () => {
+test("Given a comment's worker at work, when it writes words to its thread, then they go to the comment's thread with no permission asked, and the tool says so, as a card for each message would hold the thread silent until the user allowed it", async () => {
   const engine = await started();
   await up(engine);
   await commentWorking(engine);

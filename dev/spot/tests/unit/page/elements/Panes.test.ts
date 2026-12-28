@@ -9,8 +9,6 @@ const ROW_PX = 1000;
 let rowPx = ROW_PX;
 const observing = new Set<() => void>();
 
-// happy-dom's observer never tells of a size, as nothing is laid out, while the standard's tells of
-// each change: https://www.w3.org/TR/resize-observer/#processing-model.
 class Observer implements ResizeObserver {
   readonly #tell: () => void;
   constructor(callback: ResizeObserverCallback) {
@@ -36,8 +34,6 @@ async function resizeRow(toPx: number): Promise<void> {
   await settle();
 }
 
-// happy-dom lays nothing out, so a pane takes here the share of the row that its flex-basis asks
-// for: https://www.w3.org/TR/css-flexbox-1/#flex-basis-property.
 function layOut(this: Element): DOMRect {
   const share = getComputedStyle(this).getPropertyValue("--resizable-panel-size");
   const around = this.parentElement?.closest('[data-slot="resizable-panel"]');
@@ -52,7 +48,6 @@ beforeEach(() => {
 });
 afterEach(() => laidOut.mockRestore());
 
-// The page shows its panes before the server's word of what it kept comes.
 async function show(kept: { hidden: boolean; widthPx?: number }) {
   const [isHidden, setHidden] = createSignal(false);
   const [widthPx, setWidthPx] = createSignal<number>();
@@ -186,7 +181,6 @@ test("Given a pane hidden and shown again, when the user moves its border, then 
   expect([panes.told, panes.shown().list]).toEqual([[330], 330]);
 });
 
-// As in the page, the lane opens at its kept width.
 async function showLaneInside(kept: { lanePx?: number }) {
   const [isHidden, setHidden] = createSignal(false);
   const [lanePx, setLanePx] = createSignal(kept.lanePx);

@@ -1,4 +1,3 @@
-// How the server is asked, and how its refusal reads.
 import { isToken, TOKEN_HEADER } from "../../../../plugins/spot/contract/address";
 import type { PageCommand } from "../../../../plugins/spot/contract/commands";
 import { readByServer } from "../../../../plugins/spot/contract/message";
@@ -24,10 +23,8 @@ import { Unshown, type Words } from "../i18n/words";
 
 export type ServerEvent = { event: string; data: unknown };
 
-/** spot's server refused the page, as the token isn't the one it gave. */
 export class Refused extends Error {}
 
-/** The address holds no token that spot's server could have given. */
 export class MissingToken extends Error {}
 
 export type Client = {
@@ -47,7 +44,8 @@ export type Client = {
   htmlAddress(path: string): Promise<string>;
 };
 
-// As spot's server writes an event.
+const freeConnection = (response: Response) => response.text();
+
 function eventOf(block: string): ServerEvent | undefined {
   let event = "message";
   let data = "";
@@ -91,7 +89,6 @@ export function makeClient(token: string, t: Words): Client {
     return asked(path, request);
   }
 
-  // A read that the server refuses says why in the server's own words.
   async function read<T>(path: string, check: (value: unknown) => T): Promise<T> {
     const request = { headers: headers() };
     let response: Response;
@@ -107,7 +104,6 @@ export function makeClient(token: string, t: Words): Client {
     return readByServer(check, answer, (why) => t("notice.badAnswer", why));
   }
 
-  // Why the server didn't give an image, by the status it answered with.
   function whyNoImage(status: number): () => string {
     if (status === 401) return () => t("image.refused");
     if (status === 403) return () => t("image.outside");
@@ -116,12 +112,12 @@ export function makeClient(token: string, t: Words): Client {
     return () => t("image.answered", status);
   }
 
-  // A value goes once the one sent before to the same path is answered, so that the server keeps
-  // the last one sent.
-  const sending = new Map<string, Promise<unknown>>();
+  const lastSentByPath = new Map<string, Promise<unknown>>();
   function inTurn<T>(path: string, send: () => Promise<T>): Promise<T> {
-    const answer = (sending.get(path) ?? Promise.resolve()).catch(() => undefined).then(send);
-    sending.set(path, answer);
+    const answer = (lastSentByPath.get(path) ?? Promise.resolve())
+      .catch(() => undefined)
+      .then(send);
+    lastSentByPath.set(path, answer);
     return answer;
   }
 
@@ -149,9 +145,7 @@ export function makeClient(token: string, t: Words): Client {
     },
     async command(id, command) {
       const response = await sent("/api/commands", "POST", { id, ...command });
-      // A response left unread holds its connection, and the browser opens six at most to the
-      // server, one of them the stream.
-      await response.text();
+      await freeConnection(response);
     },
     async resolve(id) {
       await asked(thread(id), { method: "DELETE" });

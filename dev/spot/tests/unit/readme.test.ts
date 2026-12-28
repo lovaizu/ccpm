@@ -1,6 +1,3 @@
-// The README asks for the Claude Code version that spot was last tried on, which the test records
-// name, so that a user on an older one updates before they meet a failure. Recording again on a
-// newer Claude Code fails this test until the README asks for that version.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";

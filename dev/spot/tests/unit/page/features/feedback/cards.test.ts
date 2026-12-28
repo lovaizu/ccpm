@@ -27,8 +27,6 @@ test("Given threads on two elements and the file, when the lane's groups are mad
   ]);
 });
 
-// A package.json drawn as a document: license (line 12), a plain pair, near the top, above the
-// headings build (line 6) and react (line 10).
 const BUILD = thread("build", 6);
 const REACT = thread("react", 10);
 const LICENSE = thread("license", 12);

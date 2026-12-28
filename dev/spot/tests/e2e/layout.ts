@@ -1,23 +1,17 @@
-// What the layout case holds a drawn screen to, and how it reads the screen's boxes. It finds each
-// part, header, and card by the role and name that the user meets, so that one that isn't there is
-// a fault, however the page's code names and styles it.
 import type { ElementHandle, Locator, Page } from "@playwright/test";
 import type { Screen } from "./screens";
 
-/** Positions in CSS pixels from the window's top left. */
 export type Box = { left: number; top: number; right: number; bottom: number };
 
 type Named = { name: string; box: Box };
 
 export type Measured = {
-  /** The header, the file list, the file, and the lane. */
   parts: Named[];
   sideScrollPx: number;
   headers: (Named & { items: Named[] })[];
   lane: Box;
   cards: Named[];
   textWidthPx?: number;
-  /** The parts, headers, and cards that the screen must show and doesn't. */
   missing: string[];
 };
 
@@ -26,8 +20,6 @@ const ROUNDING_PX = 1;
 const STILL_MS = 300;
 const MOST_READS = 20;
 
-// 20 full-width characters at the page's 16 pixels, about where studies of Japanese find that
-// reading stops getting faster: a floor against a fault, not a width to aim at.
 export const MIN_TEXT_PX = 320;
 
 function overlap(one: Box, other: Box): boolean {
@@ -54,7 +46,6 @@ function isWithin(inner: Box, outer: Box): boolean {
   );
 }
 
-// The lane scrolls, so a card may reach below what it shows.
 function isWithinLane(card: Box, lane: Box): boolean {
   return isWithin({ ...card, bottom: lane.bottom }, lane);
 }
@@ -85,11 +76,8 @@ export function layoutFaultsOf(measured: Measured, minTextPx?: number): string[]
 type Handles = ElementHandle<Node>[];
 
 type Found = {
-  /** The elements that are each part of the page. */
   parts: { name: string; elements: Handles }[];
-  /** The controls that each header holds, by which it's found. */
   headers: { name: string; controls: Handles[] }[];
-  /** What each card of the lane holds, by which it's found. */
   cards: { name: string; anchors: Handles }[];
 };
 
@@ -107,7 +95,6 @@ async function findScreen(page: Page, { hasNoFile, hasForm }: Screen): Promise<F
     name,
     controls: await Promise.all(controls),
   });
-  // The file is the pane before the border that the user drags to resize the threads.
   const file = page
     .getByRole("separator", { name: "Resize threads", exact: true })
     .locator("xpath=preceding-sibling::*[1]");
@@ -123,7 +110,6 @@ async function findScreen(page: Page, { hasNoFile, hasForm }: Screen): Promise<F
       header(
         "the file list's header",
         button(files, /^(Expand|Collapse) all folders$/),
-        // It lies over the panes, in neither of them, so it counts as one of this header's.
         button(page, "Hide file list"),
       ),
       header(
@@ -142,7 +128,6 @@ async function findScreen(page: Page, { hasNoFile, hasForm }: Screen): Promise<F
           ]),
     ]),
     cards: await Promise.all([
-      // A thread's card opens and folds by the button in its heading.
       part("a thread's card", lane.getByRole("heading").getByRole("button")),
       ...(hasForm === true
         ? [
@@ -181,7 +166,6 @@ function readScreen(found: {
   const isShown = (element: Element) => {
     const style = getComputedStyle(element);
     const { width, height } = element.getBoundingClientRect();
-    // A label for screen readers alone is a box of one pixel.
     const isForReaders = style.position === "absolute" && width <= 1 && height <= 1;
     return style.display !== "none" && style.visibility !== "hidden" && !isForReaders;
   };
@@ -212,7 +196,6 @@ function readScreen(found: {
     return items;
   };
 
-  // A line or a frame that the user sees, as a transparent border only keeps room.
   const draws = (element: Element, side: "Top" | "Right" | "Bottom" | "Left") => {
     const style = getComputedStyle(element);
     const color = style[`border${side}Color`];
@@ -223,14 +206,12 @@ function readScreen(found: {
       !/(^rgba\(.*, 0|\/ 0)\)$/.test(color)
     );
   };
-  // A header is the nearest strip around its control that a line closes below.
   const stripOf = (control: Element): Element | null => {
     let each = control.tagName === "HEADER" ? control : control.parentElement;
     while (each && !draws(each, "Bottom")) each = each.parentElement;
     return each;
   };
   const lane = found.parts.find(({ name }) => name === "the lane")?.elements[0];
-  // A card is the widest frame around what it holds, short of the lane.
   const frameOf = (anchor: Element): Element | null => {
     let frame: Element | null = null;
     for (let each: Element | null = anchor; each && each !== lane; each = each.parentElement) {
@@ -261,7 +242,6 @@ function readScreen(found: {
       return [];
     }
     const items = itemsIn(strip);
-    // A control that lies over the header without being in it.
     for (const control of held) {
       if (control && control !== strip && !strip.contains(control)) {
         items.push({ name: `"${nameOf(control)}"`, box: boxOf(control.getBoundingClientRect()) });
@@ -300,8 +280,6 @@ async function measuredOnce(page: Page, screen: Screen): Promise<Measured> {
   return width === undefined ? read : { ...read, textWidthPx: width };
 }
 
-// The panes take their widths over several frames, and a screen read on the way may hold what the
-// one drawn doesn't, so it's read until it stays.
 export async function measuredOf(page: Page, screen: Screen): Promise<Measured> {
   let measured = await measuredOnce(page, screen);
   for (let reads = 0; reads < MOST_READS; reads++) {

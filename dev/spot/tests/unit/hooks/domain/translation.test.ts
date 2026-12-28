@@ -8,6 +8,7 @@ import {
   passageRequest,
 } from "../../../../../../plugins/spot/hooks/domain/translation";
 import { WrongMessage } from "../../../../../../plugins/spot/contract/message";
+import { WAY_OF_NAMES, WAY_OF_PASSAGES } from "../../../../../../plugins/spot/contract/translation";
 import { thrown } from "../../thrown";
 import recorded from "../recorded/claude-code-2.1.358.json";
 
@@ -34,8 +35,6 @@ const PIECES_REPLY = objectOf({
   ),
 });
 
-// What each system prompt tells of how to translate is read by the user in the translations that it
-// gives.
 const systemOf = (form: "markdown" | "html" | "source", shape: string) =>
   `${guideOf({ form, language: "ja" })}\n\nReply with a JSON object alone: ${shape}`;
 const passageSystemOf = (form: "markdown" | "html" | "source", shape: string) =>
@@ -125,7 +124,7 @@ Translate each block of <blocks_to_translate> into Japanese, as a part of the tr
   });
 });
 
-test("Given a passage that's asked for again, when the model is asked, then it may plan its reply first, and all else goes as the first time", () => {
+test("Given a passage that's asked for again, when the model is asked, then it may plan its reply first, and all else goes as the first time, as most of what a reply leaves out is left out for want of a plan", () => {
   const asked = { ...MARKDOWN, model: "haiku", blocks: [PICK], names: NAMES };
   expect(passageRequest({ ...asked, isAskedAgain: true })).toEqual({
     ...passageRequest(asked),
@@ -151,7 +150,7 @@ const SOURCE_DOCUMENT = `<document>
 </document>
 `;
 
-test("Given a passage of a code file, when the model is asked, then each line goes as the file holds it with its number, and the pieces of prose are asked for", () => {
+test("Given a passage of a code file, when the model is asked, then each line goes as the file holds it with its number, and the pieces of prose are asked for: the prose alone, as a model that copies the rest of its line breaks it; how to split it beside the reply's form in words, which the request needs where the provider takes no schema, as Haiku plans first where the task ends with it; the example with slots, as real words could slip into a translation; and each line not as JSON, whose escapes Haiku copies into the prose", () => {
   expect<unknown>(passageRequest({ ...SOURCE, model: "sonnet", blocks: [RUN] })).toEqual({
     model: "sonnet",
     effort: "low",
@@ -184,7 +183,7 @@ test.each([
     "a thing's name in the file's prose, never an identifier or a key of its code",
   ],
 ])(
-  "Given %s, when its names are asked for, then Claude Sonnet reads the whole file and is told what to name",
+  "Given %s, when its names are asked for, then Claude Sonnet reads the whole file and is told what to name, whichever model translates, as Haiku's names came later in the trials of 2026-12-24, with nothing marked for the cache, as the first passage goes beside it, and leave to plan, as names came out worse without",
   (_, form, asked, whole, written) => {
     expect<unknown>(namesRequest(asked)).toEqual({
       model: "sonnet",
@@ -339,4 +338,29 @@ test("Given a reply with an item that holds an object, when it's read, then the 
 
 test("Given a reply with an item that is no JSON, when it's read, then no part of it goes", () => {
   expect(partsOfReply(['{"blocks":[{id}]}'])).toEqual([]);
+});
+
+const digestOf = (asked: unknown): string =>
+  new Bun.CryptoHasher("sha256").update(JSON.stringify(asked)).digest("hex").slice(0, 16);
+
+const OF_EACH_FORM = (["ja", "en"] as const).flatMap((language) =>
+  (["markdown", "html", "source"] as const).map((form) => ({ language, form, whole: WHOLE })),
+);
+
+test("Given what the mod asks a model for a passage, which blocks the page sends, or what a reply must hold to be kept, when any of them changes, then WAY_OF_PASSAGES is raised with it, so that the translations that a browser kept go again", () => {
+  const asked = OF_EACH_FORM.map((each) =>
+    passageRequest({ ...each, model: "sonnet", blocks: [FIRST], names: NAMES }),
+  );
+  expect({ way: WAY_OF_PASSAGES, asked: digestOf(asked) }).toEqual({
+    way: 10,
+    asked: "dcaf79aa6ab583e8",
+  });
+});
+
+test("Given what the mod asks a model for a file's names, when it changes, then WAY_OF_NAMES is raised with it, so that the names that a browser kept go again", () => {
+  const asked = OF_EACH_FORM.map(namesRequest);
+  expect({ way: WAY_OF_NAMES, asked: digestOf(asked) }).toEqual({
+    way: 5,
+    asked: "e48c44a803c4070c",
+  });
 });

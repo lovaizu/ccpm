@@ -33,7 +33,7 @@ test("Given no work on a file, when a comment on it is taken, then it runs at on
   expect(new Workers<Work>().take(ON_README)).toBe(true);
 });
 
-test("Given a comment running on a file, when another on that file is taken, then it waits", () => {
+test("Given a comment running on a file, when another on that file is taken, then it waits, as two workers that change one file at once may write over each other", () => {
   const workers = new Workers<Work>();
   workers.take(ON_README);
   expect(workers.take(NEXT_ON_README)).toBe(false);
@@ -197,8 +197,6 @@ function talkOf(...threads: Thread[]): Talk[] {
   return talkOfThreads(threads);
 }
 
-// What each thread of a cut review still says, by its words, so that a case reads what reaches the
-// worker.
 function wordsIn({ talks }: News): string[][] {
   return talks.map(({ spoken }) => spoken.map(({ words }) => words));
 }
@@ -276,7 +274,6 @@ const DONE: Post = {
 
 const ELSEWHERE: Post = { told: { to: "/states", id: "c4", state: "doing" }, thread: "c4" };
 
-/** The posts that a round tries, in the order tried, where those in `unanswered` get no answer. */
 async function tried(untold: Untold, post?: Post, unanswered: Post[] = []): Promise<Post[]> {
   const posts: Post[] = [];
   await untold.tell(post, async (each) => {

@@ -1,7 +1,3 @@
-// How Markdown, as GitHub reads it, turns into the elements that the page shows, as GitHub turns it
-// into HTML, sanitized by GitHub's schema, so that no script, no handler of an event, no frame and no
-// style of the text reaches the page; each element that the page shows its own way carries a mark of
-// what it is.
 import GithubSlugger from "github-slugger";
 import type { Element, ElementContent, Nodes as HastNodes, Root as HastRoot } from "hast";
 import { raw } from "hast-util-raw";
@@ -35,15 +31,10 @@ const ALERT_KINDS = ["note", "tip", "important", "warning", "caution"] as const;
 
 export type AlertKind = (typeof ALERT_KINDS)[number];
 
-/**
- * Words that a pull request added to a block or removed from it, shown where they stand. `apart`
- * marks added words that stand apart from the removed words right before them, as two words of a
- * language that puts a space between its words would read as one.
- */
 export interface Change extends Parent {
   type: "change";
   change: "added" | "removed";
-  apart?: boolean;
+  apartFromRemoved?: boolean;
   children: PhrasingContent[];
 }
 
@@ -57,13 +48,8 @@ declare module "mdast" {
   }
 }
 
-/**
- * `tight` marks a paragraph of an item of a tight list, which GitHub shows with no room around it,
- * and `inside` an element of a leaf's raw HTML that stays with its parent, such as `<summary>`, so
- * that what the page puts around a leaf goes inside it.
- */
 export type Mark =
-  | { kind: "leaf"; leaf: Leaf; tight: boolean; inside: boolean }
+  | { kind: "leaf"; leaf: Leaf; tight: boolean; staysInside: boolean }
   | { kind: "item"; startFrom1: { line: number; column: number } }
   | {
       kind: "cell";
@@ -75,24 +61,17 @@ export type Mark =
     }
   | { kind: "formula"; tex: string }
   | { kind: "alert"; alert: AlertKind }
-  | { kind: "change"; change: Change["change"]; apart: boolean };
+  | { kind: "change"; change: Change["change"]; apartFromRemoved: boolean };
 
-/**
- * `shown` holds only the leaves that show, as a block may show nothing, as a comment of raw HTML
- * does.
- */
-export type Rendered = { tree: HastRoot; marks: Map<string, Mark>; shown: Leaf[] };
+export type Rendered = { tree: HastRoot; marks: Map<string, Mark>; shownLeaves: Leaf[] };
 
-/** `readYaml` is given once the YAML reader has come, so that front matter shows as a table. */
 export type Labels = {
   footnotes: string;
   backToReference: (reference: number, again: number | undefined) => string;
   readYaml?: ((source: string) => unknown) | undefined;
 };
 
-// The raw HTML elements that stay with the element that holds them, so that what the page puts
-// around a leaf goes inside one in place of around it.
-const STAYING = new Set([
+const STAYING_IN_PARENT = new Set([
   "summary",
   "li",
   "dt",
@@ -108,11 +87,8 @@ const STAYING = new Set([
   "rt",
 ]);
 
-// The first line of a quote that makes it an alert, as GitHub reads it, the kind in any case.
 const ALERT = new RegExp(`^\\[!(${ALERT_KINDS.join("|")})\\][ \\t]*(?:\\r?\\n|$)`, "i");
 
-// GitHub's schema, with the one attribute that carries a mark, which only a mark made here holds,
-// as the marks of each text start with a nonce of its own, which no text can know.
 const SCHEMA: Schema = {
   ...defaultSchema,
   attributes: {
@@ -130,8 +106,6 @@ function nonce(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-// Whether the items of `list`, or `item` alone where it lies in no list, are loose, as
-// mdast-util-to-hast reads it, which GitHub shows with room between them.
 function isLoose(list: Parents | undefined, item: ListItem): boolean {
   const looseItem = (each: ListItem) => each.spread ?? each.children.length > 1;
   if (list?.type !== "list") return looseItem(item);
@@ -160,20 +134,16 @@ function takeAlert(node: Blockquote): void {
   );
 }
 
-/** So that each leaf of the tree is the leaf that renderedOf() shows. */
 export function takeAlertsIn(tree: Nodes): void {
   if (tree.type === "blockquote") takeAlert(tree);
   if ("children" in tree) tree.children.forEach(takeAlertsIn);
 }
 
-// A heading's id leaves out the words removed from it, as a link to the heading names it as it reads
-// now.
 function keptTextOf(node: Nodes): string {
   if (node.type === "change" && node.change === "removed") return "";
   return "children" in node ? node.children.map(keptTextOf).join("") : toString(node);
 }
 
-// Empty, as the page shows what the node stands for its own way.
 function emptyFor(state: State, node: Nodes, tagName: string): Element {
   const element: Element = { type: "element", tagName, properties: {}, children: [] };
   state.patch(node, element);
@@ -187,7 +157,7 @@ function handlersOf(
   readYaml: Labels["readYaml"],
 ) {
   const leaf = (element: Element, node: Leaf) =>
-    mark(element, { kind: "leaf", leaf: node, tight: false, inside: false });
+    mark(element, { kind: "leaf", leaf: node, tight: false, staysInside: false });
   return {
     paragraph: (state: State, node: Paragraph) =>
       leaf(defaultHandlers.paragraph(state, node), node),
@@ -217,8 +187,6 @@ function handlersOf(
       });
       return element;
     },
-    // Front matter shows as GitHub's table, or as its source until the YAML reader comes, or where
-    // it can't read it.
     yaml: (state: State, node: Yaml) => {
       const table = readYaml === undefined ? undefined : frontMatterTableOf(node.value, readYaml);
       if (table !== undefined) state.patch(node, table);
@@ -228,8 +196,6 @@ function handlersOf(
     math: (state: State, node: Math) => leaf(emptyFor(state, node, "div"), node),
     inlineMath: (state: State, node: InlineMath) =>
       mark(emptyFor(state, node, "span"), { kind: "formula", tex: node.value }),
-    // As mdast-util-to-hast's own, a task's box in its first paragraph, but each paragraph of a
-    // tight item kept as one, so that it stays a leaf of its own, marked as tight.
     listItem: (state: State, node: ListItem, parent: Parents | undefined) => {
       const results = state.all(node);
       const properties: Element["properties"] = {};
@@ -277,7 +243,11 @@ function handlersOf(
         children: state.all(node),
       };
       state.patch(node, element);
-      return mark(element, { kind: "change", change: node.change, apart: node.apart === true });
+      return mark(element, {
+        kind: "change",
+        change: node.change,
+        apartFromRemoved: node.apartFromRemoved === true,
+      });
     },
     blockquote: (state: State, node: Blockquote) => {
       const element = defaultHandlers.blockquote(state, node);
@@ -289,8 +259,6 @@ function handlersOf(
   };
 }
 
-// So that a block of raw HTML shows as a leaf too, as many of them as its outermost elements, where
-// it opens or closes an element that holds other blocks, such as `<details>`.
 function markRaw(tree: HastRoot, blocks: Html[], mark: (element: Element, what: Mark) => void) {
   const holding = (element: Element) => {
     const start = element.position?.start.offset;
@@ -316,14 +284,13 @@ function markRaw(tree: HastRoot, blocks: Html[], mark: (element: Element, what: 
           kind: "leaf",
           leaf: block,
           tight: false,
-          inside: STAYING.has(child.tagName),
+          staysInside: STAYING_IN_PARENT.has(child.tagName),
         });
     }
   };
   visit(tree);
 }
 
-// The sanitizing may take a marked element away.
 function keptIn(tree: HastRoot, marks: Map<string, Mark>): Omit<Rendered, "tree"> {
   const kept = new Map<string, Mark>();
   const shown = new Set<Leaf>();
@@ -340,10 +307,12 @@ function keptIn(tree: HastRoot, marks: Map<string, Mark>): Omit<Rendered, "tree"
   };
   visit(tree);
   const offset = (leaf: Leaf) => leaf.position?.start.offset ?? 0;
-  return { marks: kept, shown: [...shown].toSorted((one, other) => offset(one) - offset(other)) };
+  return {
+    marks: kept,
+    shownLeaves: [...shown].toSorted((one, other) => offset(one) - offset(other)),
+  };
 }
 
-// hast-util-raw and hast-util-sanitize give a root for a root, though their types give any node.
 function rootOf(node: HastNodes): HastRoot {
   /* istanbul ignore if -- each gives the kind of node that it took */
   if (node.type !== "root") throw new Error(`a root was given, not a ${node.type}`);
@@ -366,7 +335,6 @@ export function renderedOf(tree: Root, text: string, labels: Labels): Rendered {
   };
   const hast = toHast(tree, {
     allowDangerousHtml: true,
-    // hast-util-sanitize puts GitHub's prefix before each id, once.
     clobberPrefix: "",
     footnoteLabel: labels.footnotes,
     footnoteBackLabel: (reference, again) =>

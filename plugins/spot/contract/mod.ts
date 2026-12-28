@@ -1,4 +1,3 @@
-// What the mod tells the server.
 import * as v from "../packages/valibot.js";
 import { fieldsOf, parsed, Words } from "./message";
 import { type SessionStatus, sessionStatusOf } from "./session";
@@ -12,10 +11,6 @@ import {
   State,
 } from "./thread";
 
-/**
- * `to` is the path that the mod posts to. The body is the rest, with `said` and `ending` spread into
- * it, and `status` as the whole body.
- */
 export type ToldByMod =
   | { to: "/states"; id: string; state: State }
   | { to: "/messages"; id: string; said: Said }
@@ -45,7 +40,6 @@ function endingIn(body: unknown): Ending {
 
 type ToldTo = ToldByMod["to"];
 
-/** What a refusal calls the body of each. */
 export const TOLD_NAMES: Readonly<Record<ToldTo, string>> = {
   "/states": "a state",
   "/messages": "a message",
@@ -112,7 +106,6 @@ export function toldByModOf<To extends ToldTo>(
   return READERS[to](body);
 }
 
-/** The body of the mod's wait on a permission request, which the answer ends. */
 export function permissionAskedOf(body: unknown): { id: string; asked: PermissionRequest } {
   const asked = parsed(
     PermissionRequest,

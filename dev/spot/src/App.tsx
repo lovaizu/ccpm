@@ -1,4 +1,3 @@
-// What is the same whatever the page shows, and when Page may start.
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { createEffect, createSignal, Loading, onSettled, Show } from "solid-js";
 import { tokenIn } from "../../../plugins/spot/contract/address";
@@ -20,10 +19,8 @@ import { Router } from "./router";
 import "./App.css";
 
 export default function App() {
-  // The words come first, as the client's words follow the language.
   const picked = createPickedLanguage();
   const t = makeWords(picked.language);
-  // None in the prerender, which has no address.
   const token = typeof location === "undefined" ? undefined : tokenIn(location.hash);
   const client = makeClient(token ?? "", t);
   const commands = makeCommands(client);
@@ -38,8 +35,6 @@ export default function App() {
       threads.setAll(ready.threads);
       setSession(ready.session);
       setVersion(ready.version);
-      // The server's record of what the user decides lacks each change made while the link was
-      // down, so the page takes it as it first links alone, and sends its own after.
       if (setFromApp((now) => now) === undefined) {
         preferences.restore(ready.preferences);
         const { files, lane, filesHidden } = ready.preferences;
@@ -82,8 +77,6 @@ export default function App() {
       showError(new Error(why));
     }),
   );
-  // The document names its language, so that a screen reader reads it, and the browser sets its
-  // text, in that language's voice and faces.
   createEffect(preferences.language, (language) => {
     document.documentElement.lang = language;
   });

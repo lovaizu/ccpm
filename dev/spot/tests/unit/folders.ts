@@ -38,7 +38,6 @@ export function committedRepository(files: Record<string, string>): string {
   return top;
 }
 
-/** A clone on a branch of its own, `base` being the commit where it left its origin's main. */
 export function newClone(files: Record<string, string>): {
   top: string;
   origin: string;
@@ -52,7 +51,6 @@ export function newClone(files: Record<string, string>): {
   return { top, origin, base: git(top, "rev-parse", "HEAD") };
 }
 
-/** So that a case's git reads none of the machine's or the user's settings. */
 export const OWN_GIT = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
 
 export const GIT_ENV = { ...process.env, ...OWN_GIT };

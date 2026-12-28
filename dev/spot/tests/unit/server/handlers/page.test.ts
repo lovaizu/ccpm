@@ -272,7 +272,7 @@ test("Given a request without the token, when it asks the API, then it is refuse
   expect([response.status, calls]).toEqual([401, []]);
 });
 
-test("Given the mod's probe with another Host, when it asks /spot-probe, then it gets the token's digest", async () => {
+test("Given the mod's probe with another Host, when it asks /spot-probe, then it gets the token's digest, as the probe comes through the sandbox's proxy and the token itself goes nowhere", async () => {
   const response = await handler()("/spot-probe", { headers: { Host: "host.docker.internal:1" } });
   expect(await answerOf(response)).toEqual({
     status: 200,
@@ -280,7 +280,7 @@ test("Given the mod's probe with another Host, when it asks /spot-probe, then it
   });
 });
 
-test("Given an image, when the page asks for it, then it gets its bytes with headers that run and load nothing", async () => {
+test("Given an image, when the page asks for it, then it gets its bytes with headers that run and load nothing, as an SVG may hold script and links where a browser opens it as a document", async () => {
   const response = await handler()("/api/images/docs/a%20b.png");
   expect([Object.fromEntries(response.headers), await response.text()]).toEqual([
     {
@@ -300,7 +300,7 @@ test("Given an image's path that isn't URL-encoded, when the page asks for it, t
   });
 });
 
-test("Given an HTML file's address, when the HTML file's sandbox asks for a file beside it with no token and Origin null, then it gets it sandboxed", async () => {
+test("Given an HTML file's address, when the HTML file's sandbox asks for a file beside it with no token and Origin null, then it gets it sandboxed, an origin of no site, so that it can read neither the page's token nor spot's API, while its modules and fonts still load", async () => {
   const ask = handler();
   const { address } = htmlAddressOf(await (await ask("/api/html?path=docs%2Fdeck.html")).json());
   const response = await ask(address.replace(/deck\.html$/, "deck.css"), {

@@ -1,5 +1,3 @@
-// How a question looks that the page asks before an action it can't undo, as UI SDK's alert dialog
-// does.
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -15,7 +13,6 @@ export type Question = { title: string; agree: string };
 
 export type Asker = ReturnType<typeof createConfirm<Question>>;
 
-/** Called once, as a component starts. */
 export function createAsker(): Asker {
   return createConfirm<Question>();
 }

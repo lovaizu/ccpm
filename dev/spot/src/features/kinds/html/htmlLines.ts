@@ -1,32 +1,22 @@
-// Which source lines a part picked, or text selected, in an HTML file shown as it looks stands for,
-// as parse5, the parser of the HTML standard, reads the file.
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { splitLines } from "../../../../../../plugins/spot/contract/reads";
 import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 
-/**
- * `changed` stands for a file that changed after the frame showed it, whose marks may name other
- * elements now.
- */
 export type Part = { kind: "lines"; range: LineRange } | { kind: "changed" } | { kind: "outside" };
 
-// By where each start tag starts, as `<line>:<column>`, the form of spot's contract/picker.ts's MARK.
-function linesOfElements(
+function linesByStartTag(
   node: DefaultTreeAdapterMap["parentNode"],
   lines: Map<string, LineRange>,
 ): Map<string, LineRange> {
   for (const child of node.childNodes) {
     if (!("tagName" in child)) continue;
     const place = child.sourceCodeLocation;
-    // An element that the browser adds, such as a body that the source leaves out, has no place.
     if (place?.startTag) {
       const tag = place.startTag;
-      // An element that the browser ends where the next line starts, as a paragraph that the next
-      // element's start tag ends, ends on the line before.
       const end = place.endCol === 1 ? place.endLine - 1 : place.endLine;
       lines.set(`${tag.startLine}:${tag.startCol}`, { start: place.startLine, end });
     }
-    linesOfElements("content" in child ? child.content : child, lines);
+    linesByStartTag("content" in child ? child.content : child, lines);
   }
   return lines;
 }
@@ -38,7 +28,7 @@ function holdsLines(shown: string, lines: readonly string[]): boolean {
 
 export function partOf(lines: readonly string[], shown: string, marks: readonly string[]): Part {
   if (!holdsLines(shown, lines)) return { kind: "changed" };
-  const ranges = linesOfElements(parse(shown, { sourceCodeLocationInfo: true }), new Map());
+  const ranges = linesByStartTag(parse(shown, { sourceCodeLocationInfo: true }), new Map());
   for (const mark of marks) {
     const range = ranges.get(mark);
     if (range) return { kind: "lines", range };

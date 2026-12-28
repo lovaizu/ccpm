@@ -154,7 +154,7 @@ test("Given the server on 127.0.0.1, when pageHostOf names its host, then it is 
   expect(pageHostOf("127.0.0.1", 4100)).toBe("127.0.0.1:4100");
 });
 
-test("Given the server on every IPv4 address, when pageHostOf names its host, then it is 127.0.0.1 and the port", () => {
+test("Given the server on every IPv4 address, when pageHostOf names its host, then it is 127.0.0.1 and the port, as a sandbox's published port is reached there", () => {
   expect(pageHostOf("0.0.0.0", 4100)).toBe("127.0.0.1:4100");
 });
 

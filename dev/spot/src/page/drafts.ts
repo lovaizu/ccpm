@@ -1,4 +1,3 @@
-// What the user is writing, by its place, and when it goes.
 import { createSignal } from "solid-js";
 import type { Thread } from "../../../../plugins/spot/contract/thread";
 import type { Draft, DraftPlace, Picks } from "../features/feedback/feedback";

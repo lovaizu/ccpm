@@ -7,7 +7,6 @@ import { type IsFile, makeView, type ViewState } from "../../../../src/page/view
 
 const never: IsFile = () => new Promise(() => {});
 
-// Page's view at `url`, from what the server kept, with each view that it sends.
 async function viewAt(url: string, kept: View = { seen: [] }, isFile: IsFile = never) {
   const sent: View[] = [];
   let made: ViewState | undefined;
@@ -225,7 +224,7 @@ test("Given a change that the server lacks, when the page sends what it holds, t
 
 test("Given a link to a file of the repository, when the page gives its address, then it names the file and keeps the token", async () => {
   const { view } = await viewAt("/");
-  expect(view.links.href("docs/a b.md")).toBe(`?path=docs%2Fa+b.md${location.hash}`);
+  expect(view.links.newTabHref("docs/a b.md")).toBe(`?path=docs%2Fa+b.md${location.hash}`);
 });
 
 test("Given a link to a heading of a file, when the user opens it, then the address names the file and the page waits to scroll to the heading on that file alone, until it lands", async () => {

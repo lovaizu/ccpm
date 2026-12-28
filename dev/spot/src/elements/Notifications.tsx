@@ -1,8 +1,6 @@
-// How a notification looks.
 import { Toast, ToastClose, ToastDescription, ToastRegion, ToastTitle } from "@ui-sdk/solid/toast";
 import { useWords } from "../i18n/words";
 
-/** Placed once on the page. */
 export default function Notifications() {
   const t = useWords();
   return (

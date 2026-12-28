@@ -1,22 +1,17 @@
-// How `gh` is asked.
 import * as v from "../../packages/valibot.js";
 import { hasCode } from "../../contract/message";
 import { PULL_REQUEST_FIELDS, type PullRequest } from "../../contract/session";
 
-/** `base` is the name of the pull request's base branch. */
 export type GitHub = { pullRequest(): Promise<PullRequest & { base: string }> };
 
-// Told apart by its code, as Domain takes of Infra its types alone.
 class GitHubFailed extends Error {
   readonly code = "EGH";
 }
 
-// GitHub CLI asks GitHub over the network, which may hang, and the page waits for the answer.
 const TIMEOUT_MS = 10_000;
 
 const STATES = { OPEN: "open", CLOSED: "closed", MERGED: "merged" } as const;
 
-// gh names the state in capitals.
 const Answer = v.object({
   ...PULL_REQUEST_FIELDS,
   state: v.picklist(["OPEN", "CLOSED", "MERGED"]),

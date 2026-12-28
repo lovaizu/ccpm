@@ -1,4 +1,3 @@
-// Each case starts from the page and what the browser keeps as no other case left them.
 import { answerRead, settle } from "./browser";
 import { app, WithPage } from "./rig";
 import { afterEach } from "bun:test";
@@ -39,7 +38,6 @@ export async function mount(view: () => JSX.Element): Promise<HTMLElement> {
   return shown;
 }
 
-/** The page's route at `address`, inside what Page hands it. */
 export async function mountRoute(
   address: string,
   view: () => JSX.Element = () => createComponent(FilePage, {}),
@@ -74,7 +72,6 @@ export async function after(act: () => void): Promise<void> {
   flush();
 }
 
-// Each answer comes once the one before it has, as a diff waits for the pull request's base.
 export async function answerEach(answers: unknown[]): Promise<void> {
   for (const answer of answers) {
     answerRead(answer);

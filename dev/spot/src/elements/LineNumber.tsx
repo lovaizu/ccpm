@@ -1,4 +1,3 @@
-// How the number in a file's margin looks, of a line or of a rendered block.
 import type { JSX } from "@solidjs/web";
 import { useWords } from "../i18n/words";
 
@@ -10,8 +9,6 @@ export default function LineNumber(props: {
 }): JSX.Element {
   const t = useWords();
   return (
-    // The numbers touch each other, so the focus ring lies inside the number, where none beside it
-    // covers it, and on the spot's pink it takes on-spot, as DESIGN.md says.
     <button
       type="button"
       class={[

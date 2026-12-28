@@ -5,12 +5,8 @@ import { createComponent, render } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import Formula from "../../../../src/elements/Formula";
 
-// The page is a document with a doctype, which the DOM Standard puts in no-quirks mode
-// (https://dom.spec.whatwg.org/#dom-document-compatmode), and KaTeX typesets in that mode alone.
-// happy-dom gives no compatMode, so the case puts the standard's back.
 beforeAll(async () => {
   Object.defineProperty(document, "compatMode", { value: "CSS1Compat", configurable: true });
-  // Fetched before the cases, as its first fetch takes longer than a case waits for a formula.
   await import("katex");
 });
 

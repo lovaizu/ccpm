@@ -1,4 +1,3 @@
-// How a menu of actions looks, as UI SDK's menu does.
 import type { JSX } from "@solidjs/web";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ui-sdk/solid/menu";
 import { For } from "solid-js";

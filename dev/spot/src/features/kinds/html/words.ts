@@ -1,5 +1,3 @@
-// The words that only an HTML file's view shows, in each language of the page.
-
 const en = {
   point: "Point",
   pickedChanged:

@@ -78,8 +78,6 @@ test("Given a keybindings.json that is a folder, when it's asked, then the error
   expect(() => fileSystemIn(top, home).keybindings()).toThrow("EISDIR");
 });
 
-// The watch hears of a write when the system tells of it, which no fake clock hastens, so the case
-// waits for the first path told, then long enough past the pause to see any second one.
 async function toldAfter(write: () => void): Promise<string[]> {
   const told: string[] = [];
   fileSystemIn(top).watch((path) => told.push(path));
@@ -89,7 +87,7 @@ async function toldAfter(write: () => void): Promise<string[]> {
   return told;
 }
 
-test("Given a file written three times in a moment, when the writes pause, then it's told once", async () => {
+test("Given a file written three times in a moment, when the writes pause, then it's told once, as an editor's save or a checkout writes a file more than once", async () => {
   const told = await toldAfter(() => {
     writeFileSync(join(top, "docs", "a.md"), "1");
     writeFileSync(join(top, "docs", "a.md"), "12");

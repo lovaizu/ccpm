@@ -1,6 +1,3 @@
-// How a formula of rendered Markdown shows, typeset by KaTeX, as GitHub typesets math. KaTeX, its
-// styles and its fonts are fetched only once a formula shows, as they're larger than the rest of
-// the page, and its fonts come from spot's server, as the page loads nothing from other sites.
 import { createDeferred, Show } from "solid-js";
 import { useWords } from "../i18n/words";
 import CodeBlock from "./CodeBlock";
@@ -21,9 +18,12 @@ async function typesetOf(tex: string, block: boolean): Promise<Typeset> {
     const typesetter = await katexOf();
     const formula = document.createElement("span");
     if (block) formula.className = "block overflow-x-auto";
-    // KaTeX builds the formula's elements itself, and with `trust` off, as by default, it makes no
-    // link and no style of the text's own, so nothing of the text runs.
-    typesetter.render(tex, formula, { displayMode: block, throwOnError: true, strict: "ignore" });
+    typesetter.render(tex, formula, {
+      displayMode: block,
+      trust: false,
+      throwOnError: true,
+      strict: "ignore",
+    });
     return { formula };
   } catch (error) {
     return { why: whyOf(error) };

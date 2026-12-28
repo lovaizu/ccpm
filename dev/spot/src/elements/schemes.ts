@@ -1,10 +1,8 @@
-// When the colors of the page's tokens change.
 import { createSignal } from "solid-js";
 
 const [changes, setChanges] = createSignal(0);
 let watching = false;
 
-/** So that what reads the tokens' colors runs again as they change. */
 export function schemeChanges(): number {
   if (!watching) {
     watching = true;

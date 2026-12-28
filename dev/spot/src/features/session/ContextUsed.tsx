@@ -1,4 +1,3 @@
-// How the user looks after Claude Code's conversation from the page.
 import { createSignal, Show } from "solid-js";
 import ActionMenu, { type Action } from "../../elements/ActionMenu";
 import Gauge from "../../elements/Gauge";
@@ -7,13 +6,9 @@ import { showError } from "../../elements/notices";
 import { useWords, type Words } from "../../i18n/words";
 import type { Session } from "../../../../../plugins/spot/contract/session";
 
-// Past this percentage of the context used, the header warns, as Claude Code compacts on its own
-// once the context runs full.
-const COMPACT_PAST = 85;
+const WARN_CONTEXT_PAST_PERCENT = 85;
 
-// Tokens in short, such as 420K or 1M, so the figure fits the header: in English whatever the
-// page's language, as Claude Code counts its context so.
-function short(tokens: number): string {
+function shortTokenCount(tokens: number): string {
   return new Intl.NumberFormat("en", { notation: "compact" }).format(tokens);
 }
 
@@ -26,8 +21,8 @@ function UsedGauge(props: { context: Session["context"] }) {
       fallback={<span class="text-small text-ink-muted">{t("context.unknown")}</span>}
     >
       {(used) => {
-        const isFull = () => used().percent > COMPACT_PAST;
-        const text = () => `${short(used().tokens)} / ${short(used().window)}`;
+        const isFull = () => used().percent > WARN_CONTEXT_PAST_PERCENT;
+        const text = () => `${shortTokenCount(used().tokens)} / ${shortTokenCount(used().window)}`;
         const said = () => t("context.said", text(), used().percent, isFull());
         return (
           <Gauge
@@ -73,7 +68,6 @@ function actions(t: Words): Action<Command>[] {
     }));
 }
 
-/** `onUpkeep` settles once Claude Code has run the command, or refused it. */
 export default function ContextUsed(props: {
   session: Session;
   onUpkeep(command: "compact" | "clear"): Promise<void>;

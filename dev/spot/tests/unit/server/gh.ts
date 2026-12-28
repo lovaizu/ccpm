@@ -1,5 +1,3 @@
-// The double of GitHub CLI answers only as the real gh did, so that a case checks the server against
-// the real thing.
 import { chmodSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { newFolder } from "../folders";
@@ -15,7 +13,6 @@ function recordedCall(name: GhAnswer): Call {
 
 const ASKED = "pr view --json baseRefName,number,url,state";
 
-/** A `gh` that a case puts on the PATH, and the number of times it ran. */
 export type Gh = { PATH: string; runs: () => number };
 
 function pathWithGh(script: string): Gh {
@@ -30,7 +27,6 @@ function pathWithGh(script: string): Gh {
   };
 }
 
-/** Any other call fails, so that a server that calls gh otherwise shows it. */
 export function ghAnswering(name: GhAnswer, more: Partial<Call> = {}): Gh {
   const { exitCode, stdout, stderr } = { ...recordedCall(name), ...more };
   const folder = newFolder();
@@ -50,7 +46,6 @@ export function ghHanging(): Gh {
   return pathWithGh("exec sleep 60");
 }
 
-/** A PATH that holds git and bun, and no gh. */
 export function pathWithoutGh(): string {
   const folder = newFolder();
   symlinkSync(process.execPath, join(folder, "bun"));

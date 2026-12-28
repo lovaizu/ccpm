@@ -1,21 +1,18 @@
-// How the page reads the unified diff of a file as git writes it.
 import type { Diff } from "../../../../../plugins/spot/contract/reads";
 
-/** `old` and `new` count lines from 1 on each side. */
+type LineFrom1 = number;
+
 type PatchLine = {
   kind: "removed" | "added" | "unchanged";
-  old: number;
-  new: number;
+  old: LineFrom1;
+  new: LineFrom1;
   text: string;
 };
 
-/** `old` and `new` count lines from 1 on each side. */
-export type Hunk = { old: number; new: number; lines: PatchLine[] };
+export type Hunk = { old: LineFrom1; new: LineFrom1; lines: PatchLine[] };
 
-// git leaves out a count of 1.
 const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
 
-// git's note of a missing newline at the end starts with a backslash, and is no line of either side.
 const KINDS: Readonly<Record<string, PatchLine["kind"]>> = {
   "-": "removed",
   "+": "added",
@@ -30,12 +27,10 @@ export function countOn(hunk: Hunk, side: "old" | "new"): number {
   return hunk.lines.filter((line) => isOn(line.kind, side)).length;
 }
 
-// A side of no line names the line it follows.
 function firstOf(start: string | undefined, count: string | undefined): number {
   return Number(start) + (count === "0" ? 1 : 0);
 }
 
-/** `lineAt` holds each line of the hunks by its index among the diff's own lines. */
 function patchIn(diff: string): { hunks: Hunk[]; lineAt: Map<number, PatchLine> } {
   const hunks: Hunk[] = [];
   const lineAt = new Map<number, PatchLine>();
@@ -49,7 +44,6 @@ function patchIn(diff: string): { hunks: Hunk[]; lineAt: Map<number, PatchLine> 
       [old, next] = [hunk.old, hunk.new];
       continue;
     }
-    // The lines before the first hunk are the header, whose names of the file start with - and +.
     const kind = KINDS[written.slice(0, 1)];
     if (hunk === undefined || kind === undefined) continue;
     const line = { kind, old, new: next, text: written.slice(1) };
@@ -73,7 +67,6 @@ export function markedFrom1Of(diff: string): { old: Set<number>; new: Set<number
   };
 }
 
-// The end of a file's last line starts no line of its own.
 export function linesIn(text: string): string[] {
   return text.replace(/\n$/, "").split("\n");
 }
@@ -105,7 +98,6 @@ export function wholeSidesOf(diff: string): { old: string; new: string } | undef
   return undefined;
 }
 
-/** Only the patch's own lines where the diff gives no sides, each other line being a hole. */
 export function newLinesOf({ diff, sides }: Diff): string[] {
   if (sides !== null) return linesIn(sides.new);
   const lines: string[] = [];

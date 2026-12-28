@@ -1,5 +1,4 @@
-// How the page shows a file's diff with the pull request's base, with the threads on its lines
-// beside its rows, or beside the places where the file's kind lays the diff out otherwise.
+import { FILE_HEADER } from "../sheet/kind";
 import { type Accessor, createMemo, createSignal, untrack } from "solid-js";
 import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import { useWords } from "../../i18n/words";
@@ -30,7 +29,6 @@ export default function DiffView(props: {
   const onRows: DiffPlaces = {
     elementOn: (range) => rowFrom1Of(rows(), range),
     frameOf: (_sheet, element) => {
-      // Read, so that the lane measures each place again once the diff shows its rows anew.
       shown();
       const row = rows()[element - 1];
       return row === undefined ? undefined : rowAt(row);
@@ -74,9 +72,7 @@ export default function DiffView(props: {
       topPxOf={(sheet, element) => {
         const line = diffPlaces().frameOf(sheet, element);
         if (line !== undefined) return topIn(sheet, element, line);
-        // The threads on the whole file, and on each line that the diff folds until it expands, lie
-        // beside the file's header.
-        const header = sheet.querySelector<HTMLElement>('[data-line="0"]');
+        const header = sheet.querySelector<HTMLElement>(`[data-line="${FILE_HEADER}"]`);
         return header === null ? 0 : topIn(sheet, 0, header);
       }}
       selectedOf={(open, thread) =>

@@ -1,4 +1,3 @@
-// How a card of a permission request shows in its thread, open and once ended.
 import { For, Match, Show, Switch } from "solid-js";
 import Button from "../../elements/Button";
 import { showError } from "../../elements/notices";
@@ -19,7 +18,6 @@ function Ended(props: { permission: Permission }) {
   );
 }
 
-// The terminal may answer the request first, so the server may refuse the page's decision.
 export default function PermissionCard(props: {
   id: string;
   permission: Permission;

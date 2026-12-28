@@ -1,32 +1,23 @@
-// Which lines of a file's source hold one wrapped passage of prose, and how the passage's
-// translation lies over them. A sentence takes another order in another language, so a model that is
-// asked for one line by line says the same on several lines. In doubt, lines stay apart, as a guess
-// could show code or a key on another line than its own.
 import { leavesIn, linesFrom1Of, treeOf } from "../../elements/leaves";
 import { languageIdOf } from "./highlight";
 
-/** `opening` and `closing` stay on the file's own line, such as the mark of a comment. */
 type Line = { written: string; opening: string; words: string; closing: string; isMarked: boolean };
 
 type Passage = [Line, ...Line[]];
 
 export type JoinedSource = {
-  /** Numbered as they stand here, so a number names a line of the file only where none joined. */
   texts: string[];
   laidOverLines: (shown: readonly string[]) => string[];
 };
 
-/** Lines in a row whose `text` reads as Markdown, with what stands around it taken off. */
 type Row = { at: number; lines: { mark: string; text: string; closing: string }[] };
 
-// A file of another name may hold code that spot has no grammar for.
 const PLAIN_TEXT = /\.(?:txt|text)$|(?:^|\/)[A-Z]+$/;
 
 const COMMENT_MARK = /^(\s*(?:\/\/[/!]?|#|--|;|\*))(?: |$)/;
 const BLOCK_COMMENT_OPENS = /^\s*\/\*(?!.*\*\/)/;
 const PYTHON_COMMENT_OR_STRING =
   /#[^\n]*|("""|''')(?:\\.|[^\\])*?\1|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/gs;
-// A string that opens as a script does holds code.
 const PROSE_OVER_LINES = /^["']{3}(?!#!)[^]*\n/;
 
 const MARKS_OF_LISTS_AND_QUOTES = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)*/;
@@ -48,7 +39,6 @@ function commentRowsIn(lines: readonly string[]): Row[] {
     if (open?.mark === mark && open.at + open.lines.length === at) {
       open.lines.push(own);
     } else if (!mark.endsWith("*") || lines.slice(at - 1, at).some(opensBlockComment)) {
-      // Elsewhere, a star may multiply, or mark an item of a list.
       rows.push({ mark, at, lines: [own] });
     }
   });
@@ -79,7 +69,6 @@ function rowOfString(lines: readonly string[], { 0: string, index, input }: RegE
   };
 }
 
-// The strings' lines are blank to the comments, as a string may hold what opens as a comment does.
 function pythonRowsIn(lines: readonly string[]): Row[] {
   const strings = [...lines.join("\n").matchAll(PYTHON_COMMENT_OR_STRING)]
     .filter(([found]) => PROSE_OVER_LINES.test(found))
@@ -102,7 +91,6 @@ const withoutMarks = (text: string) => text.replace(MARKS_OF_LISTS_AND_QUOTES, "
 
 const standsAlone = (text: string) => DIRECTIVE.test(text) || RULE_ALERT_OR_CODE.test(text);
 
-/** The lines of the row, from 0, that go on with the passage of the line before. */
 function goingOnIn(texts: readonly string[]): number[] {
   return leavesIn(treeOf(texts.join("\n"))).flatMap((leaf) => {
     if (leaf.type !== "paragraph") return [];
@@ -122,7 +110,6 @@ function goingOnIn(texts: readonly string[]): number[] {
   });
 }
 
-// Its translation is cut by width, which would show a change on a line that the diff doesn't mark.
 function isMarkedInPart(passage: Passage): boolean {
   return passage.some(({ isMarked }) => isMarked) && !passage.every(({ isMarked }) => isMarked);
 }
@@ -163,13 +150,11 @@ const NEVER_FIRST = String.raw`[、。，．・：；？！）」』】〉》〕
 const ENDS_IN_JAPANESE = new RegExp(`${JAPANESE}$`, "u");
 const STARTS_IN_JAPANESE = new RegExp(`^${JAPANESE}`, "u");
 const WIDE = new RegExp(JAPANESE, "gu");
-// Japanese puts no space between its words, and a phrase mostly opens with one of these.
 const OPENS_PHRASE = String.raw`[\p{sc=Han}\p{sc=Katakana}（「『【〈《〔｛]`;
 const PLACE_TO_CUT = new RegExp(
   String.raw`(?<=\S)\s+(?!\s|${NEVER_FIRST})|(?<=[。、]|\p{sc=Hiragana}(?=${OPENS_PHRASE}))(?!\s|$|${NEVER_FIRST})`,
   "gu",
 );
-// A code span, a link, a tag, a value that the code fills in, or a URL.
 const NEVER_CUT =
   /(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|!?\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])?|<[^<>]+>|\$\{[^{}]*\}|https?:\/\/[!-~]+/g;
 
@@ -200,7 +185,6 @@ function sharesOf(words: string, passage: Passage): string[] {
     const cutsLeft = widths.length - 1 - nth;
     target += width * scale;
     const isOff = (at: number) => Math.abs(widthOf(words.slice(0, at)) - target);
-    // A place for each line after this one, while there are as many.
     const [nearest = words.length] = places
       .slice(0, Math.max(1, places.length - cutsLeft + 1))
       .toSorted((one, other) => isOff(one) - isOff(other));
@@ -221,7 +205,6 @@ function laidOver(passage: Passage, shown: string): string[] {
   return passage.map((line, nth) => `${line.opening}${shares[nth]}${line.closing}`.trimEnd());
 }
 
-/** `markedFrom1` are the lines that a diff marks on the side that `lines` are of. */
 export function joinedSource(
   path: string,
   lines: readonly string[],

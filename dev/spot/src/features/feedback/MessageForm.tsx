@@ -1,5 +1,3 @@
-// How the user writes a message to the Claude Code session, a comment or a reply, and sends it, by
-// the keys of their Claude Code's prompt.
 import type { JSX } from "@solidjs/web";
 import { createUniqueId, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
@@ -8,8 +6,6 @@ import { showError } from "../../elements/notices";
 import { useWords } from "../../i18n/words";
 import type { Feedback } from "./feedback";
 
-// Breaks the line where the caret is, as Enter does in a textarea, and tells the textarea's
-// onValueChange of it as of what the user types.
 function breakLine(textarea: HTMLTextAreaElement): void {
   textarea.setRangeText("\n", textarea.selectionStart, textarea.selectionEnd, "end");
   textarea.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertLineBreak" }));
@@ -65,7 +61,6 @@ export default function MessageForm(props: {
   actions?: JSX.Element;
 }) {
   const t = useWords();
-  // A key pressed again before the server holds the message would send it twice.
   let isSending = false;
   const hint = createUniqueId();
   let field: HTMLTextAreaElement | undefined;
@@ -97,7 +92,6 @@ export default function MessageForm(props: {
         }}
         ref={(element) => (field = element)}
       />
-      {/* A button that the row has no room for wraps to the row below, still at the right. */}
       <div class="mt-2 flex flex-wrap items-center justify-end gap-2">
         <KeysHint id={hint} shown={props.keys.keysShown} />
         {props.actions}

@@ -1,4 +1,3 @@
-// How a card of questions to choose shows in its thread.
 import { createMemo, For, type ParentProps, Show } from "solid-js";
 import Button from "../../elements/Button";
 import TextField from "../../elements/TextField";

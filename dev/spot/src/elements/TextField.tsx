@@ -1,4 +1,3 @@
-// How a field for text of many lines looks.
 import { Textarea } from "@ui-sdk/solid/textarea";
 import type { ComponentProps } from "solid-js";
 

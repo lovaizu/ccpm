@@ -1,4 +1,3 @@
-// How a thread shows in its open card in the lane.
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type {
   Exchange,
@@ -25,7 +24,6 @@ function Note(props: { text: string }) {
   return <p class="text-ink-muted italic">{props.text}</p>;
 }
 
-// A path in a worker's words is read from the repository's top, as a worker names a file that way.
 function Said(props: { text: string; feedback: Feedback }) {
   const image: ShowImage = (shown) => <FileImage {...shown} read={props.feedback.image} />;
   return <Markdown text={props.text} image={image} files={props.feedback.links} />;
@@ -73,8 +71,7 @@ function inOrder(exchange: Exchange): Array<Message | Permission> {
   ];
 }
 
-// Changes whenever anything that the chat shows of `exchange` changes.
-function shownOf(exchange: Exchange): string {
+function allShownOf(exchange: Exchange): string {
   const permissions = exchange.permissions?.map((permission) => permission.ended).join();
   return `${exchange.id}:${exchange.state}:${exchange.messages?.length}:${permissions}:${exchange.stopped}:${exchange.failed ?? ""}`;
 }
@@ -105,10 +102,9 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   const place = () => nameOfThread(t, props.thread);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
-  const shown = () => (props.open ? props.thread.exchanges.map(shownOf) : []);
+  const shown = () => (props.open ? props.thread.exchanges.map(allShownOf) : []);
   createEffect(shown, (now) => {
     if (now.length === 0) return;
-    // Within the card alone, so the file beside it stays where the user left it.
     messages?.scrollTo({ top: messages.scrollHeight });
   });
   const [inView, setInView] = createSignal(false);
@@ -123,11 +119,8 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   createEffect(seen, (now) => {
     if (now.length > 0) props.feedback.see(messagesOf(props.thread).map((each) => each.id));
   });
-  // A memo, as an effect runs each time its compute does, and `open` is read again on any thread's
-  // change.
   const open = createMemo(() => props.open);
   createEffect(open, (now) => {
-    // Once the card has opened, as the lane lays it out where it's open.
     if (now) onSettled(() => thread?.scrollIntoView({ block: "nearest" }));
   });
   const resolveThread = () => props.feedback.resolve([props.thread.id]).catch(showError);
@@ -187,8 +180,6 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
           onSend={send}
           actions={
             <>
-              {/* Hidden, not taken out, so that the row under the reply field wraps the same as the
-                  work starts and ends. */}
               <div class={props.thread.exchanges.some(isWorking) ? undefined : "invisible"}>
                 <Button onClick={stopThread} pendingAnnouncement={t("thread.stopping")}>
                   {t("thread.stop")}

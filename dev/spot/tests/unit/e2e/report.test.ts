@@ -1,5 +1,3 @@
-// The report of the E2E test, counted from runs' records: copies of each case's pilot run's, as it
-// ran, and changed where a case's Given names a run that went otherwise.
 import { expect, test } from "bun:test";
 import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

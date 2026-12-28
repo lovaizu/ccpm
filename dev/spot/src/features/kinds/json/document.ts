@@ -1,18 +1,13 @@
-// The rules that turn any JSON value into what a person reads as a document: headings, name–value
-// pairs, tables, lists, and paragraphs, each part with its path and its lines.
 import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 import type { Element } from "../../sheet/element";
-import type { Lines, Scalar, Value } from "./parse";
+import type { LinesFrom1, Scalar, Value } from "./parse";
 import { differOnlyInItemNumbers, pathOf, type Step } from "./path";
 
-/** `path` is left out for the file's whole value, which its lines name alone. */
-export type Placed = { path?: string; linesFrom1: Lines };
+export type Placed = { path?: string; linesFrom1: LinesFrom1 };
 
-/** `depth` is 1 for a name at the file's top. */
-type Heading = Placed & { type: "heading"; depth: number; name: string; parts: Part[] };
+type Heading = Placed & { type: "heading"; depthFrom1: number; name: string; parts: Part[] };
 
-/** An object or an array that holds nothing, `text` as JSON writes it. */
-type Empty = { type: "object" | "array"; text: "{}" | "[]"; linesFrom1: Lines };
+type Empty = { type: "object" | "array"; text: "{}" | "[]"; linesFrom1: LinesFrom1 };
 
 export type Leaf = Scalar | Empty;
 
@@ -30,9 +25,7 @@ export type Part =
   | (Placed & { type: "table"; columns: string[]; rows: Row[] })
   | (Placed & { type: "list"; items: Item[] });
 
-// A string longer than this, or one that holds a line break, reads as a paragraph, not as a value
-// beside its name.
-const LONGEST_VALUE = 80;
+const LONGEST_INLINE_VALUE = 80;
 
 type ObjectValue = Extract<Value, { type: "object" }>;
 
@@ -40,14 +33,15 @@ type ArrayValue = Extract<Value, { type: "array" }>;
 
 type Holder = ObjectValue | ArrayValue;
 
-function placed(steps: Step[], linesFrom1: Lines): Placed {
+function placed(steps: Step[], linesFrom1: LinesFrom1): Placed {
   const [first, ...rest] = steps;
   return first === undefined ? { linesFrom1 } : { path: pathOf([first, ...rest]), linesFrom1 };
 }
 
 function isLong(value: Leaf): boolean {
   return (
-    value.type === "string" && (value.text.length > LONGEST_VALUE || value.text.includes("\n"))
+    value.type === "string" &&
+    (value.text.length > LONGEST_INLINE_VALUE || value.text.includes("\n"))
   );
 }
 
@@ -55,8 +49,6 @@ function isPlain(value: Value): value is Scalar {
   return value.type !== "object" && value.type !== "array";
 }
 
-// An object or an array that holds nothing reads as a value, as a heading over nothing reads as a
-// value left out.
 function emptyOf(value: Holder): Empty | undefined {
   const size = value.type === "object" ? value.entries.length : value.items.length;
   if (size > 0) return undefined;
@@ -67,8 +59,6 @@ function emptyOf(value: Holder): Empty | undefined {
   };
 }
 
-// Objects of one shape, each value plain, as a table's cell can't hold an object or an array
-// readably. The columns are the first object's keys, in its order.
 function rowsOf(items: Value[], steps: Step[]): { columns: string[]; rows: Row[] } | undefined {
   const [first] = items;
   if (first?.type !== "object") return undefined;
@@ -88,9 +78,7 @@ function rowsOf(items: Value[], steps: Step[]): { columns: string[]; rows: Row[]
   return { columns, rows };
 }
 
-// A heading's section runs to the next heading of its level or above, so a pair after a nested
-// heading would read as the nested object's, on the page and in the headings' outline.
-function partsOfObject(value: ObjectValue, steps: Step[], depth: number): Part[] {
+function partsOfObject(value: ObjectValue, steps: Step[], depthFrom1: number): Part[] {
   const parts = value.entries.map((entry): Part => {
     const at = placed([...steps, entry.key], entry.linesFrom1);
     const inner = entry.value;
@@ -101,9 +89,9 @@ function partsOfObject(value: ObjectValue, steps: Step[], depth: number): Part[]
     return {
       type: "heading",
       ...at,
-      depth,
+      depthFrom1,
       name: entry.key,
-      parts: partsAt(inner, [...steps, entry.key], depth + 1),
+      parts: partsAt(inner, [...steps, entry.key], depthFrom1 + 1),
     };
   });
   return [
@@ -112,7 +100,7 @@ function partsOfObject(value: ObjectValue, steps: Step[], depth: number): Part[]
   ];
 }
 
-function partsOfArray(value: ArrayValue, steps: Step[], depth: number): Part[] {
+function partsOfArray(value: ArrayValue, steps: Step[], depthFrom1: number): Part[] {
   const at = placed(steps, value.linesFrom1);
   const table = rowsOf(value.items, steps);
   if (table !== undefined) return [{ type: "table", ...at, ...table }];
@@ -122,24 +110,24 @@ function partsOfArray(value: ArrayValue, steps: Step[], depth: number): Part[] {
       ...at,
       items: value.items.map((item, index) => ({
         ...placed([...steps, index], item.linesFrom1),
-        parts: partsAt(item, [...steps, index], depth),
+        parts: partsAt(item, [...steps, index], depthFrom1),
       })),
     },
   ];
 }
 
-function partsOfHolder(value: Holder, steps: Step[], depth: number): Part[] {
+function partsOfHolder(value: Holder, steps: Step[], depthFrom1: number): Part[] {
   const empty = emptyOf(value);
   if (empty !== undefined) {
     return [{ type: "value", ...placed(steps, value.linesFrom1), value: empty }];
   }
   return value.type === "object"
-    ? partsOfObject(value, steps, depth)
-    : partsOfArray(value, steps, depth);
+    ? partsOfObject(value, steps, depthFrom1)
+    : partsOfArray(value, steps, depthFrom1);
 }
 
-function partsAt(value: Value, steps: Step[], depth: number): Part[] {
-  if (!isPlain(value)) return partsOfHolder(value, steps, depth);
+function partsAt(value: Value, steps: Step[], depthFrom1: number): Part[] {
+  if (!isPlain(value)) return partsOfHolder(value, steps, depthFrom1);
   const at = placed(steps, value.linesFrom1);
   return isLong(value)
     ? [{ type: "paragraph", ...at, text: value.text }]
@@ -161,22 +149,12 @@ function placedIn(parts: Part[]): Placed[] {
   return parts.flatMap((part) => [part, ...placedWithin(part)]);
 }
 
-/**
- * The places that the threads lie beside, each part's first line, as its frame carries it, in the
- * file's order, as a thread lies beside the last place that starts at or before its line, and an
- * object's pairs show before its headings.
- */
 export function placesOf(parts: Part[]): Element[] {
   return placedIn(parts)
     .map(({ linesFrom1 }) => ({ lines: linesFrom1, atFrom1: linesFrom1.start }))
     .toSorted((one, other) => one.lines.start - other.lines.start);
 }
 
-/**
- * An item that a fix adds before the picked one in an array changes the picked one's path. Where
- * several parts may be the picked one, the path stays as picked, which marks none of them, as a
- * wrong mark misleads more than none.
- */
 export function withPathNow(picked: LineRange, parts: Part[]): LineRange {
   const pickedPath = picked.jsonPath;
   if (pickedPath === undefined) return picked;

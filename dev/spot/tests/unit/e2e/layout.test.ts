@@ -1,5 +1,3 @@
-// What the layout case holds a screen to, on boxes of a screen that holds, broken in each way that a
-// rule must catch.
 import { expect, test } from "bun:test";
 import { layoutFaultsOf, MIN_TEXT_PX, type Box, type Measured } from "../../e2e/layout";
 

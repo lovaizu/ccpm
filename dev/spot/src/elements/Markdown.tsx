@@ -1,5 +1,3 @@
-// How Markdown reads on the page, rendered as GitHub renders it, and which of its parts the caller
-// shows its own way.
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import type { Element, ElementContent, Root as HastRoot } from "hast";
@@ -51,9 +49,8 @@ export type ShowImage = (image: {
 
 export type TranslationOf = (text: string) => string | undefined;
 
-/** `href` is for a link opened in a tab of its own. */
 export type FileLinks = {
-  href: (path: string) => string;
+  newTabHref: (path: string) => string;
   open: (path: string, fragment: string | undefined) => void;
 };
 
@@ -73,8 +70,16 @@ type How = {
   definitions: string;
 };
 
-// The elements whose text runs between blocks only as space, which shows nothing there.
-const SPACED = new Set(["table", "thead", "tbody", "tfoot", "tr", "ul", "ol", "picture"]);
+const SPACE_ONLY_BETWEEN_CHILDREN = new Set([
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "ul",
+  "ol",
+  "picture",
+]);
 
 function attributeOf(
   value: NonNullable<Element["properties"][string]>,
@@ -84,7 +89,6 @@ function attributeOf(
   return Array.isArray(value) ? value.join(isCommaSeparated ? ", " : " ") : String(value);
 }
 
-// No class of the text's own, as prose.ts gives each element its look, and no mark of rendered.ts.
 function attributesOf(element: Element): Record<string, string> {
   const attributes: Record<string, string> = {};
   for (const [key, value] of Object.entries(element.properties)) {
@@ -96,7 +100,6 @@ function attributesOf(element: Element): Record<string, string> {
   return attributes;
 }
 
-// Sanitizing keeps a few classes, as GitHub's schema does.
 function classesOf(element: Element): string[] {
   const value = element.properties.className;
   return Array.isArray(value) ? value.map(String) : [];
@@ -190,8 +193,6 @@ function wordsIn(element: Element, leaf: Leaf, how: How): JSX.Element {
     return shownNodes(element.children, how, false);
   const [first] = element.children;
   const boxed = first?.type === "element" && first.tagName === "input";
-  // The space after the box goes with the words, as text beside text of another insert would join
-  // it into one node that the words can't take back.
   const box = boxed ? element.children.slice(0, 1) : [];
   const written = boxed ? element.children.slice(1) : element.children;
   const space = boxed ? " " : "";
@@ -227,8 +228,7 @@ function leafOf(element: Element, what: Extract<Mark, { kind: "leaf" }>, how: Ho
       );
     return <div class={classOf("table.frame", how.look)}>{show(rendered)}</div>;
   }
-  // An element that stays with its parent, such as `<summary>`, holds what the caller shows.
-  if (what.inside)
+  if (what.staysInside)
     return plainElement(
       element,
       how,
@@ -252,8 +252,6 @@ function cellOf(element: Element, what: Extract<Mark, { kind: "cell" }>, how: Ho
   return plainElement(element, how, shown, `${element.tagName}.cell`);
 }
 
-// A link to a heading of the text or to a file of the repository is followed by the text's own
-// handler of a press, as that knows where it lies.
 function linkOf(element: Element, how: How): JSX.Element {
   const href = typeof element.properties.href === "string" ? element.properties.href : undefined;
   const target = href === undefined ? undefined : targetOf(href, how.path);
@@ -269,7 +267,7 @@ function linkOf(element: Element, how: How): JSX.Element {
   }
   if (target?.kind === "file" && how.files !== undefined) {
     return (
-      <a {...attributes} class={look} href={how.files.href(target.path)} data-link={href}>
+      <a {...attributes} class={look} href={how.files.newTabHref(target.path)} data-link={href}>
         {children}
       </a>
     );
@@ -298,8 +296,7 @@ function imageOf(element: Element, how: How, source?: string): JSX.Element {
   return how.image({ path, alt: text, title, width, height });
 }
 
-// A scheme of the page's is taken in place of the system's, as GitHub takes its own.
-function holds(media: string): boolean {
+function holdsInPageScheme(media: string): boolean {
   const scheme = /prefers-color-scheme:\s*(dark|light)/i.exec(media)?.[1];
   if (scheme !== undefined) return (scheme.toLowerCase() === "dark") === isDark();
   return matchMedia(media).matches;
@@ -309,12 +306,13 @@ function pictureOf(element: Element, how: How): JSX.Element {
   const children = element.children.filter((child) => child.type === "element");
   const image = children.find((child) => child.tagName === "img");
   if (image === undefined) return undefined;
-  // Chosen again as the scheme changes.
   const chosen = () => {
     const source = children.find((child) => {
       const { media, srcset } = attributesOf(child);
       return (
-        child.tagName === "source" && srcset !== undefined && (media === undefined || holds(media))
+        child.tagName === "source" &&
+        srcset !== undefined &&
+        (media === undefined || holdsInPageScheme(media))
       );
     });
     const first = attributesOf(source ?? image)
@@ -345,7 +343,7 @@ function shownElement(element: Element, how: How): JSX.Element {
         element,
         how,
         shownNodes(element.children, how, false),
-        `${element.tagName}.change${what.apart ? ".apart" : ""}`,
+        `${element.tagName}.change${what.apartFromRemoved ? ".apart" : ""}`,
       );
     case "alert":
       return (
@@ -386,7 +384,7 @@ function shownElement(element: Element, how: How): JSX.Element {
       return plainElement(
         element,
         how,
-        shownNodes(element.children, how, SPACED.has(element.tagName)),
+        shownNodes(element.children, how, SPACE_ONLY_BETWEEN_CHILDREN.has(element.tagName)),
       );
   }
 }
@@ -394,7 +392,6 @@ function shownElement(element: Element, how: How): JSX.Element {
 export default function Markdown(props: {
   text: string;
   look?: Look;
-  /** The file whose folder relative links and images start from. */
   path?: string;
   leaf?: ShowLeaf;
   item?: ShowItem;
@@ -402,7 +399,6 @@ export default function Markdown(props: {
   image?: ShowImage;
   files?: FileLinks;
   translationOf?: TranslationOf;
-  /** So that the caller marks what the tree's blocks hold, such as the words a diff changed. */
   marking?: (tree: Root) => void;
 }) {
   const t = useWords();
@@ -416,15 +412,13 @@ export default function Markdown(props: {
     const definitions = definitionsOf(tree);
     takeAlertsIn(tree);
     props.marking?.(tree);
-    // Read before the emoji of each shortcode go in, as a block goes to be translated as written.
     const prose = props.translationOf === undefined ? new Map<Block, string>() : proseIn(tree);
     putEmojiOf(props.text, tree);
     return { ...renderedOf(tree, props.text, labels()), definitions, prose };
   });
   const look = () => props.look ?? "compact";
   let root: HTMLDivElement | undefined;
-  // A press on a link to a heading or a file, which the router of the page would take otherwise.
-  const follow = (event: MouseEvent) => {
+  const followInPage = (event: MouseEvent) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
@@ -445,7 +439,7 @@ export default function Markdown(props: {
     <div
       ref={(element) => {
         root = element;
-        element.addEventListener("click", follow);
+        element.addEventListener("click", followInPage);
       }}
       class={classOf("root", look())}
     >

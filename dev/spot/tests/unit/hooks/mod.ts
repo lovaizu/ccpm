@@ -24,14 +24,12 @@ export function postedTo(engine: Engine, path: string): unknown[] {
     .map(([, init]) => bodyOf(init));
 }
 
-/** The texts that the mod added to the main loop's conversation, in the order added. */
 export function toldMainLoop(engine: Engine): string[] {
   return engine
     .argsOf("session.append")
     .map(([appended]) => v.parse(Appended, appended).message.content[0].text);
 }
 
-/** `index` counts from the first process that spot spawned, or back from the last where below 0. */
 export function spawnedEnv(engine: Engine, index: number): Record<string, string> {
   return v.parse(Spawned, engine.argsOf("process.spawn").at(index)?.[0]).env;
 }
@@ -75,7 +73,6 @@ export async function up(
   return result;
 }
 
-/** A session resumed by claude --resume, whose server the store kept as the session ended. */
 export async function resumeKept(engine: Engine): Promise<void> {
   engine.answer("store.get", "store.get, the server kept");
   engine.answer("process.hookEnv", "process.hookEnv");
@@ -92,7 +89,6 @@ export async function pull(engine: Engine, pulled: CallName): Promise<void> {
 
 export const COMMENT = "16327cd5-aec0-48d6-8720-7627ac96265f";
 
-/** The words of the recorded comment, which its worker is given and the main loop told. */
 export const COMMENT_PROMPT =
   "A comment from spot's page on README.md, line 3:\n\nWhy does this line say 41?";
 

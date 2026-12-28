@@ -1,11 +1,7 @@
-// Which threads of a file lie out of view above the part of the lane that shows and which below it,
-// as the arrows at the lane's edges count and mark them.
-
 export type View = { topPx: number; bottomPx: number };
 
 type Beyond<G> = { count: number; nearest: G | undefined; unseen: boolean };
 
-/** An element that starts within the view is in view, however far it reaches below it. */
 export function beyondOf<T, G extends { topPx: number; threads: T[] }>(
   groups: G[],
   view: View,

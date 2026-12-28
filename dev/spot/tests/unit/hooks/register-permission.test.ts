@@ -11,7 +11,6 @@ const DENIED = {
   decision: { behavior: "deny", message: "The user denied this on spot's page." },
 };
 
-// The call stays pending, as it does while the terminal's dialog waits on its permission.
 function pendingCall(): { next: () => Promise<unknown>; settle: (result: unknown) => void } {
   let settleCall: (result: unknown) => void = () => undefined;
   const settled = new Promise<unknown>((resolve) => (settleCall = resolve));
@@ -77,7 +76,7 @@ test("Given a comment's worker at work, when the page denies its request, then t
   );
 });
 
-test("Given a worker's request open on the page, when the terminal's dialog settles it first, then the hook gives what the hooks beneath gave and the next pull ends the card", async () => {
+test("Given a worker's request open on the page, when the terminal's dialog settles it first, then the hook gives what the hooks beneath gave and the next pull ends the card, as the engine refuses each call of a hook whose dispatch the user ended", async () => {
   const engine = await started();
   await up(engine);
   await commentWorking(engine);

@@ -1,6 +1,3 @@
-// Which emoji a shortcode of rendered Markdown, such as `:tada:`, stands for, by GitHub's own list,
-// gemoji, fetched only once a text holds what may be a shortcode, as the list is larger than the
-// rest of the page's Markdown.
 import type { Nodes, Root } from "mdast";
 import type { Accessor } from "solid-js";
 import { createLasting } from "./lasting";

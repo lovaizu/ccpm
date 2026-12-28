@@ -5,7 +5,6 @@ import { createComponent, render } from "@solidjs/web";
 import { flush } from "solid-js";
 import Diagram from "../../../../src/elements/Diagram";
 
-// Fetched before the case, as its first fetch takes longer than a case waits for a diagram.
 beforeAll(async () => {
   await import("mermaid");
 });

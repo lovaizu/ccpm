@@ -1,4 +1,3 @@
-// Which events the server tells, and what each holds.
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed, Text } from "./message";
 import { preferencesOf, type Preferences } from "./preferences";

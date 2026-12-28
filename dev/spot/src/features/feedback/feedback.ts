@@ -1,4 +1,3 @@
-// What a Feature is given of the threads, and what it works out of one.
 import type {
   Decision,
   Message,

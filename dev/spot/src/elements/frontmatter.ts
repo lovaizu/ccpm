@@ -1,6 +1,3 @@
-// How the YAML front matter of a Markdown text shows, as GitHub shows it. The YAML reader is
-// fetched only once a text starts with front matter, as it's larger than the rest of the page's
-// Markdown.
 import type { Element, ElementContent } from "hast";
 import type { Accessor } from "solid-js";
 import { createLasting } from "./lasting";
@@ -59,7 +56,6 @@ export function frontMatterTableOf(source: string, read: Reader): Element | unde
   try {
     value = read(source);
   } catch {
-    // Whatever the reader throws, the front matter isn't YAML that it reads.
     return undefined;
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;

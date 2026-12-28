@@ -1,5 +1,3 @@
-// A pane that the user just sized, or whose width another preference's change didn't touch, keeps
-// the width it shows.
 export function widthsToGive(
   widthsPx: Record<string, number | undefined>,
   shownPx: ReadonlyMap<string, number>,

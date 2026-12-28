@@ -1,5 +1,3 @@
-// Which cards the lane of a file's threads holds, in the order their elements are drawn down the
-// page, and which of them stays beside its element.
 import type { Thread } from "../../../../../plugins/spot/contract/thread";
 
 type Group = { key: string; topPx: number; element: number; threads: Thread[] };
@@ -30,9 +28,6 @@ export function groupsOf(
     .sort(byPlace);
 }
 
-// By where each is drawn, as a kind may draw its elements out of their lines' order, such as a JSON
-// object's pairs before its headings; by line where two share a place, such as before the page
-// measures them.
 function byPlace(one: { topPx: number; element: number }, other: typeof one): number {
   return one.topPx - other.topPx || one.element - other.element;
 }

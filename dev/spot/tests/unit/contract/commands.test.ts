@@ -35,7 +35,7 @@ test.each([
   },
 );
 
-test("Given a comment with spaces at its ends and a parameter that no comment carries, when pageCommandOf reads it, then it gives the words alone", () => {
+test("Given a comment with spaces at its ends and a parameter that no comment carries, when pageCommandOf reads it, then it gives the words alone, under the id that the page made to wait for its result before the result can come", () => {
   expect<unknown>(sent("comment", { comment: " Why?\n", thread: "t1" })).toEqual({
     id: "c1",
     command: "comment",

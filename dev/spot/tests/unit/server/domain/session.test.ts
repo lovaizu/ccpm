@@ -5,7 +5,6 @@ import { Session } from "../../../../../../plugins/spot/server/domain/session";
 
 type Read = Pick<Header, "branch" | "pullRequest">;
 
-// Diffs whose header a case gives when it means to.
 function sessionWith() {
   const told: Header[] = [];
   const asks: ((header: Read) => void)[] = [];
@@ -29,7 +28,7 @@ test("Given a session as it starts, when it's shown, then it is idle with no bra
   expect(sessionWith().session.shown()).toEqual({ isBusy: false });
 });
 
-test("Given a header read, when the mod tells the session, then each tells the two joined", async () => {
+test("Given a header read, when the mod tells the session, then each tells the two joined, as the header read is held, so that a change of isBusy shows while gh takes seconds", async () => {
   const { session, told, asks, calls } = sessionWith();
   const read = session.readHeader();
   asks[0]?.({ branch: "main" });
@@ -118,7 +117,7 @@ test("Given two commands held, when they're taken twice, then the first take giv
   expect([session.take(), session.take()]).toEqual([[command("1"), command("2")], []]);
 });
 
-test("Given commands that together pass 3 MiB, when they're taken, then each take gives as many as hold within it, and one longer than it alone", () => {
+test("Given commands that together pass 3 MiB, when they're taken, then each take gives as many as hold within it, and one longer than it alone, as Claude Code gives the mod no answer over 4 MiB", () => {
   const { session } = sessionWith();
   const MIB = 1024 * 1024;
   for (const [at, size] of [MIB, MIB, MIB, 4 * MIB].entries()) {

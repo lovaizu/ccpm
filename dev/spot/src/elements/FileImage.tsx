@@ -1,4 +1,3 @@
-// How a file of the repository that's an image shows.
 import {
   type Accessor,
   createMemo,
@@ -24,8 +23,6 @@ type Attributes = {
 
 function Shown(props: Attributes & { blob: Accessor<Blob> }) {
   const t = useWords();
-  // The address is let go only once another takes its place or the image leaves the page, so that
-  // the image stays on the page while it's read again.
   const source = createMemo(() => {
     const address = URL.createObjectURL(props.blob());
     onCleanup(() => URL.revokeObjectURL(address));
@@ -60,7 +57,6 @@ export default function FileImage(props: Attributes & { path: string; read: Read
           alt={props.alt}
           why={(() => {
             const now = error();
-            // An address with no token, whose notice stays in the language it came in.
             return now instanceof Unshown ? now.why() : whyOf(now);
           })()}
         />

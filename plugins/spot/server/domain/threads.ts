@@ -1,4 +1,3 @@
-// What the review holds, and how a comment goes from waiting to done.
 import {
   AGAIN_REFUSED,
   type Command,
@@ -31,7 +30,6 @@ const LEFT_BY_LAST_RUN = "spot's server stopped before the work ended.";
 
 type Held = { thread: Thread; exchange: Exchange };
 
-// A resolved thread is the review's alone, so no change reaches it, nor the page through it.
 function onPage(threads: Map<string, Thread>, id: string): Thread | undefined {
   const thread = threads.get(id);
   return thread?.resolved === true ? undefined : thread;
@@ -46,8 +44,6 @@ function exchangeIn(threads: Map<string, Thread>, id: string): Held | undefined 
   return undefined;
 }
 
-// The first comment or reply of a thread starts its worker, and each after goes to that worker,
-// which the mod finds by the thread's id.
 function commandFor(thread: Thread, { id, comment }: Exchange): Command {
   const place = placeParamsOf(thread);
   if (id === thread.exchanges[0]?.id) {
@@ -60,8 +56,6 @@ function openCards(exchange: Exchange) {
   return (exchange.permissions ?? []).filter((permission) => permission.ended !== true);
 }
 
-// No card that the last run left open reaches this run, nor does work that it left under way,
-// unless the mod still runs that work and tells this run how it goes on.
 function leftByLastRun(thread: Thread, working: readonly string[]): Thread {
   const left = structuredClone(thread);
   for (const exchange of left.exchanges) {
@@ -73,14 +67,9 @@ function leftByLastRun(thread: Thread, working: readonly string[]): Thread {
   return left;
 }
 
-/**
- * The threads of the review, in the order they opened, and where the user stands. Each change is
- * kept before it's taken and told. A call for a thread that has left the page changes nothing.
- */
 export class Threads {
   #threads: Map<string, Thread>;
   #view: View;
-  // An exchange sent again looks like a new one, which withdraw() would take out of its thread.
   #sentAgain = new Set<string>();
   #keep: (work: KeptWork) => void;
   #tell: Tell;
@@ -116,7 +105,6 @@ export class Threads {
     this.#view = view;
   }
 
-  // Each change is made on a copy, which takes the threads' place only once it's kept.
   #copy(): Map<string, Thread> {
     return new Map(this.review().map((thread) => [thread.id, structuredClone(thread)]));
   }
@@ -168,7 +156,6 @@ export class Threads {
     return commandFor(thread, again);
   }
 
-  // Never moves back, as the mod's word of a later step may come first.
   advance(id: string, state: State): void {
     this.#change(id, (exchange) => {
       if (STATES.indexOf(state) <= STATES.indexOf(exchange.state)) return false;
@@ -192,9 +179,6 @@ export class Threads {
     this.#sentAgain.delete(id);
   }
 
-  /**
-   * A comment or reply that the page sent again stays in its thread, as the thread held it before.
-   */
   withdraw(id: string, why: string): void {
     if (this.#sentAgain.has(id)) {
       this.end(id, { failed: why });
@@ -203,7 +187,6 @@ export class Threads {
     const next = this.#copy();
     const thread = exchangeIn(next, id)?.thread;
     if (thread === undefined) return;
-    // A comment that never reached the session leaves the review too, as no worker heard it.
     if (thread.id === id) next.delete(id);
     else thread.exchanges = thread.exchanges.filter((exchange) => exchange.id !== id);
     this.#commit(next);
@@ -211,7 +194,6 @@ export class Threads {
     else this.#tell("thread", thread);
   }
 
-  /** Gives false where no thread on the page holds `id`, so that no card can show. */
   requestPermission(id: string, asked: PermissionRequest): boolean {
     return this.#change(id, (exchange) => {
       const after = exchange.messages?.length ?? 0;
@@ -220,7 +202,6 @@ export class Threads {
     });
   }
 
-  /** `decision` is the page's, and none comes with the mod's word that the request is settled. */
   endPermission(id: string, request: string, decision?: Decision): void {
     const isEnded = this.#change(id, (exchange) => {
       const open = openCards(exchange).find((each) => each.request === request);
@@ -246,7 +227,6 @@ export class Threads {
       .map((exchange) => exchange.id);
   }
 
-  /** Ends the open cards in the same change, and gives what is then to be stopped and settled. */
   resolve(id: string): { working: string[]; requests: string[] } {
     const working = this.working(id);
     const next = this.#copy();

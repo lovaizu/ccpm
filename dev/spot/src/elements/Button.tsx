@@ -1,9 +1,6 @@
-// How a button with a word looks and acts: filled with the spot's pink for the action that sends or
-// confirms, else quiet.
 import { Button as UiButton } from "@ui-sdk/solid/button";
 import type { ComponentProps, ParentProps } from "solid-js";
 
-/** For a part of UI SDK that draws as a button, such as a dialog's answer. */
 export function buttonClass(primary: boolean, small = false): string[] {
   return [
     "rounded-control font-medium active:translate-y-px data-[pending]:opacity-50",

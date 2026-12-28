@@ -1,5 +1,3 @@
-// How the header shows where the session's work stands in git, as GitHub shows a branch and a pull
-// request.
 import { Show } from "solid-js";
 import { Branch, PullRequest } from "../../elements/Icons";
 import { useWords } from "../../i18n/words";

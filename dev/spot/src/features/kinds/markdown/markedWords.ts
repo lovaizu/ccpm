@@ -1,20 +1,12 @@
-// Which words of a block that a pull request rewrote it added and removed, and whether the block
-// reads better with its words marked than as a removed block and an added block.
 import { type ChangeObject, diffWords } from "diff";
 import type { PhrasingContent } from "mdast";
 import { toString } from "mdast-util-to-string";
 import type { Change } from "../../../elements/rendered";
 
-/** `text` is the whole file that `block` lies in. */
-export type BlockInFile = { block: { children: PhrasingContent[] }; text: string };
+export type BlockInFile = { block: { children: PhrasingContent[] }; fileText: string };
 
-// The browser's own split of its language into words, so that Japanese, which puts no space
-// between its words, compares word by word.
-const SEGMENTER = new Intl.Segmenter(undefined, { granularity: "word" });
+const WORDS_OF_BROWSER_LANGUAGE = new Intl.Segmenter(undefined, { granularity: "word" });
 
-// An inline node that holds no text, such as inline code or an image, compares as one word: one
-// character of Unicode's Supplementary Private Use Area-B, which no text of a file holds, for each
-// source of such a node.
 const FIRST_STAND_IN = 0x10_00_00;
 const STAND_IN = /[\u{100000}-\u{10FFFD}]/u;
 const STAND_IN_LENGTH = String.fromCodePoint(FIRST_STAND_IN).length;
@@ -44,7 +36,6 @@ function wordsOf(children: PhrasingContent[], text: string, standIns: StandIns):
 
 const visibleCountOf = (words: string) => [...words.replaceAll(/\s/gu, "")].length;
 
-// Marks over most of a block read worse than two copies of it.
 function isRewrittenMostly(parts: ChangeObject<string>[], old: string, now: string): boolean {
   const kept = parts
     .filter((part) => !part.added && !part.removed)
@@ -70,7 +61,6 @@ function removedOf(words: string, standIns: StandIns): Change {
 type Removal = { at: number; words: string };
 type Span = { start: number; end: number; added: boolean };
 
-// Walks the new block's words in order, each removal going before the new words at its place.
 class Marker {
   private at = 0;
   private next = 0;
@@ -135,12 +125,10 @@ class Marker {
   }
 }
 
-// Scripts that put no space between their words, so that a removed word and the added one after it
-// read apart as they stand.
-const UNSPACED = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]/u;
+const UNSPACED_SCRIPTS = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}]/u;
 
 const isUnspaced = (character: string | undefined) =>
-  character !== undefined && UNSPACED.test(character);
+  character !== undefined && UNSPACED_SCRIPTS.test(character);
 
 function setApartIn(children: PhrasingContent[]): void {
   children.forEach((child, index) => {
@@ -153,16 +141,16 @@ function setApartIn(children: PhrasingContent[]): void {
     ) {
       const last = [...toString(before)].at(-1);
       const first = [...toString(child)][0];
-      if (!(isUnspaced(last) && isUnspaced(first))) child.apart = true;
+      if (!(isUnspaced(last) && isUnspaced(first))) child.apartFromRemoved = true;
     } else if ("children" in child) setApartIn(child.children);
   });
 }
 
 export function markedWordsOf(old: BlockInFile, now: BlockInFile): PhrasingContent[] | undefined {
   const standIns: StandIns = { bySource: new Map(), nodes: new Map() };
-  const oldWords = wordsOf(old.block.children, old.text, standIns);
-  const newWords = wordsOf(now.block.children, now.text, standIns);
-  const parts = diffWords(oldWords, newWords, { intlSegmenter: SEGMENTER });
+  const oldWords = wordsOf(old.block.children, old.fileText, standIns);
+  const newWords = wordsOf(now.block.children, now.fileText, standIns);
+  const parts = diffWords(oldWords, newWords, { intlSegmenter: WORDS_OF_BROWSER_LANGUAGE });
   if (parts.every((part) => !part.added && !part.removed)) return undefined;
   if (isRewrittenMostly(parts, oldWords, newWords)) return undefined;
   const removals: Removal[] = [];

@@ -38,7 +38,6 @@ const Recording = v.object({
   model: v.string(),
   how: v.string(),
   works: v.array(Work),
-  // The translation's answers, which only the video's record holds.
   answers: v.optional(v.array(Answer)),
 });
 export type Recording = v.InferOutput<typeof Recording>;
@@ -48,18 +47,13 @@ function recordingIn(json: unknown, slug: string): Recording {
   return parsed(Recording, json, message);
 }
 
-// The lane's width sends no message, so it takes the record of the golden path, on the same demo
-// project.
 const GOLDEN_PATH_RECORD = recordingIn(goldenPath, "golden-path");
 const PR_DIFF_RECORD = recordingIn(prDiff, "pr-diff");
 const QUESTION_RECORD = recordingIn(question, "question");
-// The video's, which hold the works of a card of choices and of one of permission, and the
-// translation of the demo project's Japanese file.
 const REPLIES_RECORD = recordingIn(
   { ...replies, answers: replies.translated.answers },
   "video's replies",
 );
-// The layout's screens take the threads of other cases, so that they hold what Claude Code wrote.
 const LAYOUT_RECORD: Recording = {
   ...GOLDEN_PATH_RECORD,
   works: [...GOLDEN_PATH_RECORD.works, ...QUESTION_RECORD.works, ...PR_DIFF_RECORD.works],
@@ -71,7 +65,6 @@ const RECORDINGS: Readonly<Record<string, Recording>> = {
   "pr-diff": PR_DIFF_RECORD,
   "pr-diff-rendered": PR_DIFF_RECORD,
   "lane-width": GOLDEN_PATH_RECORD,
-  // The comments of these three match no recorded work, so each stays Doing.
   "html-file": GOLDEN_PATH_RECORD,
   "json-file": GOLDEN_PATH_RECORD,
   draft: GOLDEN_PATH_RECORD,
@@ -101,7 +94,6 @@ export function workerOf(recording: Recording, prompt: string): string | undefin
   return recording.works.find((work) => work.asked === prompt)?.agent;
 }
 
-// Where a recorded work names its project's folder, as video/replies.ts writes it.
 const STAND_IN = "<demo project>";
 
 export function inProject(body: Record<string, unknown>, project: string): Record<string, unknown> {

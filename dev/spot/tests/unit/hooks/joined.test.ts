@@ -1,6 +1,3 @@
-// The real mod and the real server joined, so that a change of either that the other doesn't take
-// shows. The double of Claude Code's engine carries the mod's processes and requests to the real
-// server, and each case stands in for the page over HTTP.
 import { afterEach, expect, test } from "bun:test";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +10,6 @@ import { eventOf, nextOf, settle, type Engine } from "./engine";
 import { COMMENT, COMMENT_PROMPT, NEXT, started, toldMainLoop, WORKER } from "./mod";
 import translated from "./recorded/claude-code-2.1.358.json";
 
-// The engine gives each worker an id of its own, where its record holds one.
 const OTHER_WORKER = "b7e40f95a1c3d2680";
 
 const servers: Array<{ kill: (signal: "SIGKILL") => void; exited: Promise<number> }> = [];
@@ -54,7 +50,6 @@ const Ready = v.object({ threads: v.array(Thread), session: v.unknown() });
 
 async function joined(serverEnv: Record<string, string> = {}, top: string = newRepository()) {
   const data = newFolder();
-  // The machine's own `gh` writes into the case's folder, at times after the case has removed it.
   const { PATH } = ghAnswering("a branch with no pull request");
   const engine = await started();
   const unanswered = new Set<Promise<unknown>>();
@@ -73,7 +68,6 @@ async function joined(serverEnv: Record<string, string> = {}, top: string = newR
         const response = await fetch(url, { method, body, unix: socketPath });
         return { ok: response.ok, status: response.status, text: await response.text() };
       })();
-      // A permission request's answer waits on the user, so no case waits for it by itself.
       if (new URL(url).pathname !== "/permissions") {
         unanswered.add(answered);
         void answered.finally(() => unanswered.delete(answered)).catch(() => undefined);
@@ -82,7 +76,6 @@ async function joined(serverEnv: Record<string, string> = {}, top: string = newR
     },
   });
 
-  // Settling alone ends no request to a real server.
   async function quiet(): Promise<void> {
     do {
       await Promise.allSettled(unanswered);
@@ -115,7 +108,6 @@ async function joined(serverEnv: Record<string, string> = {}, top: string = newR
     if (!response.ok) throw new Error(`${path}: ${response.status} ${await response.text()}`);
   }
 
-  // What a page that opens now is given.
   async function ready() {
     const leave = new AbortController();
     const response = await ask("/api/events", "GET", undefined, leave.signal);
@@ -146,7 +138,6 @@ async function joined(serverEnv: Record<string, string> = {}, top: string = newR
     await send("/api/preferences", "PATCH", { model });
   }
 
-  // What the page's stream brings of `events` while `act` runs, up to the first result.
   async function hears(events: string[], act: () => Promise<void>) {
     const signal = AbortSignal.timeout(3000);
     const response = await ask("/api/events", "GET", undefined, signal);
@@ -169,7 +160,6 @@ async function joined(serverEnv: Record<string, string> = {}, top: string = newR
     return heard;
   }
 
-  // A file where the folder of the work was, as a folder's mode doesn't stop a test run as root.
   function makeUnkept(): void {
     rmSync(join(top, ".spot"), { recursive: true });
     writeFileSync(join(top, ".spot"), "");
@@ -450,7 +440,6 @@ test("Given a passage of a file, when the page asks for its translation, then ea
 
 test("Given a comment that the mod can't add to the conversation, when the page sends it, then the page hears why, its thread leaves the page, and no worker starts", async () => {
   const spot = await joined();
-  // No record holds a refusal of session.append, so this is the engine's of another call.
   spot.engine.answer("session.append", "command.run, refused after an interrupt");
   const heard = await spot.hears(["resolved", "result"], () =>
     spot.give("comment", COMMENT, ON_README),

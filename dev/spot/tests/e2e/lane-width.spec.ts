@@ -4,8 +4,6 @@ import { LANE_WIDTH } from "./case";
 import { expect, openReadme, test } from "./harness";
 
 const FILE_LIST_MOVE = 100;
-// The file list widens with the window, at the share of the row that its kept width gave it, so
-// that its width is no longer the one kept.
 const WIDER_WINDOW = 1800;
 const LANE_MOVE = 50;
 const STEPS = 10;

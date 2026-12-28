@@ -6,28 +6,14 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig } from "vite";
 
-// Where spot's server/main.ts reads the page from.
 const DIST = "../../plugins/spot/dist";
-// The licenses of the bundled packages go in the page's folder, as Claude Code installs it with the
-// page.
 const LICENSES = "LICENSES.md";
-// Packages that reach the page only through its CSS, which the page's JavaScript doesn't name.
 const CSS_PACKAGES = ["tailwindcss"];
-// KaTeX's styles, which name each of its fonts in three formats, and the older two among them, which
-// every browser that runs the page reads in WOFF2 too, so the page carries the fonts in WOFF2 alone.
 const KATEX_STYLES = /\/katex\/dist\/katex\.min\.css$/;
 const OLD_FONTS = /,url\([^)]+\.(?:woff|ttf)\) format\("(?:woff|truetype)"\)/g;
-// A package's license file, as Vite finds one by the start of its name.
 const LICENSE_FILE = /^(?:licen[cs]e|copying)/i;
-// A license file named only as one, such as LICENSE or LICENSE.md, which a package may hold beside
-// another file whose name starts the same, such as cytoscape's license-update.mjs.
 const LICENSE_ONLY = /^(?:licen[cs]e|copying)(?:\.(?:md|txt))?$/i;
 const PACKAGE_FOLDER = /^(.*\/node_modules\/(?:@[^/]+\/)?[^/]+)\//;
-// The modules that @pierre/diffs loads only for what the page never asks of it: every grammar and
-// theme that Shiki bundles, and Shiki's engine in WebAssembly, as the page hands it its own grammars
-// and Catppuccin's themes and the page's Content-Security-Policy runs no WebAssembly; and the
-// Highlights highlighter and its themes, as the page highlights with Shiki. Each would make files of
-// the page that no one loads, the grammars alone doubling it.
 const UNLOADED = [
   /^shiki\/langs$/,
   /^shiki\/wasm$/,
@@ -37,8 +23,6 @@ const UNLOADED = [
   /^\.\/backends\/highlights\.js$/,
 ];
 const UNLOADED_ID = "\0spot-unloaded:";
-// The works of other authors that a bundled package copies in, whose licenses the package's own
-// license file leaves out.
 const COPIED = [
   {
     modules: /\/@shikijs\/themes\/dist\/catppuccin-[a-z]+\.mjs$/,
@@ -57,7 +41,6 @@ function licenseText(folder: string): string | undefined {
   return file === undefined ? undefined : readFileSync(join(folder, file), "utf-8").trim();
 }
 
-// Keyed by `name@version`, as Vite orders the sections by it and gives each package one.
 function licenseSection(folder: string): [string, string] {
   const { name, version, license } = JSON.parse(
     readFileSync(join(folder, "package.json"), "utf-8"),
@@ -81,13 +64,10 @@ function bundledFolders(moduleIds: string[]): string[] {
   return [...new Set([...js, ...css])];
 }
 
-// The part of valibot that the plugin carries, which the checks of the contract that the page
-// imports take, so that the page carries valibot once, from its own packages, with its license.
 const PLUGIN_VALIBOT = /\/packages\/valibot\.js$/;
 
 export default defineConfig({
   plugins: [
-    // `extensions` has the plugin compile the `?pick=` route modules that fileRoutes emits.
     solid({ start: true, extensions: [".jsx", ".tsx"] }),
     fileRoutes({ types: true }),
     tailwindcss(),
@@ -123,7 +103,6 @@ export default defineConfig({
       },
     },
     {
-      // Solid's plugin sets the page's folder to dist/client, so this one, after it, moves it.
       name: "spot:dist",
       enforce: "post",
       configEnvironment(name, config) {
@@ -131,10 +110,6 @@ export default defineConfig({
       },
     },
     {
-      // The list of the licenses, in the form of Vite's, which this one writes in place of Vite's
-      // own, as Vite takes a package's first file whose name starts as a license's in the order the
-      // file system gives, which differs from machine to machine, and lists only the packages of the
-      // page's JavaScript, with none of the works that they copy in.
       name: "spot:licenses",
       applyToEnvironment: (environment) => environment.name === "client",
       generateBundle(_, bundle) {
@@ -154,19 +129,11 @@ export default defineConfig({
       },
     },
   ],
-  // UI SDK's components and the app share one copy of its core, as UI SDK's installation says.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
   build: {
     target: "esnext",
     assetsInlineLimit: 0,
     license: false,
-    // The chunks that hold the code of packages, apart from the entry's chunk that holds the page's
-    // own. A chunk's name holds a hash of its content and of the names of the chunks that it imports,
-    // so a chunk that imports the entry's chunk, even through others, takes a new name at every change
-    // to the page. Vite's helper that loads a lazy chunk, which the lazy chunks of mermaid call, takes
-    // a chunk of its own, and so does Rolldown's runtime, which Rolldown splits off itself once a group
-    // is set. The packages that the page loads at its start, which a lazy chunk of a package such as
-    // UI SDK's sheet calls, take another.
     rolldownOptions: {
       output: {
         codeSplitting: {

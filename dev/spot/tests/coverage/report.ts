@@ -1,4 +1,3 @@
-// Whether spot's unit tests ran every line and branch of spot's code.
 import { Glob } from "bun";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -18,9 +17,6 @@ if (folder === undefined) {
 
 const MERGED = "coverage-final.json";
 
-// A process gives its counts alone, and the instrumenter gives the map of each module from its
-// source, as istanbul-lib-coverage's types of a map don't hold the empty location of a branch that
-// its instrumenter makes.
 const Counts = v.record(v.string(), v.number());
 const Counted = v.record(
   v.string(),
@@ -32,7 +28,6 @@ const instrumenter = createInstrumenter({
   parserPlugins: ["typescript", "importAttributes", "explicitResourceManagement"],
 });
 const map = createCoverageMap({});
-// A module that no process loaded holds every statement and branch unrun.
 const unrun = new Map(
   COUNTED.flatMap((pattern) => [...new Glob(pattern).scanSync({ cwd: TOP, absolute: true })])
     .filter((path) => !path.endsWith(".d.ts"))

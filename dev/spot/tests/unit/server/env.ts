@@ -1,5 +1,3 @@
-// The settings of the environment that a case's own process reads, as git and `gh` take them from
-// it, put back once the case ends.
 import { afterEach, beforeEach } from "bun:test";
 import { OWN_GIT } from "../folders";
 
@@ -22,7 +20,6 @@ afterEach(() => {
   before.clear();
 });
 
-/** So that no case's git reads the machine's or the user's settings. */
 export function useOwnGit(): void {
   beforeEach(() => useEnv(OWN_GIT));
 }

@@ -1,5 +1,3 @@
-// A file's prose in the page's language, in its lines, as the page shows the lines of a file of any
-// kind.
 import { asked, bodiesAsked, reply, replyTimes } from "../../browser";
 import { afterEach, expect, test } from "bun:test";
 import { answerPieces, firstPassage, partComes, passagesAsked, pieceOf } from "../../translating";
@@ -10,7 +8,6 @@ let page: HTMLElement | undefined;
 
 afterEach(() => localStorage.clear());
 
-// Two runs of a file named by `tag`, a blank line between them, as written and as translated.
 const linesOf = (tag: string) => [`// 一行目です。${tag}`, "run();", "", `// 次です。${tag}`];
 const translatedOf = (tag: string) => [
   `// It's line one. ${tag}`,
@@ -25,7 +22,6 @@ async function show(path: string, lines: string[], passages = 0): Promise<void> 
 }
 
 async function showSource(path: string, toSource: boolean): Promise<void> {
-  // An HTML file's rendered view asks the server for the frame's address first.
   if (path.endsWith(".html")) reply("GET /api/html, a deck");
   await show(path, linesOf(path), 1);
   if (toSource) await after(() => choose(page, "Source"));
@@ -128,7 +124,6 @@ test("Given a code file translated, when Claude Code changes a line of its secon
   await answerRuns("edit");
   const edited = [...linesOf("edit").slice(0, 3), "// 直しました。edit"];
   asked.length = 0;
-  // The file's lines, then the changed run's translation.
   replyTimes("POST /api/commands, tree", 1);
   await changeFile("src/edit.ts", edited);
   const sent = bodiesAsked();

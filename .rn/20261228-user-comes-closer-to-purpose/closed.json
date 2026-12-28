@@ -153,6 +153,68 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "name": "spotのサーバー側のコメント整理",
+      "for": "spotのサーバーと連携部分を直す人が、名前とコードだけで読めるようにするため",
+      "task": "Remove every comment from plugins/spot/server/, hooks/ and contract/, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/spot/server/, hooks/, contract/. Do not write spot's ARCHITECTURE.md: why a state is held, or a second copy stays, is put into its table of states by a later task that reads the comments on main.",
+        "Directives to a tool and license notices stay. packages/ and dist/ are built, not written by hand."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "name": "spotのテストと道具のコメント整理",
+      "for": "spotのテストを読む人が、何を確かめるかだけを読めるようにするため",
+      "task": "Remove every comment from spot's tests, video scripts and build tools in dev/spot/ outside src/, keeping each test's Given, When, Then.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: all code in dev/spot/ outside src/. Directives to a tool stay; files a build or recording wrote are left."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "name": "spotの画面コードのコメント整理",
+      "for": "spotの画面を直す人が、名前とコードだけで読めるようにするため",
+      "task": "Remove every comment from spot's page code in dev/spot/src/, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/spot/src/, and what a build writes from it. Do not write spot's ARCHITECTURE.md: why a state is held, or a second copy stays, is put into its table of states by a later task that reads the comments on main.",
+        "Directives to a tool, license notices and a test's Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "name": "共通の検査コードのコメント整理",
+      "for": "検査を直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from the code in dev/checks/ and any other code outside plugins/ and dev/<plugin>/, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Not own: dev/checks/check.sh, dev/checks/ast-grep/, setup.sh, .config/, which other tasks write. Comments in YAML and TOML and in files that lovaizu/repofiles puts stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

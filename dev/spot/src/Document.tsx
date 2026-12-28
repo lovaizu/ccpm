@@ -1,7 +1,5 @@
 import type { ParentProps } from "solid-js";
 
-// Inline, not a tracked .svg file, as .claude/rules/figures.md holds each tracked .svg to the
-// README figures' gray style.
 const ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
   "<style>rect{fill:#c4185f}circle{fill:#ffffff}" +

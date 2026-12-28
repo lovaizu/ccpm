@@ -1,12 +1,7 @@
-// What is kept of where the user stands in the work.
 import * as v from "../packages/valibot.js";
 import { JsonObject, parsed, Text } from "./message";
 import { LineRange } from "./thread";
 
-/**
- * The card open in the lane: the comment form's, on `range` or on the whole file where `range` is
- * absent, or the thread `id`'s.
- */
 const Open = v.union([
   JsonObject({ kind: v.literal("form"), range: v.optional(LineRange) }),
   JsonObject({ kind: v.literal("thread"), id: Text() }),
@@ -19,13 +14,6 @@ const OPEN =
 
 const SEEN = 'a view\'s "seen" must be a list of the ids of messages';
 
-/**
- * Where the user stands in the work, as the page tells it: the ids of the workers' messages that
- * the user has seen, the path of the file picked, from the repository's top, the
- * card open in the lane of that file, whether a Markdown, an HTML, or a JSON file shows rendered,
- * true or absent, or as its source lines, false, and the mode, PR, `"pr"`, where the page shows the
- * pull request's diff, or absent where it shows the repository's files, Local.
- */
 const View = JsonObject(
   {
     seen: v.array(Text(SEEN), SEEN),
@@ -43,8 +31,6 @@ const View = JsonObject(
         'a view\'s "mode" must be "pr" where the page shows the pull request\'s diff, or left out where it shows the repository\'s files',
       ),
     ),
-    // Read apart, by Open, so that a wrong card names the whole form of "open", where the lines'
-    // own messages would name a comment's.
     open: v.optional(v.unknown()),
   },
   "a view must be a JSON object",

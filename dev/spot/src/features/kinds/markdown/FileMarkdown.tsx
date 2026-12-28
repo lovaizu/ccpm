@@ -1,5 +1,3 @@
-// How the page shows a Markdown file rendered, as a document on a sheet of its own, each element
-// picked for a comment on its source lines.
 import { Show } from "solid-js";
 import Hint from "../../../elements/Hint";
 import type { TranslationOf } from "../../../elements/Markdown";

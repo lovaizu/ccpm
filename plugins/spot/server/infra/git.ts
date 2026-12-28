@@ -1,5 +1,3 @@
-// How Git is asked.
-
 export type Git = {
   top: string;
   branch(): Promise<string | undefined>;
@@ -10,21 +8,19 @@ export type Git = {
   diffFromNothing(path: string): Promise<Buffer>;
 };
 
-// Told apart by its code, as Domain takes of Infra its types alone.
 class GitFailed extends Error {
   readonly code = "EGIT";
 }
 
-// --no-color, --no-ext-diff and the prefixes undo the user's settings that would change what the
-// page reads.
-const LOOK = ["--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"];
-// The most lines of context that git takes.
+const UNDO_USER_DIFF_SETTINGS = [
+  "--no-color",
+  "--no-ext-diff",
+  "--src-prefix=a/",
+  "--dst-prefix=b/",
+];
 const WHOLE_FILE = "--unified=2147483647";
-// The files that git doesn't hold yet and that .gitignore doesn't leave out. -z keeps each path as
-// it is, where git would quote one with an unusual character.
-const NOT_YET_HELD = ["ls-files", "-z", "--others", "--exclude-standard"];
+const NOT_YET_HELD_NOR_IGNORED = ["ls-files", "-z", "--others", "--exclude-standard"];
 
-// Outside a git repository, the folder itself, so that the list of files says why git gives none.
 function topOf(folder: string): string {
   const ran = Bun.spawnSync(["git", "rev-parse", "--show-toplevel"], {
     cwd: folder,
@@ -72,8 +68,6 @@ export function gitIn(folder: string): Git {
     },
     files: () => listed(["ls-files", "-z", "--cached", "--others", "--exclude-standard"]),
     mergeBase: async (upstream) => (await run(["merge-base", "HEAD", upstream])).toString().trim(),
-    // --literal-pathspecs takes the path as it is, where a pathspec would take * for any text.
-    // --no-renames lists a renamed file by both its paths, as each opens as a diff of its own.
     async changedSince(base, path) {
       const only = path === undefined ? [] : ["--", path];
       return {
@@ -82,14 +76,17 @@ export function gitIn(folder: string): Git {
           ...["diff", "--name-only", "-z", "--no-renames", base],
           ...only,
         ]),
-        added: await listed(["--literal-pathspecs", ...NOT_YET_HELD, ...only]),
+        added: await listed(["--literal-pathspecs", ...NOT_YET_HELD_NOR_IGNORED, ...only]),
       };
     },
     diff(base, path, context) {
       const whole = context === undefined ? [] : [WHOLE_FILE];
-      // git diff exits with 1 where it finds a change.
-      return run(["--literal-pathspecs", "diff", ...LOOK, ...whole, base, "--", path], 1);
+      return run(
+        ["--literal-pathspecs", "diff", ...UNDO_USER_DIFF_SETTINGS, ...whole, base, "--", path],
+        1,
+      );
     },
-    diffFromNothing: (path) => run(["diff", "--no-index", ...LOOK, "--", "/dev/null", path], 1),
+    diffFromNothing: (path) =>
+      run(["diff", "--no-index", ...UNDO_USER_DIFF_SETTINGS, "--", "/dev/null", path], 1),
   };
 }

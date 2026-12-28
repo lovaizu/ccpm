@@ -8,7 +8,7 @@ import { markedWordsOf } from "../../../../../../src/features/kinds/markdown/mar
 const sideOf = (text: string) => {
   const [block] = leavesShownIn(text);
   if (block?.type !== "paragraph") throw new Error(`no paragraph first in ${text}`);
-  return { block, text };
+  return { block, fileText: text };
 };
 
 const words = (value: string): Text => ({ type: "text", value });
@@ -19,7 +19,7 @@ const added = (...children: PhrasingContent[]): Change => ({
 });
 const addedApart = (...children: PhrasingContent[]): Change => ({
   ...added(...children),
-  apart: true,
+  apartFromRemoved: true,
 });
 const removed = (...children: PhrasingContent[]): Change => ({
   type: "change",

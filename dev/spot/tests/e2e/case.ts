@@ -22,8 +22,6 @@ export type Message = {
     end?: number;
     side?: "old" | "new";
     diff?: true;
-    // A function stands for a pick on the card that the reply's thread showed last, which the page
-    // sends as the reply's text.
     comment: string | ((card: Question[]) => string);
   };
   to?: string;
@@ -275,7 +273,6 @@ export const TRANSLATION = {
   ],
 } as const satisfies Case;
 
-// The comments and the reply are those of video/script.ts, whose works video/replies.json records.
 export const CARDS = {
   slug: "cards",
   title:
@@ -337,7 +334,6 @@ export const RETURN = {
   title:
     "Given README.md shown as source with an open thread whose work runs, when the server stops and starts on the same port and the user opens the address in a new tab, then the first page links again and shows the comment and the worker's message still Doing, the new tab shows them on the same file as source, and the work ends as Done",
   project: KINDS,
-  // The video's, whose worker writes and then takes long enough for the server to start again.
   messages: [CARDS.messages[0]],
   steps: [
     ...OPEN_SOURCE_STEPS,
@@ -386,7 +382,6 @@ export const DRAFT = {
   ],
 } as const satisfies Case;
 
-// The screens of the layout case, each with a thread or the comment form open.
 export const SCREEN_NAMES = [
   "no file open",
   "README.md rendered",
@@ -416,7 +411,6 @@ export const LAYOUT = {
   ],
 } satisfies Case;
 
-// The report gives the cases in this order.
 export const CASES: readonly Case[] = [
   GOLDEN_PATH,
   QUESTION,

@@ -1,4 +1,3 @@
-// Which request of the page gets which answer, with its headers.
 import { join, normalize } from "node:path";
 import { PROBE_PATH, proofOf } from "../../contract/address";
 import { pageCommandOf } from "../../contract/commands";
@@ -16,16 +15,11 @@ import { answeringRefusals, messageIn, noContent, refused } from "./answer";
 import { addressOf, type Expected, openedBy, refusalOf } from "./guard";
 import type { Stream } from "./stream";
 
+const NO_TIME_LIMIT = 0;
 const IMAGE_PATH = "/api/images/";
 const THREAD_PATH = /^\/api\/threads\/([^/]+)$/;
 const STOP_PATH = /^\/api\/threads\/([^/]+)\/stop$/;
 
-// The page loads its code, styles and fonts, and frames an HTML file of the repository, from the
-// server alone, and no other site may frame it.
-// It shows a diagram as a `data:` image, an image of the repository as a `blob:` one, which it
-// makes of what it fetched with its token, as an image's own request carries no token, and an
-// image of another site from that site over `https:` alone, as rendered Markdown on GitHub shows
-// one.
 const PAGE_HEADERS = {
   "Content-Security-Policy":
     "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
@@ -33,23 +27,12 @@ const PAGE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
 };
 
-// An SVG is a document that may hold script and links to other sites. The page shows it as an
-// image, which runs and loads none of them, and these keep it so where the browser opens it as a
-// document: nothing loads, nothing runs, and the browser takes the type as given.
 const IMAGE_HEADERS = {
   "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
   "X-Content-Type-Options": "nosniff",
-  // The page reads the image again as the file changes, and gets it as it is then.
   "Cache-Control": "no-store",
 };
 
-// Every file that an HTML file loads is sent sandboxed, wherever the browser opens it, in the
-// page's frame, a tab of its own or a window that it opens, so that it takes an origin of no site,
-// and so can read neither the page, which holds the token, nor spot's API. The sandbox lets in all
-// else that a browser lets a page do, as the HTML works there, but leading the page away. Only
-// spot's page frames it. Its address, which holds the key, goes to no other site, and the file is
-// read again each time, as Claude Code changes it. A file that its scripts read, a module or a font
-// among them, comes to an origin of no site only where any origin may read it.
 const HTML_HEADERS = {
   "Content-Security-Policy":
     "sandbox allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-downloads; frame-ancestors 'self'",
@@ -71,15 +54,12 @@ export type PageDomain = {
 };
 
 export type PageServer = {
-  /** The host is set once the server listens, before any request comes. */
   expected: Expected;
   stream: Stream;
   version: string;
-  /** The folder of the page as built. */
   dist: string;
 };
 
-/** As much of Bun's server as the handlers call. */
 export type Timeouts = { timeout(request: Request, seconds: number): void };
 
 type Route = (domain: PageDomain, request: Request, url: URL) => Response | Promise<Response>;
@@ -100,7 +80,6 @@ function stop(domain: PageDomain, id: string): Response {
 function resolve(domain: PageDomain, id: string): Response {
   const { working, requests } = domain.threads.resolve(id);
   if (working.length > 0) stopWork(domain, id, working);
-  // So that no hook waits on a card that's gone.
   for (const request of requests) domain.session.settle(request);
   return noContent();
 }
@@ -124,8 +103,6 @@ const ROUTES: Record<string, Route> = {
     session.hold(held);
     return Response.json({ id: held.id }, { status: 202 });
   },
-  // A permission request's card ends with the page's first decision, as that decision goes to the
-  // mod in the answer to its wait.
   "POST /api/permissions": async ({ threads, session }, request) => {
     const { id, request: asked, decision } = permittedOf(await messageIn(request, "a decision"));
     threads.endPermission(id, asked, decision);
@@ -170,11 +147,8 @@ function htmlAddress(url: URL, token: string): Response {
 async function built(dist: string, pathname: string): Promise<Response> {
   const path = normalize(join(dist, decodeURIComponent(pathname)));
   const found = path.startsWith(`${dist}/`) ? Bun.file(path) : undefined;
-  // Each address that names no file is a page of the router, which index.html starts.
   const served =
     found !== undefined && (await found.exists()) ? found : Bun.file(join(dist, "index.html"));
-  // The licenses that the build writes in Markdown read as text in a tab of their own, where a
-  // browser would save a file of Markdown's type in place of showing it.
   const headers = new Headers(PAGE_HEADERS);
   if (served.name?.endsWith(".md")) headers.set("Content-Type", "text/plain; charset=utf-8");
   return new Response(served, { headers });
@@ -186,8 +160,7 @@ function events(
   request: Request,
   timeouts: Timeouts,
 ): Response {
-  // The stream stays open for as long as the page follows it.
-  timeouts.timeout(request, 0);
+  timeouts.timeout(request, NO_TIME_LIMIT);
   const ready = {
     threads: domain.threads.shown(),
     view: domain.threads.view(),
@@ -226,7 +199,6 @@ function named(
 export function pageHandler(domain: PageDomain, page: PageServer) {
   return async (request: Request, timeouts: Timeouts): Promise<Response> => {
     const url = new URL(request.url);
-    // The mod's probe from inside a sandbox names no host that the guard expects.
     if (url.pathname === PROBE_PATH && request.method === "GET") {
       return new Response(await proofOf(page.expected.token));
     }

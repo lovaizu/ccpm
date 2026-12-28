@@ -1,6 +1,3 @@
-// What the page does for a JSON file otherwise than for every file: it draws a file that parses as
-// strict JSON as a document, and holds each line of its translation to the rule of lineRule.ts, and
-// shows the file's diff, and a file that doesn't parse, whose parts have no path, as code.
 import { createMemo } from "solid-js";
 import type { Body, Kind } from "../../sheet/kind";
 import { translatesDiff, translatesFile } from "../../sheet/translatedSource";

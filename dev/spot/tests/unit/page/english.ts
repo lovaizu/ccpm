@@ -1,4 +1,3 @@
-// A part rendered with the words in English, as one that takes nothing else of the page.
 import { createComponent, type JSX } from "@solidjs/web";
 import { LanguageContext } from "../../../src/i18n/words";
 

@@ -1,6 +1,3 @@
-// The words that spot's page shows in Japanese, under the keys of the English, en.ts. A space sets
-// off each Latin word or number from the Japanese beside it, and none comes between two Japanese
-// words.
 import type { Messages } from "./en";
 
 function spaced(word: string): string {

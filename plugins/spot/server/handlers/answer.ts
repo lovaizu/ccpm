@@ -1,4 +1,3 @@
-// Which status each refusal answers with, and how a request's message reads.
 import { jsonOf, WrongMessage } from "../../contract/message";
 import { Refusal, type Why } from "../domain/refusal";
 

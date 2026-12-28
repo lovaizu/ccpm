@@ -1,5 +1,3 @@
-// Where the user stands: the address, and what is kept of it, so that a reload, or the page of the
-// server's next run, goes on where the user left off.
 import { useSearchParams } from "@solidjs/router";
 import {
   type Accessor,
@@ -14,11 +12,9 @@ import type { FileLinks } from "../elements/Markdown";
 
 type Mode = "local" | "pr";
 
-/** Whether the repository holds the file. */
 export type IsFile = (path: string) => Promise<boolean>;
 
 export type ViewState = {
-  /** The file that the address names. */
   picked: Accessor<string | undefined>;
   pick(path: string): void;
   close(): void;
@@ -26,18 +22,14 @@ export type ViewState = {
   chooseMode(mode: Mode): void;
   rendered: Accessor<boolean>;
   setRendered(on: boolean): void;
-  /** The open card, undefined while the page still finds out whether the kept file is there. */
   card: Accessor<Open | undefined>;
   setCard(card: Open | undefined): void;
   translated: Accessor<boolean>;
   setTranslated(on: boolean): void;
   isSeen(message: string): boolean;
   see(messages: string[]): void;
-  /** The messages of threads now gone are forgotten, as the server keeps no more than shows. */
   keepSeen(messages: string[]): void;
-  /** For a server that lacks each change that the user made while the link was down. */
   resend(messages: string[]): void;
-  /** The heading that a followed link names in the file at `path`, until the page landed there. */
   headingOn(path: string): string | undefined;
   landed(): void;
   links: FileLinks;
@@ -53,22 +45,18 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
   const picked = createMemo(named);
   const mode = createMemo((): Mode => (search.mode === "pr" ? "pr" : "local"));
 
-  // The kept file that the address doesn't name, while the page finds out whether it's there.
   let sought = untrack(picked) === undefined ? kept.picked : undefined;
   const [isGone, setGone] = createSignal(false);
   const isSeeking = () => {
     if (picked() !== undefined || isGone()) sought = undefined;
     return sought !== undefined;
   };
-  // The kept PR takes the place of Local only the first time, as the page opens, so that a later
-  // Local, chosen or reached by a step back, holds.
   let opensInPr = kept.mode === "pr" && untrack(mode) === "local";
   const keptMode = () => {
     if (mode() === "pr") opensInPr = false;
     return opensInPr || mode() === "pr" ? "pr" : undefined;
   };
 
-  // The kept card opens with its file, and is gone once another file shows.
   let hasLeft = false;
   const [card, setCard] = createSignal<Open | undefined>(() => {
     const path = picked();
@@ -77,7 +65,6 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
     if (path !== kept.picked) hasLeft = true;
     return hasLeft ? undefined : kept.open;
   });
-  // Off again as another file or mode shows.
   const [translated, setTranslated] = createSignal(() => {
     picked();
     mode();
@@ -102,7 +89,6 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
     };
   };
   const view = createMemo(computeView, { equals: isSame });
-  // The first view goes only where it differs from what the server kept.
   createEffect(view, (next, before) => {
     if (before !== undefined || !isSame(next, kept)) keep(next);
   });
@@ -113,12 +99,10 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
     if (path === undefined) return;
     void isFile(path).then(
       (is) => {
-        // The user may have picked a file while the answer came.
         if (untrack(named) !== undefined) return;
         if (is) setSearch({ path }, { replace: true });
         else setGone(true);
       },
-      // The file tree, which asks for the same paths, shows why they didn't come.
       () => undefined,
     );
   });
@@ -159,7 +143,7 @@ export function makeView(kept: View, keep: (view: View) => void, isFile: IsFile)
     },
     landed: () => setLanding(undefined),
     links: {
-      href: (path) => `?${new URLSearchParams({ path }).toString()}${location.hash}`,
+      newTabHref: (path) => `?${new URLSearchParams({ path }).toString()}${location.hash}`,
       open(path, fragment) {
         setLanding(fragment === undefined ? undefined : { path, fragment });
         setSearch({ path });

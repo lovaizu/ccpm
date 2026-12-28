@@ -1,4 +1,3 @@
-// How a tree of paths looks, the pink dot of a new answer marking only what the user acts on.
 import {
   createTreeController,
   Tree as UiTree,
@@ -72,14 +71,11 @@ function RowEnd(props: { value: string; ends: RowEnds }) {
   );
 }
 
-// Each folder's row carries the indicator of whether it's open, which the tree's bare rows lack.
 function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
   return (
     <For each={props.items}>
       {(item) => (
         <TreeItem value={item.value}>
-          {/* The focused row's ring reaches over the rows beside it, so the row lies above them,
-              where none covers its ring. */}
           <TreeItemLabel class="rounded-control data-current:bg-hover data-current:font-semibold [[data-slot=tree-item]:focus-visible>&]:relative [[data-slot=tree-item]:focus-visible>&]:z-1">
             {(state: TreeItemState) => (
               <>
@@ -87,7 +83,6 @@ function Rows(props: { items: TreeItemData[]; ends: RowEnds }) {
                   <TreeItemIndicator />
                 </Show>
                 <span>{item.label}</span>
-                {/* An open folder's items show their own marks, so the folder's would repeat them. */}
                 <Show when={!state.expanded}>
                   <RowEnd value={item.value} ends={props.ends} />
                 </Show>
@@ -124,11 +119,8 @@ export default function Tree(props: {
   holdsFreshLabel: string;
 }) {
   const controller = createTreeController();
-  // The controller's own getExpanded() isn't reactive, and the button's label follows the folders.
   const [open, setOpen] = createSignal<string[]>([]);
   const isAllOpen = () => props.folders.isSubsetOf(new Set(open()));
-  // Not by expandAll(), which from then on opens again each folder that the user folds, once the
-  // folder around it opens.
   const openAll = () => controller.setExpanded([...controller.getExpanded(), ...props.folders]);
   const turnAll = () => void (isAllOpen() ? controller.collapseAll() : openAll());
   return (
@@ -145,7 +137,6 @@ export default function Tree(props: {
           </IconButton>
         </Show>
       </PaneHeader>
-      {/* The tree scrolls under its header, not behind it, so that no button covers a focused row. */}
       <div class="min-h-0 flex-1 overflow-auto">
         <UiTree
           controller={controller}

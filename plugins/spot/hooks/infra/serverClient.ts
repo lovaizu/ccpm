@@ -1,4 +1,3 @@
-// How spot's server is reached, and what its answer means.
 import type { EngineInterface, HttpResponse } from "claude-code";
 import { PROBE_PATH, proofOf, tokenIn } from "../../contract/address";
 import { type Command, commandsOf } from "../../contract/commands";
@@ -13,11 +12,10 @@ import {
   threadsOf,
 } from "../../contract/thread";
 
-// The host that the mod's requests name; the Unix socket, not the name, reaches the server.
-const SOCKET_URL = "http://spot";
-// The longest that the engine lets a fetch wait; past it, a permission request goes to the
-// terminal's dialog.
-const PERMISSION_WAIT_MS = 600_000;
+const ANY_HOST_URL_OVER_SOCKET = "http://spot";
+const LONGEST_ENGINE_FETCH_MS = 600_000;
+
+const HOST_LOOPBACK_FROM_SANDBOX = "host.docker.internal";
 
 export class Refused extends Error {}
 export class Unreached extends Error {}
@@ -39,17 +37,17 @@ function bodyOf(told: ToldByMod): unknown {
   return body;
 }
 
-// Made anew in each hook, as Claude Code refuses the calls of a `$` whose dispatch has ended.
 export function serverClient($: EngineInterface, socket: string): ServerClient {
-  // The engine counts no time of a hook's call of $ against the hook's budget, as it would a wait
-  // of the hook's own.
   async function answerTo(
     path: string,
     init: { method?: "POST"; body?: string; timeoutMs?: number } = {},
   ): Promise<string> {
     let answered: HttpResponse;
     try {
-      answered = await $.http.fetch(`${SOCKET_URL}${path}`, { ...init, socketPath: socket });
+      answered = await $.http.fetch(`${ANY_HOST_URL_OVER_SOCKET}${path}`, {
+        ...init,
+        socketPath: socket,
+      });
     } catch (error) {
       /* istanbul ignore if -- the engine throws Error alone */
       if (!(error instanceof Error)) throw error;
@@ -71,7 +69,7 @@ export function serverClient($: EngineInterface, socket: string): ServerClient {
       const answered = await answerTo("/permissions", {
         method: "POST",
         body: JSON.stringify(request),
-        timeoutMs: PERMISSION_WAIT_MS,
+        timeoutMs: LONGEST_ENGINE_FETCH_MS,
       });
       return permissionAnswerOf(jsonOf(answered, "the server's answer to a permission request"))
         .decision;
@@ -82,17 +80,13 @@ export function serverClient($: EngineInterface, socket: string): ServerClient {
   };
 }
 
-// Whether the page's port is published to the host of the Docker Sandbox (sbx) that the session
-// runs in. The sandbox reaches the host's loopback as host.docker.internal.
 export async function isPublished($: EngineInterface, url: string): Promise<boolean> {
   const page = new URL(url);
   const token = tokenIn(page.hash) ?? "";
   let answer: { ok: boolean; text: string };
   try {
-    answer = await $.http.fetch(`http://host.docker.internal:${page.port}${PROBE_PATH}`);
+    answer = await $.http.fetch(`http://${HOST_LOOPBACK_FROM_SANDBOX}:${page.port}${PROBE_PATH}`);
   } catch {
-    // Whatever stops the request, the port doesn't reach this server, and /spot:up says to publish
-    // it.
     return false;
   }
   return answer.ok && answer.text.trim() === (await proofOf(token));

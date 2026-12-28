@@ -1,6 +1,3 @@
-// Which blocks of a file go to the model together, and in what form with the whole file. A change of
-// either raises WAY_OF_PASSAGES of the contract's translation.ts, and one of the whole file's form
-// WAY_OF_NAMES too.
 import { MODEL_TRAITS, type TranslationModel } from "../../../../plugins/spot/contract/models";
 import {
   type Block,
@@ -12,7 +9,6 @@ import {
 import { HARD_LINE_BREAK } from "../elements/translation";
 import type { FileBlock, FileProse } from "../features/sheet/fileProse";
 
-// As in the trials of 2026-12-24.
 const PASSAGE_CHARS = { short: FIRST_PASSAGE_CHARS, long: 5000 } as const;
 
 export function laterPassageCharsOf(model: TranslationModel): number {
@@ -37,7 +33,6 @@ export function passagesOf(blocks: readonly FileBlock[], mostChars: number): Fil
 
 const linesOf = ({ text, lines }: FileBlock): readonly string[] => lines ?? [text];
 
-// Each line goes as a block of its own, so that no break rests on the model's copying it.
 export function sentOf(blocks: readonly FileBlock[]): Block[] {
   return blocks.flatMap((block) =>
     linesOf(block).flatMap((text, at) =>
@@ -71,7 +66,6 @@ export function translationIn(
   };
 }
 
-// A source has no heading that names it, but its path does.
 function wholeOf({ form, path, blocks }: FileProse): Block[] {
   return [...(form === "source" ? [{ id: SOURCE_TITLE_ID, text: path }] : []), ...sentOf(blocks)];
 }

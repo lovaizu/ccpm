@@ -13,8 +13,6 @@ type Shown<T> = { shown: Accessor<T | undefined>; isTranslating: Accessor<boolea
 
 type Read<T> = [shown: T | undefined, isTranslating: boolean];
 
-// What a kind's part shows as the page reads it where a component runs, at first and after each
-// answer, with every passage that it asked for.
 async function readTracked<T>(
   part: () => Shown<T>,
   ...answers: (() => Promise<void>)[]
@@ -35,7 +33,6 @@ async function readTracked<T>(
   return { read, asked: passagesAsked() };
 }
 
-// What a kind reads of the open file as it translates it.
 function handed(path: string) {
   const translations = makeTranslations({
     ask: app.commands.ask,
@@ -58,7 +55,7 @@ function handed(path: string) {
     onCard: () => {},
     lane: { widthPx: () => undefined, onWidthPx: () => {} },
     filesHidden: () => false,
-    links: { href: (to: string) => to, open: () => {} },
+    links: { newTabHref: (to: string) => to, open: () => {} },
     image: () => () => new Blob(),
     heading: () => undefined,
     onLanded: () => {},

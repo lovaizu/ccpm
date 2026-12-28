@@ -1,5 +1,3 @@
-// What a mouse selection of text on a view of a file names for a comment on the words that the user
-// selected: its lines, its text, and the part of a JSON file that holds it.
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 
 export type Frame = {
@@ -33,7 +31,6 @@ export function framesIn(root: ParentNode, onDiff: boolean): Frame[] {
   });
 }
 
-// With no line break at its end, as @pierre/diffs draws an empty line as one.
 function textIn(frame: Element, range: Range): string {
   const part = frame.ownerDocument.createRange();
   part.selectNodeContents(frame);
@@ -46,8 +43,6 @@ function textIn(frame: Element, range: Range): string {
   return part.toString().replace(/\n$/, "");
 }
 
-// A selection in the diff's shadow tree comes as a StaticRange, from getComposedRanges(), which
-// can't tell the nodes it meets, so its bounds are taken into a Range of the frames' document.
 function liveOf(range: AbstractRange, frame: Element): Range {
   const live = frame.ownerDocument.createRange();
   live.setStart(range.startContainer, range.startOffset);
@@ -63,8 +58,6 @@ export function linesSelected(
   if (first === undefined) return undefined;
   const range = liveOf(selected.range, first.element);
   const reached = frames.filter((frame) => range.intersectsNode(frame.element));
-  // The innermost frames alone, so that a selection in a cell of a table names the cell's line, not
-  // the table's.
   const parts = reached
     .filter(
       (frame) => !reached.some((other) => other !== frame && frame.element.contains(other.element)),
@@ -86,8 +79,6 @@ export function linesSelected(
   };
 }
 
-// The innermost frame that holds every frame counted, so that words selected across two parts of a
-// JSON file name the part that holds both.
 function holderOf(reached: Frame[], counted: Frame[]): Frame | undefined {
   const holders = reached.filter((frame) =>
     counted.every((part) => frame.element.contains(part.element)),

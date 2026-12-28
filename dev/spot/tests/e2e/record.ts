@@ -11,10 +11,8 @@ import { saidIn, Thread, type Exchange, type Said } from "../../../../plugins/sp
 import { CASES, PLUGIN, type Message } from "./case";
 import type { Recording, Step, Work } from "./recorded";
 
-// A worker takes minutes on a fix, and the main loop's wait runs in turns of Bash's longest timeout.
 const WAIT_MS = 30 * 60_000;
 const POLL_MS = 500;
-// The mod adds the last handover note just after the last work shows done.
 const NOTE_MS = 5_000;
 
 type Seen = { at: number; thread: Thread; files: Map<string, string> };
@@ -41,16 +39,12 @@ export type TranslationAsked =
   | { command: "passage"; asked: PassageAsked }
   | { command: "names"; asked: NamesAsked };
 
-/** With `editsAsked`, the run allows each edit's card at once, as the user would. */
 export type Options = { editsAsked?: true; translation?: readonly TranslationAsked[] };
 
 export type Translated = TranslationAsked & { parts: unknown[]; result: unknown };
 
-/**
- * `sent` in milliseconds from the run's first message to the work's own, and `waited` from its own
- * until it showed Doing.
- */
-type Met = Work & { sent: number; waited: number };
+type Milliseconds = number;
+type Met = Work & { sent: Milliseconds; waited: Milliseconds };
 
 type Run = { claudeCode: string; model: string; works: Met[]; translated?: Translated[] };
 
@@ -60,7 +54,6 @@ function git(project: string, ...args: string[]): string {
   return ran.stdout.toString().trim();
 }
 
-// A worker pushes each fix, as the user's repository has a remote.
 function giveOrigin(project: string, scratch: string): void {
   if (git(project, "remote") !== "") return;
   const origin = join(scratch, "origin.git");
@@ -83,7 +76,6 @@ function putKeeper(plugin: string, rows: string): void {
     JSON.stringify({ name: "spot-record", version: "0.0.0" }),
   );
   writeFileSync(join(plugin, "hooks", "hooks.json"), JSON.stringify({ modules: ["./keep.ts"] }));
-  // One file for each row, named by the time it came, so that the names sort in that order.
   writeFileSync(
     join(plugin, "hooks", "keep.ts"),
     `let count = 0;
@@ -113,7 +105,6 @@ async function* piecesOf(stream: ReadableStream<Uint8Array>, end: string): Async
   }
 }
 
-// The main loop's wait runs on Bash, and spot's start is the main loop's own call.
 const EDITS_ASKED = ["--permission-mode", "default", "--allowedTools", "Bash,mcp__spot__start"];
 const NONE_ASKED = ["--permission-mode", "bypassPermissions"];
 
@@ -131,7 +122,6 @@ function startSession(
     "Then end your turn with the word ended.",
   ].join(" ");
   const env: Record<string, string | undefined> = { ...process.env, SPOT_ADDRESS: "127.0.0.1" };
-  // Outside a sandbox's judgment, the server listens where record.ts reaches it.
   delete env.SANDBOX_NAME;
   const session = Bun.spawn(
     [
@@ -140,8 +130,6 @@ function startSession(
       "--output-format",
       "stream-json",
       "--verbose",
-      // The recording user's own settings, plugins, and CLAUDE.md would steer the workers by
-      // instructions that no other user of spot shares.
       "--setting-sources",
       "project,local",
       "--plugin-dir",
@@ -154,7 +142,6 @@ function startSession(
     ],
     { cwd: project, env, stdout: "pipe", stderr: "pipe" },
   );
-  // The stream is read to its end, as a session whose output no one reads stops.
   const page = new Promise<URL>((resolve, reject) => {
     void (async () => {
       for await (const line of piecesOf(session.stdout, "\n")) {
@@ -222,7 +209,6 @@ function pageOf(
         if (editsAsked) allowOpenCards(thread);
       }
     } catch (error) {
-      // The server ends with the session, and its end ends the events.
       if (!isEnding()) console.error(`record.ts: the page's events ended: ${String(error)}`);
     }
   })();
@@ -276,7 +262,6 @@ function standingOf(exchange: Exchange, after: number): Step {
   return { after, post: "/states", body: { state: exchange.state } };
 }
 
-// A worker writes its result once the file holds it, so a file that changed comes before the post.
 function stepsOf(seen: Seen[], id: string): Step[] {
   const shown = exchangeIn(seen, id);
   const start = doingIn(shown);
@@ -351,7 +336,6 @@ function promptsTo(rows: Row[], agent: string): string[] {
     .flatMap((row) => textsOf(row));
 }
 
-// A note of spot's mod is the last words of the worker that wrote it.
 function notesOf(rows: Row[], agent: string): string[] {
   const said = new Set(
     rows.filter((row) => row.agentId === agent && row.door === "response").flatMap(textsOf),
@@ -399,8 +383,6 @@ function cardIn(seen: Seen[], thread: string): Question[] {
 
 const EDITS: ReadonlySet<unknown> = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 
-// A worker may write a file by Bash, as where Bash goes on unasked, and then names it in the
-// command, as another worker may in one that only reads it.
 function lastWriterOf(
   rows: Row[],
   project: string,
@@ -413,8 +395,6 @@ function lastWriterOf(
   return (path, at) => calls.findLast((call) => call.at <= at && names(call.block, path))?.agent;
 }
 
-// Workers on other files change the working tree at the same time, and a worker's checks may leave
-// files of their own, such as Python's caches, so a work's files are those its worker wrote.
 function ownSteps(steps: Step[], isOwn: (path: string, after: number) => boolean): Step[] {
   return steps.flatMap((step): Step[] => {
     if (!("files" in step)) return [step];
@@ -472,10 +452,6 @@ function worksOf(
   return works;
 }
 
-/**
- * Runs `messages` through spot in a real session of Claude Code on `project`, a git repository.
- * `project` gets an origin of its own where it has none, so that the workers' pushes land.
- */
 export async function recordRun(
   project: string,
   messages: readonly Message[],
@@ -538,7 +514,6 @@ export async function recordRun(
       ...(options.translation !== undefined && { translated }),
     };
   } finally {
-    // A run that fails leaves no session waiting on the file that would end it.
     session?.kill();
     rmSync(scratch, { recursive: true, force: true });
   }

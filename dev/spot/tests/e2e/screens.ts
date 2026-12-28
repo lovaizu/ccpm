@@ -1,5 +1,3 @@
-// The main screens of spot's page, on the demo project of kinds.sh: how each is opened, with a
-// thread or the comment form beside it.
 import type { Locator, Page } from "@playwright/test";
 import { PR_DIFF, QUESTION, GOLDEN_PATH, SCREEN_NAMES, type ScreenName } from "./case";
 import { expect, send } from "./harness";
@@ -11,11 +9,8 @@ const [README_COMMENT] = GOLDEN_PATH.messages;
 export type Screen = {
   name: ScreenName;
   open: (page: Page) => Promise<void>;
-  /** The text of a rendered file, whose width the layout holds. */
   textOf?: (page: Page) => Locator;
-  /** No file is open, so the file pane has no header. */
   hasNoFile?: true;
-  /** The comment form's card shows beside the thread's. */
   hasForm?: true;
 };
 
@@ -35,11 +30,9 @@ export async function openFile(page: Page, path: string): Promise<void> {
     if ((await item.getAttribute("aria-expanded")) !== "true") await item.click();
   }
   await treeItem(page, file).click();
-  // Attached, not visible, as a narrow pane's header leaves the path no width.
   await expect(page.getByRole("heading", { level: 2, name: path, exact: true })).toBeAttached();
 }
 
-// The lane keeps one card open, so a thread of another file may show folded.
 async function openThread(page: Page, on: string, row: RegExp): Promise<void> {
   const thread = page.getByRole("region", { name: `Thread on ${on}`, exact: true });
   const folded = page.locator("#lane").getByRole("button", { name: row });
@@ -72,8 +65,6 @@ export const SCREENS: readonly Screen[] = [
     hasNoFile: true,
     open: async (page) => {
       await choose(page, "Local");
-      // A file is open before this screen, and it takes a moment to show after the switch, so the
-      // click waits for its button.
       await page.getByRole("button", { name: "Close file" }).click();
       await openThread(page, "your question", /Can tidy trim every file/);
     },
@@ -163,7 +154,6 @@ async function expectStanding(page: Page, on: string, stand: "Doing" | "Done"): 
   await expect(thread.getByText(stand, { exact: true })).toBeVisible();
 }
 
-// The comments that a record holds show what Claude Code wrote, once Done; each other stays Doing.
 export async function openThreads(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Ask Claude Code" }).click();
   const question = page.getByRole("textbox", { name: "Ask Claude Code" });

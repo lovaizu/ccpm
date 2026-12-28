@@ -33,7 +33,6 @@ export type Spot = {
   workAt: (index: number) => Promise<{ agent: string; work: string | null; asked: string }>;
   commandsTaken: () => readonly string[];
   stopServer: () => Promise<void>;
-  /** Gives the ids named to the server as the works that still run. */
   startServer: () => Promise<string[]>;
   did: (name: StepName, act: () => Promise<unknown>) => Promise<void>;
   then: (name: StepName, check: () => Promise<unknown>) => Promise<void>;
@@ -79,7 +78,6 @@ async function stopAll(mod: ModDouble, server: ChildProcess): Promise<void> {
   await exitOf(server);
 }
 
-// As the mod stops it on /spot:dn.
 function askToStop(socket: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const sent = request({ socketPath: socket, method: "POST", path: "/stop" }, (answer) => {
@@ -157,8 +155,6 @@ function tookOf(
   };
 }
 
-// A step that fails goes in the record of the page before the run fails, so that the record of a run
-// stopped at a step shows the step.
 function stepper(info: TestInfo, kind: PageLine["kind"]) {
   const record = info.outputPath(RECORDS.page);
   const keep = (line: PageLine) => appendFileSync(record, `${JSON.stringify(line)}\n`);
@@ -168,7 +164,6 @@ function stepper(info: TestInfo, kind: PageLine["kind"]) {
         const saw = await run();
         keep({ at: Date.now(), kind, name, passed: true, saw });
       } catch (error) {
-        // Playwright colors its messages for a terminal; the record keeps the words alone.
         const said = stripVTControlCharacters(
           error instanceof Error ? error.message : String(error),
         );
@@ -178,8 +173,6 @@ function stepper(info: TestInfo, kind: PageLine["kind"]) {
     });
 }
 
-// A reload of the page takes the mark away, so that expectNoReload() tells whether the page
-// reloaded.
 export async function openMarked(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await page.evaluate(() => Object.assign(window, { spotE2eLoad: "first" }));
@@ -211,7 +204,6 @@ export async function send(field: Locator, text: string): Promise<void> {
   await field.press("Enter");
 }
 
-// The page shows a message's Markdown rendered, so a Then finds its rendered text.
 function shownStart(text: string): string {
   const [first] = fromMarkdown(text).children;
   return toString(first);

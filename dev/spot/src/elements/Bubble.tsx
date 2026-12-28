@@ -1,5 +1,3 @@
-// How a message of the user's own looks in a thread: at the right, its tail at the bottom right, on
-// the side the user writes from.
 import type { ParentProps } from "solid-js";
 
 export default function Bubble(props: ParentProps) {

@@ -57,7 +57,7 @@ test("Given headings of the same name, when the Markdown is rendered, then each 
 
 test("Given a paragraph, a rule and a table, when the Markdown is rendered, then each is a marked leaf, and each cell of the table is marked with its line, column, header and text", () => {
   const text = "Text\n\n---\n\n| Name | Role |\n| - | - |\n| spot | page |\n";
-  const { tree, marks, shown } = render(text);
+  const { tree, marks, shownLeaves: shown } = render(text);
   const cells = [...marks.values()].filter((mark) => mark.kind === "cell");
   const [name, role, spot, page] = shown.flatMap((leaf) =>
     leaf.type === "table" ? leaf.children.flatMap((row) => row.children) : [],
@@ -161,12 +161,12 @@ test("Given a quote whose first line holds emphasis first, when the Markdown is 
 
 test("Given details that hold other blocks and an HTML comment, when the Markdown is rendered, then the summary, which lies whole in one block of raw HTML, is a leaf inside its details, and neither the closing tag nor the comment shows", () => {
   const text = "<details>\n<summary>More</summary>\n\nInside.\n\n</details>\n\n<!-- hidden -->\n";
-  const { marks, shown } = render(text);
+  const { marks, shownLeaves: shown } = render(text);
   const raw = [...marks.values()].filter(
     (mark) => mark.kind === "leaf" && mark.leaf.type === "html",
   );
   expect([
-    raw.map((mark) => mark.kind === "leaf" && mark.inside),
+    raw.map((mark) => mark.kind === "leaf" && mark.staysInside),
     shown.map((leaf) => leaf.type),
   ]).toEqual([[true], ["html", "paragraph"]]);
 });
@@ -212,7 +212,6 @@ test("Given a tight list whose item holds a block of raw HTML, when the Markdown
   ]);
 });
 
-// A syntax tree that a reader other than treeOf() made, with no positions, as mdast allows.
 const unplaced: import("mdast").Root = {
   type: "root",
   children: [
@@ -232,7 +231,7 @@ const unplaced: import("mdast").Root = {
 };
 
 test("Given a syntax tree with no positions, a task item outside a list whose first block isn't a paragraph, and a row outside a table, when it's rendered, then the box gets a paragraph of its own, the row shows nothing, as HTML holds no row outside a table, and the raw HTML is no leaf", () => {
-  const { tree, marks, shown } = renderedOf(unplaced, "", LABELS);
+  const { tree, marks, shownLeaves: shown } = renderedOf(unplaced, "", LABELS);
   expect([
     elementsOf(tree, marks).map(({ tag }) => tag),
     [...marks.values()].filter((mark) => mark.kind === "cell"),
@@ -240,8 +239,6 @@ test("Given a syntax tree with no positions, a task item outside a list whose fi
   ]).toEqual([["li", "p", "input", "pre", "b", "p"], [], ["code", "paragraph"]]);
 });
 
-// A paragraph and a heading whose words a diff marked, as the rendered diff of a Markdown file marks
-// them.
 function changedTreeOf(): import("mdast").Root {
   const tree = treeOf("## Use tidy now\n\nRun it\n");
   const [heading, paragraph] = tree.children;
@@ -252,7 +249,7 @@ function changedTreeOf(): import("mdast").Root {
     {
       type: "change",
       change: "added",
-      apart: true,
+      apartFromRemoved: true,
       children: [{ type: "text", value: "today" }],
     },
   ];
@@ -270,9 +267,9 @@ test("Given words that a diff added and removed, when the Markdown is rendered, 
       .filter(({ mark }) => mark?.kind === "change")
       .map(({ tag, mark }) => [tag, mark]),
   ).toEqual([
-    ["del", { kind: "change", change: "removed", apart: false }],
-    ["ins", { kind: "change", change: "added", apart: true }],
-    ["ins", { kind: "change", change: "added", apart: false }],
+    ["del", { kind: "change", change: "removed", apartFromRemoved: false }],
+    ["ins", { kind: "change", change: "added", apartFromRemoved: true }],
+    ["ins", { kind: "change", change: "added", apartFromRemoved: false }],
   ]);
 });
 

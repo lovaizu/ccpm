@@ -1,4 +1,3 @@
-// What Domain refuses by, and why.
 import { hasCode } from "../../contract/message";
 
 export type Why =
@@ -20,7 +19,6 @@ export class Refusal extends Error {
   }
 }
 
-/** For a catch of what Git or `gh` threw, which carries the code by which Infra's errors go. */
 export function failedBy(code: "EGIT" | "EGH", why?: string) {
   return (error: unknown): never => {
     if (!(error instanceof Error && hasCode(error, code))) throw error;

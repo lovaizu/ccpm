@@ -1,5 +1,3 @@
-// How rendered Markdown shows with each of its parts a place that the user picks for a comment on
-// the part's lines, and the sheet that a file read as a document lies on.
 import type { JSX } from "@solidjs/web";
 import type { Code, Root } from "mdast";
 import { createEffect, For, onSettled, type ParentProps } from "solid-js";
@@ -155,7 +153,6 @@ export function MarkdownSheet(
     },
   );
   return (
-    // Placed, so that each element's number lies in the margin at the sheet's left.
     <div class="relative py-6 pr-6 pl-14">
       <div
         ref={(element) => (sheet = element)}

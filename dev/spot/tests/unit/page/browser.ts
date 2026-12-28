@@ -1,7 +1,3 @@
-// Imported before the page's modules, as they read the window as they load. The double of fetch
-// gives only replies that spot's real server or Chromium gave, so that a case checks the page
-// against the real thing; a stream that the server ends then ends, as the Streams Standard's
-// reader does: https://streams.spec.whatwg.org/#default-reader-read.
 import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as v from "valibot";
@@ -32,8 +28,6 @@ export const PAGE = `http://127.0.0.1:7612/#token=${TOKEN}`;
 
 GlobalRegistrator.register({ url: PAGE });
 
-// happy-dom's settings, which GlobalRegistrator puts on the global object, for a case that changes
-// one as a browser or a system would differ.
 const Live = v.instance(Object);
 export const browserSettings = v.parse(
   v.object({ happyDOM: v.object({ settings: Live }) }),
@@ -63,7 +57,6 @@ export type Asked = {
 
 export const asked: Asked[] = [];
 
-/** Of each command that the page sent. */
 export function bodiesAsked(): unknown[] {
   return asked
     .filter(({ path }) => path === "/api/commands")
@@ -102,9 +95,6 @@ afterEach(() => {
   preferences = {};
 });
 
-// The requests that the page reads the repository by. One that the case queued no reply for waits
-// until the case answers it, with the lines or paths that the case's Given names, in the form that
-// the contract checks.
 const CHECKS = {
   "/api/tree": treeOf,
   "/api/file": fileLinesOf,
@@ -114,7 +104,6 @@ const CHECKS = {
   "/api/html": htmlAddressOf,
 } as const;
 
-// The read asked last of those at `path`, or of all but the keys, which each page asks of its own.
 function heldAt(path: keyof typeof CHECKS | undefined): Held {
   const at = reads.findLastIndex((each) =>
     path === undefined ? each.path !== "/api/keys" : each.path === path,
@@ -130,7 +119,6 @@ export function answerRead(body: unknown, path?: keyof typeof CHECKS): void {
   held.answer(Response.json(body));
 }
 
-/** Only for a case whose Given names an answer of a shape that spot's server never sends. */
 export function answerReadBadly(body: unknown): void {
   heldAt(undefined).answer(Response.json(body));
 }
@@ -157,34 +145,26 @@ export function replyThenEnd(name: ReplyName): void {
   ways.push({ reply: name, then: "the server ends it" });
 }
 
-/**
- * Only for a case whose Given names data that spot's server checks before it sends, and so never
- * sends.
- */
 export function replyChanged(name: ReplyName, event: string, data: unknown): void {
   ways.push({ reply: name, then: "stays open", changed: { event, data } });
 }
 
-/** Only for a case whose Given names an event that spot's server never sends. */
 export function replyRenamed(name: ReplyName, event: string, renamed: string): void {
   ways.push({ reply: name, then: "stays open", renamed: { event, name: renamed } });
 }
 
-/** For a case whose Given names a reply that comes late, once the case lets it come. */
 export function replyLate(name: ReplyName): () => void {
   const held = Promise.withResolvers<void>();
   ways.push({ reply: name, then: "stays open", after: held.promise });
   return held.resolve;
 }
 
-/** For a case whose Given names the stream paused before an event, until the case lets it come. */
 export function replyHeldBefore(name: ReplyName, event: string): () => void {
   const held = Promise.withResolvers<void>();
   ways.push({ reply: name, then: "stays open", heldBefore: { event, until: held.promise } });
   return held.resolve;
 }
 
-/** The id that the page gave each command it sent in the case, in the order it sent them. */
 export function commandIdAt(index: number): string {
   const sent = commands.at(index);
   if (sent === undefined) throw new Error(`the page sent no command at ${index}`);
@@ -265,7 +245,6 @@ function streamOf(
         controller.close();
         return undefined;
       }
-      // Open until the page leaves it, as the browser then rejects the read with the abort.
       return new Promise<void>((resolve) => {
         signal?.addEventListener("abort", () => {
           controller.error(signal.reason);
@@ -278,7 +257,6 @@ function streamOf(
 
 async function fetchDouble(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const url = new URL(String(input), location.href);
-  // A header's name is the same in any case, as the browser sends it in lowercase over HTTP/2.
   const headers = Object.fromEntries(
     [...new Headers(init.headers)].map(([name, value]) => [name.toLowerCase(), value]),
   );
@@ -296,8 +274,6 @@ function isReadPath(path: string): path is keyof typeof CHECKS {
   return path in CHECKS;
 }
 
-// How the case has the request answered: a read waits, unless the case queued its reply, and the
-// server's answers to what the page keeps need no reply of the case's.
 function served(url: URL, init: RequestInit): Response | Promise<Response> {
   const method = init.method ?? "GET";
   const path = url.pathname;
@@ -310,7 +286,6 @@ function served(url: URL, init: RequestInit): Response | Promise<Response> {
     }
   }
   if (path === "/api/view" && !isFailing && queued?.startsWith("PUT ") !== true) {
-    // The server answers a view that the page keeps with nothing to read.
     return new Response(null, { status: 204 });
   }
   if (method === "PATCH" && path === "/api/preferences" && !isFailing) {
@@ -319,8 +294,6 @@ function served(url: URL, init: RequestInit): Response | Promise<Response> {
   return answered(ways.shift(), url, init);
 }
 
-// The server answers a change of the preferences with the whole of what it then keeps, unless the
-// case queued a refusal of it.
 function patched(queued: string | undefined, url: URL, init: RequestInit) {
   if (queued?.startsWith("PUT ") === true) return answered(ways.shift(), url, init);
   const change = v.parse(v.record(v.string(), v.unknown()), JSON.parse(String(init.body)));
@@ -340,8 +313,6 @@ async function answered(way: Way | undefined, url: URL, init: RequestInit): Prom
 
 globalThis.fetch = Object.assign(fetchDouble, { preconnect: fetch.preconnect });
 
-// A case reads the random id that the page gave a command by commandIdAt, and what it asked in
-// asked.
 function commandIn(body: BodyInit | null | undefined): string {
   const { id, ...command } = v.parse(
     v.looseObject({ id: v.string(), command: v.string() }),
@@ -365,12 +336,6 @@ function bodyFor(way: Extract<Way, { reply: ReplyName }>, signal: AbortSignal | 
   return recorded.status === 204 ? null : recorded.body;
 }
 
-/**
- * For a case whose Given names the browser's room for the page full: the next value that the page
- * keeps is refused, until the case gives the room back. happy-dom keeps whatever it's given, where
- * the HTML standard has the browser refuse a value past its room with QuotaExceededError:
- * https://html.spec.whatwg.org/multipage/webstorage.html#dom-storage-setitem.
- */
 export function fillRoom(): () => void {
   const room = localStorage;
   let refused = false;
@@ -392,8 +357,6 @@ export function fillRoom(): () => void {
   return () => put(room);
 }
 
-// The rounds with nothing drawn after which the page counts as still, and the most that a case
-// waits for that, as a ring that turns may never let it be.
 const STILL_ROUNDS = 8;
 const MOST_ROUNDS = 50;
 const DRAWN: MutationObserverInit = {
@@ -407,7 +370,6 @@ async function untilStill(nextRound: (done: () => void) => void): Promise<void> 
   let changes = 0;
   const observer = new MutationObserver(() => changes++);
   const watched = new Set<Node>();
-  // A diff is drawn in a shadow root, whose changes the document's observer doesn't see.
   const watch = (root: Document | ShadowRoot) => {
     if (!watched.has(root)) {
       watched.add(root);
@@ -433,10 +395,6 @@ export function settle(): Promise<void> {
   return untilStill((done) => setTimeout(done, 0));
 }
 
-/**
- * For a case on bun:test's fake clock, by setImmediate, which the clock leaves running. A frame's
- * load comes by the clock, so a case that shows one settles by settle().
- */
 export function settleOnFakeClock(): Promise<void> {
   return untilStill((done) => setImmediate(done));
 }

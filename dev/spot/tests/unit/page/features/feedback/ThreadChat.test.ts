@@ -19,9 +19,6 @@ const OTHER = askedOn(9, "t2", "And this?");
 
 let scrolledTo: Array<string | null> = [];
 const scrollIntoView = HTMLElement.prototype.scrollIntoView;
-// What the browser tells each observer of the elements it observes, as the
-// [update intersection observations steps](https://www.w3.org/TR/intersection-observer/#update-intersection-observations-algo)
-// say, where happy-dom tells none.
 let observers: Array<(shows: boolean) => void> = [];
 const Observer = globalThis.IntersectionObserver;
 
@@ -79,8 +76,6 @@ async function scroll(shows: boolean): Promise<void> {
   await settle();
 }
 
-// Under a router, as a card's answer reads the address for its links. Its `open` finds the open
-// thread among the file's threads, as ThreadLane's does, so it's read again on any thread's change.
 async function show(
   thread: Thread,
   open: boolean,

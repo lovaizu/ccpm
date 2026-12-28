@@ -1,4 +1,3 @@
-// What spot does as Claude Code tells it something, and as the page commands.
 import type { AgentReportInput, EngineInterface, Register } from "claude-code";
 import type { Command } from "../contract/commands";
 import { WrongMessage } from "../contract/message";
@@ -46,21 +45,15 @@ type PermissionEnded = { id: string; request: string };
 
 type Mod = {
   server: Server;
-  // Kept here, as the engine's own state of the session counts its workers as busy too.
-  isBusy: boolean;
-  // So that a pull that outlasts the timer doesn't take the next commands out of order.
+  isMainTurnRunning: boolean;
   isPulling: boolean;
-  // Why the last pull of the page's commands was refused, so that the terminal says it once.
-  pullRefusal?: string;
+  toldPullRefusal?: string;
   workers: Workers<Asked>;
   heard: Heard;
-  // Kept for work that starts from its file's queue once the server has stopped.
-  review: Thread[];
-  // The main loop is told the review once in each conversation, as the server first runs in it.
+  lastReadReview: Thread[];
   isReviewOwed: boolean;
   untold: Untold;
-  // The engine's permission request doesn't name its call's work.
-  calls: Set<Call>;
+  runningWorkerCalls: Set<Call>;
   permissionsEnded: PermissionEnded[];
 };
 
@@ -79,13 +72,11 @@ function sameInput(one: Record<string, unknown>, other: unknown): boolean {
   return sorted(one) === sorted(Object(other));
 }
 
-// The server's client says what the server or the engine did; any other error names its kind.
 function whyOf(error: unknown): string {
   return error instanceof Refused || error instanceof Unreached ? error.message : String(error);
 }
 
-/** Of what the page only shows, which is dropped with no word while no server runs. */
-async function tellPage(
+async function tellPageIfServing(
   $: EngineInterface,
   mod: Mod,
   told: ToldByMod,
@@ -113,10 +104,6 @@ function tellLack($: EngineInterface, post: Post, refused: Refused): void {
   $.ui.toast(`spot: ${lackOf(post)}: ${refused.message}`);
 }
 
-/**
- * Tells the server what's still untold of the threads, and `post` after it. What no server answers
- * is kept for a later telling. Gives why the server refused `post`, where it did.
- */
 async function tellThreads(
   $: EngineInterface,
   mod: Mod,
@@ -140,27 +127,25 @@ async function tellThreads(
   return refusal;
 }
 
-// Where no tool call waits to hear of the refusal.
-async function tellStands($: EngineInterface, mod: Mod, post: Post): Promise<void> {
+async function tellWithToastOfRefusal($: EngineInterface, mod: Mod, post: Post): Promise<void> {
   const refused = await tellThreads($, mod, post);
   if (refused !== undefined) tellLack($, post, refused);
 }
 
 function tellState($: EngineInterface, mod: Mod, work: Asked, state: State): Promise<void> {
   const told = { to: "/states", id: work.id, state } as const;
-  return tellStands($, mod, { told, thread: work.thread, where: work.where });
+  return tellWithToastOfRefusal($, mod, { told, thread: work.thread, where: work.where });
 }
 
 function tellEnding($: EngineInterface, mod: Mod, work: Asked, ending: Ending): Promise<void> {
   const told = { to: "/endings", id: work.id, ending } as const;
-  return tellStands($, mod, { told, thread: work.thread, where: work.where });
+  return tellWithToastOfRefusal($, mod, { told, thread: work.thread, where: work.where });
 }
 
-// While no server runs, the page takes nothing new, so the review last read still stands.
 async function reviewFrom($: EngineInterface, mod: Mod): Promise<Thread[]> {
   const socket = mod.server.running?.socket;
-  if (socket !== undefined) mod.review = await serverClient($, socket).review();
-  return mod.review;
+  if (socket !== undefined) mod.lastReadReview = await serverClient($, socket).review();
+  return mod.lastReadReview;
 }
 
 async function keepReview($: EngineInterface, mod: Mod): Promise<void> {
@@ -199,7 +184,6 @@ async function tellReview($: EngineInterface, mod: Mod): Promise<void> {
   if (told !== undefined) await tellMainLoop($, told, "what was said on the page");
 }
 
-// A worker that the user stops tells the page so itself as it reports.
 function stopWorker($: EngineInterface, agentId: string): void {
   void $.agent.call({ tool: "TaskStop", input: { task_id: agentId } });
 }
@@ -229,7 +213,6 @@ async function spawnWorker(
   return undefined;
 }
 
-// The worker's turn starts before the send resolves, so it counts as working on the reply first.
 async function sendReply(
   $: EngineInterface,
   mod: Mod,
@@ -268,7 +251,6 @@ async function startWork($: EngineInterface, mod: Mod, work: Asked): Promise<voi
   if (following !== undefined) await startWork($, mod, following);
 }
 
-// Taken before the main loop is told, so that a stop sent meanwhile finds the work.
 async function takeWork($: EngineInterface, mod: Mod, work: Asked): Promise<{ taken: true }> {
   const isFirst = mod.workers.take(work);
   await tellMainLoop($, work.told, "a comment or reply of the page");
@@ -276,8 +258,6 @@ async function takeWork($: EngineInterface, mod: Mod, work: Asked): Promise<{ ta
   return { taken: true };
 }
 
-// Each part reaches the server before the next is read, so that the page gets them in the model's
-// order, and the answer after them.
 async function askModel(
   $: EngineInterface,
   mod: Mod,
@@ -292,13 +272,12 @@ async function askModel(
   for await (const { text } of reply) {
     const part = asked.partsOf?.(text) ?? [];
     if (part.length > 0) {
-      await tellPage($, mod, { to: "/parts", id, part }, "part of a translation");
+      await tellPageIfServing($, mod, { to: "/parts", id, part }, "part of a translation");
     }
   }
   return asked.result(await reply.result);
 }
 
-// The `model` calls run through the session's own client, which counts toward its cost.
 async function dispatch(
   $: EngineInterface,
   mod: Mod,
@@ -323,21 +302,19 @@ async function dispatch(
       });
     case "compact":
     case "clear": {
-      // Claude Code holds the command until the session is idle, as the page shows the user.
       const ran = await $.command.run({ command: command.command });
       return { text: ran.text ?? "" };
     }
   }
 }
 
-// The server holds the context, so it's told only where read anew, with null where there's none.
 function tellSession($: EngineInterface, mod: Mod, context?: SessionStatus["context"]): void {
-  const status = { isBusy: mod.isBusy, context };
-  void tellPage($, mod, { to: "/session", status }, "the state of the session");
+  const status = { isBusy: mod.isMainTurnRunning, context };
+  void tellPageIfServing($, mod, { to: "/session", status }, "the state of the session");
 }
 
 function setBusy($: EngineInterface, mod: Mod, isBusy: boolean): void {
-  mod.isBusy = isBusy;
+  mod.isMainTurnRunning = isBusy;
   tellSession($, mod);
 }
 
@@ -364,11 +341,10 @@ async function runCommand(
   try {
     result = await dispatch($, mod, command);
   } catch (error) {
-    // The page that sent the command is the one to hear why it failed.
     result = { error: `spot: ${command.command} failed: ${whyOf(error)}` };
   }
   const told = { to: "/results", id: command.id, result } as const;
-  await tellPage($, mod, told, `the result of ${command.command}`);
+  await tellPageIfServing($, mod, told, `the result of ${command.command}`);
 }
 
 function stopWork($: EngineInterface, mod: Mod, ids: string[]): void {
@@ -376,24 +352,21 @@ function stopWork($: EngineInterface, mod: Mod, ids: string[]): void {
   for (const work of mod.workers.drop(ids)) void tellEnding($, mod, work, { stopped: true });
 }
 
-// The cards' ends go to the server from here, not from the call that asked them, as the engine
-// refuses each call of a hook whose dispatch the user ended, as by closing the dialog.
 async function pull($: EngineInterface, mod: Mod, socket: string): Promise<void> {
   if (mod.isPulling) return;
   mod.isPulling = true;
   for (const ended of mod.permissionsEnded.splice(0)) {
     const told = { to: "/permission-ends", ...ended } as const;
-    void tellPage($, mod, told, "how a permission request ended");
+    void tellPageIfServing($, mod, told, "how a permission request ended");
   }
   let commands: Command[] = [];
   try {
     commands = await serverClient($, socket).commands();
-    mod.pullRefusal = undefined;
+    mod.toldPullRefusal = undefined;
   } catch (error) {
-    // One that no server answered is left to the next pull.
     const why = whyOf(error);
-    if (!(error instanceof Unreached) && why !== mod.pullRefusal) {
-      mod.pullRefusal = why;
+    if (!(error instanceof Unreached) && why !== mod.toldPullRefusal) {
+      mod.toldPullRefusal = why;
       $.ui.toast(`spot: the page's commands didn't reach the session: ${why}`);
     }
     mod.isPulling = false;
@@ -403,13 +376,10 @@ async function pull($: EngineInterface, mod: Mod, socket: string): Promise<void>
     if (command.command === "stop") stopWork($, mod, command.params.exchanges);
     else void runCommand($, mod, command);
   }
-  // The server answers, so it takes what got no answer before.
   await tellThreads($, mod);
   mod.isPulling = false;
 }
 
-// The terminal's dialog, where Claude Code shows one, stays open beside the card, and the first
-// answer counts: the page's, returned while the dialog is open, closes it.
 async function decisionOnCard(
   $: EngineInterface,
   mod: Mod,
@@ -425,7 +395,6 @@ async function decisionOnCard(
       call.settled.then(() => undefined),
     ]);
   } catch (error) {
-    // A server that didn't answer has stopped, or the wait is over, and its card may be open.
     if (!(error instanceof Unreached)) {
       $.ui.toast(`spot: no card shows the permission request on spot's page: ${whyOf(error)}`);
       return undefined;
@@ -443,6 +412,10 @@ function endingOf(e: AgentReportInput): Ending | undefined {
   return undefined;
 }
 
+function startOnceReportReturns($: EngineInterface, mod: Mod, work: Asked): void {
+  $.clock.after(0, () => void startWork($, mod, work));
+}
+
 function aroundServer($: EngineInterface, mod: Mod): Around {
   return {
     working: () => mod.untold.working(mod.workers.underWay()),
@@ -452,7 +425,6 @@ function aroundServer($: EngineInterface, mod: Mod): Around {
       if (mod.isReviewOwed) await tellReview($, mod);
       void refresh($, mod);
     },
-    // The next server ends the cards that it finds open.
     ended: () => void mod.permissionsEnded.splice(0),
   };
 }
@@ -460,15 +432,14 @@ function aroundServer($: EngineInterface, mod: Mod): Around {
 export const register: Register = (on) => {
   const mod: Mod = {
     server: {},
-    isBusy: false,
+    isMainTurnRunning: false,
     isPulling: false,
     workers: new Workers(),
     heard: new Heard(),
-    review: [],
-    // The session's first conversation starts before any server runs.
+    lastReadReview: [],
     isReviewOwed: true,
     untold: new Untold(),
-    calls: new Set(),
+    runningWorkerCalls: new Set(),
     permissionsEnded: [],
   };
 
@@ -496,8 +467,6 @@ export const register: Register = (on) => {
   on("tool.run", { tool: "mcp__spot__start" }, ($) => up($, mod.server, aroundServer($, mod)));
   on("tool.run", { tool: "mcp__spot__stop" }, ($) => down($, mod.server, () => keepReview($, mod)));
 
-  // Served at tool.call, ahead of the permission check, as a worker writes only to its own thread:
-  // a card that asked for each message would hold the thread silent until the user allowed it.
   on("tool.call", { tool: "mcp__spot__thread" }, async ($, e) => {
     const work = mod.workers.workOf(e.agentId);
     if (work === undefined) {
@@ -525,9 +494,6 @@ export const register: Register = (on) => {
     return { result: "It's in the thread." };
   });
 
-  // Each tool call of a worker is tracked while it runs, so that a permission request finds the
-  // comment or reply of its call, and its card ends once the call goes on, as when the terminal's
-  // dialog answered first.
   on("tool.call", async ($, e, next) => {
     const { agentId } = e;
     const work = mod.workers.workOf(agentId);
@@ -537,19 +503,18 @@ export const register: Register = (on) => {
       settle = resolve;
     });
     const call: Call = { id: work.id, agentId, tool: e.tool, input: inputOf(e), settled };
-    mod.calls.add(call);
+    mod.runningWorkerCalls.add(call);
     try {
       return await next(e);
     } finally {
-      mod.calls.delete(call);
+      mod.runningWorkerCalls.delete(call);
       settle();
     }
   });
 
-  // A hook beneath that decides settles the request, with no card.
   on("classic.PermissionRequest", async ($, e, next) => {
     const beneath = await next(e);
-    const call = [...mod.calls].find(
+    const call = [...mod.runningWorkerCalls].find(
       (each) =>
         each.agentId === e.agent_id &&
         each.tool === e.tool_name &&
@@ -575,19 +540,15 @@ export const register: Register = (on) => {
   on("turn.complete", ($, e, next) => {
     if (e.agentId !== undefined) return next(e);
     setBusy($, mod, false);
-    // The turn may have checked out a branch, opened a pull request, and filled the context.
     void refresh($, mod);
     return next(e);
   });
 
-  // A worker's report is its handover note, which the main loop reads with its next request, so
-  // the main loop's work goes on undisturbed. The next comment or reply on the file starts once the
-  // hook has returned, as a worker takes no message sent to it while its report is under way.
   on("agent.report", async ($, e, next) => {
     const work = mod.workers.workOf(e.agentId);
     if (work === undefined) return next(e);
     const following = mod.workers.end(work);
-    if (following !== undefined) $.clock.after(0, () => void startWork($, mod, following));
+    if (following !== undefined) startOnceReportReturns($, mod, following);
     const ending = endingOf(e);
     if (ending === undefined) {
       await tellState($, mod, work, "done");
@@ -598,10 +559,6 @@ export const register: Register = (on) => {
     return { consumed: "spot took the worker's report for the page and the session" };
   });
 
-  // In a new process, `claude --resume` of a session that ran the server starts it again. A /clear,
-  // a compaction, or a /resume in this process leaves the server running, and the conversation's
-  // context then stands otherwise. A compaction leaves the main loop Claude Code's summary of what
-  // it was told, as the review told again would fill the conversation again at once.
   on("classic.SessionStart", async ($, e, next) => {
     if (e.source === "compact") {
       void refresh($, mod);

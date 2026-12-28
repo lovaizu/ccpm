@@ -1,4 +1,3 @@
-// What is asked for as a file or a diff opens, and what a comment carries of its place.
 import { Show, untrack } from "solid-js";
 import type { LineRange } from "../../../../plugins/spot/contract/thread";
 import type { Open } from "../../../../plugins/spot/contract/view";
@@ -12,7 +11,6 @@ import { newLinesOf } from "../features/sheet/patch";
 import { NoFile } from "../features/sheet/Sheet";
 import { type Page, usePage } from "../page/context";
 
-/** No fix moves the lines of a diff's old side, as they count in the version it starts from. */
 function withSeen(range: LineRange, sourceLines: string[]): LineRange {
   if (range.side === "old") return range;
   const isNear = (line: number) =>
@@ -53,10 +51,8 @@ function feedbackOf(page: Page, stay: (failed: number, all: number, why: string)
   return feedback;
 }
 
-// `linesShown` gives the lines of the file that the view shows, as they are when a form opens.
 function openFileOf(page: Page, path: string, linesShown: () => string[]): OpenFile {
   const { view, preferences, translations } = page;
-  // Caught as the form opens, as an earlier comment's fix may change the file while it stays open.
   const onCard = (card: Open | undefined) =>
     view.setCard(
       card?.kind === "form" && card.range !== undefined

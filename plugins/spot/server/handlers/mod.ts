@@ -1,4 +1,3 @@
-// Which request of the mod gets which answer, on its socket.
 import { whyRefused } from "../../contract/commands";
 import {
   isToldTo,
@@ -36,8 +35,7 @@ function give(domain: ModDomain, pathname: string): Response | undefined {
   return Response.json(model === undefined ? {} : { model });
 }
 
-// The header is read without the mod waiting for it, as `gh` may take seconds.
-function readHeader(domain: ModDomain): void {
+function readHeaderUnawaited(domain: ModDomain): void {
   void domain.session.readHeader();
 }
 
@@ -46,25 +44,23 @@ function take(domain: ModDomain, mod: ModServer, told: ToldByMod): void {
   switch (told.to) {
     case "/states":
       threads.advance(told.id, told.state);
-      if (told.state === "done") readHeader(domain);
+      if (told.state === "done") readHeaderUnawaited(domain);
       return;
     case "/messages":
       threads.say(told.id, told.said);
       return;
     case "/endings":
       threads.end(told.id, told.ending);
-      readHeader(domain);
+      readHeaderUnawaited(domain);
       return;
     case "/parts":
       mod.stream.tell("part", { id: told.id, part: told.part });
       return;
     case "/results": {
-      // A comment or reply that never reached the session leaves no trace in its thread.
       const why = whyRefused(told.result);
       try {
         if (why !== undefined) threads.withdraw(told.id, why);
       } finally {
-        // The page waits on the result, whether or not its comment could be taken back.
         mod.stream.tell("result", { id: told.id, result: told.result });
       }
       return;
@@ -78,6 +74,8 @@ function take(domain: ModDomain, mod: ModServer, told: ToldByMod): void {
   }
 }
 
+const NO_TIME_LIMIT = 0;
+
 async function waitForDecision(
   domain: ModDomain,
   request: Request,
@@ -85,10 +83,13 @@ async function waitForDecision(
 ): Promise<Response> {
   const { id, asked } = permissionAskedOf(await messageIn(request, "a permission request"));
   if (!domain.threads.requestPermission(id, asked)) return Response.json({});
-  // The answer waits for as long as the user takes to decide.
-  timeouts.timeout(request, 0);
+  timeouts.timeout(request, NO_TIME_LIMIT);
   const decision = await domain.session.decisionOn(asked.request);
   return Response.json(decision === undefined ? {} : { decision });
+}
+
+function stopOnceAnswerHasGone(mod: ModServer): void {
+  setTimeout(mod.stop);
 }
 
 export function modHandler(domain: ModDomain, mod: ModServer) {
@@ -104,8 +105,7 @@ export function modHandler(domain: ModDomain, mod: ModServer) {
         return noContent();
       }
       if (pathname === "/stop") {
-        // Once the answer has gone, so that the mod hears it.
-        setTimeout(mod.stop);
+        stopOnceAnswerHasGone(mod);
         return noContent();
       }
       return refused(404, "no such request");

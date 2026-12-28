@@ -1,4 +1,3 @@
-// How cards that fold look and act, at most one open at a time, as UI SDK's accordion does.
 import type { JSX } from "@solidjs/web";
 import {
   Accordion,
@@ -12,7 +11,6 @@ import { cardClass } from "./Card";
 import IconButton from "./IconButton";
 import { ChevronDown, ChevronUp } from "./Icons";
 
-/** A folded card stays in the page, hidden, so a draft in it stays too. */
 export function Folds(
   props: ParentProps<{ open: string | undefined; onOpen: (value: string | undefined) => void }>,
 ) {

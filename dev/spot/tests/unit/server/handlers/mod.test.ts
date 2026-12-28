@@ -107,7 +107,7 @@ test("Given no model chosen, when the mod asks for the workers' model, then it g
   expect(await answerOf(await mod.ask("/model"))).toEqual({ status: 200, text: "{}" });
 });
 
-test("Given a comment, when the mod tells it doing, a message, a card, and done, then each gets 204, the thread holds them, and the header is read once it's done", async () => {
+test("Given a comment, when the mod tells it doing, a message, a card, and done, then each gets 204, the thread holds them, and the header is read once it's done, which no answer to the mod waits on, as gh may take seconds", async () => {
   const mod = modWith();
   const answers = [
     await answerOf(await mod.post("/states", { id: "c1", state: "doing" })),
@@ -195,7 +195,6 @@ test("Given an open card, when the mod tells the request settled elsewhere, then
   ]).toEqual([NONE, [["settle", "p1"]], [{ ...BASH, after: 0, ended: true }]]);
 });
 
-// The table of the calls that come after their thread was resolved.
 function resolved() {
   const threads = reviewWithComment();
   threads.advance("c1", "doing");

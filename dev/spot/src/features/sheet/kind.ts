@@ -1,5 +1,3 @@
-// What a kind of file may give the file and diff views, and what the views hand it, each part that a
-// kind leaves out falling back to what the views do for every file.
 import type { JSX } from "@solidjs/web";
 import type { Accessor } from "solid-js";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
@@ -7,19 +5,16 @@ import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import type { Element as SheetElement } from "./element";
 import type { OpenFile } from "./open";
 
-// The view that `rendered` tells is the user's, which a kind that gives no rendered view reads as the
-// source.
+export const FILE_HEADER = 0;
+
 export type FileHanded = OpenFile & {
   lines: Accessor<string[]>;
-  /** Called by the kind that shows the file in a frame, which alone needs an address of its own. */
   htmlAddress: (path: Accessor<string>) => Accessor<string>;
-  /** A path that changed, or undefined when any may have. */
   hearChanges: (take: (path: string | undefined) => void) => () => void;
 };
 
 type DiffHanded = OpenFile & { diff: Accessor<Diff> };
 
-/** `filled` is a frame that fills the pane on a rendered file's ground, as an HTML file shows. */
 type SheetLook = "written" | "rendered" | "filled";
 
 export type Body = (
@@ -27,12 +22,7 @@ export type Body = (
   onPick: (range: LineRange) => void,
 ) => JSX.Element;
 
-/**
- * An accessor that gives undefined falls back, as a part left out does, so that a kind shows its
- * own part only in some states, such as a file rendered only in the Rendered view.
- */
 export type Parts = {
-  /** The views offer the switch between Source and Rendered only while a kind gives this true. */
   renders?: Accessor<true | undefined>;
   translates?: Accessor<boolean>;
   isTranslating?: Accessor<boolean>;
@@ -41,23 +31,11 @@ export type Parts = {
 };
 
 export type FileParts = Parts & {
-  /**
-   * The lines that the view draws in place of the file's where the kind gives no body, line for
-   * line, such as the file in the page's language.
-   */
   shown?: Accessor<string[] | undefined>;
-  /** The kind's own controls, which the header shows between Translate and the switch. */
   header?: () => JSX.Element;
-  /**
-   * The places that the threads lie beside, each the frame in `body` that carries its `atFrom1` as
-   * `data-line`, so that a body of the kind's own carries it on each frame, or its threads lie at the
-   * sheet's top. Undefined makes each line a place, its frame carrying the line's number, and an
-   * empty list lays every thread beside the file's header, as a rendered HTML file does.
-   */
   elements?: Accessor<SheetElement[] | undefined>;
 };
 
-/** Sheet's own functions, on the places that the threads lie beside in a diff. */
 export type DiffPlaces = {
   elementOn: (range: LineRange | undefined) => number;
   frameOf: (sheet: HTMLElement, element: number) => HTMLElement | undefined;
@@ -65,19 +43,10 @@ export type DiffPlaces = {
 };
 
 export type DiffParts = Parts & {
-  /**
-   * The diff that the view draws in place of the file's where the kind gives no body, row for row,
-   * such as the diff in the page's language.
-   */
   shown?: Accessor<Diff | undefined>;
-  /** For a diff that the threads lie beside otherwise than by its rows. */
   places?: Accessor<DiffPlaces | undefined>;
 };
 
-/**
- * A view calls `file` or `diff` once, as it opens a file of the kind, in its own scope, so that a
- * part keeps its state for that view alone, such as whether Point is on, and ends with it.
- */
 export type Kind = {
   takes: (path: string) => boolean;
   file?: (handed: FileHanded) => FileParts;

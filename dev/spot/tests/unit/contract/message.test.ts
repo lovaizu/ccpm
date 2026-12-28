@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import * as v from "../../../../../plugins/spot/packages/valibot.js";
 import {
   hasCode,
@@ -162,4 +164,12 @@ test("Given a value that the contract's check refuses, when readByServer reads i
     type: Error,
     message: `unread: ${NAME}, not 7`,
   });
+});
+
+test("Given each module of the contract, which the page, the server, and the mod import, when its imports are read, then each is of the contract or of the plugin's packages, as not all three have any other", () => {
+  const contract = join(import.meta.dir, "../../../../../plugins/spot/contract");
+  const imported = [...new Bun.Glob("*.ts").scanSync(contract)].flatMap((file) =>
+    new Bun.Transpiler({ loader: "ts" }).scanImports(readFileSync(join(contract, file), "utf-8")),
+  );
+  expect(imported.map(({ path }) => path).filter((path) => !/^\.\.?\//.test(path))).toEqual([]);
 });

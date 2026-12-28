@@ -1,4 +1,3 @@
-// Where each part of the page sits, how wide each pane is, and whether the file list is hidden.
 import {
   createEffect,
   createSignal,
@@ -82,15 +81,12 @@ export function makePage(from: FromApp, t: Words): Page {
   };
 }
 
-// The messages that the threads hold, which the messages seen are cut to.
 function messagesIn(from: FromApp): string[] {
   return untrack(() =>
     from.threads.all().flatMap((thread) => messagesOf(thread).map(({ id }) => id)),
   );
 }
 
-// Sends what Page holds of the user's choices as the link opens again, to a server that lacks each
-// change made while it was down.
 function keepAcrossLinks(page: Page): void {
   createEffect(
     () => page.link(),
@@ -142,7 +138,6 @@ function Header(props: { page: Page }) {
       >
         <Bot />
       </IconButton>
-      {/* The two buttons of how the page shows, close together as one group. */}
       <div class="flex items-center gap-0.5">
         <IconButton
           label={t(
@@ -180,7 +175,6 @@ function Header(props: { page: Page }) {
   );
 }
 
-// Made anew for each mode, so that its list loads as the first did, in place of the other mode's.
 function Tree(props: { page: Page; onDiff: boolean }) {
   const view = untrack(() => props.page.view);
   const reads = untrack(() => props.page.reads);
@@ -198,7 +192,6 @@ function Tree(props: { page: Page; onDiff: boolean }) {
   );
 }
 
-/** Makes Page's state from what App hands it, and gives it on to the routes. */
 export default function SpotLayout(props: ParentProps<FromApp>) {
   const t = useWords();
   const page = untrack(() => makePage(props, t));

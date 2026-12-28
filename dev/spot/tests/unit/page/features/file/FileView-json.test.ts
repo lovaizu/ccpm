@@ -37,12 +37,10 @@ afterEach(() => {
   localStorage.clear();
 });
 
-/** `passages` is how many passages of the file go to be translated. */
-async function show(lines: string[], passages = 0): Promise<void> {
-  page = await showFile(PATH, lines, passages);
+async function show(lines: string[], passageCount = 0): Promise<void> {
+  page = await showFile(PATH, lines, passageCount);
 }
 
-// The file's header, whose number is 0, names the file in a heading of its own.
 const textsOf = (selector: string) =>
   [...(page?.querySelectorAll(selector) ?? [])]
     .filter((each) => each.closest('[data-line="0"]') === null)
@@ -51,8 +49,6 @@ const textsOf = (selector: string) =>
 function shown() {
   return {
     headings: textsOf("h1, h2, h3, h4, h5, h6"),
-    // A pair's name follows its number in the margin, as the number has no place of its own in a
-    // description list.
     pairs: [...(page?.querySelectorAll("dt") ?? [])].map((name) => [
       [...name.childNodes]
         .filter((each) => each.nodeName !== "BUTTON")
@@ -99,7 +95,6 @@ test("Given a JSON file of a pair, a nested object, an array of objects of one s
   });
 });
 
-// Six objects nested, each holding the next, the deepest holding a pair.
 const DEEP = ['{"a": {"b": {"c": {"d": {"e": {"f": {', '  "g": 1', "}}}}}}}"];
 
 test("Given a JSON file of objects nested six deep, when the page shows it, then its top name is a heading one level below the pane's heading of the file, each deeper name a heading one level more through the sixth, and the deeper names bold labels with no heading level", async () => {
@@ -257,7 +252,6 @@ test("Given a JSON file shown as a document, when the user picks a cell of its t
   expect(form()).toBe("Comment on line 8, users[1].role");
 });
 
-// As the user drags over the words and lets go, which ends in a press on the element under them.
 function selectWords(text: string, fromOffset: number, toOffset: number): Promise<void> {
   const walker = document.createTreeWalker(page ?? document.body, NodeFilter.SHOW_TEXT);
   let words: Node | null = walker.nextNode();
@@ -361,7 +355,6 @@ test.each([
     "t",
     ['[{"t": "a"},', ' {"t": "b"}]'],
     ["", '[{"t": "a"},', ' {"t": "b"}]'],
-    // The number in the margin, then the table's name and values.
     ["2tab"],
   ],
 ])(
@@ -376,8 +369,6 @@ test.each([
 
 const translate = () => toggleNamed(page, "Translate");
 
-// Each case's file holds a run of its own, named by `tag`, as the page asks for a run once. One run,
-// as no blank line parts it.
 const noteOf = (tag: string) => [
   "{",
   '  "name": "spot",',
@@ -428,7 +419,6 @@ test("Given a JSON file drawn as a document whose translation is on its way, whe
   await after(() => translate()?.click());
   await partComes(0, pieceOf([2, "名前です。", "It's a name."]));
   const { pairs } = shown();
-  // So that the file waits into no other case.
   await answerPassage(0, []);
   expect(pairs).toEqual([
     ["name", "It's a name."],
@@ -452,7 +442,6 @@ test("Given a JSON file shown as Source, when the user turns translation on, the
   ]);
 });
 
-// One run, whose two sentences a passage's reply gives together.
 const sentencesOf = (tag: string) => [
   "{",
   `  "name": "名前です。${tag}",`,
