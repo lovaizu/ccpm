@@ -1,0 +1,8 @@
+id: no-comment-css
+valid:
+  - '/*! SPDX-License-Identifier: a license notice in SPDX form */'
+  - '/* @license a license notice by its tag */'
+  - 'a::after { content: "/* a string, not a comment */"; }'
+invalid:
+  - '/* a comment on a line of its own */'
+  - 'a { color: red; /* a comment after a declaration */ }'

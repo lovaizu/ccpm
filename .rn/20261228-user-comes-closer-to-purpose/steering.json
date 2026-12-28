@@ -26,37 +26,6 @@
   },
   "tasks": [
     {
-      "id": "003",
-      "name": "ベストプラクティスの新しい形とコードの基準",
-      "for": "どの成果物も、誰が使い何に困るかから作られ試されるようにする形を、まず一つで確かめるため",
-      "task": "Give the best practice's form its two new fields in dev/rn/best-practice.schema.json and best-practices/meta, and rewrite best-practices/code in that form, taking in the tests of the code so that best-practices/test-implementation goes.",
-      "kind": "meta",
-      "needs": [],
-      "rests_on": [
-        "Own files: dev/rn/best-practice.schema.json, best-practices/meta/, best-practices/code/, best-practices/test-implementation/.",
-        "The schema takes at_a_loss and trial as optional for now, so that the checks pass on the practices not yet rewritten; the task that tries the new rn whole makes them required.",
-        "scripts/, their tests and dev/checks/ are other tasks'."
-      ],
-      "phase": "construction",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
-      "id": "007",
-      "name": "コメント禁止の検査の規則",
-      "for": "コードを読む人が、古くなるコメントに惑わされないようにするため",
-      "task": "Make the ast-grep rules and their tests in dev/checks/ast-grep/ that refuse a comment in ccpm's code, with ast-grep pinned in the repository's mise settings and installed by setup.sh.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Own files: dev/checks/ast-grep/, .config/mise/, setup.sh, whose own comments this task removes. check.sh gets the check only in a later task, once no comment is left.",
-        "Every lock file for Linux and macOS on x64 and arm64 goes in the same commit."
-      ],
-      "phase": "construction",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "008",
       "name": "spotの画面コードのコメント整理",
       "for": "spotの画面を直す人が、名前とコードだけで読めるようにするため",
@@ -236,7 +205,8 @@
         "Own folder: best-practices/test-design/. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "020",
@@ -254,7 +224,8 @@
         "Own folder: best-practices/software-design/. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "021",
@@ -273,7 +244,8 @@
         "Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "022",
@@ -292,7 +264,8 @@
         "Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "023",
@@ -310,7 +283,8 @@
         "Own folders: best-practices/refactor-code/ and refactor-doc/. Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "024",
@@ -328,7 +302,8 @@
         "Own folders: best-practices/readme/ and general/. Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "026",
@@ -793,6 +768,30 @@
     },
     {
       "part": "013",
+      "role": "generator"
+    },
+    {
+      "part": "019",
+      "role": "generator"
+    },
+    {
+      "part": "020",
+      "role": "generator"
+    },
+    {
+      "part": "021",
+      "role": "generator"
+    },
+    {
+      "part": "022",
+      "role": "generator"
+    },
+    {
+      "part": "023",
+      "role": "generator"
+    },
+    {
+      "part": "024",
       "role": "generator"
     }
   ]

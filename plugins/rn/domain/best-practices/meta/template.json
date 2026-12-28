@@ -1,5 +1,5 @@
 {
- "DELETE_TEMPLATE_COMMENT": "<users>: who uses the deliverable, such as `the developer`. <achieve what>: what they achieve with it. <ext>: the deliverable's own format, such as `md`. Each list is empty where there's none.",
+ "DELETE_TEMPLATE_COMMENT": "<users>: who uses the deliverable, such as `the developer`. <achieve what>: what they achieve with it. <ext>: the deliverable's own format, such as `md`. <trouble>: what the users are at a loss with when they have no good deliverable of the kind, in one or two sentences. Each list is empty where there's none.",
  "goal": {
   "what": "<Users> <achieve what>.",
   "critical_success_factors": [
@@ -8,7 +8,7 @@
     "what": "<State>.",
     "necessary_conditions": [
      {
-      "DELETE_TEMPLATE_COMMENT": "One for each state of the deliverable that its critical success factor needs, with the practice that meets it. <section>: each heading of the template that holds the condition, as written there, or `the whole` where the whole deliverable holds it. <question>: the state, as a yes-or-no question about the deliverable. <gives>: what the condition gives the users. <source>: the practitioners' way of doing the work that the items follow, where the practice has one named. Optional. Items: in the order the maker takes them. <item>: the decision, the step, or the check. <case>: when the item applies. Optional.",
+      "DELETE_TEMPLATE_COMMENT": "One for each state of the deliverable that its critical success factor needs, with the practice that meets it. <section>: each heading of the template that holds the condition, as written there, or `the whole` where the whole deliverable holds it. <question>: the state, as a yes-or-no question about the deliverable. <gives>: what the condition gives the users. <source>: the widely accepted source that the condition rests on, with its link where it has one, or the source it departs from and why. Items: in the order the maker takes them. <item>: the decision, the step, or the check. <case>: when the item applies. Optional.",
       "id": "N<n>",
       "about": "<section>, <section>",
       "what": "<Question>?",
@@ -21,6 +21,12 @@
     ]
    }
   ]
+ },
+ "at_a_loss": "<Trouble>.",
+ "trial": {
+  "DELETE_TEMPLATE_COMMENT": "<play>: who does what with the deliverable to use it as its users would. <pinpoint>: the one place where a doubt about it shows, and what is run there.",
+  "play": "<Play>.",
+  "pinpoint": "<Pinpoint>."
  },
  "template": "template.<ext>"
 }

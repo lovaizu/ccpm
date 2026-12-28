@@ -114,3 +114,13 @@ def test_judged_by_several_kinds_gives_each_goal_under_its_own_kind():
         ("software-design", rn_files.judged_by("software-design")),
         ("test-design", rn_files.judged_by("test-design")),
     ]
+
+
+def test_judged_gives_what_the_users_are_at_a_loss_with_and_the_trial() -> None:
+    """Given a best practice that says what its users are at a loss with and how a use of it is
+    tried.
+    When what an evaluator judges by is asked.
+    Then it gives both beside the goal's what, and no why and no item."""
+    of_the_use = {"at_a_loss": "They can't find the total.", "trial": "Print one invoice."}
+    given = judged({**rn_files.practice("readme"), **of_the_use})
+    assert given == {**rn_files.judged_by("readme"), **of_the_use}

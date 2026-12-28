@@ -196,6 +196,8 @@ rn answers it, and changes nothing until you ask for a change.
 
 - [Changelog](CHANGELOG.md): for you after an update, the changes in each version.
 - [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault.
+- [Product vision](PRODUCT.md) and [architecture strategy](ARCHITECTURE.md): for those who change
+  rn, why it is and the choices that hold for the whole of it.
 
 ## License
 

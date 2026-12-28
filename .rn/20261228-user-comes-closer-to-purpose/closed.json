@@ -120,6 +120,39 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "003",
+      "name": "ベストプラクティスの新しい形とコードの基準",
+      "for": "どの成果物も、誰が使い何に困るかから作られ試されるようにする形を、まず一つで確かめるため",
+      "task": "Give the best practice's form its two new fields in dev/rn/best-practice.schema.json and best-practices/meta, and rewrite best-practices/code in that form, taking in the tests of the code so that best-practices/test-implementation goes.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/rn/best-practice.schema.json, best-practices/meta/, best-practices/code/, best-practices/test-implementation/.",
+        "The schema takes at_a_loss and trial as optional for now, so that the checks pass on the practices not yet rewritten; the task that tries the new rn whole makes them required.",
+        "scripts/, their tests and dev/checks/ are other tasks'."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "name": "コメント禁止の検査の規則",
+      "for": "コードを読む人が、古くなるコメントに惑わされないようにするため",
+      "task": "Make the ast-grep rules and their tests in dev/checks/ast-grep/ that refuse a comment in ccpm's code, with ast-grep pinned in the repository's mise settings and installed by setup.sh.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/checks/ast-grep/, .config/mise/, setup.sh, whose own comments this task removes. check.sh gets the check only in a later task, once no comment is left.",
+        "Every lock file for Linux and macOS on x64 and arm64 goes in the same commit."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

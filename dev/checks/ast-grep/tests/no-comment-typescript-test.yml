@@ -1,0 +1,25 @@
+id: no-comment-typescript
+valid:
+  - '/// <reference types="vite/client" />'
+  - '// @ts-expect-error a directive of TypeScript'
+  - '/* istanbul ignore next -- a directive of coverage */'
+  - '/* jscpd:ignore-start */'
+  - '// oxlint-disable-next-line no-console'
+  - '// eslint-disable-next-line no-loop'
+  - '// oxfmt-ignore'
+  - '// SPDX-License-Identifier: a license notice in SPDX form'
+  - |
+    /*!
+     * Copyright (c) 2026, a license notice in a block
+     */
+  - '/** @license a license notice by its tag */'
+  - 'const url = "https://example.com/* a string, not a comment */";'
+  - |
+    #!/usr/bin/env node
+invalid:
+  - '// a comment on a line of its own'
+  - 'const x = 1; // a comment after code'
+  - '/* a block comment */'
+  - '/** A doc comment. */'
+  - '// a comment that names @ts-ignore later'
+  - 'const view = <div>{/* a comment in JSX */}</div>;'

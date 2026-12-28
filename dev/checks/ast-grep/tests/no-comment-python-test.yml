@@ -1,0 +1,63 @@
+id: no-comment-python
+valid:
+  - |
+    #!/usr/bin/env python3
+  - 'import os  # noqa F401, a directive of ruff'
+  - 'x = y  # type:ignore, a directive of pyrefly'
+  - |
+    if __name__ == "__main__":  # pragma: a directive of coverage
+        main()
+  - '# SPDX-License-Identifier: a license notice in SPDX form'
+  - '# Copyright (c) 2026, a license notice'
+  - '# ruff: a directive of ruff'
+  - '# fmt: off, a directive of the formatter'
+  - '# pyrefly: a directive of pyrefly'
+  - '# pylint: a directive of pylint'
+  - '# complexipy: a directive of complexipy'
+  - |
+    def test_keeps_given_when_then():
+        """Given a test
+        When its docstring holds its case
+        Then it passes."""
+  - 'x = "a string that the code reads"'
+  - 'print("""a string that the code passes on""")'
+invalid:
+  - '# a comment on a line of its own'
+  - 'x = 1  # a comment after code'
+  - 'x = 1  # a comment that names noqa later'
+  - |
+    x = 1
+    #!/a-shebang-that-is-not-first
+  - |
+    """A module's docstring."""
+  - |
+    def function():
+        """A function's docstring."""
+  - |
+    class Kind:
+        """A class's docstring."""
+  - |
+    x = 1
+    """A string that stands under a value as its docstring."""
+  - |
+    def function():
+        "A docstring " "in two strings."
+  - |
+    def test_has_no_case():
+        """A test's docstring with no Given, When, and Then."""
+  - |
+    def test_lacks_then():
+        """Given a test
+        When its docstring lacks what must be so
+        """
+  - |
+    def helper():
+        """Given what is no test
+        When it takes the form of a case
+        Then it's refused."""
+  - |
+    def test_holds_a_second_string():
+        run()
+        """Given a string below the test's first line
+        When it takes the form of a case
+        Then it's refused."""

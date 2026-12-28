@@ -278,9 +278,11 @@ def practice(kind: str) -> dict[str, Any]:
 
 
 def judged_by(kind: str) -> dict[str, Any]:
-    goal = practice(kind)["goal"]
+    held = practice(kind)
+    goal = held["goal"]
     return {
         "what": goal["what"],
+        **{key: held[key] for key in ("at_a_loss", "trial") if key in held},
         "critical_success_factors": [
             {
                 "what": factor["what"],

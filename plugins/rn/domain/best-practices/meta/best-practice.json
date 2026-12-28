@@ -9,9 +9,9 @@
       "id": "N1",
       "about": "goal",
       "what": "Does the goal state, in one sentence, who uses the deliverable and what purpose it serves for them?",
-      "why": "Every later decision rests on the goal, so a goal that names the purpose the users have, not a means to it, lets each factor, condition, and step serve what the users came for.",
+      "why": "Every later decision rests on the goal, so a goal that names the purpose the users have, not a means to it, lets each factor, condition, and step serve what the users came for. The items climb from a means to its purpose by asking why again and again, as in Toyota's [five whys](https://en.wikipedia.org/wiki/Five_whys).",
       "items": [
-       "Open the steering and what the repository already says of the product's users, and list each kind of person who reads or runs a deliverable of the kind, the makers of other deliverables who take what it says among them, with what they're trying to get done when they do, such as a developer who opens a README to decide whether a plugin solves their problem.",
+       "Open whatever there says who uses a deliverable of the kind and for what, such as an issue, the code, or the README, look up or ask what it doesn't say, and list each kind of person who reads or runs a deliverable of the kind, the makers of other deliverables who take what it says among them, with what they're trying to get done when they do, such as a developer who opens a README to decide whether a plugin solves their problem.",
        "Write one sentence with those people as the subject and what they achieve as the verb.",
        "Ask of the sentence why that achievement matters to the users, and write the answer as a sentence in the same form. Repeat until the next answer goes beyond what the deliverable can affect, and keep the last sentence within its reach as the goal, such as `starts using the plugin` for a README, where `ships their product sooner` goes beyond it.",
        "If the sentence names a part of the deliverable, such as a section or a feature, it states a means: ask why once more.",
@@ -20,9 +20,20 @@
      },
      {
       "id": "N2",
+      "about": "at_a_loss",
+      "what": "Does `at_a_loss` say what the goal's users are at a loss with when they have no good deliverable of the kind, as trouble that they meet?",
+      "why": "A maker and a judge who know the trouble tell a part that relieves it from one that only fills a section. A [user need statement](https://www.nngroup.com/articles/user-need-statements/) likewise names the user, the need, and why it matters before any solution.",
+      "items": [
+       "To start from trouble that happens, take each person that the goal names, and walk their use with no good deliverable of the kind, such as a developer who installs a plugin that has no README, noting where they stop, guess, or go wrong. Read what is there of real trouble, such as issues and reviews, and ask where nothing shows it.",
+       "Write what they meet, in their terms, such as `installs it and finds out only then that it doesn't do what they came for`, in place of what the deliverable lacks, such as `has no overview`.",
+       "Keep the few troubles without which the goal would already hold."
+      ]
+     },
+     {
+      "id": "N3",
       "about": "critical_success_factors",
       "what": "Do the critical success factors name the few things that must all hold for the users to reach the goal?",
-      "why": "The factors decide where the generator spends its effort, so when they're the few things that the users can't reach the goal without, the effort goes where the users would otherwise fail.",
+      "why": "The factors decide where the maker spends its effort, so when they're the few things that the users can't reach the goal without, the effort goes where the users would otherwise fail. They are the [critical success factors](https://hbr.org/1979/03/chief-executives-define-their-own-data-needs) that John Rockart described.",
       "items": [
        "Read the goal's sentence and list each thing that must go right for the users to reach it, or they fail.",
        "Write each thing as a state in one sentence, such as `The reader sees on the first screen which problem the product solves`.",
@@ -33,19 +44,17 @@
       ]
      },
      {
-      "id": "N3",
+      "id": "N4",
       "about": "necessary_conditions",
       "what": "Does each necessary condition ask, as a yes-or-no question, whether the deliverable holds a state that its factor needs?",
-      "why": "The conditions are what the generator meets and the evaluator checks, so when each is a state that someone reading only the deliverable can confirm, every deliverable meets the same states, and every evaluator judges them the same way.",
+      "why": "The conditions are what the maker meets and the judge checks, so when each is a state that someone reading only the deliverable can confirm, every deliverable meets the same states, and every judge judges them the same way. The question form is how checklist-based testing phrases its items in the [ISTQB Foundation Level syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf).",
       "items": [
        "For each factor, list the states of the deliverable that make it true, such as `the first paragraph names the problem` for a README's factor that the reader sees which problem the product solves.",
        "Write each state as a yes-or-no question about the deliverable, under its factor, such as `Does the first paragraph name the problem that the product solves?`",
        "Judge each condition by three tests, and rewrite or drop one that fails any. It's checkable: two readers of the deliverable give the same answer. It's about the deliverable, not about how someone made it, as `Did the maker interview users?` is. It's necessary: if the answer were no, its factor would fail.",
        "If a condition needs several states of its own, make it a factor.",
        "If a condition only says how to meet another condition, move it into that condition's practice.",
-       "So that the maker meets each condition once what it rests on stands, order the factors by the moments of the users' use, from the moment they first meet the deliverable to the moment they reach the goal,, and the conditions of each factor in the order the maker takes them on site, each after the conditions it rests on.",
-       "Open a deliverable of the kind that the product has, such as its README, or, where it has none, write one from the template for the product in the steering, and answer each condition yes or no about it.",
-       "Read that deliverable from the top as its users would. Where they would stop or go wrong in a part that every condition passes, find the level that caused it, whether the goal, a factor, a condition, or a practice, and rebuild that level from the level it serves."
+       "So that the maker meets each condition once what it rests on stands, order the factors by the moments of the users' use, from the moment they first meet the deliverable to the moment they reach the goal, and the conditions of each factor in the order the maker takes them on site, each after the conditions it rests on."
       ]
      }
     ]
@@ -54,15 +63,15 @@
     "what": "Following the best practice, the maker thinks from the people's aim toward each of those states, and piles up those alone.",
     "necessary_conditions": [
      {
-      "id": "N4",
+      "id": "N5",
       "about": "template",
       "what": "Does the template place each necessary condition in a section, and give each slot a note on what it holds and in what form?",
-      "why": "The template makes every deliverable of the kind hold each condition in the same place and the same form, so that no run invents the structure and the users find each thing where every other deliverable of the kind keeps it.",
+      "why": "The template makes every deliverable of the kind hold each condition in the same place and the same form, so that no run invents the structure and the users find each thing where every other deliverable of the kind keeps it. [DITA](https://docs.oasis-open.org/dita/dita/v1.3/dita-v1.3-part3-all-inclusive.html) likewise fixes the parts that each type of topic holds.",
       "items": [
        "Open three or more deliverables of the kind made for different products, from the repository or from a search of the web, such as the READMEs of popular plugins on GitHub.",
        "Take the format that those deliverables share as the deliverable's format, such as Markdown for a README. Where they differ, take the format that the tool or code that reads the deliverable takes, such as JSON for a file that a program loads.",
        "Run `git ls-files '*.schema.json'`, and read the title and description of each JSON Schema that it lists.",
-       "Where one of those schemas describes the deliverable, as steering.schema.json describes the steering, take it as the template: its fields are the sections, and the description of each field is its note, since a second template would state each field's form twice. Elsewhere, write the template in the deliverable's format, where each heading, or in JSON each key that holds content at any depth, is a section.",
+       "Where one of those schemas describes the deliverable, as a settings file's schema describes that file, take it as the template: its fields are the sections, and the description of each field is its note, since a second template would state each field's form twice. Elsewhere, write the template in the deliverable's format, where each heading, or in JSON each key that holds content at any depth, is a section.",
        "Order the sections as the users look for them, from the first thing to the last, such as a README's statement of what the product is before its install steps.",
        "Place each condition in the section where the users need it, and name that section in the condition's `about`.",
        "For each piece of text, ask whether every deliverable of the kind says it the same way. If it does, write it as fixed text. If it differs, make it a slot.",
@@ -70,38 +79,68 @@
        "Where a slot's practice calls for a figure, choose a text format that shows each change in a diff, such as Mermaid for a sequence or SVG for other figures.",
        "Mark each slot so that the reader can tell it from fixed text and the rendered page still shows it, such as `` `<name>` `` in Markdown.",
        "After each section, write one note that says, for each slot, what it holds, the form it takes, whether it's optional, and, for a figure, where the deliverable keeps its own.",
-       "Start each note with a marker by which the generator finds and deletes it, in the form the deliverable's format allows, such as a note block in Markdown or a key in JSON.",
+       "Start each note with a marker by which the maker finds and deletes it, in the form the deliverable's format allows, such as a note block in Markdown or a key in JSON.",
        "Where a slot holds a figure, put a skeleton of the figure in the template, labeled with the names of its slots."
       ]
      },
      {
-      "id": "N5",
+      "id": "N6",
       "about": "why, items",
       "what": "Does each practice lead its maker toward its condition's state from what the people are after, by the steps that practitioners of the kind take on site, each stating what it's for before its act on something at hand, with the question to think through, and, where there are options, the criterion that picks the one bringing the people closer?",
-      "why": "A practice is where the maker learns how to bring the people to a condition's state. A maker who sees that state thinks each step toward it, while a list of acts, rules, or a standard alone gets carried out in full and piles up parts that the people could do without. So a practice writes the acts that practitioners of the kind take, in the way the procedures page of the Google developer documentation style guide writes a procedure: one action for each step, and the step's place and goal stated before its action. A form that the schema of a best practice or its check holds stays with that check, out of the items.",
+      "why": "A practice is where the maker learns how to bring the people to a condition's state. A maker who sees that state thinks each step toward it, while a list of acts, rules, or a standard alone gets carried out in full and piles up parts that the people could do without. So a practice writes the acts that practitioners of the kind take, in the way the [procedures page of the Google developer documentation style guide](https://developers.google.com/style/procedures) writes a procedure: one action for each step, and the step's place and goal stated before its action.",
       "items": [
-       "Search the field's guides, handbooks, and worked examples of the deliverable's kind for how practitioners who make it do the work, and write down the acts they take in the order they take them, such as a test lead who lists the key results, asks of each which failure would stop the users, and picks a type of testing for each failure. Take an act only where the source says what the practitioner opens and what they do there, since a method's name or a model alone doesn't tell the generator what to do.",
+       "Search the field's guides, handbooks, and worked examples of the deliverable's kind for how practitioners who make it do the work, and write down the acts they take in the order they take them, such as a test lead who lists the key results, asks of each which failure would stop the users, and picks a type of testing for each failure. Take an act only where the source says what the practitioner opens and what they do there, since a method's name or a model alone doesn't tell the maker what to do.",
        "For each theory, model, standard, or list that the research turned up, such as the quality characteristics of ISO/IEC 25010, ask which act walks through it. Keep it only as the list that act uses, such as the types of testing that the act of picking a type for each failure chooses from, and drop it where no act uses it, since a step that starts from an abstract list leaves the reader to work out what to do.",
-       "Write in `why`, in one or two sentences, what the condition gives the users. Name a source only where it's itself a practitioner's way of doing the work, in `why`, such as a style guide's page on writing procedures, or the list that an item uses, in that item, never a method only to cite it.",
-       "List the items in the order the generator takes them on site: each decision, since the maker settles the work's decisions before it makes the deliverable, then each step, and last, only where the condition's own question doesn't already say how to check it, how to check the result from the users' side, such as asking whether a newcomer can say the point back.",
+       "Write in `why`, in one or two sentences, what the condition gives the users.",
+       "List the items in the order the maker takes them on site: each decision, since the maker settles the work's decisions before it makes the deliverable, then each step, and last, only where the condition's own question doesn't already say how to check it, how to check the result from the users' side, such as asking whether a newcomer can say the point back.",
        "Write each item in positive form, as what to do toward the condition's state, such as `Name the problem that the users' objective holds` in place of `Don't list every problem`, since a maker aims at what a step names, and a ban names nothing to aim at.",
-       "Write each item as what it's for, then an act on something that the generator has, such as a file, a list, or a command, with the question to think through toward the condition's state and, where there are options, the criterion that picks the one bringing the people closer, such as `To name what the readers come for, list the key results agreed for the product` in place of `Consider the quality characteristics`, since a maker who knows what an act is for judges a case that the act doesn't name.",
-       "Give an example from the deliverable's kind only where the act alone would leave the generator unsure what to open or what to write, such as the form of a sentence it must write, since an example beside a plain act is one more line to read past. Name a language or a tool only as such an example, so that each deliverable's plan chooses its own.",
-       "Ask of each item whether the maker of this kind takes it while making a deliverable of the kind, with the decisions agreed for it and what the repository already holds. Where another kind's maker takes it, such as an item on trusting a test's judge in the best practice of an architecture, whose maker has no run to judge, move it to that kind's best practice, since a maker opens no best practice of another kind.",
-       "Where the generator must find the content before it writes it, such as the users of a product vision, say in the item that uses the content what it serves and how to derive it from that, so that each way to find the content stands in one place."
+       "Write each item as what it's for, then an act on something that the maker has, such as a file, a list, or a command, with the question to think through toward the condition's state and, where there are options, the criterion that picks the one bringing the people closer, such as `To name what the readers come for, list the key results agreed for the product` in place of `Consider the quality characteristics`, since a maker who knows what an act is for judges a case that the act doesn't name.",
+       "Give an example from the deliverable's kind only where the act alone would leave the maker unsure what to open or what to write, such as the form of a sentence it must write, since an example beside a plain act is one more line to read past. Name a language or a tool only as such an example, so that each deliverable's plan chooses its own.",
+       "Ask of each item whether the maker of this kind takes it while making a deliverable of the kind, with the decisions agreed for it and what the repository already holds. Where another kind's maker takes it, such as an item on trusting a model that judges a run, where this kind has no run to judge, take it out, for that kind's best practice to hold, since a maker opens no best practice of another kind.",
+       "So that each way of working stands in one place, write in the items only what a maker of this kind does that a maker of another kind doesn't, and write how this kind of deliverable is tried in `trial` alone.",
+       "Where the maker must find the content before it writes it, such as the users of a product vision, say in the item that uses the content what it serves and how to derive it from that, so that each way to find the content stands in one place."
       ]
      },
      {
-      "id": "N6",
+      "id": "N7",
+      "about": "why",
+      "what": "Does each condition's `why` name the widely accepted source that the condition rests on, or say why it departs from one?",
+      "why": "A reader who can open the source tells what practitioners know from what one writer recalls, and a stated reason to depart can be checked and argued with. [AGREE II](https://www.agreetrust.org/agree-ii/), which appraises practice guidelines, likewise asks for the link from each recommendation to its evidence.",
+      "items": [
+       "To rest each condition on what practitioners already know, find for it the guide, handbook, standard, or paper of the field that asks for its state, open it, and check that it says what you take from it.",
+       "Name it in `why`, with its link where it has one. Where several serve, take the one that practitioners of the kind use.",
+       "Where the condition asks otherwise than the accepted source does, name that source, and say in `why` what goes wrong for these users when it's followed. Where no source speaks of the state, say so, with what showed the need."
+      ]
+     },
+     {
+      "id": "N8",
       "about": "the whole",
       "what": "Does following the best practice put into the deliverable only the parts without which its users fail their goal or reach it later?",
-      "why": "A part belongs in a deliverable when its people fail their aim or reach it later without it. A maker finds such parts from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state as soon without it. A deliverable that holds only such parts gives its people what they need at once, while each other part buries it a little more and draws more in each round.",
+      "why": "A part belongs in a deliverable when its people fail their aim or reach it later without it. A maker finds such parts from the people, their aim, and the state they're in once they reach it, by asking of each part whether they still reach that state as soon without it. A deliverable that holds only such parts gives its people what they need at once, while each other part buries it a little more and draws more in each round. This is [Yagni](https://martinfowler.com/bliki/Yagni.html), which counts what each part that no one needs yet costs to carry, applied to every kind of deliverable.",
       "items": [
-       "Read each item by which the generator finds the content it writes, such as the item by which a README's generator finds the problems it names, and ask what the item starts from. Where it gathers every thing of a kind and then keeps some, such as every problem that readers have, rewrite it to take the things from the part of what the deliverable rests on or of the goal that its condition serves, such as the problems from the users' objectives and their key results, since gathering first fills the deliverable with the many.",
+       "Read each item by which the maker finds the content it writes, such as the item by which a README's maker finds the problems it names, and ask what the item starts from. Where it gathers every thing of a kind and then keeps some, such as every problem that readers have, rewrite it to take the things from the part of what the deliverable rests on or of the goal that its condition serves, such as the problems from the users' objectives and their key results, since gathering first fills the deliverable with the many.",
        "Read the best practice from its goal down, and for each item, name what it makes true in the condition it serves. Drop each that makes nothing there true.",
-       "Read the conditions and the items for each that asks for each, every, or any part of a kind with no end in the people's aim, such as `each step` of a story or `every behavior` of the code, and rewrite it to the parts that the people fail their aim without, such as the steps where a developer would otherwise pick the wrong component, since such a demand has its maker, and each evaluator, add parts round after round.",
+       "Read the conditions and the items for each that asks for each, every, or any part of a kind with no end in the people's aim, such as `each step` of a story or `every behavior` of the code, and rewrite it to the parts that the people fail their aim without, such as the steps where a developer would otherwise pick the wrong component, since such a demand has its maker, and each judge, add parts round after round.",
        "Read each item that has the maker draw a figure, a diagram, or a table, and rewrite it to show only what the figure's reader can't do without, such as the parts and the arrows that a developer would otherwise get wrong, and to say in sentences beside it what more the reader needs, since a figure that draws every part makes its reader search it for what they need.",
-       "Read the conditions and the items for any that counts or caps the parts, such as `at most five sections`, and remove it, since the few follow from the build, and such a check adds findings of its own."
+       "Read the conditions and the items for any that counts or caps the parts, such as `at most five sections`, and remove it, since the few follow from the build, and such a check adds findings of its own.",
+       "To keep only what a trial showed the need for, make a part of a deliverable with an item and without it, and drop the item where both come out as good for the users."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "A use of each deliverable shows where it fails its users.",
+    "necessary_conditions": [
+     {
+      "id": "N9",
+      "about": "trial",
+      "what": "Does `trial` say how a use of the deliverable is played as its users would, and how a hypothesis of where it fails them is tested at the one place where it would show?",
+      "why": "A deliverable that passes each condition can still stop its users, which shows only when it's used. `play` follows [thinking-aloud testing](https://www.nngroup.com/articles/thinking-aloud-the-1-usability-tool/), where a person does their own tasks with the thing, and `pinpoint` the [scientific method of debugging](https://www.debuggingbook.org/html/Intro_Debugging.html), a hypothesis and the smallest run that can refute it.",
+      "items": [
+       "To play a use of the kind, say in `play` who does what with the deliverable, from the moment they first meet it to the goal, and what they have at hand, such as a newcomer who reads a README and then installs by it alone.",
+       "So that the deliverable is tried as it's used, name what is run or read for real, such as the code called through its interface, and what only reading can judge.",
+       "To test a doubt without trying the whole again, say in `pinpoint` for the kind what the one place is and what is run there, such as one test with the input in doubt.",
+       "To check the best practice itself, make a deliverable by it alone, with no other best practice or deliverable that another one makes, try it as `play` says, and where its users stop or go wrong in a part that every condition passes, find the goal, factor, condition, or item that caused it, and rebuild it from the level it serves."
       ]
      }
     ]
@@ -110,9 +149,9 @@
     "what": "Each deliverable stays consistent with what it rests on and with what rests on it.",
     "necessary_conditions": [
      {
-      "id": "N7",
+      "id": "N10",
       "about": "necessary_conditions",
-      "what": "Does a condition ask for each thing that the deliverable rests on and its users need, named as what it is, such as the users' objectives, and never as another kind's document or section that may hold it?",
+      "what": "Does a condition ask for each thing that the deliverable rests on and its users need, named as what it is, such as the users' objectives, and never as another kind's document or section that may hold it, so that the best practice works where no other kind's deliverable exists?",
       "why": "A deliverable must say what it rests on, and what rests on it must follow it, so that the users never meet two deliverables that disagree. What a deliverable rests on is its entry criteria, after the entry of a process kernel in [ETVX](https://msdbok.github.io/content/proc/basics/etvx.html). A condition that names the thing itself holds whether or not a document of it exists, while one that names a document leaves its maker nothing to start from where the document is missing.",
       "items": [
        "Go through each section of the template and ask what must be known or decided before it's written, such as who the users are and what they're after for a README's opening. Each such thing is one that the deliverable rests on, and so is each that a deliverable of this kind runs, such as the product that an E2E test runs.",
@@ -120,12 +159,19 @@
        "For each of those things that the users need, decide which part of the deliverable carries it.",
        "Make sure a condition asks for each of those things, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
        "Name each thing the deliverable rests on by what it is, such as the users' objectives, and never by the document or the section that may hold it, such as a product vision's Roles, since a deliverable is made where that document doesn't exist, and the thing is agreed before it's made.",
+       "So that the deliverable can be made whatever was made before it, say where its maker reads each thing it rests on, from whatever there holds it, such as an issue or the code, and to look it up or ask where nothing does.",
+       "Read each string of the best practice for the name of another kind, another's deliverable, a stage of the work, or a role that someone takes in it, and write in its place what is needed from it.",
        "Where you change a best practice that exists, search the other best practices for each condition that carries the same thing, and, in the same change, update each that carries what you changed, such as a README's condition on the key results when the key results' form changes."
       ]
      }
     ]
    }
   ]
+ },
+ "at_a_loss": "Without a good best practice, the maker of a deliverable piles up parts from habit and from what they recall of the kind, so its people search them for what they need or don't find it, and whoever judges it can't say where it fails them.",
+ "trial": {
+  "play": "Make one deliverable of the kind by the best practice alone, as a maker who has only it and what's at hand, with no other kind's deliverable there, and then use what was made as its people would, from the moment they first meet it to the goal.",
+  "pinpoint": "For a doubt that a condition or an item leads the maker wrong, give that part alone to a maker with one case that turns on it, and compare what they make with it and without it. For a doubt that a condition can't be judged, have two readers answer it about one deliverable, and compare their answers."
  },
  "template": "template.json"
 }

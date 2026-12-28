@@ -1,57 +1,45 @@
 {
  "goal": {
-  "what": "Maintainers, people or AI agents, change what the code does and know that every behavior its specification asks for still holds, as the code holds only those behaviors, and whoever runs the code can fix a wrong input from outside.",
+  "what": "Whoever calls or runs the code gets what they expect from it, and whoever changes it next, a person or an AI agent, changes it in small steps without breaking that.",
   "critical_success_factors": [
    {
-    "what": "The maintainer finds the one place where a change belongs.",
+    "what": "The code does what its caller expects.",
     "necessary_conditions": [
      {
       "id": "N1",
-      "about": "Module opening",
-      "what": "Does each module say, where the maintainer first meets it, the one thing it alone decides?",
-      "why": "A maintainer with one behavior to change finds the one module to open from what the modules say at their top, without reading a body, and changes the code in that one place.",
+      "about": "Tests",
+      "what": "Does each thing that a caller expects of the code, its edges and refusals included, have one test whose name says it?",
+      "why": "The list of what a caller expects, written before the code, is what the code is built to and checked by, and a test that fails says by its name which expectation broke. It's the test list of Kent Beck's [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd), one behavior to a test as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) has it.",
       "items": [
-       "Gather what the code must do from the decisions agreed for it and from what the repository already holds that bears on it: the part's role, the user stories it serves, the choices for the whole product that it keeps to, such as which layers it may depend on and which component holds a value it needs, the interfaces already fixed for it, and its cases. The cases are the code's specification: each behavior of the code answers one of them, and the rest, such as the part's role, says only why a case asks what it does.",
-       "List the decisions that the specification leaves to the code: for each case, ask what the code could do in more than one way while the case still passes, such as the layout of a file that only the part reads, or for how long it keeps a value that it read. Each such choice is a decision left to the code, and a choice that a case, a choice for the whole product, or an interface fixed for the part already fixes isn't.",
-       "Give each decision to one module. Keep the modules already fixed for the part, where some exist, which hold the decisions given to the part, and add a module inside the part only for a decision that could change while the rest of the part stays, such as a file's layout that may change apart from the rules that read it. Keep two decisions in one module where a change of one always changes the other.",
-       "Where a decision has variants that the cases call for now, such as two remotes that each take their own commands, give each variant its own module behind one interface, and name that shape by its design pattern, such as Adapter, in the module that chooses among them, since the name tells the maintainer where a new variant goes. Make a variant only where a case calls for it.",
-       "Write at the top of each module, such as in its docstring, the sentence that the note of Module opening in the template asks for, naming what the module decides, not the steps it takes, such as `The layout of a record on disk.` Where the sentence joins two decisions that change for different reasons, split the module."
+       "To know what the caller expects, read whatever there says it, such as an issue, the calls in the code, and the tests, and ask where nothing says it or two places disagree.",
+       "List each thing that the caller expects as a case with its Given, When, and Then, taking the variations that they treat apart: for a bound, one at it and one just past it; for a collection, none, one, and several where the result differs; for a check of something from outside, no problem, a problem, and could not check.",
+       "Write each case's test under a name that says the behavior, with its Given, When, and Then where the language's tests keep them, such as a docstring in pytest or the test's name in bun. Where the name needs `and`, split the test.",
+       "Where what the caller wants is numbered, such as a user story `US3`, name the number in the case, so that a reader finds what each test serves."
       ]
      },
      {
       "id": "N2",
-      "about": "Interface",
-      "what": "Does each name that a module offers tell its caller how to call it by its name and its types, with no doc comment except for the purpose, the intent, the reason for a choice, a policy, or a unit or a base that the name can't carry?",
-      "why": "A caller who learns from the name and its types how to call it calls it right without reading its body. A doc comment that holds only what the question allows stays true as the code changes, while one that states a behavior, such as what the name gives, refuses, or changes elsewhere, must change with the code, whose tests already show it. No code shows a unit or a base, such as pixels or counted from 1. A name that carries it gives it to the caller at each call, while a doc comment gives it only to the caller who opens it.",
+      "about": "Interface, Body",
+      "what": "Does each behavior of the code answer something that its caller expects?",
+      "why": "Every behavior that no one expects is code to read, keep working, and pay for in each later change, as Fowler's [Yagni](https://martinfowler.com/bliki/Yagni.html) counts. Writing only what makes the next failing test pass, as [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd) does, keeps it out and leaves little to redo.",
       "items": [
-       "List, for each module, the names that another module or a case calls, from the interfaces fixed for the part and the cases, and offer only those. Mark every other name as internal in the language's way, such as a leading underscore in Python, since a name that nothing outside calls is one the maintainer can change freely.",
-       "Give each offered name the types it takes and gives, such as in its signature where the language allows.",
-       "So that the caller reads each unit or base where they call, where a value that an offered name takes or gives has a unit or a base that no name or type says, such as pixels or counted from 1, put it in the name, such as `widthPx` or `lineFrom1`.",
-       "Write no doc comment beside an offered name except for the purpose, the intent, the reason for a choice, a policy, or a unit or a base that the name can't carry, as where a file format fixes a field's name. One such comment is `One run at a time writes the steering, so that no answer is lost.`"
+       "For each name, option, mode, and branch that you plan, name the case that calls for it, and drop it where none does, such as a `--dry-run` flag that no one runs. Where it seems needed and no case asks for it, ask whoever wants the code.",
+       "Take one case, write its test, run it, and see it fail for the reason its Then names, not for a fault of the test, such as a misspelled name.",
+       "Write the least code that makes it and every earlier test pass, such as `return []` for the test of an empty file before any code that reads an entry, and add to the list each case that you find on the way.",
+       "Take the next case only once every test passes."
       ]
      },
      {
       "id": "N3",
-      "about": "Interface, Body",
-      "what": "Does each behavior of the code trace to a case of its specification, which is what was agreed for the part?",
-      "why": "Every behavior that no case asks for is code the maintainer must carry and keep working, while no test tells them whether it still holds.",
+      "about": "Body",
+      "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?",
+      "why": "Whoever ran the code fixes the input from the message alone, and never finds their data half changed. The items follow [Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/) and Google's [course on error messages](https://developers.google.com/tech-writing/error-messages).",
       "items": [
-       "For each option, mode, parameter, and branch that you plan for a module, name the case that calls for it, and drop it from the plan where none does, such as a `--dry-run` flag that no case runs, or a second file format that no case reads.",
-       "Where the code seems to need a case that no case of the part asks for, such as a mode that the part's tests never reach, end with `point` to take it back to whoever agreed the part's cases, and write it once a case asks for it, since until then no test tells whether it still holds.",
-       "Write the body one test at a time, once you see the test fail for the reason its Then names: under the interface that the test calls, write the least code that makes it pass, such as `return []` for a test of an empty file before any code that reads an entry, and leave each other behavior to the test of its own case.",
-       "Run the tests once you write the code for a test, and take the next failing test only once all of them pass. Where a test that passed before fails, mend the body before you go on."
-      ]
-     },
-     {
-      "id": "N4",
-      "about": "Body, Tests",
-      "what": "Does each comment in the code hold only the purpose, the intent, the reason for a choice, a policy, or, in a doc comment, a unit or a base that the name can't carry, which stay true as the code changes?",
-      "why": "A comment that states what the code does is a second place that the maintainer must change with each change of the code, and misleads them once it no longer matches, while a comment on why, such as why it waits before a retry, keeps them from undoing what the code is there for. The items follow the practice of Fowler's smell Comments in Refactoring: say in the code what a comment would explain, and keep a comment for what no code can say.",
-      "items": [
-       "Where a piece of code that you write needs words to tell the maintainer what it does, say it in the code: extract the piece into a function, or a value into a constant, whose name of a few words says it, such as `wait_out_rate_limit()` in place of `# wait for the rate limit`, since a name changes with the code that it names.",
-       "So that the maintainer has no comment to change along with the code it says again, once the tests pass, read each comment in a body or a test with the code beside it, as a maintainer who knows the language but not the purpose. Remove each that doesn't hold the purpose, the intent, the reason for a choice, or a policy.",
-       "Read each offered name's doc comment the same way. Keep a unit or a base that its name can't carry, and remove each behavior it states, such as what the name gives, refuses, or changes elsewhere, which the code and its tests show.",
-       "Where a module's opening sentence says again what the code does, such as `Reads each line and splits it at the first tab.`, rewrite it to say only what the module is for, such as `The layout of a record on disk.`"
+       "List each input that comes from outside, such as arguments, environment variables, files, and the replies of other programs.",
+       "Where each comes in, and before the code acts on it, read it into the form that the code works with, and refuse what can't be read in exactly one way, such as a date written `03/04`.",
+       "Write each message so that whoever ran the code learns what was wrong, where, and what is accepted, such as `tally: plan.json, line 4: round must be a whole number from 1, not \"one\"`.",
+       "Catch an error only by its own type and only where the code can tell what to fix, and let every other error stop the program with its trace.",
+       "Last, run the code as its users run it with each wrong input that a case names, and check that you can fix the input from the message without opening the code."
       ]
      }
     ]
@@ -60,80 +48,83 @@
     "what": "The tests show whether every behavior still holds.",
     "necessary_conditions": [
      {
-      "id": "N5",
+      "id": "N4",
       "about": "Tests",
-      "what": "Does each case of the specification, its edges and refusals included, have one test whose name says the case?",
-      "why": "A maintainer whose test fails knows from its name which case of the specification broke, and so what to mend.",
+      "what": "Do the tests call the code only as its callers do, through its interfaces?",
+      "why": "Such a test fails only where a caller would break, so the maintainer changes a body without rewriting tests, as [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch12.html) says under testing via public APIs.",
       "items": [
-       "For each module that you add inside the part, design its cases before its code, each as a test's name with its Given, When, and Then. Where the agreed testing names traceability, have each name the case of the part that it supports, as `test_reads_back_an_entry_whose_text_holds_a_newline` supports `test_add_then_check_accepts_the_record`.",
-       "Design one case for each variation that the module's requirements name, each requirement tested at the interface that states it: one for each class of what it takes and gives that a requirement treats apart; for a bound, one at it and one just past it; for a collection or a pick among several, the cases of none, one, and several that the requirement treats apart, and one in which another pick gives another result; for a check of something from outside, one for each of no problem, a problem, and could not check; for a result that depends on what came before, one for each transition that the use brings about.",
-       "Write one test for each case that you design, in the test code beside the part's unit tests, in the form that the note of Tests in the template gives. Where its name needs `and`, split it into two tests.",
-       "Take each value that a test expects from its case's Then, since a value copied from what the code gives when run passes whatever the code does.",
-       "Keep in each test's own body the values that its case turns on, and put in a shared helper only the setup that many tests share, such as building the object under test, so that a reader grasps the test without opening another.",
-       "Keep loops and branches out of each test, since a test that loops over inputs hides which one failed: write one test for each input instead, or a parametrized test that names each.",
-       "Run each test before you write the code it tests, and see it fail for the reason its Then names, not for a fault of the test itself, such as a misspelled name."
+       "Use in each test the real parts that run fast and wholly inside the test, such as a file in the test's own temporary folder, and a test double only for what is slow or outside it, such as a network service or a model.",
+       "Read each test and ask whether it reaches what a caller can't, such as an internal name or a file that the code keeps for itself. Where it does, call the interface in its place, such as `store.entries()` in place of `store._lines`."
+      ]
+     },
+     {
+      "id": "N5",
+      "about": "Body, Tests",
+      "what": "Would breaking any behavior that a caller expects make a test fail?",
+      "why": "The maintainer trusts a passing run only where each break fails one, so each test asserts its whole result and no line runs untested, as [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd) warns against a test that runs code without asserting.",
+      "items": [
+       "Have each test assert the whole result that its Then names, with each value taken from the case, never copied from what the code gave.",
+       "Keep loops and branches out of each test, and the values that its case turns on in its own body, so that a reader sees from one test what it checks.",
+       "Where a call reaches a service outside the product, count the calls in a case that handles several things, such as a page of several repositories, and assert the count that the result needs, since a call repeated for each shows in no result, only in the caller's wait.",
+       "Run the tests with line and branch coverage. For each line that no test runs, write the test of the case that calls for it, or remove the line where none does."
       ]
      },
      {
       "id": "N6",
-      "about": "Interface, Tests",
-      "what": "Do the tests call the code only as its callers do, through its interfaces?",
-      "why": "A test that calls the code as its callers do fails only where a caller would break, so the maintainer can improve a body without rewriting a test.",
-      "items": [
-       "Use in each test the real modules that run fast and wholly inside the test, such as a file in the test's own temporary folder, and a test double only for what's slow or outside the test, such as a network service or a model.",
-       "Read each test and ask whether it reaches anything that a caller can't, such as an internal name, a field of an object, or a file that the part keeps for itself. Where it does, rewrite it to call the interface, such as `store.entries()` in place of `store._lines`.",
-       "Once the tests pass, change a body without changing what its interface says, such as by renaming an internal helper, and run the tests. Rewrite each test that fails so that it calls the code through the interface."
-      ]
-     },
-     {
-      "id": "N7",
-      "about": "Body, Tests",
-      "what": "Does each test assert the whole result of its case, and, for a request that reaches a service outside the product, that it makes no more calls to it than the result needs, with coverage leaving no line that no case calls for, and no two tests on the same branch for the same case?",
-      "why": "The maintainer knows that every behavior still holds only where breaking any of them makes a test fail. The cases, designed before the code, catch each break where each test asserts its whole Then, and coverage shows each line that no test runs, which either lacks its case or does what no case asks. A call too many shows in no result, only in how long the users wait: one page of a real product ran a command 105 times, 97 of them for one value, and no test failed.",
-      "items": [
-       "Have each test assert the whole result that its case's Then names, such as the full list that a call gives, not only that the call returned or that the list isn't empty.",
-       "So that a request makes no call twice for one value, read each value from a service outside the product once, and hand it down or take it from the module that holds it. Have the double of the service count the calls, and assert the count that the result needs in a case whose request handles several things, such as a page of several repositories, since a call repeated for each shows only there.",
-       "Once the tests pass, run them with line and branch coverage measured by the tool that the code's setup names, such as coverage.py, and list each line and branch that no test runs.",
-       "For each line or branch that no test runs, name the case that calls for it. Where none does, remove it. Where a case that the tests name does, make that case's test reach it through the interface. Where only a case that no test names would, take that case back to whoever designs the cases, such as with `point`, and write its test once they add it.",
-       "Where two tests run the same branches for the same case, merge them into one."
-      ]
-     },
-     {
-      "id": "N8",
       "about": "Manifest, Tests",
       "what": "Do the tests pass in any order and on every run, on a fresh machine set up from the code's setup alone?",
-      "why": "When a test fails, the maintainer finds the cause in the code, never in the machine or in the order the tests ran, and so can trust each failure.",
+      "why": "When a test fails, the maintainer looks for the cause in the code, never in the machine or the order, as Fowler's [Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html) argues.",
       "items": [
-       "Write the code's setup, such as pyproject.toml with its lock file, as the note of Manifest in the template says.",
-       "Have each test make each file, folder, and setting it uses, such as in a temporary folder of its own, and remove them when it ends, so that no test reads what another test or the machine left.",
-       "For each real tool that the tests run, such as git, read its documentation for what it reads and starts on its own beyond the call, such as the machine's settings or maintenance in the background, and turn each off in the test's own settings, such as by pointing `GIT_CONFIG_GLOBAL` at an empty file and setting `gc.auto` to 0.",
-       "Once the tests pass, run them at least three times, each in a new shuffled order whose seed the run prints, such as by the test runner's option to shuffle. Where a run fails, run its seed again to see the failure, and have the failing test set up itself what it took from another test.",
-       "Last, set the code up in a fresh container or a throwaway copy with an empty home, by the setup's commands alone, and run the tests there. Add to the setup each thing that the setup or a test found missing, such as a runtime or a tool, and run again until the tests pass."
+       "Write what the code needs to run and how to run its tests, with the versions, such as in pyproject.toml and its lock file.",
+       "Have each test make and remove each file and setting it uses, and turn off what a real tool reads or starts on its own, such as git's machine settings.",
+       "Run the tests in shuffled order a few times, and in a fresh container by the setup's commands alone, and mend the test or the setup where a run fails."
       ]
      }
     ]
    },
    {
-    "what": "Whoever runs the code can fix a wrong input from outside.",
+    "what": "Whoever changes the code understands it from the code itself, and finds each thing in one place.",
     "necessary_conditions": [
      {
-      "id": "N9",
-      "about": "Body",
-      "what": "Does the code refuse a wrong input from outside before it acts, with a message from which whoever ran it can fix the input?",
-      "why": "Whoever ran the code fixes a wrong input from the message alone, and never finds their data half changed by a run that went on with it.",
+      "id": "N7",
+      "about": "Interface",
+      "what": "Does each name that the code offers tell its caller how to call it, by the name and its types?",
+      "why": "A caller who learns it from the name calls it right without reading the body. It's `reveals intention` of [Beck's design rules](https://martinfowler.com/bliki/BeckDesignRules.html).",
       "items": [
-       "List each input that comes into the part from outside, from its interface and its cases, such as arguments, environment variables, files it reads, settings, and the replies of other programs, with the place in the code where each first comes in.",
-       "In the body, at the place where each input comes in, and before the code acts on it, read it into the form that the inside of the code works with, checking its type, its format, and whether its value makes sense for the task, such as reading a JSON line into an object whose fields hold only allowed values, so that no code inside meets the raw text.",
-       "Refuse a value that the code can't read in exactly one way, instead of guessing it, such as a date written `03/04`, or a missing field that the specification gives no default for.",
-       "Catch an error only where the code can tell whoever ran it what to fix, such as a file they named that doesn't exist, and let every other error stop the program with its trace. Catch each error by its own type, since a catch of all errors at once, such as a bare `except`, hides the trace of each it wasn't written for.",
-       "Write each message so that whoever ran the code learns which program refused, what was wrong, where, and what the code accepts, such as `tally: plan.json, line 4: round must be a whole number from 1, not \"one\"`.",
-       "Write each check so that it runs however the code is run, such as an `if` that raises, since `python -O` drops an `assert`.",
-       "Last, run the code as its users run it, such as from the command line, with each wrong input that a refusal case names, and read each message alone: check that you can fix the input from it without opening the code."
+       "Offer only the names that a caller or a case calls, and mark each other name as internal in the language's way, such as a leading underscore.",
+       "Give each offered name the types it takes and gives, where the language allows.",
+       "Where a value has a unit or a base that no type says, such as pixels or counted from 1, put it in the name, such as `widthPx` or `lineFrom1`."
+      ]
+     },
+     {
+      "id": "N8",
+      "about": "Body, Tests",
+      "what": "Is each piece of knowledge stated once in the code, with nothing left that neither a test nor a reader needs?",
+      "why": "A fact stated twice is changed in one place and left wrong in the other, and an extra part is one more to understand. They are `no duplication` and `fewest elements` of [Beck's design rules](https://martinfowler.com/bliki/BeckDesignRules.html).",
+      "items": [
+       "Once the tests pass, tidy only what the step touched: where the same rule, value, or decision now stands twice, keep it in one place, and where a helper, parameter, or layer serves one caller and says nothing by its name, fold it back.",
+       "Change no behavior while you tidy, and run the tests after each change."
+      ]
+     },
+     {
+      "id": "N9",
+      "about": "Body, Tests",
+      "what": "Is the code free of comments and docstrings, except directives to tools, license notices, and each test's Given, When, and Then?",
+      "why": "This departs from [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), which holds comments that say why as useful: a comment is a second statement that nothing runs or checks, so it goes out of date as the code changes and misleads whoever trusts it.",
+      "items": [
+       "Where a piece of code needs words to say what it does, say it by a name: extract it into a function or a constant, such as `wait_out_rate_limit()` in place of `# wait for the rate limit`, as [Extract Function](https://refactoring.com/catalog/extractFunction.html) does.",
+       "Where you would write why the code does something, hold it by a test case whose name says it, so that whoever undoes it sees a failure. Where no name and no test can tell it, put it where the product keeps the choices that hold for the whole, or ask where that is.",
+       "Last, search the files you wrote for the language's comment and docstring marks, and remove each that the question doesn't allow."
       ]
      }
     ]
    }
   ]
+ },
+ "at_a_loss": "Without good code, its caller gets a wrong result, or an error they can't act on, for something they expected it to do, and whoever changes it next reads code that no one asked for, can't tell what a part is for, and learns only from its users that a change broke something.",
+ "trial": {
+  "play": "As each caller, take what they want done and call or run the code for it as they would, with wrong and edge inputs among them. Then, as its maintainer, make the change that's likely to be asked next in a throwaway copy, noting each place where you stop to read or guess.",
+  "pinpoint": "For a doubt of a wrong result or a useless message, run one test or command with that input. For a doubt that no test would catch a break, break that one line in a throwaway copy and run the tests. For a doubt that no one needs a part, remove it in a throwaway copy, and run the tests and the call that would need it."
  },
  "template": "template.md"
 }

@@ -1,0 +1,35 @@
+id: no-comment-python
+language: python
+severity: error
+message: A comment or docstring goes out of date as the code changes.
+note: >-
+  Say it in a name, a type, or a test's case, or in the plugin's ARCHITECTURE.md, or remove it.
+  Only a directive to a tool, a license notice, and a test's Given, When, and Then stay.
+rule:
+  any:
+    - kind: comment
+      not:
+        any:
+          - regex: '^#\s*(noqa\b|ruff:|fmt:|type:\s*ignore\b|pyrefly:|pylint:|pragma:|complexipy:)'
+          - regex: '^#\s*(SPDX-[A-Za-z-]+:|Copyright\s+(\(c\)|©|\d{4})|@license\b)'
+          - regex: '^#!'
+            nthChild: 1
+            inside:
+              kind: module
+    # A string that stands as a statement of its own does nothing, so it's there to be read.
+    - kind: expression_statement
+      has:
+        any:
+          - kind: string
+          - kind: concatenated_string
+      not:
+        any:
+          - regex: '(?s)^"""Given\b.*\n\s*When\b.*\n\s*Then\b'
+            nthChild: 1
+            inside:
+              kind: block
+              inside:
+                kind: function_definition
+                has:
+                  field: name
+                  regex: '^test_'
