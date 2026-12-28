@@ -162,6 +162,16 @@ def test_what_the_aim_says_is_over_leaves_the_tree_for_the_closed_record(made: W
         assert json.load(f) == {"tasks": [earlier], "opportunities": over}
 
 
+def test_an_aim_of_decisions_alone_leaves_the_tree_and_the_purpose(made: WorkPlace) -> None:
+    """Given the walkthrough's steering, which holds a tree.
+    When an aim that gives its decisions with one more, and nothing else, is taken.
+    Then the steering holds that decision, all else stays as it was, and no plan is called for."""
+    steering(made, rn_files.steering())
+    decisions = [*rn_files.steering()["decisions"], "The user's: the PDF is for A4 alone."]
+    assert call(made, "aim", words=json.dumps({"decisions": decisions}))[0] == 0
+    assert held(made) == {**rn_files.steering(), "decisions": decisions}
+
+
 def test_a_task_the_plan_says_is_completed_closes_into_the_closed_tasks(made: WorkPlace) -> None:
     """Given a steering whose command waits on the orchestrator's weighing of 01-content.
     When a plan that keeps both tasks and says the command is completed is taken.

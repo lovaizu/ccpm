@@ -35,8 +35,10 @@ _PLANNING = (
 def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:
     held = steering or {}
     told: Steering = {}
-    if "ost" in aim:
-        told["ost"] = copy.deepcopy(aim["ost"])
+    # An aim that gave a decision alone lost the work its tree with no word of it.
+    tree = aim.get("ost", held.get("ost"))
+    if tree is not None:
+        told["ost"] = copy.deepcopy(tree)
     # Only the user's word changes the purpose, and an aim gives it only with that word.
     purpose = aim.get("purpose", held.get("purpose"))
     if purpose is not None:

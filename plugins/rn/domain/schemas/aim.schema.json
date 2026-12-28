@@ -1,7 +1,7 @@
 {
  "$schema": "http://json-schema.org/draft-07/schema#",
  "title": "aim",
- "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. The tree is absent only from the aims that come before the purpose is settled.",
+ "description": "What the orchestrator gives `steering aim` on stdin, for it to take into the steering: the work's opportunity solution tree, its purpose and intent, and its decisions, each whole as the orchestrator weighed them, and what's over, which leaves the tree for closed.json. Absent, the tree stays as the steering holds it.",
  "type": "object",
  "required": [
   "decisions"
