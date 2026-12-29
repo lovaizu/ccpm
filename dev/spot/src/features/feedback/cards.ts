@@ -1,5 +1,6 @@
 import type { Thread } from "../../../../../plugins/spot/contract/thread";
-import { cardKeyOfElement, FORM_CARD_KEY } from "./pageMoves";
+
+const FORM_CARD_KEY = "form";
 
 type Group = { key: string; topPx: number; element: number; threads: Thread[] };
 
@@ -10,23 +11,51 @@ export function groupsOf(
   elementOf: (thread: Thread) => number,
   topPxOf: (element: number) => number,
   open: string | undefined,
+  was: Group[] = [],
 ): Group[] {
   const byElement = new Map<number, Thread[]>();
   for (const thread of threads) {
     const element = elementOf(thread);
     byElement.set(element, [...(byElement.get(element) ?? []), thread]);
   }
-  return [...byElement.entries()]
-    .map(([element, held]) => ({
-      key: cardKeyOfElement(element),
-      topPx: topPxOf(element),
-      element,
-      threads: [
-        ...held.filter((thread) => thread.id === open),
-        ...held.filter((thread) => thread.id !== open),
-      ],
-    }))
+  const groups = [...byElement.entries()].map(([element, held]) => ({
+    element,
+    threads: [
+      ...held.filter((thread) => thread.id === open),
+      ...held.filter((thread) => thread.id !== open),
+    ],
+  }));
+  const keyOf = keysOf(groups, open, was);
+  return groups
+    .map((group) => ({ ...group, key: keyOf(group), topPx: topPxOf(group.element) }))
     .sort(byPlace);
+}
+
+function keysOf<G extends { threads: Thread[] }>(
+  groups: G[],
+  open: string | undefined,
+  was: Group[],
+): (group: G) => string {
+  const keptOf = new Map(
+    was.flatMap((group) => group.threads.map((thread) => [thread.id, group.key] as const)),
+  );
+  const taken = new Set(was.map((group) => group.key));
+  const claimed = new Set<string>();
+  const holdsOpen = (group: G) => Number(group.threads[0]?.id === open);
+  const keys = new Map<G, string>();
+  for (const group of groups.toSorted((one, other) => holdsOpen(other) - holdsOpen(one))) {
+    let key = group.threads
+      .map((thread) => keptOf.get(thread.id))
+      .find((kept) => kept !== undefined && !claimed.has(kept));
+    if (key === undefined) {
+      key = String(group.threads[0]?.id);
+      while (taken.has(key)) key = `${key}+`;
+      taken.add(key);
+    }
+    claimed.add(key);
+    keys.set(group, key);
+  }
+  return (group) => String(keys.get(group));
 }
 
 function byPlace(one: { topPx: number; element: number }, other: typeof one): number {

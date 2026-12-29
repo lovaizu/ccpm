@@ -52,6 +52,29 @@ test("Given a file shown, when the user picks a line, then the comment form open
   expect([form() !== null, document.activeElement === form()]).toEqual([true, true]);
 });
 
+test("Given a file shown, when the user picks a line, then the field takes the focus asking for no scroll", async () => {
+  await show(["a", "b"]);
+  const focus = HTMLElement.prototype.focus;
+  const asked: (FocusOptions | undefined)[] = [];
+  HTMLElement.prototype.focus = function (this: HTMLElement, options?: FocusOptions) {
+    if (this instanceof HTMLTextAreaElement) asked.push(options);
+    focus.call(this, options);
+  };
+  await pick(2);
+  HTMLElement.prototype.focus = focus;
+  expect(asked).toEqual([{ preventScroll: true }]);
+});
+
+test("Given a sent comment's thread open, when a fix adds lines above its line, then its reply field stays the same element", async () => {
+  setAll([{ ...OLDER_THREAD, lines: { start: 2, end: 2, seen: "1\tone\n2\ttwo" } }]);
+  restoreView({ seen: [], picked: PATH, open: { kind: "thread", id: "older" } });
+  await show(["one", "two", "three"]);
+  const field = () => page?.querySelector('textarea[aria-label^="Reply"]');
+  const before = field();
+  await change(["new", "one", "two", "three"]);
+  expect([before !== null, field() === before]).toEqual([true, true]);
+});
+
 test("Given the comment form open on a line with a draft in it, when the file changes on disk, then the form stays the same element with the draft in it", async () => {
   await show(["one", "two", "three"]);
   await pick(2);

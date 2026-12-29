@@ -21,9 +21,9 @@ test("Given no thread, when the lane's groups are made, then there are none", ()
 
 test("Given threads on two elements and the file, when the lane's groups are made, then one group for each element down the file, each at its top, the open thread first", () => {
   expect(groupsOf([A, B, C, FILE], elementOf, topPxOf, "b")).toEqual([
-    { key: "0", topPx: 0, element: 0, threads: [FILE] },
-    { key: "2", topPx: 20, element: 2, threads: [C] },
-    { key: "5", topPx: 50, element: 5, threads: [B, A] },
+    { key: "f", topPx: 0, element: 0, threads: [FILE] },
+    { key: "c", topPx: 20, element: 2, threads: [C] },
+    { key: "b", topPx: 50, element: 5, threads: [B, A] },
   ]);
 });
 
@@ -35,25 +35,52 @@ const drawnTopPxOf = (element: number) => ({ 6: 400, 10: 800, 12: 240 })[element
 test("Given elements drawn out of their lines' order, when the lane's groups are made, then they follow where each is drawn", () => {
   expect(
     groupsOf([BUILD, REACT, LICENSE], elementOf, drawnTopPxOf, undefined).map((group) => group.key),
-  ).toEqual(["12", "6", "10"]);
+  ).toEqual(["license", "build", "react"]);
 });
 
 test("Given elements whose places aren't measured yet, when the lane's groups are made, then they follow their lines", () => {
   expect(
     groupsOf([LICENSE, BUILD, C], elementOf, () => 0, undefined).map((group) => group.key),
-  ).toEqual(["2", "6", "12"]);
+  ).toEqual(["c", "build", "license"]);
 });
 
 test("Given a form on an element drawn above another of a later line, when the cards are made, then the form's card comes by where its element is drawn", () => {
   const drawn = groupsOf([BUILD, REACT], elementOf, drawnTopPxOf, undefined);
   expect(cardsOf(drawn, { element: 12, topPx: 240 }).map((card) => card.key)).toEqual([
     "form",
-    "6",
-    "10",
+    "build",
+    "react",
   ]);
 });
 
 const groups = groupsOf([A, C], elementOf, topPxOf, undefined);
+
+const keysAt = (found: ReturnType<typeof groupsOf>) =>
+  found.map((group) => [group.key, group.threads.map((each) => each.id)]);
+
+test("Given the groups drawn before, when the lines of their threads move in the file, then each group keeps its key", () => {
+  const moved = (each: Thread) => elementOf(each) + 3;
+  expect(keysAt(groupsOf([A, C], moved, topPxOf, undefined, groups))).toEqual(keysAt(groups));
+});
+
+test("Given the groups drawn before, when a thread comes to an element before the one whose box was named after it, then the box keeps its key", () => {
+  const was = groupsOf([A], elementOf, topPxOf, undefined);
+  expect(keysAt(groupsOf([B, A], elementOf, topPxOf, undefined, was))).toEqual([["a", ["b", "a"]]]);
+});
+
+test("Given two boxes, when their threads come to one element with the second open, then the box of the open thread stays", () => {
+  const was = groupsOf([C, A], elementOf, topPxOf, undefined);
+  expect(keysAt(groupsOf([C, A], () => 7, topPxOf, "a", was))).toEqual([["a", ["a", "c"]]]);
+});
+
+test("Given one box of two threads, when they part with the second open, then the open thread keeps the box and the other gets a new one of its own", () => {
+  const was = groupsOf([A, B], elementOf, topPxOf, undefined);
+  const parted = (each: Thread) => (each.id === "a" ? 1 : 8);
+  expect(keysAt(groupsOf([A, B], parted, topPxOf, "b", was))).toEqual([
+    ["a+", ["a"]],
+    ["a", ["b"]],
+  ]);
+});
 
 test("Given groups and no form, when the cards are made, then each group is a card", () => {
   expect<unknown>(cardsOf(groups, undefined)).toEqual([
@@ -64,17 +91,17 @@ test("Given groups and no form, when the cards are made, then each group is a ca
 
 test("Given a form on an element between the groups, when the cards are made, then the form's card comes before the first group on its element or after it", () => {
   expect(cardsOf(groups, { element: 3, topPx: 30 }).map((card) => card.key)).toEqual([
-    "2",
+    "c",
     "form",
-    "5",
+    "a",
   ]);
 });
 
 test("Given a form on the element of a group, when the cards are made, then the form's card comes before that group", () => {
   expect(cardsOf(groups, { element: 2, topPx: 20 }).map((card) => card.key)).toEqual([
     "form",
-    "2",
-    "5",
+    "c",
+    "a",
   ]);
 });
 
@@ -91,7 +118,7 @@ test("Given a form, when the anchored card is asked, then it's the form's", () =
 });
 
 test("Given an open thread and no form, when the anchored card is asked, then it's the group that holds it, or none where no group does", () => {
-  expect([anchorOf(groups, "a", false), anchorOf(groups, "x", false)]).toEqual(["5", undefined]);
+  expect([anchorOf(groups, "a", false), anchorOf(groups, "x", false)]).toEqual(["a", undefined]);
 });
 
 test("Given a group's card and the form's, when their threads are asked, then the group's threads, and none for the form", () => {

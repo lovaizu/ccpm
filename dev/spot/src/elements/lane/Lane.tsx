@@ -1,10 +1,11 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
-import { stack, type CardTop } from "../stack";
+import { stack, type CardTop, type Laid } from "../stack";
 
 export default function Lane<T extends CardTop>(props: {
   cards: T[];
   anchor: string | undefined;
+  laid: Laid | undefined;
   children: (card: () => T) => JSX.Element;
 }) {
   const [heights, setHeights] = createSignal<ReadonlyMap<string, number>>(new Map());
@@ -19,7 +20,7 @@ export default function Lane<T extends CardTop>(props: {
   });
   onSettled(() => () => observer.disconnect());
   const layout = createMemo(() =>
-    stack(props.cards, (key) => heights().get(key) ?? 0, props.anchor),
+    stack(props.cards, (key) => heights().get(key) ?? 0, props.anchor, props.laid),
   );
   return (
     <div class="relative" style={{ height: `${layout().bottomPx}px` }}>

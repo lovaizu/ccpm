@@ -22,40 +22,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "name": "ページを動かさず、カードを見ている所へ",
-      "for": "コメントを開いて送り、返事が届いても、読んでいた場所から続きを読めるようにするため",
-      "task": "Make the file stay where the user scrolled it as they open a comment form or thread, send, and get the answer, on a file, a diff, or no file: a field takes the focus without scrolling, an opened card no longer scrolls the page, a form or thread that wouldn't show whole beside its element is laid within the part of the lane that shows, and a card's box is keyed by its threads, not by a line's number, in dev/spot/src/features/feedback/, dev/spot/src/elements/lane/Lane.tsx, and dev/spot/src/elements/stack.ts, with the unit tests of those parts; dev/spot/src/features/sheet/element.ts, dev/spot/src/features/kinds/markdown/, their unit tests, and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Task 002 makes each row of a rendered table an element in features/sheet/element.ts at the same time; this task leaves element.ts and Sheet.tsx as they are.",
-        "plugins/spot/dist/ is written by task 003 alone, ARCHITECTURE.md by task 005, and dev/spot/tests/e2e/ by task 004."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
-      "id": "003",
-      "name": "使う版への反映と変更の記録",
-      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
-      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and add a line under Unreleased's Fixed in plugins/spot/CHANGELOG.md that names, as spot's users meet it, that the page no longer jumps away from what they read as they comment.",
-      "kind": "general",
-      "needs": [
-        {
-          "what": "The code that keeps the page still and lays the card within the window",
-          "task": "001"
-        },
-        {
-          "what": "The code that puts a selection in a table beside its row",
-          "task": "002"
-        }
-      ],
-      "phase": "construction",
-      "next": "generator"
-    },
-    {
       "id": "004",
       "name": "実ページで動かないことのテスト",
       "for": "この先の変更で、また読んでいた場所が飛ぶようにならないようにするため",
@@ -75,7 +41,8 @@
         "Task 003 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "006",
@@ -131,7 +98,7 @@
         "word": "awaited"
       }
     ],
-    "at": "construction",
+    "at": "architecture",
     "way": {
       "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
       "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
@@ -205,10 +172,18 @@
     "open": []
   },
   "rn": "0.20.0",
+  "redesign": {
+    "asked": [
+      "The design's assumption that Chromium's own scroll anchoring keeps the read line in place doesn't hold. Seen on 2026-12-29 on the real page built from tasks 001 and 002, in Chromium, 1280x720, plugins/spot/ARCHITECTURE.md:\n- Rendered: the user stands at 9922, and the worker's change adds 40 short paragraphs at the file's top. The page stays at 9922, and the line that they were reading goes from 174 to 1942 pixels from the window's top, so they read on in another place. One line added at the top moved it from 174 to 226. Before this work the page followed the open card in the same case, by the focus that is now gone.\n- Rendered: right after each change the file is about 376 pixels shorter for a moment, as its drawings are drawn anew, and then grows back.\n- Source: the same 40 paragraphs, which are 80 lines, leave the page where it was, at 3473, so other lines stand there.\nWhy, as read in the code and not tried apart: the rendered file is drawn anew as a whole at each change of its text, so no node that the browser could hold on to is left, and the Source view's lines keep their nodes by their number and take other text.\nThe user agreed that the line that they were reading is at the same place in the window after the answer has come, and a worker's change to the file is part of an answer. Changes below what they read move nothing. All the jumps seen before, to the very top, the very bottom, the table's top, and by a card's height, are gone in each case tried."
+    ]
+  },
   "running": [
     {
-      "part": "001",
+      "part": "004",
       "role": "generator"
+    },
+    {
+      "part": "architect"
     }
   ]
 }

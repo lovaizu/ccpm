@@ -11,6 +11,8 @@
 
 ### Fixed
 
+- The page stays where you scrolled it as you open a comment, send it, and get its answer, and the card shows where you're looking.
+- A comment on text that you selected in a long table opens beside its row, no longer at the table's top.
 - While `gh` is slow to name your pull request, the context used no longer waits for it.
 - Where spot can't write in `.spot/`, the page says why and shows nothing that it didn't save.
 - A worker's answer no longer vanishes without a word when spot's server refuses it, and spot sends it again when the server didn't reply.

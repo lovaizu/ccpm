@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
 import Confirm, { createAsker } from "../../elements/lane/Confirm";
 import Dot from "../../elements/Dot";
@@ -7,6 +7,7 @@ import { Fold, Folds } from "../../elements/lane/Folds";
 import IconButton from "../../elements/IconButton";
 import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
 import Lane from "../../elements/lane/Lane";
+import { laidAt, shiftToShow } from "../../elements/stack";
 import PaneHeader from "../../elements/panes/PaneHeader";
 import { showError } from "../../elements/notices/notices";
 import { useWords, type Words } from "../../i18n/words";
@@ -68,6 +69,16 @@ function questionOf(t: Words, count: number) {
 
 const SIDE_ROOM = "pr-8 pl-3";
 
+const ARROW_ROOM_PX = 40;
+
+function clearOfArrows(shown: Visible, others: { topPx: number; threads: Thread[] }[]): Visible {
+  const { above, below } = beyondOf(others, shown, () => false);
+  return {
+    topPx: shown.topPx + (above.count > 0 ? ARROW_ROOM_PX : 0),
+    bottomPx: shown.bottomPx - (below.count > 0 ? ARROW_ROOM_PX : 0),
+  };
+}
+
 const EDGE_PLACES = {
   top: { edge: "top-10", arrow: "top-2" },
   bottom: { edge: "bottom-0 mt-auto", arrow: "bottom-2" },
@@ -113,8 +124,8 @@ export default function ThreadLane(props: {
   feedback: Feedback;
 }) {
   const t = useWords();
-  const groups = createMemo(() =>
-    groupsOf(props.threads, props.elementOf, props.topPxOf, props.open),
+  const groups = createMemo((was: ReturnType<typeof groupsOf> | undefined) =>
+    groupsOf(props.threads, props.elementOf, props.topPxOf, props.open, was),
   );
   const cards = createMemo(() => {
     const form = props.form;
@@ -129,13 +140,15 @@ export default function ThreadLane(props: {
   let topEdge: HTMLDivElement | undefined;
   let bottomEdge: HTMLDivElement | undefined;
   const [visible, setVisible] = createSignal<Visible>({ topPx: 0, bottomPx: 0 });
-  const measure = () => {
+  const measure = (): Visible | undefined => {
     if (aside === undefined || topEdge === undefined || bottomEdge === undefined) return;
     const from = aside.getBoundingClientRect().top;
-    setVisible({
+    const now = {
       topPx: topEdge.getBoundingClientRect().top - from,
       bottomPx: bottomEdge.getBoundingClientRect().bottom - from,
-    });
+    };
+    setVisible(now);
+    return now;
   };
   onSettled(() => {
     measure();
@@ -146,15 +159,48 @@ export default function ThreadLane(props: {
       window.removeEventListener("resize", measure);
     };
   });
+  const boxes = new Map<string, HTMLElement>();
+  const anchor = createMemo(() => anchorOf(groups(), props.open, props.form !== undefined));
+  const opening = createMemo(() => props.form?.view ?? props.open);
+  const [shifted, setShifted] = createSignal<{ of: unknown; shiftPx: number } | undefined>(
+    undefined,
+  );
+  const laid = createMemo(() => {
+    const [now, key] = [shifted(), anchor()];
+    if (now === undefined || now.of !== opening() || key === undefined) return undefined;
+    return { key, shiftPx: now.shiftPx };
+  });
+  let isDrawn = false;
+  let reached: string | undefined;
+  const lay = (of: unknown) => {
+    const card = cards().find((each) => each.key === anchor());
+    const shown = measure();
+    const opened = card && boxes.get(card.key)?.firstElementChild;
+    if (card === undefined || shown === undefined || !(opened instanceof HTMLElement)) return;
+    const room = clearOfArrows(
+      shown,
+      groups().filter((group) => group.key !== card.key),
+    );
+    setShifted({ of, shiftPx: shiftToShow(card.topPx, opened.offsetHeight, room) });
+  };
+  createEffect(opening, (now) => {
+    const [wasDrawn, byArrow] = [isDrawn, now === reached];
+    isDrawn = true;
+    reached = undefined;
+    setShifted(undefined);
+    if (now === undefined) return;
+    if (typeof now === "string" && (!wasDrawn || byArrow)) return;
+    onSettled(() => lay(now));
+  });
   const beyond = createMemo(() =>
-    beyondOf(groups(), visible(), (thread: Thread) =>
+    beyondOf(laidAt(groups(), laid()), visible(), (thread: Thread) =>
       hasUnseenMessage(thread, props.feedback.isSeen),
     ),
   );
-  const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {
     const id = group?.threads[0]?.id;
     if (group === undefined || id === undefined) return;
+    if (id !== props.open) reached = id;
     props.onOpen(id);
     bringReachedCardIntoView(() => boxes.get(group.key));
   };
@@ -198,9 +244,14 @@ export default function ThreadLane(props: {
       <Show when={cards().length > 0}>
         <div class={SIDE_ROOM}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
-            <Lane cards={cards()} anchor={anchorOf(groups(), props.open, props.form !== undefined)}>
+            <Lane cards={cards()} anchor={anchor()} laid={laid()}>
               {(card) => (
-                <Show when={card().kind === "threads"} fallback={props.form?.view}>
+                <Show
+                  when={card().kind === "threads"}
+                  fallback={
+                    <div ref={(element) => boxes.set(card().key, element)}>{props.form?.view}</div>
+                  }
+                >
                   <div
                     ref={(element) => boxes.set(card().key, element)}
                     class={["flex flex-col gap-1", REACHED_CARD_ROOM]}

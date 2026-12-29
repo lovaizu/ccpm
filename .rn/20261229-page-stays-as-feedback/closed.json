@@ -27,6 +27,42 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "001",
+      "name": "ページを動かさず、カードを見ている所へ",
+      "for": "コメントを開いて送り、返事が届いても、読んでいた場所から続きを読めるようにするため",
+      "task": "Make the file stay where the user scrolled it as they open a comment form or thread, send, and get the answer, on a file, a diff, or no file: a field takes the focus without scrolling, an opened card no longer scrolls the page, a form or thread that wouldn't show whole beside its element is laid within the part of the lane that shows, and a card's box is keyed by its threads, not by a line's number, in dev/spot/src/features/feedback/, dev/spot/src/elements/lane/Lane.tsx, and dev/spot/src/elements/stack.ts, with the unit tests of those parts; dev/spot/src/features/sheet/element.ts, dev/spot/src/features/kinds/markdown/, their unit tests, and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Task 002 makes each row of a rendered table an element in features/sheet/element.ts at the same time; this task leaves element.ts and Sheet.tsx as they are.",
+        "plugins/spot/dist/ is written by task 003 alone, ARCHITECTURE.md by task 005, and dev/spot/tests/e2e/ by task 004."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "name": "使う版への反映と変更の記録",
+      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
+      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and add a line under Unreleased's Fixed in plugins/spot/CHANGELOG.md that names, as spot's users meet it, that the page no longer jumps away from what they read as they comment.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "The code that keeps the page still and lays the card within the window",
+          "task": "001"
+        },
+        {
+          "what": "The code that puts a selection in a table beside its row",
+          "task": "002"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
     }
   ]
 }
