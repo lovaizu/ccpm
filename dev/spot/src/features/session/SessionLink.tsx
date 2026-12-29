@@ -1,5 +1,3 @@
-// How the page shows the Claude Code session it serves: whether its link to the session is being
-// made or ended, and nothing while it stands, as the page then shows the session itself.
 import { Match, Switch } from "solid-js";
 import { useWords } from "../../i18n/words";
 

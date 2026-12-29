@@ -1,5 +1,3 @@
-"""How each of rn's commands says what stopped it, so that whoever ran it knows who can clear it."""
-
 from __future__ import annotations
 
 import sys
@@ -10,15 +8,15 @@ Answer = tuple[int, str, str]
 
 
 class Wrong(Exception):
-    """A fault of an input from outside, said so that whoever ran the command can mend it."""
+    pass
 
 
 class Missing(Exception):
-    """Something outside the work that a command needs, said so that the user can clear it."""
+    pass
 
 
 class CantRun(Exception):
-    """A step that couldn't run, said so that the command claims nothing it didn't do."""
+    pass
 
 
 def answered(script: str, call: Callable[[], Answer]) -> Answer:
@@ -31,11 +29,9 @@ def answered(script: str, call: Callable[[], Answer]) -> Answer:
 
 
 def end(main: Callable[[], Answer]) -> NoReturn:
-    """An error that no fault names counts as a step that couldn't run, as the role that ran the
-    command mends only a fault of its input, and a rerun runs no better."""
     try:
         code, printed, said = main()
-    except Exception:  # noqa: BLE001 - the entry of each command, where any error ends it.
+    except Exception:  # noqa: BLE001
         code, printed, said = 2, "", traceback.format_exc()
     sys.stdout.write(printed)
     sys.stderr.write(said)

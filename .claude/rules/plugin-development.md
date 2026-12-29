@@ -28,6 +28,9 @@ another work. A plugin takes from it what its requirements call for.
 
 ### Sequence
 
+In this sequence, a **point** is a question that only the person can decide, and **more** is what
+the evaluator finds that the work still lacks.
+
 ```mermaid
 sequenceDiagram
   participant C as caller<br/>#lt;person or AI#gt;
@@ -58,28 +61,29 @@ sequenceDiagram
 ├── .claude/rules/plugin-development.md this document, which Claude Code loads on the plugins' files
 ├── README.md                           leads users to each plugin's README, and developers to dev/ <Markdown>
 ├── LICENSE                             the repository's license
-├── plugins/                            what runs on users' machines, installed by Claude Code
+├── plugins/                            what users install, one folder for each plugin
 │   └── <plugin>/
 │       ├── .claude-plugin/plugin.json  the manifest, holding the version and the dependencies <JSON>
 │       ├── skills/<command>/SKILL.md   a typed command's entry, pointing to the orchestrator's part <Markdown>
 │       ├── agents/<role>.md            an agent's entry <Markdown>
+│       ├── hooks/hooks.json            the hooks' entries <JSON>
 │       ├── domain/                     the knowledge and rules of the plugin's work, apart from Claude Code
 │       │   ├── <role>.md               a role's part: the steps it follows <Markdown>
+│       │   ├── schemas/                the form of each JSON file that the plugin reads <JSON Schema>
 │       │   └── scripts/<script>/       a command that a role runs, its `__main__.py` and its code <Python 3>
-│       ├── images/                     the README's figures and screen recordings <SVG, GIF>
+│       ├── images/                     the figures of the README and ARCHITECTURE.md, and screen recordings <SVG, GIF>
 │       ├── LICENSE                     the plugin's own copy of the repository's license
 │       ├── README.md                   for the plugin's users <Markdown>
-│       └── CHANGELOG.md                what changed for users in each version <Markdown>
-└── dev/                                what only the developers need, never installed
+│       ├── CHANGELOG.md                what changed for users in each version <Markdown>
+│       ├── PRODUCT.md                  the plugin's product vision, where it keeps one <Markdown>
+│       └── ARCHITECTURE.md             its architecture strategy, where it keeps one <Markdown>
+└── dev/                                what builds and checks the plugins, never installed
     ├── README.md                       how to build and check the plugins <Markdown>
     ├── images/                         the figures' style, and this document's figures <CSS, SVG>
     ├── checks/                         what the plugins' checks share, entered by check.sh and tests.sh
     └── <plugin>/                       one for each folder in plugins/
-        ├── README.md                   how to build and check the plugin <Markdown>
-        ├── product-vision.md           the plugin's product vision, where it keeps one <Markdown>
-        ├── architecture-strategy.md    the plugin's architecture strategy <Markdown>
-        ├── images/                     the architecture strategy's figures <SVG>
-        └── tests/unit/                 the unit tests of the plugin's code <Python 3>
+        ├── README.md                   how to build and check the plugin, where it keeps one <Markdown>
+        └── tests/unit/                 the unit tests of the plugin's code <Python 3, TypeScript>
 ```
 
 An entry is a file whose form Claude Code fixes: a skill, an agent, or a hook. Its
@@ -88,13 +92,15 @@ such as the command a person types. A part is named by the role it holds, so a r
 `agents/<role>.md` points to `domain/<role>.md`, and the orchestrator's skill points to
 `domain/orchestrator.md`.
 
-Installing a plugin copies only its folder, so what only developers need stays in `dev/`. A
-repository of one plugin keeps the same tree with one folder in `plugins/`.
+What builds and checks a plugin stays in `dev/`, outside
+[the folder that installing it copies](#a-folder-that-holds-all-the-plugin-needs). `PRODUCT.md` and
+`ARCHITECTURE.md` lie in that folder, as they say what the plugin is. A repository of one plugin
+keeps the same tree with one folder in `plugins/`.
 
 ## Principles
 
-A plugin takes the principles its requirements call for. Each principle gives its rule, then why.
-*When* marks a principle that a plugin takes only in the case it names.
+Each principle gives its rule, then why. *When* marks a principle that a plugin takes only in the
+case it names.
 
 ### Only what someone needs
 
@@ -155,9 +161,9 @@ entries to one job do not drift apart. What the plugin knows outlives the agent 
 
 ### An entry points to its part
 
-A skill's or an agent's body points to its part, and says where each file the part names lies. The
-part names each file by its name alone, never
-by where it is installed. An agent reads its part in full before anything else.
+A skill's or an agent's body points to its part, and gives the plugin's folder. The part names each
+file by its path in that folder, never by where it is installed. An agent reads its part in full
+before anything else.
 
 *Why*: Claude Code makes an agent's body its system prompt, and reads no other file into it. After
 `/compact`, a part that a skill links comes back in full. The skill's own body survives only as the
@@ -253,7 +259,7 @@ each role, so that its context holds the talk, the scripts' short results, and t
 
 *Why*: only the one who holds the whole run can weigh what each move brings, and answer the caller's
 "why"
-([building effective agents](https://www.anthropic.com/engineering/building-effective-agents)). A
+([building effective agents](https://www.anthropic.com/research/building-effective-agents)). A
 talk about the plan needs both the talk and the run's state, and a subagent started afresh at each
 event holds neither from one reply to the next. What fills a main conversation's context over many
 turns is the work that a script or a role does in its place, so the main conversation hands that
@@ -262,10 +268,10 @@ on.
 ### Where the orchestrator runs
 
 The orchestrator runs in the main conversation, started by the plugin's skill
-`skills/<command>/SKILL.md`, whose part is `domain/orchestrator.md`. A person calls it by typing
-the command. An AI calls it by the same skill, as the orchestrator of its own plugin runs in the
-main conversation too. A role that needs the person ends with its point, and the orchestrator puts
-the point to the person, as [Messages](#messages) says.
+`skills/<command>/SKILL.md`. A person calls it by typing the command. An AI calls it by the same
+skill, as the orchestrator of its own plugin runs in the main conversation too. A role that needs
+the person ends with its point, and the orchestrator puts the point to the person, as
+[Messages](#messages) says.
 
 *When*: a plugin with an orchestrator and roles.
 
@@ -279,14 +285,15 @@ compacted or new conversation goes on from them.
 
 Each command that the person types, such as one that starts the run, approves what it put up, or
 pauses it, is an entry alone: its `skills/<command>/SKILL.md` points to `domain/orchestrator.md`.
-That part holds the steps of each event, a command, an answer, or a role's end, and the steps that
-every event shares.
+That part, or a script that it names, gives what to do at each event, a command, an answer, or a
+role's end, and at every event alike.
 
 *When*: a plugin with an orchestrator and roles.
 
 *Why*: a skill of such a plugin converts and checks nothing that comes from outside, so it has no
-job of its own. An answer and a role's end call no skill, so the orchestrator finds their steps
-only in its part, and one part that holds every event's steps shows the whole course in one place.
+job of its own. An answer and a role's end call no skill, so the orchestrator finds what
+to do only from its part, and one part that leads to it for every event shows the whole course in
+one place.
 A part that a skill names comes back whole after `/compact`.
 
 ### A plugin that uses another
@@ -322,8 +329,8 @@ in a new conversation in what it gives the role's fresh start from the run's fil
 
 *When*: a plugin with an orchestrator and roles.
 
-*Why*: a subagent's last message reaches only the one who started it, and only the main
-conversation can ask the person ([subagents](https://code.claude.com/docs/en/sub-agents)). So the
+*Why*: a subagent's last message reaches only the one who started it, and
+[only the main conversation can ask the person](#where-the-orchestrator-runs). So the
 orchestrator, which starts every role, puts each point to the person. A point reworded on the way is
 a question that the role did not ask. The person's answer is loose talk to the orchestrator, which
 alone holds the talk behind it, so a role given it as said may act on a passing word as an order.
@@ -399,12 +406,17 @@ the tools that check the tests need it.
 ### A script that a role runs
 
 A step that has one right result runs a script, which the step names with its exact command and the
-form of its output, so that the role runs it and never reads it. Each script acts on one thing, such
+form of its output, so that the role runs it and never reads it.
+
+Each script acts on one thing, such
 as the run's plan, and takes each operation on it as a subcommand, named `noun verb`, such as
 `plan commit`. It handles each error it can meet, and its message says what's wrong, where, and
 how to fix the input. Where a role changes many things at once, it writes the plan as a file, and a
-script checks the plan before another applies it. Each constant of a script carries its reason
-beside it. The plugin's Python lies in `domain/scripts/`. Each script is a package there, run as
+script checks the plan before another applies it. Each constant of a script gives its reason in
+its name, or, where a name can't hold it, in the plugin's `ARCHITECTURE.md`, as the code holds no
+comments.
+
+The plugin's Python lies in `domain/scripts/`. Each script is a package there, run as
 `python3 ${CLAUDE_PLUGIN_ROOT}/domain/scripts/<script> ...`. Its `__main__.py` only starts the
 code, and hands it what lies outside the plugin, such as the host that runs git. Code that several
 scripts share is a module or a package beside them.
@@ -414,6 +426,7 @@ scripts share is a module or a package beside them.
 *Why*: a script does the step the same way every run, and only its short output enters the role's
 context
 ([skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#provide-utility-scripts)).
+
 An error left to the role costs it a turn to work out, while a message that says how to fix the
 input lets it go on at once
 ([solve, don't defer](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#solve-dont-punt);
@@ -421,7 +434,9 @@ input lets it go on at once
 catches a wrong change before it touches anything
 ([verifiable intermediate outputs](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices#create-verifiable-intermediate-outputs)).
 Subcommands of one script for one thing keep related operations together and easy to find, and
-`noun verb` is the common order ([subcommands](https://clig.dev/#subcommands)). A script is a
+`noun verb` is the common order ([subcommands](https://clig.dev/#subcommands)).
+
+A script is a
 command that a role runs, not a form that Claude Code fixes, so it lies in `domain/` with the rest
 of the plugin's work. A package run by its `__main__.py` is Python's own form of a command, and
 gives each script one name for both its command and its code. The code takes what lies outside the
@@ -462,12 +477,11 @@ it, where a lane of each step that the plugin takes leaves them to find that poi
 
 ## Test
 
-A plugin's code is checked by machines on each push. Its prompts are tried as they're made, at each
-point where a prompt's AI judges, by one who didn't make the prompt, as the last condition of
-[the prompt best practice](../../plugins/rn/domain/best-practices/prompt/best-practice.json) says,
-and last by the user's end-to-end (E2E) run of the whole product. Its architecture strategy's Test
-strategy sets each check of the code, that run, and their criteria. This section holds only what
-every plugin adds to them.
+A plugin's code is checked by machines on each push. Its prompts are tried as they're made, as
+[rn's one way](../../plugins/rn/domain/references/one-way.md) says, and last by an end-to-end (E2E)
+run of the whole product in its user's place. The Test strategy in the plugin's `ARCHITECTURE.md` sets
+each check of the code, that run, and their criteria. This section holds only what every plugin
+adds to them.
 
 *Why*: a script gives one right result for each input, so a unit test checks it whole and in a
 moment. A prompt's result varies from run to run, and a test that plays a prompt's part checks
@@ -476,10 +490,10 @@ the prompt is followed, and only the E2E run shows how the scripts serve it.
 
 ### Each case a test with its Given, When, and Then
 
-Each test case is a pytest test of the plugin's code. Its docstring states its Given, When, and
-Then, a line each.
+Each test case is a test of the plugin's code that states its Given, When, and Then: a pytest test
+in its docstring, a line each, and a TypeScript test in its name.
 
-*Why*: the docstring says what the case holds in the words of the requirement, so a reader sees
+*Why*: the statement says what the case holds in the words of the requirement, so a reader sees
 what breaks where it fails without reading its code.
 
 ### Each result of a double from a record
@@ -491,24 +505,35 @@ the real thing gave, in the `recorded/` folder beside it, as record and replay d
 
 ## Release
 
-### The version and the CHANGELOG
+### The version
 
 A plugin is released only when whoever decides what reaches users says so. `plugin.json` holds
-`version` once, in semver. The largest change that users see decides which part of it rises. The
-CHANGELOG, in [Keep a Changelog](https://keepachangelog.com) form, gives each change that users
+`version` once, in semver. The largest change that users see decides which part of it rises.
+
+*Why*: users get an update only when the version rises. `plugin.json` wins over the marketplace
+entry.
+
+### The CHANGELOG
+
+The CHANGELOG, in [Keep a Changelog](https://keepachangelog.com) form, gives each change that users
 notice one short sentence that names the change as they meet it and, where they must act after
 they update, what to do, such as running a command. That sentence is the whole entry: it leaves
 out what stays as it was, what the plugin records or does inside, and any word that tells the
-reader they need do nothing. A first release lists only
-the main things that it lets users do. A change that users notice goes under `## [Unreleased]`, and
-a release turns that heading into the version and its date, so the CHANGELOG holds no
-`## [Unreleased]` until the next such change. `claude plugin tag --push` tags each release
-`<plugin>--v<version>`, and `gh release create` makes the tag a GitHub Release, titled
-`<plugin> <version>`, with the version's CHANGELOG section as its notes.
+reader they need do nothing. A first release lists only the main things that it lets users do.
 
-*Why*: users get an update only when the version rises. `plugin.json` wins over the marketplace
-entry. A dependency's version range resolves against these tags. A reader learns of a release and
+A change that users notice goes under `## [Unreleased]`, and a release turns that heading into the
+version and its date, so the CHANGELOG holds no `## [Unreleased]` until the next such change.
+
+*Why*: a reader scans the notes to decide whether to update, what to try, and what they must do, so
+each line is read at a glance. An empty `## [Unreleased]` tells the reader of the CHANGELOG of
+nothing, so it isn't kept.
+
+### Tags and GitHub Releases
+
+`claude plugin tag --push` tags each release `<plugin>--v<version>`, and `gh release create` makes
+the tag a GitHub Release, titled `<plugin> <version>`, with the version's CHANGELOG section as its
+notes.
+
+*Why*: a dependency's version range resolves against these tags. A reader learns of a release and
 what changed in it from the repository's Releases page and its notifications, which only a GitHub
-Release reaches. A reader scans the notes to decide whether to update, what to try, and what they
-must do, so each line is read at a glance. An empty
-`## [Unreleased]` tells the reader of the CHANGELOG of nothing, so it isn't kept.
+Release reaches.

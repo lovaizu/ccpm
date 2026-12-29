@@ -27,10 +27,6 @@ type View = {
   addedOf: (page: Page, line: string) => Locator;
 };
 
-// The unified diff, as @pierre/diffs draws it in its shadow tree, which Playwright's selectors reach
-// into: each line's element is its number, which the user clicks, as a click on the line's code
-// would have Playwright scroll the code sideways to the code's middle first, which a user's click
-// doesn't.
 const UNIFIED: View = {
   show: (spot, page) =>
     spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click()),
@@ -62,8 +58,6 @@ async function offsetOf(row: Locator, line: Locator): Promise<number> {
   return card.y - number.y;
 }
 
-// The lane puts the open thread's card at its element's top, and a thread beside another element
-// lies an element's height or more away.
 async function expectBeside(row: Locator, line: Locator): Promise<number> {
   const height = (await line.boundingBox())?.height ?? 0;
   expect(height).toBeGreaterThan(0);

@@ -1,6 +1,3 @@
-"""The unit cases of records' `piece` subcommands, by which every computer knows where each piece
-of work stands and what the user settled for it, and a piece runs on one computer at a time."""
-
 from __future__ import annotations
 
 import json
@@ -24,10 +21,10 @@ from private_bench import (
     holding_pushes,
     on_github,
     pushed_by_hand,
-    record_of,
     records,
     turning_down,
     unreachable,
+    written_record,
 )
 
 _OUT_OF_FORM = (
@@ -60,7 +57,7 @@ def test_take_of_a_new_piece_puts_its_record_on_github_at_once(github: str, tmp_
     evaluation, arrangement, or progress"""
     desktop = computer(github, str(tmp_path), "desktop")
     assert records(desktop, "piece", "take", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of("desktop")
+    assert on_github(github, RECORD) == written_record("desktop")
 
 
 def test_take_again_on_the_computer_that_runs_the_piece_leaves_its_record_as_it_was(
@@ -75,7 +72,9 @@ def test_take_again_on_the_computer_that_runs_the_piece_leaves_its_record_as_it_
         desktop, "piece", "note", SHOP, BRANCH, given=_note(EVALUATIONS, ARRANGEMENTS, PROGRESS)
     )
     assert records(desktop, "piece", "take", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of("desktop", EVALUATIONS, ARRANGEMENTS, PROGRESS)
+    assert on_github(github, RECORD) == written_record(
+        "desktop", EVALUATIONS, ARRANGEMENTS, PROGRESS
+    )
 
 
 def test_take_of_a_piece_stopped_on_another_computer_moves_it_here_with_what_it_holds(
@@ -93,7 +92,9 @@ def test_take_of_a_piece_stopped_on_another_computer_moves_it_here_with_what_it_
     )
     records(desktop, "piece", "stop", SHOP, BRANCH)
     assert records(laptop, "piece", "take", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of("laptop", EVALUATIONS, ARRANGEMENTS, PROGRESS)
+    assert on_github(github, RECORD) == written_record(
+        "laptop", EVALUATIONS, ARRANGEMENTS, PROGRESS
+    )
 
 
 def test_take_of_a_piece_that_another_computer_runs_is_refused(github: str, tmp_path: Any):
@@ -112,7 +113,7 @@ def test_take_of_a_piece_that_another_computer_runs_is_refused(github: str, tmp_
             " /dog:dn there has left all it made on GitHub.\n"
         ),
     )
-    assert on_github(github, RECORD) == record_of("desktop")
+    assert on_github(github, RECORD) == written_record("desktop")
 
 
 def test_take_out_of_github_s_reach_is_refused_and_leaves_nothing_to_send(
@@ -161,7 +162,7 @@ def test_stop_records_that_the_piece_runs_on_no_computer(github: str, tmp_path: 
     records(desktop, "piece", "take", SHOP, BRANCH)
     records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS))
     assert records(desktop, "piece", "stop", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of(None, progress=PROGRESS)
+    assert on_github(github, RECORD) == written_record(None, progress=PROGRESS)
 
 
 def test_stop_on_a_computer_after_another_took_the_piece_is_refused(github: str, tmp_path: Any):
@@ -178,7 +179,7 @@ def test_stop_on_a_computer_after_another_took_the_piece_is_refused(github: str,
         "",
         f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.\n",
     )
-    assert on_github(github, RECORD) == record_of("laptop")
+    assert on_github(github, RECORD) == written_record("laptop")
 
 
 def test_stop_of_a_piece_that_runs_on_no_computer_is_refused(github: str, tmp_path: Any):
@@ -194,7 +195,7 @@ def test_stop_of_a_piece_that_runs_on_no_computer_is_refused(github: str, tmp_pa
         "",
         f"records: {SHOP} {BRANCH} was stopped and runs on no computer: take it first.\n",
     )
-    assert on_github(github, RECORD) == record_of(None)
+    assert on_github(github, RECORD) == written_record(None)
 
 
 def test_stop_of_a_piece_with_no_record_is_refused(github: str, tmp_path: Any):
@@ -240,7 +241,7 @@ def test_deactivate_records_the_piece_inactive_on_no_computer(
     if stopped:
         records(desktop, "piece", "stop", SHOP, BRANCH)
     assert records(desktop, "piece", "deactivate", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of(None, progress=PROGRESS, active=False)
+    assert on_github(github, RECORD) == written_record(None, progress=PROGRESS, active=False)
 
 
 @pytest.mark.parametrize("act", ["deactivate", "activate"])
@@ -258,7 +259,7 @@ def test_a_piece_that_another_computer_runs_is_set_aside_or_taken_up_only_there(
         "",
         f"records: {SHOP} {BRANCH} runs on desktop, not on this computer, laptop.\n",
     )
-    assert on_github(github, RECORD) == record_of("desktop")
+    assert on_github(github, RECORD) == written_record("desktop")
 
 
 def test_deactivate_out_of_github_s_reach_leaves_the_piece_active(github: str, tmp_path: Any):
@@ -272,7 +273,7 @@ def test_deactivate_out_of_github_s_reach_leaves_the_piece_active(github: str, t
         code, printed, _ = records(desktop, "piece", "deactivate", SHOP, BRANCH)
     assert (code, printed) == (2, "")
     records(desktop, "repository", "sync")
-    assert on_github(github, RECORD) == record_of(None)
+    assert on_github(github, RECORD) == written_record(None)
 
 
 def test_take_of_an_inactive_piece_is_refused_on_any_computer(github: str, tmp_path: Any):
@@ -292,7 +293,7 @@ def test_take_of_an_inactive_piece_is_refused_on_any_computer(github: str, tmp_p
             " up again: once they do, run records piece activate first.\n"
         ),
     )
-    assert on_github(github, RECORD) == record_of(None, active=False)
+    assert on_github(github, RECORD) == written_record(None, active=False)
 
 
 def test_activate_of_a_piece_set_aside_on_another_computer_lets_this_one_take_it(
@@ -308,9 +309,9 @@ def test_activate_of_a_piece_set_aside_on_another_computer_lets_this_one_take_it
     records(desktop, "piece", "note", SHOP, BRANCH, given=_note(progress=PROGRESS))
     records(desktop, "piece", "deactivate", SHOP, BRANCH)
     assert records(laptop, "piece", "activate", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of(None, progress=PROGRESS)
+    assert on_github(github, RECORD) == written_record(None, progress=PROGRESS)
     assert records(laptop, "piece", "take", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of("laptop", progress=PROGRESS)
+    assert on_github(github, RECORD) == written_record("laptop", progress=PROGRESS)
 
 
 def test_a_record_that_says_nothing_of_being_active_is_an_active_piece_s(
@@ -322,7 +323,7 @@ def test_a_record_that_says_nothing_of_being_active_is_an_active_piece_s(
     pushed_by_hand(github, str(tmp_path), RECORD, '{"computer": null}')
     desktop = computer(github, str(tmp_path), "desktop")
     assert records(desktop, "piece", "take", SHOP, BRANCH) == _SENT
-    assert on_github(github, RECORD) == record_of("desktop")
+    assert on_github(github, RECORD) == written_record("desktop")
 
 
 def test_has_ended_tells_a_piece_that_ended_on_another_computer(github: str, tmp_path: Any):
@@ -368,7 +369,7 @@ def test_end_moves_the_piece_s_record_to_archive(github: str, tmp_path: Any, sto
     if stopped:
         records(desktop, "piece", "stop", SHOP, BRANCH)
     assert records(desktop, "piece", "end", SHOP, BRANCH) == (0, f"sent: {ENDED}\n", "")
-    held = record_of(None if stopped else "desktop", progress=PROGRESS)
+    held = written_record(None if stopped else "desktop", progress=PROGRESS)
     assert (on_github(github, RECORD), on_github(github, ENDED)) == (None, held)
 
 
@@ -384,7 +385,10 @@ def test_end_of_a_piece_that_another_computer_runs_is_refused(github: str, tmp_p
         "",
         f"records: {SHOP} {BRANCH} runs on desktop, not on this computer, laptop.\n",
     )
-    assert (on_github(github, RECORD), on_github(github, ENDED)) == (record_of("desktop"), None)
+    assert (on_github(github, RECORD), on_github(github, ENDED)) == (
+        written_record("desktop"),
+        None,
+    )
 
 
 def test_end_of_a_piece_with_no_record_is_refused(github: str, tmp_path: Any):
@@ -593,7 +597,9 @@ def test_note_puts_the_piece_s_evaluations_arrangements_and_progress_on_github(
     records(desktop, "piece", "take", SHOP, BRANCH)
     note = _note(EVALUATIONS, ARRANGEMENTS, PROGRESS)
     assert records(desktop, "piece", "note", SHOP, BRANCH, given=note) == _SENT
-    assert on_github(github, RECORD) == record_of("desktop", EVALUATIONS, ARRANGEMENTS, PROGRESS)
+    assert on_github(github, RECORD) == written_record(
+        "desktop", EVALUATIONS, ARRANGEMENTS, PROGRESS
+    )
 
 
 @pytest.mark.parametrize(
@@ -601,17 +607,17 @@ def test_note_puts_the_piece_s_evaluations_arrangements_and_progress_on_github(
     [
         pytest.param(
             _note(progress=LATER_PROGRESS),
-            record_of("desktop", EVALUATIONS, ARRANGEMENTS, LATER_PROGRESS),
+            written_record("desktop", EVALUATIONS, ARRANGEMENTS, LATER_PROGRESS),
             id="progress",
         ),
         pytest.param(
             _note(arrangements=ARRANGEMENTS[1:]),
-            record_of("desktop", EVALUATIONS, ARRANGEMENTS[1:], PROGRESS),
+            written_record("desktop", EVALUATIONS, ARRANGEMENTS[1:], PROGRESS),
             id="arrangements",
         ),
         pytest.param(
             _note(evaluations=()),
-            record_of("desktop", (), ARRANGEMENTS, PROGRESS),
+            written_record("desktop", (), ARRANGEMENTS, PROGRESS),
             id="evaluations",
         ),
     ],
@@ -641,7 +647,7 @@ def test_note_of_a_stopped_piece_keeps_it_on_no_computer(github: str, tmp_path: 
     records(desktop, "piece", "take", SHOP, BRANCH)
     records(desktop, "piece", "stop", SHOP, BRANCH)
     assert records(laptop, "piece", "note", SHOP, BRANCH, given=_note(EVALUATIONS)) == _SENT
-    assert on_github(github, RECORD) == record_of(None, EVALUATIONS)
+    assert on_github(github, RECORD) == written_record(None, EVALUATIONS)
 
 
 def test_note_on_a_computer_after_another_took_the_piece_is_refused(github: str, tmp_path: Any):
@@ -658,7 +664,7 @@ def test_note_on_a_computer_after_another_took_the_piece_is_refused(github: str,
         "",
         f"records: {SHOP} {BRANCH} runs on laptop, not on this computer, desktop.\n",
     )
-    assert on_github(github, RECORD) == record_of("laptop")
+    assert on_github(github, RECORD) == written_record("laptop")
 
 
 def test_note_of_a_piece_with_no_record_is_refused(github: str, tmp_path: Any):
@@ -700,7 +706,7 @@ def test_note_out_of_its_form_is_refused(github: str, tmp_path: Any, given: str)
     desktop = computer(github, str(tmp_path), "desktop")
     records(desktop, "piece", "take", SHOP, BRANCH)
     assert records(desktop, "piece", "note", SHOP, BRANCH, given=given) == (1, "", _NOTE_FORM)
-    assert on_github(github, RECORD) == record_of("desktop")
+    assert on_github(github, RECORD) == written_record("desktop")
 
 
 def test_note_that_isn_t_json_is_refused(github: str, tmp_path: Any):
@@ -712,7 +718,7 @@ def test_note_that_isn_t_json_is_refused(github: str, tmp_path: Any):
     code, printed, said = records(desktop, "piece", "note", SHOP, BRANCH, given=PROGRESS)
     assert (code, printed) == (1, "")
     assert said.startswith("records: the note isn't JSON: ")
-    assert on_github(github, RECORD) == record_of("desktop")
+    assert on_github(github, RECORD) == written_record("desktop")
 
 
 def test_note_that_holds_a_secret_is_refused(github: str, tmp_path: Any):
@@ -735,4 +741,4 @@ def test_note_that_holds_a_secret_is_refused(github: str, tmp_path: Any):
             " secret in the private repository. Write the note without it.\n"
         ),
     )
-    assert on_github(github, RECORD) == record_of("desktop")
+    assert on_github(github, RECORD) == written_record("desktop")

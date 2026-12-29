@@ -1,4 +1,4 @@
-import BelowHeader from "../elements/BelowHeader";
+import BelowHeader from "../elements/panes/BelowHeader";
 import { useWords } from "../i18n/words";
 
 export default function NotFound() {

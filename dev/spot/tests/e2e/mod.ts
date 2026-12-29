@@ -13,7 +13,6 @@ import { Workers } from "../../../../plugins/spot/hooks/domain/workers";
 import { answerTo, inProject, workerOf, workTo, type Recording, type Work } from "./recorded";
 import type { ModLine } from "./records";
 
-// How often the mod asks the server for the page's commands, as hooks/lifecycle.ts's PULL_MS.
 const PULL_MS = 250;
 
 function withoutSeen<T extends Comment | Reply>(command: T): T {
@@ -34,8 +33,6 @@ export class ModDouble {
   readonly #working = new Set<Promise<void>>();
   readonly works: { agent: string; work: string | null; asked: string }[] = [];
   readonly took: Command[] = [];
-  // Each comment or reply taken and not yet ended, as the mod's domain/workers.ts holds them for
-  // SPOT_WORKING.
   readonly #unended = new Set<string>();
   readonly #stops = new Map<string, AbortController>();
 
@@ -77,8 +74,6 @@ export class ModDouble {
     return [...this.#unended];
   }
 
-  // The session as the mod posts it before its first read of the header, by setBusy, and again to a
-  // server that started anew.
   async postSession(): Promise<void> {
     await this.#post("/session", { isBusy: false });
   }
@@ -91,7 +86,6 @@ export class ModDouble {
   async stop(): Promise<void> {
     this.#stopped.abort();
     clearInterval(this.#pull);
-    // Each work's record ends with the post under way as the run ended.
     await Promise.all(this.#working);
     await this.#call("POST", "/stop").catch(() => undefined);
   }
@@ -107,7 +101,6 @@ export class ModDouble {
         await this.#carry(command);
       }
     } catch {
-      // The server has stopped, as at the end of the run.
     } finally {
       this.#isPulling = false;
     }
@@ -126,7 +119,6 @@ export class ModDouble {
     await this.#post("/results", { id: command.id, result: answer.result });
   }
 
-  // As the mod stops a worker, which then reports that it was stopped.
   async #stopWork(ids: string[]): Promise<void> {
     for (const agentId of this.#workers.agentsOn(ids)) {
       const asked = this.#workers.workOf(agentId);
@@ -163,8 +155,6 @@ export class ModDouble {
       });
       return;
     }
-    // The works were recorded before a comment carried the lines around its pick, so the prompt that
-    // finds a work goes without them.
     const asked = workOf(withoutSeen(command));
     await this.#post("/results", { id: command.id, result: { taken: true } });
     this.#unended.add(asked.id);
@@ -201,9 +191,7 @@ export class ModDouble {
   }
 
   #begin(asked: Asked): void {
-    const working = this.#work(asked).catch(() => {
-      // The server has stopped, as at the end of the run.
-    });
+    const working = this.#work(asked).catch(() => {});
     this.#working.add(working);
     void working.finally(() => this.#working.delete(working));
   }
@@ -221,7 +209,6 @@ export class ModDouble {
           this.#keep({ kind: "wrote", id, path });
         }
       } else if (step.post === "/permissions") {
-        // The answer waits for the user's decision, and what the worker does next waits with it.
         const asked = Date.now();
         await this.#post(step.post, inProject({ id, ...step.body }, this.#project), stopped);
         start += Date.now() - asked;

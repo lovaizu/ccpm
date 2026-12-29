@@ -1,110 +1,104 @@
 {
-  "goal": {
-    "what": "The developers see, before anyone builds a part, whether the parts joined as the architecture draws bring each user story about, and each place where they can't is mended while nothing is built on it.",
-    "critical_success_factors": [
-      {
-        "what": "Each level that the agreed testing names has the cases that check what its target promises.",
-        "necessary_conditions": [
-          {
-            "id": "N1",
-            "about": "E2E cases",
-            "what": "Where the agreed testing runs the product whole, does each key result have an E2E case that runs an objective's main use at the size of a real request, and names the key result?",
-            "why": "The developers know that the product does what it promises its users only where a case runs it as its users do, and a case written before any part is built fixes what the parts together must give. ISTQB's test analysis takes each test condition from the test basis, here each key result. For a product that holds a prompt, the agreed testing runs the product whole as the user's E2E run, in which the user runs a real request and a developer watches each reply, so no E2E test code is written.",
-            "items": [
-              "Read, from the decisions agreed for the cases and what the repository already holds, the key results, the users' main use, the user stories, each component's role, the agreed testing with its checks and levels, and each interface that the skeleton offers, such as the one through which a test puts a double of the host in its place.",
-              "Where the agreed testing names the E2E level, for each key result write a case that runs the main use of its objective, as the users' main use goes, at the size of a real request, and names the key result, such as `KR1.1`. Where the product holds a prompt, write no E2E case."
-            ]
-          },
-          {
-            "id": "N2",
-            "about": "Integration cases",
-            "what": "Where the agreed testing names integration testing, does each user story have the integration cases that show the joined parts bringing it about, the ways that its role would see it stopped or turned back among them, each naming the story?",
-            "why": "A user story that no case reaches is one that no one has seen the parts bring about, and a case written through the skeleton before any body shows a gap between them while it's still cheap to mend. The architecture says how the whole is built and leaves out how each story goes, so the cases are where the developers find that. Steve Freeman and Nat Pryce's outside-in test-driven development, in [Growing Object-Oriented Software, Guided by Tests](http://www.growing-object-oriented-software.com/), finds each part's roles by first writing the tests one level up.",
-            "items": [
-              "To see the parts bring a story about, write for each user story a case in which its role gets what they want, from the interface where the story comes in, through every component that it crosses.",
-              "To see that the role isn't left without what they want, ask of each story what in its role's real use would stop it or turn it back across the parts, such as a declined payment, and what the role needs then, and write a case for each, whose Then says what they get.",
-              "So that each fault shows at one level, leave what one part alone decides to its unit cases, and a dependency between the layers to the tool that checks it."
-            ]
-          },
-          {
-            "id": "N3",
-            "about": "Unit cases",
-            "what": "Does each interface of the skeleton have a unit case for each variation that its requirements name: each class of what it takes and gives, each refusal, each bound, and each transition that the product's use brings about, with no two cases left on the same branch for the same requirement once the body is built?",
-            "why": "Variations drawn from the requirements before the body is written find the inputs that the part must treat apart, so the cases say what the part must do rather than what its code does. Once the body is built, coverage shows each line that no case runs, which either does what no requirement asks or lacks its case, and two cases on the same branch for the same requirement catch no fault more and only ask the maintainer to read and mend both. The techniques are the black-box techniques of the [ISTQB Foundation Level syllabus](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/): equivalence partitioning, boundary value analysis, and state transition testing.",
-            "items": [
-              "From each requirement of an interface, such as what its types say it gives, the decision that its module's opening names, or a refusal that a user story it serves needs, divide what it takes and gives into the classes that the requirement treats apart, and write one case for each class.",
-              "Where a requirement states a bound, such as a most or a least, write one case at the bound and one just past it.",
-              "Where a requirement holds a collection or picks one of several, such as the latest, write the cases of none, one, and several that the requirement treats apart, and one of several in which another pick gives another result.",
-              "Where an interface reads something from outside to check it, such as a file or another program's reply, write one case for each of the check's three results: no problem, a problem, and could not check.",
-              "Where an interface's result depends on what came before, write one case for each transition that the uses and the host's records show the use bringing about, with the state it moves to or the refusal it gives.",
-              "Test each requirement at the interface that states it, and leave out a case that checks another part's requirement again through this one."
-            ]
-          },
-          {
-            "id": "N4",
-            "about": "Properties",
-            "what": "Where the agreed testing names property-based testing, does each invariant that the requirements state, each that must hold for every input the product's use can bring, have a property that names the user story or the key result it rests on?",
-            "why": "A case shows a part right for the inputs its maker foresaw, while a property states what must hold for every input the use can bring, such as each form in which an AI names a file, and a tool then searches for one that breaks it. John Hughes's [How to Specify It!](https://research.chalmers.se/publication/517894) gives five kinds of property: invariant, postcondition, metamorphic, inductive, and model-based. In his trial, model-based and metamorphic properties caught the most faults, and he warns that a test that copies the code keeps the code's faults. So the maker takes each property from the requirements alone, as agreed, before any body is written, and never from the skeleton or the code, since a property exists to check that the requirements hold, not that the code is robust.",
-            "items": [
-              "To find the invariants, take each user story and each key result, and ask what must hold, whatever input the product's use brings, or the people fail their aim, such as a steering that keeps its schema through every change, since one that breaks it stops the work. List each with the story or the key result it rests on, since a property that rests on neither finds inputs whose mends bring the people nothing.",
-              "Write each listed invariant as a property of one kind of Hughes's. Take model-based where a model plainer than the part gives the same result, such as a list of the files a step names in place of the guard. Take metamorphic where related inputs must give related results, such as a file named from the top and named whole, which must give the same rules. Take a postcondition, an invariant, or an inductive property where neither fits.",
-              "Write for each property a generator of the inputs that the product's use can bring, from the forms in which an AI, a person, or another program hands it in, which no developer foresees, the refused ones among them. Never shape a generator by the branches of the code, as it then reaches only what the code already treats.",
-              "Write each property as a test beside the cases of the level it checks, with `Given any` and its inputs, When, and Then stated, naming the story or the key result it rests on, and see it fail at the empty bodies."
-            ]
-          }
-        ]
-      },
-      {
-        "what": "Each case checks the parts through their interfaces, and fails until the parts are built.",
-        "necessary_conditions": [
-          {
-            "id": "N5",
-            "about": "E2E cases, Integration cases, Unit cases, Properties",
-            "what": "Is each case a test in the test code, with its Given, When, and Then stated, that calls the skeleton only through its interfaces and fails on the empty bodies?",
-            "why": "A case kept as a test is the one statement of what a part must do, and a case that passes on an empty body tests nothing. Dan North's [behaviour-driven development](https://dannorth.net/introducing-bdd/) writes each scenario as Given, When, and Then.",
-            "items": [
-              "Write each case as a test in the folder that the repository keeps for its level, in the form that the note of its section in the template gives, and keep the cases in the test code alone, since a list beside the code says each case twice.",
-              "Write in each case's Then the whole of what the interface gives and each change it makes, as its types and the user stories it serves state them, such as the whole entry that a record gains, whether a call is stopped, and how many calls it makes to a service outside the product. A Then that names only a part of the result passes a body that gets the rest wrong.",
-              "Give each case what the interface takes in the form that its use reads it, such as a record read from the JSON of its file in place of a literal written in the test. A literal of the test and one of the code can be one object, and then a body that compares them by identity passes the case and fails in use.",
-              "Run the tests and the repository's type checker, and see every case fail at an empty body, not at a fault of the test or a file that the skeleton lacks. List a type that doesn't fit across a handoff as a gap of the skeleton. Leave unrun a case that runs the real host or a model, which only the type checker reads at this point."
-            ]
-          }
-        ]
-      },
-      {
-        "what": "No user story and no case is left without the other.",
-        "necessary_conditions": [
-          {
-            "id": "N6",
-            "about": "Trace",
-            "what": "Where the agreed testing names traceability, does the script that checks the trace give 0, finding that every user story has an integration case and every case names something one level up that exists?",
-            "why": "Only a check by name finds each user story that no case reaches among many, while reading the cases against the stories judges whether the cases are enough.",
-            "items": [
-              "Where the platform that the product builds on keeps a script that checks the trace, such as one that a guide to building plugins runs on every plugin, take that one, and add only the checks it lacks. Elsewhere, make the script beside the repository's other checks, so that it finds each user story by its sentence and each key result by its `KR<n>.<m>`, where the repository keeps them, and each case by the name it gives of what it supports.",
-              "Run the script, and mend each case it names until it names none."
-            ]
-          }
-        ]
-      },
-      {
-        "what": "Each place where the cases show that the parts can't bring a user story about reaches whoever mends it before anyone builds around it.",
-        "necessary_conditions": [
-          {
-            "id": "N7",
-            "about": "Gaps",
-            "what": "Does the list of gaps name each place where the cases can't follow the skeleton or the architecture, each with what to mend: the architecture only where the product's scope, a component's role, or the structure is off, and else the skeleton?",
-            "why": "A gap that the cases show is mended while nothing rests on it, and a case bent around it hides it from every developer after. A gap sent to the architecture for anything finer than a role or the structure fills it with detail that the next change of the code makes untrue.",
-            "items": [
-              "Read the cases against the architecture, and list each gap of it: a user story that the joined components can't bring about; what a case asks for that no component's role covers, or two do; a component that no user story's case reaches; and a handoff that a case needs, whose giver or taker neither the architecture's flows nor the components' roles tell, or on which the two contradict each other.",
-              "Then read the cases against the skeleton, and list each gap of it: a handoff that no interface carries; a type that doesn't fit across a handoff; and a module whose cases change for more than one reason, such as a file's form and a remote's commands.",
-              "Where an interface's types and the user stories it serves leave open part of what the people see, such as how an amount shows, write in the Then what brings the story's role closest to what they want, and where several serve them equally, end with `point`, naming the one you'd take. Take no Then from what the code does now, since a Then copied from the code passes the code's faults.",
-              "Write each gap in the form that the note of Gaps in the template gives. Write the case that meets the gap with only the components of the architecture and the interfaces of the skeleton, since a case built on a part invented around the gap fixes that part in place before the mend is decided.",
-              "Where the architecture or the skeleton changes, change the cases to it, and read them again for gaps, until you list none."
-            ]
-          }
-        ]
-      }
+ "goal": {
+  "what": "Developers find, before the users of their product do, the faults that would keep those users from what they're after.",
+  "critical_success_factors": [
+   {
+    "what": "What's tried comes from what the users want to reach.",
+    "necessary_conditions": [
+     {
+      "id": "N1",
+      "about": "the whole",
+      "what": "For each thing that the users want to reach, is there a case for the main way they get it, and one for each failure that would keep them from it at a cost they wouldn't accept?",
+      "why": "The effort goes where the users would otherwise fail, not where a test is easy to write. It's the product risk analysis of the [ISTQB Foundation Level syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), section 5.2, which weighs each risk by its likelihood and impact, with the users' aim as what's at risk.",
+      "items": [
+       "To know what's at stake, read what the users want to reach from whatever there says it, such as their user stories, an issue, or the product itself, and ask where nothing says it or two places disagree.",
+       "To meet each place where they can be kept from it, go through each aim as its user does, from where they start to having what they came for, with only what they have, and note at each step what would stop them or hand them the wrong thing without their knowing, such as a comment that's lost when the page reloads.",
+       "To add the failures that no one foresees from a desk, read what's recorded of real use, such as issues, reviews, and logs, and note each way that someone was kept from an aim.",
+       "To keep the few, ask of each failure how likely it is in common use and what it costs the user, and keep those that leave them without what they came for, lose or expose what's theirs, or make them do the work again. Where how much a failure matters turns on what only the users or their owner can say, ask.",
+       "To have the aim reached as well as guarded, write for each aim one case of its main use, from where the user starts to what they get, at the size of a real use of it."
+      ]
+     },
+     {
+      "id": "N2",
+      "about": "the whole",
+      "what": "Does each case state, as Given, When, and Then, what the user starts with, what they do, and all that they must then get, and name the aim that it serves?",
+      "why": "A case in the user's terms says what must hold however the product is built, and whoever breaks it learns which aim they broke. It's Dan North's [behavior-driven development](https://dannorth.net/blog/introducing-bdd/), and the syllabus's scenario form of acceptance criteria, section 4.5.2.",
+      "items": [
+       "To say what must hold and leave open how it's built, write Given as the state the user is in, When as what they do or what happens to them, and Then as what they can observe, such as `the comment is still there`, in place of an inner step such as `the store's save is called`, as [Cucumber's reference](https://cucumber.io/docs/gherkin/reference/) says.",
+       "So that a wrong result can't pass, write in Then the whole of what the user gets and what must stay as it was, such as both comments, each at its own place, where a Then of `a comment is sent` also passes when the first is lost.",
+       "Where you can't say what the Then is, ask it as a question, with the answer you recommend and why it serves the user best, in place of copying what the product does now, which passes its faults. It's the question card of [example mapping](https://cucumber.io/blog/bdd/example-mapping-introduction/)."
+      ]
+     }
     ]
-  },
-  "template": "template.md"
+   },
+   {
+    "what": "Each case is tried where its fault would show, at the least cost, and fails when the fault is there.",
+    "necessary_conditions": [
+     {
+      "id": "N3",
+      "about": "the whole",
+      "what": "Is each case tried at one place only, the smallest that still runs everything its failure can come from?",
+      "why": "A small test is fast, seldom flaky, and points at its fault, while a test that stands a double in for where the fault lies passes with the fault there. It's the [test pyramid](https://martinfowler.com/articles/practical-test-pyramid.html), which pushes each test as far down as it can go, with the warning on unfaithful doubles of [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch14.html).",
+      "items": [
+       "To choose the place, ask of each case where its failure can come from: one part's decision, the handoff between parts, or the whole as the user runs it. Take the smallest run that holds all of that for real, with a double only for what's slow or outside the product and can't be where the fault is.",
+       "To keep one statement of each case, look through the tests there are for one that already checks it, and take that one as the case, adding only what its Then lacks.",
+       "To keep the tries few, leave to a part's own tests each variation that no aim turns on, and drop a case that fails only when a smaller one does.",
+       "Where the failure hides among more inputs than anyone can list, such as each form in which a user or another program hands text in, state what must hold for any of them, with `Given any`, and let a property-based testing tool search, with inputs generated from the forms that real use brings. See John Hughes's [How to Specify It!](https://research.chalmers.se/publication/517894).",
+       "To run the inputs that real use brings, take each case's data in the form in which the product gets it, from a record of real use where there is one, such as a file read from disk in place of an object written in the test."
+      ]
+     },
+     {
+      "id": "N4",
+      "about": "the whole",
+      "what": "Is each case that isn't a real-thing trial a test that the repository runs, seen to fail while what it checks is absent or broken?",
+      "why": "A case kept as a test is run on each change, and a test never seen failing may pass whatever the product does. It's the red step of [test-driven development](https://newsletter.kentbeck.com/p/canon-tdd).",
+      "items": [
+       "To have one statement of each case, write it as a test with its Given, When, and Then where the language's tests keep them, such as a docstring in pytest or the test's name in bun, and keep no list of cases beside the tests.",
+       "So that the test outlasts changes of the product's inside, have it act and observe only where its user or the calling part does, such as the page's controls in place of a component's state.",
+       "To see that it can fail, run it before what it checks is built, or, where that's built already, break that behavior in a throwaway copy, and see it fail for what its Then names, not for a fault of the test. Where nothing yet offers a way to act or observe, so that it can't run, list it as not tried, with its Given, When, and Then.",
+       "Where a case shows that the product as it stands already fails its user, keep it failing and report the fault with what you saw, in place of bending the Then to pass."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "What only the real thing shows is tried on the real thing.",
+    "necessary_conditions": [
+     {
+      "id": "N5",
+      "about": "the whole",
+      "what": "Does each failure that no automated test can show have a trial on the real thing, which says what's run for real, what the one who tries does, and what they look for?",
+      "why": "Some faults show only where the product runs as its users get it: how it's set up and installed, a service or a model that a double stands in for, how it feels under real load, how a screen looks, and what no one foresaw. [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch14.html) names all but the look of a screen as what larger and exploratory tests are for, and the syllabus's section 4.4.2 guides an exploratory session by a charter.",
+      "items": [
+       "To find them, ask of each failure and of each double in the tests what differs between the test's run and the user's, such as the real host, the installed package, the real replies of a model, a real screen, or data of real size, and take each difference that could keep the user from their aim.",
+       "Where one of these can be checked by a script that runs the real thing with no judgment, make it a test, and keep a person's or an AI's judgment for what only judgment tells, such as whether a model's reply does what was asked.",
+       "To have the trial run the same way each time and still find the unforeseen, write it as a charter with Given, When, and Then: what's installed and run for real, the aim that the one who tries goes for with only what a user has, and what they watch for. Have someone who didn't make the product try it where one is at hand, as its maker takes steps that a user wouldn't know to take.",
+       "Where what answers differs from run to run, such as a model, say how many real requests are tried and how many must come out right, and judge each reply against the Then."
+      ]
+     }
+    ]
+   },
+   {
+    "what": "What no test or trial covers, and what the product can't bring about, is told before anyone builds on it.",
+    "necessary_conditions": [
+     {
+      "id": "N6",
+      "about": "the whole",
+      "what": "Does the design list each failure that nothing tries, and each case that the product as planned or built can't pass or offer a way to try, with what would settle it?",
+      "why": "A failure left out unsaid reads as tried, and a gap found before anything rests on it is cheap to mend. Risk acceptance in the syllabus's section 5.2.4 is likewise a decision that's taken, not an omission.",
+      "items": [
+       "To tell a gap of the product from one of the tests, ask of each case that you can't write or run whether the product can't bring its Then about, offers no way to set its Given or to see its Then, or only the tools at hand can't run it.",
+       "So that whoever decides can act, write each gap in one line with the aim it bears on, what's untried or impossible, why, and what you'd do about it, such as a way in for a test, a trial by hand, or accepting the risk.",
+       "Before you hand over, set the list against the failures you kept, and see that each has a case, a trial, or a line here."
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "at_a_loss": "Without a good test design, developers try what comes to mind and is easy to run: every test passes, and their users then find that they can't reach what they came for, at a step no test took, with an input no one tried, or on the real thing that a double stood in for. Or piles of checks of small parts must be mended with each change and still miss it.",
+ "trial": {
+  "play": "As a developer with only the test design and the product, go through making or changing what it covers until the tests would pass, then the real-thing trials, and then the use of the product as one of its users, toward their aim, with only what they have. The design fails where the user is stopped or gets the wrong thing though everything it asks for passes, and where a test had to be mended though what users get didn't change.",
+  "pinpoint": "For a doubt that a fault gets through, put that fault into a throwaway copy of the product and run the one case that should catch it, or, where none should, all of them, and see whether any fails. For a doubt that a case is brittle, change the product's inside in a throwaway copy, keeping what the user gets, and run that case. For a doubt about a real-thing trial, run that trial alone on the real thing."
+ }
 }

@@ -1,6 +1,3 @@
-"""Cases of tests.sh that end before any test runs or run one suite that a double stands in for.
-The cases that run the real suites take minutes, so CI checks them."""
-
 from __future__ import annotations
 
 import os
@@ -14,8 +11,7 @@ import pytest
 REPOSITORY = Path(__file__).resolve().parents[4]
 NAMES = ["checks", "dog", "overnight", "rn", "spot"]
 
-# Each tool that runs a test records its call instead, so that a case sees what would have run.
-DOUBLE = '#!/bin/sh\necho "$(basename "$0") $*" >> "$TESTS_SH_RAN"\n'
+RECORDS_ITS_CALL_INSTEAD_OF_RUNNING = '#!/bin/sh\necho "$(basename "$0") $*" >> "$TESTS_SH_RAN"\n'
 
 
 class Run:
@@ -24,8 +20,7 @@ class Run:
         self.said = said
         self.ran = ran
 
-    def calls(self) -> list[str]:
-        """Each run keeps its records in a folder of its own, so its path reads as RECORDS."""
+    def calls_with_the_records_folder_masked(self) -> list[str]:
         return [re.sub(r"(report\.ts) .+", r"\1 RECORDS", line) for line in self.ran.splitlines()]
 
     def pytest_folders(self) -> list[str]:
@@ -45,17 +40,17 @@ def tests_sh(tmp_path: Path):
         (tmp_path / "dev" / name / "tests").mkdir(parents=True, exist_ok=True)
     playwright = tmp_path / "dev/spot/node_modules/.bin/playwright"
     playwright.parent.mkdir(parents=True)
-    playwright.write_text(DOUBLE)
+    playwright.write_text(RECORDS_ITS_CALL_INSTEAD_OF_RUNNING)
     playwright.chmod(0o755)
     tools = tmp_path / "tools"
     tools.mkdir()
     for tool in ["coverage", "bun", "pytest"]:
-        (tools / tool).write_text(DOUBLE)
+        (tools / tool).write_text(RECORDS_ITS_CALL_INSTEAD_OF_RUNNING)
         (tools / tool).chmod(0o755)
     ran = tmp_path / "ran"
 
-    def run(*names: str) -> Run:
-        env = dict(os.environ, PATH=f"{tools}{os.pathsep}{os.environ['PATH']}")
+    def run(*names: str, **settings: str) -> Run:
+        env = dict(os.environ, PATH=f"{tools}{os.pathsep}{os.environ['PATH']}", **settings)
         env["TESTS_SH_RAN"] = str(ran)
         done = subprocess.run(
             ["sh", "dev/checks/tests.sh", *names],
@@ -166,10 +161,11 @@ def test_one_python_plugin_runs_only_its_folder_and_its_coverage_report(tests_sh
     assert "playwright" not in result.ran
 
 
-def test_two_plugins_run_one_pytest_each_and_combine_their_data(tests_sh) -> None:
-    """Given the names of two plugins
+def test_two_plugins_run_one_pytest_each_and_are_held_to_the_coverage_bar_apart(tests_sh) -> None:
+    """Given the names of two plugins, whose tests may import modules of one name, as conftest
     When tests.sh takes them
-    Then each folder has its own pytest, their data is combined once, and both are reported."""
+    Then each folder has its own pytest, their data is combined once, and each is reported alone,
+    so that a plugin's tests alone pass the bar."""
     result = tests_sh("rn", "dog")
     assert result.code == 0
     runs = [line for line in result.ran.splitlines() if "-m pytest" in line]
@@ -178,8 +174,7 @@ def test_two_plugins_run_one_pytest_each_and_combine_their_data(tests_sh) -> Non
     assert "dev/dog/tests" not in runs[0]
     assert "dev/dog/tests" in runs[1]
     assert len([line for line in result.ran.splitlines() if " combine " in line]) == 1
-    assert "--include=plugins/rn/*" in result.ran
-    assert "--include=plugins/dog/*" in result.ran
+    assert result.reported_plugins() == ["rn", "dog"]
 
 
 def test_spot_alone_runs_bun_and_the_e2e_test_and_no_pytest(tests_sh) -> None:
@@ -207,7 +202,7 @@ def test_only_bun_runs_the_unit_tests_of_spot_without_its_e2e_tests(tests_sh) ->
     Then the unit tests and their report run, and Playwright doesn't."""
     result = tests_sh("--only", "bun", "spot")
     assert result.code == 0
-    assert result.calls() == UNIT_TESTS
+    assert result.calls_with_the_records_folder_masked() == UNIT_TESTS
 
 
 def test_only_playwright_runs_the_e2e_tests_of_spot_without_its_unit_tests(tests_sh) -> None:
@@ -216,7 +211,7 @@ def test_only_playwright_runs_the_e2e_tests_of_spot_without_its_unit_tests(tests
     Then the E2E tests and their report run, and the unit tests don't."""
     result = tests_sh("--only", "playwright", "spot")
     assert result.code == 0
-    assert result.calls() == E2E_TESTS
+    assert result.calls_with_the_records_folder_masked() == E2E_TESTS
 
 
 def test_only_pytest_leaves_out_the_tests_of_spot_named_beside_a_python_plugin(tests_sh) -> None:
@@ -227,7 +222,9 @@ def test_only_pytest_leaves_out_the_tests_of_spot_named_beside_a_python_plugin(t
     assert result.code == 0
     assert result.pytest_folders() == ["dev/rn/tests"]
     assert result.reported_plugins() == ["rn"]
-    assert {call.split()[0] for call in result.calls()} == {"coverage"}
+    assert {call.split()[0] for call in result.calls_with_the_records_folder_masked()} == {
+        "coverage"
+    }
 
 
 def test_only_pytest_with_no_name_runs_every_python_plugin_and_the_checks(tests_sh) -> None:
@@ -243,18 +240,21 @@ def test_only_pytest_with_no_name_runs_every_python_plugin_and_the_checks(tests_
         "dev/rn/tests",
     ]
     assert result.reported_plugins() == ["dog", "overnight", "rn"]
-    assert {call.split()[0] for call in result.calls()} == {"coverage"}
+    assert {call.split()[0] for call in result.calls_with_the_records_folder_masked()} == {
+        "coverage"
+    }
 
 
 def test_a_runner_that_no_named_plugin_has_tests_of_passes_and_says_so(tests_sh) -> None:
-    """Given only a Python plugin and --only bun
+    """Given only a Python plugin and --only bun, as a caller that gives every step the same names
+    does
     When tests.sh takes them
     Then no test runs, and it says so and passes."""
     result = tests_sh("--only", "bun", "rn")
     assert result.code == 0
     assert "rn" in result.said
     assert "bun" in result.said
-    assert result.calls() == []
+    assert result.calls_with_the_records_folder_masked() == []
 
 
 @pytest.mark.parametrize(
@@ -274,4 +274,24 @@ def test_only_without_a_valid_runner_stops_it_and_lists_the_runners(
     assert result.code != 0
     for runner in ["pytest", "bun", "playwright"]:
         assert runner in result.said
-    assert result.calls() == []
+    assert result.calls_with_the_records_folder_masked() == []
+
+
+def test_a_failed_e2e_run_still_reaches_the_report_that_judges_it(tests_sh, tmp_path: Path) -> None:
+    """Given an E2E run that fails
+    When tests.sh takes spot and --only playwright
+    Then the report runs after it, and tests.sh ends as the report does."""
+    playwright = tmp_path / "dev/spot/node_modules/.bin/playwright"
+    playwright.write_text(RECORDS_ITS_CALL_INSTEAD_OF_RUNNING + "exit 1\n")
+    result = tests_sh("--only", "playwright", "spot")
+    assert result.code == 0
+    assert result.calls_with_the_records_folder_masked() == E2E_TESTS
+
+
+def test_the_e2e_records_go_to_the_folder_that_the_caller_names(tests_sh, tmp_path: Path) -> None:
+    """Given a caller such as CI, which keeps the records of a failed run, and so names their folder
+    When tests.sh takes spot and --only playwright
+    Then the report reads the records from that folder."""
+    records = str(tmp_path / "records")
+    result = tests_sh("--only", "playwright", "spot", SPOT_E2E_RECORDS=records)
+    assert result.ran.splitlines()[-1] == f"bun dev/spot/tests/e2e/report.ts {records}"

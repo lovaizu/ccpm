@@ -1,0 +1,63 @@
+import type { Element, ElementContent } from "hast";
+import type { Accessor } from "solid-js";
+import { createLasting } from "./lasting";
+
+const FRONT_MATTER = /^---\r?\n/;
+
+type Reader = (source: string) => unknown;
+
+let reader: Accessor<Reader | undefined> | undefined;
+
+export function yamlReaderOf(text: string): Reader | undefined {
+  if (!FRONT_MATTER.test(text)) return undefined;
+  reader ??= createLasting(() => import("yaml").then((module): Reader => module.parse));
+  return reader();
+}
+
+function element(tagName: string, children: ElementContent[]): Element {
+  return { type: "element", tagName, properties: {}, children };
+}
+
+function contentOf(value: unknown): ElementContent {
+  if (Array.isArray(value)) {
+    return element("table", [
+      element("tbody", [
+        element(
+          "tr",
+          value.map((item) => element("td", [contentOf(item)])),
+        ),
+      ]),
+    ]);
+  }
+  if (typeof value === "object" && value !== null) return tableOf(value);
+  return { type: "text", value: value === null || value === undefined ? "" : String(value) };
+}
+
+function tableOf(mapping: object): Element {
+  const entries: [string, unknown][] = Object.entries(mapping);
+  return element("table", [
+    element("thead", [
+      element(
+        "tr",
+        entries.map(([key]) => element("th", [contentOf(key)])),
+      ),
+    ]),
+    element("tbody", [
+      element(
+        "tr",
+        entries.map(([, value]) => element("td", [contentOf(value)])),
+      ),
+    ]),
+  ]);
+}
+
+export function frontMatterTableOf(source: string, read: Reader): Element | undefined {
+  let value: unknown;
+  try {
+    value = read(source);
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  return tableOf(value);
+}

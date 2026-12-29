@@ -35,7 +35,7 @@ test("Given a page that has left the stream, when an event is told, then nothing
   expect(await readAll(open)).toBe(READY_TEXT);
 });
 
-test("Given a page that follows the stream with nothing told, when 10 seconds pass, then a keep-alive comment reaches it", async () => {
+test("Given a page that follows the stream with nothing told, when 10 seconds pass, then a keep-alive comment reaches it, as proxies and browsers cut a stream that stays silent", async () => {
   const stream = new Stream();
   const leave = new AbortController();
   jest.useFakeTimers();

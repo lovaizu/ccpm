@@ -8,8 +8,6 @@ import { kindOf } from "../../../../../src/features/kinds/registry";
 import { text } from "../../../../../src/features/kinds/text/kind";
 import type { Kind } from "../../../../../src/features/sheet/kind";
 
-// A Markdown, an HTML, and a JSON file each have a language whose grammar the page carries too, so
-// code would take them where it came first, and text takes every file.
 test.each<[string, string, Kind]>([
   ["docs/guide.md", "Markdown", markdown],
   ["docs/deck.html", "HTML", html],

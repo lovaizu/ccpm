@@ -1,5 +1,3 @@
-// How a block of code looks on the page, wherever one shows. Each line is as wide as the widest, so
-// that a line's mark reaches across what scrolls into view.
 import type { ParentProps } from "solid-js";
 
 export default function CodeBlock(props: ParentProps) {

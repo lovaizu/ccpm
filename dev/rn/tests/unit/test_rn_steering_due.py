@@ -41,7 +41,7 @@ def test_a_task_that_lacks_a_need_waits_below_those_that_can_start() -> None:
     whose guide needs nothing.
     When what's due is asked.
     Then the guide is due to start, then the command waits, with each thing it needs and the task
-    that gives it."""
+    that gives it, as each thing that's due takes one line, whatever breaks its words hold."""
     held = rn_files.steering()
     held["tasks"][0]["needs"] = [
         {"what": "the guide's words", "task": rn_files.GUIDE_ID},
@@ -75,7 +75,7 @@ def test_a_task_whose_needs_arent_named_waits() -> None:
 def test_a_task_under_way_whose_needs_arent_named_is_due_to_its_next_role() -> None:
     """Given a steering that an older rn wrote, whose command is under way and names no needs.
     When what's due is asked.
-    Then the command is due to start."""
+    Then the command is due to start, as it had what it needs as it started."""
     held = rn_files.steering((rn_files.COMMAND_ID,))
     del held["tasks"][0]["needs"]
     assert due(held, {rn_files.COMMAND_ID}) == [COMMAND_DUE]
@@ -96,7 +96,7 @@ def test_a_settled_inception_that_waits_for_the_plan_of_its_phases_is_not_due() 
     """Given a steering at its inception, its phases settled, and a plan out.
     When what's due is asked.
     Then nothing is due, the inception neither, as nothing is left to settle in it."""
-    flow = rn_files.held_flow(rn_files.HELD, "inception")
+    flow = rn_files.held_flow(rn_files.HELD_AWAITING_PASS, "inception")
     assert (
         due(
             {
@@ -133,23 +133,16 @@ def test_a_task_on_its_way_is_due_to_its_next_role() -> None:
     ]
 
 
-@pytest.mark.parametrize(
-    ("at", "lines"),
-    [
-        ("inspection", ["start\tinspector", "start\tacceptance-tester"]),
-        (None, ["merge\tpropose it to the user"]),
-    ],
-    ids=["inspection", "merge"],
-)
-def test_once_no_task_is_left_the_inspection_then_the_merge_is_due(
-    at: str | None, lines: list[str]
+@pytest.mark.parametrize("at", ["inspection", None])
+def test_once_no_task_is_left_what_the_inspection_lacks_is_due_before_the_merge(
+    at: str | None,
 ) -> None:
-    """Given a steering with no task left, standing in the inspection, its pass awaited, or with its
-    flow ended.
-    When what's due is asked.
-    Then the inspector and the acceptance-tester, or the merge, are due."""
-    flow = rn_files.standing_at(at)
-    assert due(rn_files.flowing([], flow), set()) == lines
+    """Given a steering with no task left, standing in the inspection, or with its flow ended.
+    When what's due is asked while the inspection lacks its inspector, and once it lacks nothing.
+    Then the inspector is due alone, and the merge after."""
+    held = rn_files.flowing([], rn_files.standing_at(at))
+    assert due(held, set(), ["inspector"]) == ["start\tinspector"]
+    assert [each.partition("\t")[0] for each in due(held, set())] == ["merge"]
 
 
 def test_a_fact_no_decomposer_was_started_with_makes_the_plan_due_first() -> None:
@@ -195,7 +188,7 @@ def test_a_task_of_a_phase_that_the_flow_leaves_out_waits_for_the_plan() -> None
     refactoring, holding the refactoring's task under way.
     When what's due is asked.
     Then the task waits for the plan."""
-    phases = [each for each in rn_files.HELD if each["phase"] != "refactoring"]
+    phases = [each for each in rn_files.HELD_AWAITING_PASS if each["phase"] != "refactoring"]
     flow = rn_files.standing_at("architecture", phases=phases)
     held = {
         **rn_files.flowing([rn_files.REFACTORING], flow),
@@ -208,7 +201,8 @@ def test_a_task_of_a_phase_that_the_flow_leaves_out_waits_for_the_plan() -> None
 def test_while_a_plan_is_out_no_phase_is_said_due() -> None:
     """Given a steering standing in the inspection, its pass awaited, with no task, and a plan out.
     When what's due is asked.
-    Then nothing is due, the inspection neither."""
+    Then nothing is due, the inspection neither, as a phase inspected before its plan may lack what
+    the plan adds to it."""
     flow = rn_files.standing_at("inspection")
     assert (
         due(

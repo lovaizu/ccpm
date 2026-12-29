@@ -1,7 +1,5 @@
-// Which files are text that no other kind takes, which the page shows as every file, its prose in
-// the page's language on Translate.
 import type { Kind } from "../../sheet/kind";
-import { translatesDiff, translatesFile } from "../../sheet/translatedSource";
+import { translatesDiff, translatesFile } from "../../prose/translatedSource";
 
 export const text: Kind = {
   takes: () => true,

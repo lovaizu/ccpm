@@ -12,7 +12,6 @@ test(DRAFT.title, async ({ page, spot }) => {
   const form = page.getByRole("textbox", { name: "Comment on line 7" });
   const thread = page.getByRole("region", { name: "Thread on line 7", exact: true });
   const press = () => page.getByRole("button", { name: "Line 7", exact: true }).click();
-  // A file where the folder was, as a folder's mode doesn't stop a test that runs as root.
   const kept = join(spot.project, ".spot");
   const aside = join(spot.project, ".spot-aside");
 

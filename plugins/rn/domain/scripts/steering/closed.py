@@ -1,7 +1,3 @@
-"""How the work keeps what's over apart from what it goes on from, with each closed task, so that no
-id is given again. A closed task keeps none of its Rounds and Fixes, as no step reads them once the
-task closes, and the pull request holds only the work's changes."""
-
 from __future__ import annotations
 
 import os
@@ -13,6 +9,8 @@ import form
 from place import WorkPlace
 
 from steering import kept, older, rounds
+
+_OF_NO_USE_ONCE_CLOSED = ("coarse", "moved")
 
 
 def held(work: WorkPlace, schemas: str) -> list[dict[str, Any]]:
@@ -32,9 +30,8 @@ def added(
     if not tasks and not opportunities:
         return
     record = _record(work, schemas)
-    # How finely a task was planned, and that a plan was out, tell nothing once it's over.
     over = [
-        {key: value for key, value in each.items() if key not in ("coarse", "moved")}
+        {key: value for key, value in each.items() if key not in _OF_NO_USE_ONCE_CLOSED}
         for each in tasks
     ]
     record["tasks"] = [*record["tasks"], *over]

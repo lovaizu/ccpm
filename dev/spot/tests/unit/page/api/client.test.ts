@@ -192,7 +192,6 @@ test("Given a change of the preferences, when the page sends it, then it patches
 });
 
 test("Given the server keeps preferences that the page can't read, when it answers a change with them, then the change fails, saying why", async () => {
-  // The double keeps what it's sent, and so answers with the scheme that no server keeps.
   const sepia = v.parse(v.object({ scheme: v.custom<"dark">(() => true) }), { scheme: "sepia" });
   const answer = await rejected(client().changePreferences(sepia));
   expect([answer?.type, answer?.message?.includes('not "sepia"')]).toEqual([Error, true]);
@@ -207,7 +206,6 @@ async function eventsUntil(count: number) {
       if (read.length === count) leave.abort();
     }
   } catch (error) {
-    // The browser rejects the read once the page leaves the stream.
     if (!leave.signal.aborted) throw error;
   }
   return read;

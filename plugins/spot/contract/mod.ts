@@ -1,6 +1,5 @@
-// What the mod tells the server.
 import * as v from "../packages/valibot.js";
-import { fieldsOf, parsed, Words } from "./message";
+import { eitherOf, fieldsOf, parsed, Words } from "./message";
 import { type SessionStatus, sessionStatusOf } from "./session";
 import {
   CommandId,
@@ -10,12 +9,9 @@ import {
   saidIn,
   type Said,
   State,
+  STATES,
 } from "./thread";
 
-/**
- * `to` is the path that the mod posts to. The body is the rest, with `said` and `ending` spread into
- * it, and `status` as the whole body.
- */
 export type ToldByMod =
   | { to: "/states"; id: string; state: State }
   | { to: "/messages"; id: string; said: Said }
@@ -45,7 +41,6 @@ function endingIn(body: unknown): Ending {
 
 type ToldTo = ToldByMod["to"];
 
-/** What a refusal calls the body of each. */
 export const TOLD_NAMES: Readonly<Record<ToldTo, string>> = {
   "/states": "a state",
   "/messages": "a message",
@@ -61,7 +56,7 @@ const READERS: { [To in ToldTo]: (body: unknown) => Extract<ToldByMod, { to: To 
     to: "/states",
     ...fieldsOf(body, TOLD_NAMES["/states"], {
       id: CommandId(TOLD_NAMES["/states"]),
-      state: v.message(State, 'a state\'s "state" must be "waiting", "doing", or "done"'),
+      state: v.message(State, `a state's "state" must be ${eitherOf(STATES)}`),
     }),
   }),
   "/messages": (body) => ({
@@ -101,6 +96,14 @@ const READERS: { [To in ToldTo]: (body: unknown) => Extract<ToldByMod, { to: To 
   "/session": (body) => ({ to: "/session", status: sessionStatusOf(body) }),
 };
 
+export function bodyOf(told: ToldByMod): unknown {
+  if (told.to === "/session") return told.status;
+  if (told.to === "/messages") return { id: told.id, ...told.said };
+  if (told.to === "/endings") return { id: told.id, ...told.ending };
+  const { to: _, ...body } = told;
+  return body;
+}
+
 export function isToldTo(path: string): path is ToldTo {
   return Object.hasOwn(READERS, path);
 }
@@ -112,7 +115,6 @@ export function toldByModOf<To extends ToldTo>(
   return READERS[to](body);
 }
 
-/** The body of the mod's wait on a permission request, which the answer ends. */
 export function permissionAskedOf(body: unknown): { id: string; asked: PermissionRequest } {
   const asked = parsed(
     PermissionRequest,

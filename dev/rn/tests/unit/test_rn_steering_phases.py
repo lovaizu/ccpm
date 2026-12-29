@@ -29,8 +29,8 @@ def test_no_flow_told_keeps_the_flow_as_held() -> None:
     """Given a work standing in the architecture, and an aim with no flow.
     When the inception is heard.
     Then the flow stays as held."""
-    flow = rn_files.held_flow(rn_files.HELD, "architecture")
-    assert heard(flow, None) == rn_files.held_flow(rn_files.HELD, "architecture")
+    flow = rn_files.held_flow(rn_files.HELD_AWAITING_PASS, "architecture")
+    assert heard(flow, None) == rn_files.held_flow(rn_files.HELD_AWAITING_PASS, "architecture")
 
 
 def test_names_settled_in_the_inception_replace_the_names_it_started_with() -> None:
@@ -63,7 +63,7 @@ def test_the_phases_agreed_at_the_inception_fill_its_flow() -> None:
     phase."""
     flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
     assert heard(flow, rn_files.told_flow(rn_files.CHOSEN)) == rn_files.held_flow(
-        rn_files.HELD, "inception"
+        rn_files.HELD_AWAITING_PASS, "inception"
     )
 
 
@@ -90,7 +90,7 @@ def test_a_new_targets_inception_opens_the_ended_flow_anew() -> None:
     Then the work's flow is the inception alone in the ended one's place, its agreement awaited, the
     work standing in it, with that language."""
     told = rn_files.told_flow(language="en")
-    assert heard(rn_files.held_flow(rn_files.HELD, None), told) == rn_files.held_flow(
+    assert heard(rn_files.held_flow(rn_files.HELD_AWAITING_PASS, None), told) == rn_files.held_flow(
         rn_files.INCEPTION_OPEN, "inception", "en"
     )
 
@@ -100,7 +100,7 @@ def test_phases_told_once_the_flow_ended_open_it_anew() -> None:
     When the inception is heard.
     Then the flow holds those phases after the inception given, the work standing in the purpose
     phase, as the way is settled with the user only as the work starts."""
-    ended = rn_files.held_flow(rn_files.HELD, None)
+    ended = rn_files.held_flow(rn_files.HELD_AWAITING_PASS, None)
     held = [
         {"phase": "inception", "word": "given"},
         {"phase": "architecture"},
@@ -143,3 +143,14 @@ def test_phases_that_the_basic_flow_cant_take_are_refused(phases: list[dict[str,
     flow = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception")
     with pytest.raises(Wrong):
         heard(flow, rn_files.told_flow(phases))
+
+
+def test_a_new_targets_phases_keep_no_way_of_the_ended_flow() -> None:
+    """Given a work whose flow has ended, holding the way agreed for it, and an aim's flow with the
+    next target's phases.
+    When the inception is heard.
+    Then the flow holds no way, as a new target has its own."""
+    way = {"what": "A command.", "why": "It's the least that does."}
+    ended = {**rn_files.held_flow(rn_files.HELD_AWAITING_PASS, None), "way": way}
+    told = rn_files.told_flow([{"phase": "architecture"}, {"phase": "inspection"}])
+    assert "way" not in heard(ended, told)

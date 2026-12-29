@@ -1,6 +1,5 @@
-// Which cards the lane of a file's threads holds, in the order their elements are drawn down the
-// page, and which of them stays beside its element.
 import type { Thread } from "../../../../../plugins/spot/contract/thread";
+import { cardKeyOfElement, FORM_CARD_KEY } from "./pageMoves";
 
 type Group = { key: string; topPx: number; element: number; threads: Thread[] };
 
@@ -19,7 +18,7 @@ export function groupsOf(
   }
   return [...byElement.entries()]
     .map(([element, held]) => ({
-      key: String(element),
+      key: cardKeyOfElement(element),
       topPx: topPxOf(element),
       element,
       threads: [
@@ -30,9 +29,6 @@ export function groupsOf(
     .sort(byPlace);
 }
 
-// By where each is drawn, as a kind may draw its elements out of their lines' order, such as a JSON
-// object's pairs before its headings; by line where two share a place, such as before the page
-// measures them.
 function byPlace(one: { topPx: number; element: number }, other: typeof one): number {
   return one.topPx - other.topPx || one.element - other.element;
 }
@@ -44,7 +40,7 @@ export function cardsOf(
   const all: LaneCard[] = groups.map((group) => ({ ...group, kind: "threads" }));
   if (form === undefined) return all;
   const at = all.findIndex((card) => card.kind === "threads" && byPlace(card, form) >= 0);
-  const card: LaneCard = { kind: "form", key: "form", topPx: form.topPx };
+  const card: LaneCard = { kind: "form", key: FORM_CARD_KEY, topPx: form.topPx };
   return at === -1 ? [...all, card] : [...all.slice(0, at), card, ...all.slice(at)];
 }
 
@@ -53,10 +49,10 @@ export function anchorOf(
   open: string | undefined,
   hasForm: boolean,
 ): string | undefined {
-  if (hasForm) return "form";
+  if (hasForm) return FORM_CARD_KEY;
   return groups.find((group) => group.threads.some((thread) => thread.id === open))?.key;
 }
 
-export function threadsOf(card: LaneCard): Thread[] {
+export function threadsIn(card: LaneCard): Thread[] {
   return card.kind === "threads" ? card.threads : [];
 }

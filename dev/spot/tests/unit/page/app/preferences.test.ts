@@ -3,7 +3,6 @@ import { afterEach, expect, test } from "bun:test";
 import { flush } from "solid-js";
 import { app, restorePreferences } from "../rig";
 
-// So that each case starts from the system's scheme.
 afterEach(() => {
   app.preferences.scheme.set("system");
   flush();

@@ -1,15 +1,8 @@
-// The picker runs in a browser, in the frame of an HTML file, so its tests run it in happy-dom's
-// window, whose parent, the page, is the window itself. happy-dom records no entry of the Resource
-// Timing standard (https://www.w3.org/TR/resource-timing/) for a file that it loads, so the
-// browser's PerformanceObserver hands the picker each entry that a test names, as a browser hands
-// it each file that the frame loads; and happy-dom lays nothing out, so a part that a test makes
-// keeps a scroll only up to how far it scrolls, as a browser keeps it.
 import { afterEach, beforeEach, expect, jest, spyOn, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as v from "valibot";
 import { displayAsInBrowser } from "../displays";
 
-// The picker, which holds no module's exports, as it runs in the frame by no module.
 const PICKER = "../../../../../plugins/spot/server/picker";
 
 const SHOWN = '<section>\n  <h1><em>Deck</em></h1>\n</section>\n<p title="a &amp; b">plain</p>\n';
@@ -50,8 +43,6 @@ beforeEach(() => {
 
 afterEach(async () => {
   await delivered();
-  // So that no part scrolls back into the next case, as the picker stops a scroll once the user
-  // acts.
   window.dispatchEvent(new WheelEvent("wheel"));
   document.documentElement.scrollTop = 0;
   for (const type of ["click", "pointerdown", "keydown"]) document.removeEventListener(type, hear);
@@ -65,8 +56,6 @@ function fromPage(data: unknown, source: Window | null = window): void {
   window.dispatchEvent(new MessageEvent("message", { data, source }));
 }
 
-// The browser delivers what the picker told the page after the event, and hands the picker what the
-// file's script drew in a microtask before that, however long the picker takes to read it.
 async function delivered(): Promise<void> {
   await Promise.resolve();
   jest.advanceTimersByTime(10);
@@ -246,7 +235,7 @@ function selectAndClick(
   return toldAfter(() => target?.dispatchEvent(click));
 }
 
-test("Given Point off, when a click ends a selection of a few words in a paragraph, then the page is told the marks of the elements that hold them, nearest first, as both the first and the last, with the words, the source the frame shows, and the point where the click let go, and the file's own handler hears the click", async () => {
+test("Given Point off, when a click ends a selection in a paragraph, then the page is told the words, the source shown, the point let go, and their elements' marks, nearest first, as both first and last", async () => {
   showSlide();
   expect(await selectAndClick(textOf("p"), 4, textOf("p"), 7)).toEqual([
     {
@@ -258,6 +247,11 @@ test("Given Point off, when a click ends a selection of a few words in a paragra
       ...LET_GO,
     },
   ]);
+});
+
+test("Given Point off, when a click ends a selection in a paragraph, then the file's own handler hears the press and the click", async () => {
+  showSlide();
+  await selectAndClick(textOf("p"), 4, textOf("p"), 7);
   expect(heard).toEqual(["pointerdown", "click"]);
 });
 
@@ -361,8 +355,6 @@ test("Given a click that ended a selection told the page, when a click ends a se
   ]);
 });
 
-// The browser delivers what the picker tells as the page shows the file again after the page's own
-// message, so that the page's message goes untold.
 function toldOnReload(): Promise<unknown[]> {
   fromPage({ spot: "reload" });
   return toldAfter(() => {});
@@ -504,12 +496,9 @@ test("Given a scroll sent back whose distance isn't a number, when the picker he
   expect(document.documentElement.scrollTop).toBe(0);
 });
 
-// Each case turns Translate off at its end, so that no case after it hears the
-// texts that the frame draws.
 const WRITTEN =
   '<section data-spot-at="1:1"><h1 data-spot-at="2:3"><em>Deck</em></h1></section><p>plain</p>';
 
-// The picker's parent is the window itself, so the page hears its own messages there too.
 const FromPicker = v.object({ spot: v.literal("texts") });
 
 async function textsToldAfter(act: () => void): Promise<unknown[]> {

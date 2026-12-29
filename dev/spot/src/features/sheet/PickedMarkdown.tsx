@@ -1,23 +1,26 @@
-// How rendered Markdown shows with each of its parts a place that the user picks for a comment on
-// the part's lines, and the sheet that a file read as a document lies on.
 import type { JSX } from "@solidjs/web";
 import type { Code, Root } from "mdast";
 import { createEffect, For, onSettled, type ParentProps } from "solid-js";
 import CodeBlock from "../../elements/CodeBlock";
-import FileImage from "../../elements/FileImage";
-import { codeStartFrom1Of, drawingOf, type Leaf, linesFrom1Of } from "../../elements/leaves";
-import { namedIn } from "../../elements/links";
+import FileImage from "../../elements/images/FileImage";
+import {
+  codeStartFrom1Of,
+  drawingOf,
+  type Leaf,
+  linesFrom1Of,
+} from "../../elements/markdownView/leaves";
+import { namedIn } from "../../elements/markdownView/links";
 import Markdown, {
   type ShowCell,
   type ShowImage,
   type ShowItem,
   type TranslationOf,
   Unrendered,
-} from "../../elements/Markdown";
-import Pickable from "../../elements/Pickable";
+} from "../../elements/markdownView/Markdown";
+import Pickable from "../../elements/picking/Pickable";
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import ColoredLine from "./ColoredLine";
-import { useRuns } from "./highlight";
+import { useTokens } from "./highlight";
 import { linePicker } from "./linePick";
 import type { OpenFile } from "./open";
 
@@ -31,7 +34,7 @@ function CodeLines(props: {
   onPick: (range: LineRange) => void;
 }) {
   const lines = () => props.code.split("\n");
-  const runsAt = useRuns(() => `block.${props.language}`, lines);
+  const tokensAt = useTokens(() => `block.${props.language}`, lines);
   const linesOf = linePicker();
   return (
     <CodeBlock>
@@ -45,7 +48,7 @@ function CodeLines(props: {
               selected={props.isSelected(number())}
               onPick={(event) => props.onPick(linesOf(number(), event.shiftKey, props.first))}
             >
-              <ColoredLine line={line()} runs={runsAt(index, line())} />
+              <ColoredLine line={line()} tokens={tokensAt(index, line())} />
             </Pickable>
           );
         }}
@@ -155,7 +158,6 @@ export function MarkdownSheet(
     },
   );
   return (
-    // Placed, so that each element's number lies in the margin at the sheet's left.
     <div class="relative py-6 pr-6 pl-14">
       <div
         ref={(element) => (sheet = element)}

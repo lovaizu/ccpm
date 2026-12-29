@@ -1,13 +1,11 @@
-// What the page does for a Markdown file otherwise than for every file: it renders the file and its
-// diff as GitHub does, and translates the rendered prose, and each Source view by its lines.
 import { createMemo, Show } from "solid-js";
-import { proseBlocksOf } from "../../../elements/translation";
+import { proseBlocksOf } from "../../../elements/markdownView/proseBlocks";
 import { elementsOf } from "../../sheet/element";
-import { markdownProse } from "../../sheet/fileProse";
+import { markdownProse } from "../../prose/fileProse";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
 import { sidesOfDiff } from "../../sheet/patch";
-import { createRenderedTranslation } from "../../sheet/renderedTranslation";
-import { translatesDiff } from "../../sheet/translatedSource";
+import { createRenderedTranslation } from "../../prose/renderedTranslation";
+import { translatesDiff } from "../../prose/translatedSource";
 import DiffMarkdown from "./DiffMarkdown";
 import FileMarkdown from "./FileMarkdown";
 import {
@@ -18,8 +16,7 @@ import {
   renderedDiffOf,
 } from "./renderedDiff";
 
-// GitHub renders a file of these extensions as Markdown.
-const MARKDOWN = /\.(?:md|markdown)$/i;
+const MARKDOWN_EXTENSION = /\.(?:md|markdown)$/i;
 
 function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElement | undefined {
   if (element === undefined) return undefined;
@@ -30,7 +27,7 @@ function shownIn(sheet: HTMLElement, element: DiffElement | undefined): HTMLElem
 }
 
 export const markdown: Kind = {
-  takes: (path) => MARKDOWN.test(path),
+  takes: (path) => MARKDOWN_EXTENSION.test(path),
   file: (handed) => {
     const text = () => handed.lines().join("\n");
     const { translation, parts } = createRenderedTranslation(handed, () =>

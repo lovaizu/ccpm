@@ -22,7 +22,6 @@ async function pullStop(engine: Engine, exchanges: string[]): Promise<void> {
   await pullCommands(engine, [{ id: exchanges[0], command: "stop", params: { exchanges } }]);
 }
 
-// The page's next pull comes once the pull that took the comment has ended.
 function stopsDuring(engine: Engine, route: string, exchanges: string[]): void {
   engine.during(route, async () => {
     await settle();
@@ -30,7 +29,6 @@ function stopsDuring(engine: Engine, route: string, exchanges: string[]): void {
   });
 }
 
-// The call that the stop came during resolves only once the stop's own pull has settled.
 async function afterTheStop(): Promise<void> {
   await settle();
   await settle();

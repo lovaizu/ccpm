@@ -1,0 +1,96 @@
+import { createMemo } from "solid-js";
+import type { FileProse, FitsLine } from "./fileProse";
+import type { Diff } from "../../../../../plugins/spot/contract/reads";
+import { sourceProse } from "./fileProse";
+import type { Kind } from "../sheet/kind";
+import type { FileTranslation, Translate } from "../sheet/open";
+import { linesIn, markedFrom1Of, sidesOfDiff } from "../sheet/patch";
+import { type TranslatedRun, withRuns } from "./runs";
+import { diffDrawnFrom } from "./translatedDiff";
+import { joinedSource, type JoinedSource } from "./wrappedProse";
+
+function translatedRunsOf({ blocks }: FileProse, translation: FileTranslation): TranslatedRun[] {
+  return blocks.flatMap(({ id, text }) => {
+    const lines = translation.of(text)?.split("\n");
+    return lines === undefined
+      ? []
+      : [{ linesFrom1: { start: id, end: id + lines.length - 1 }, lines }];
+  });
+}
+
+function translatedLinesOf(
+  { texts, laidOverLines }: JoinedSource,
+  prose: FileProse,
+  translation: FileTranslation,
+): string[] {
+  return laidOverLines(withRuns(texts, translatedRunsOf(prose, translation)));
+}
+
+type LineRuleOf = (lines: readonly string[]) => FitsLine | undefined;
+
+export const translatesFile = ((
+  { path, lines, translated, translate },
+  lineRuleOf?: LineRuleOf,
+) => {
+  const asked = createMemo(() => {
+    if (!translated()) return undefined;
+    const joined = joinedSource(path, lines());
+    const prose = sourceProse(path, joined.texts, lineRuleOf?.(lines()));
+    const translation = translate.file(prose);
+    return translation && { joined, prose, translation };
+  });
+  const shown = createMemo(() => {
+    const now = asked();
+    return now && translatedLinesOf(now.joined, now.prose, now.translation);
+  });
+  return {
+    translates: () => true,
+    isTranslating: () => asked()?.translation.isComing() === true,
+    shown,
+  };
+}) satisfies Kind["file"];
+
+type DiffTranslation = { shown: () => Diff; isComing: FileTranslation["isComing"] };
+
+function translationOfDiff(
+  path: string,
+  diff: Diff,
+  lineRuleOf: LineRuleOf | undefined,
+  translate: Translate,
+): DiffTranslation | undefined {
+  const sides = sidesOfDiff(diff);
+  if (sides === undefined) return undefined;
+  const [old, next] = [linesIn(sides.old), linesIn(sides.new)];
+  const marked = markedFrom1Of(diff.diff);
+  const [oldJoined, newJoined] = [
+    joinedSource(path, old, marked.old),
+    joinedSource(path, next, marked.new),
+  ];
+  const [oldProse, newProse] = [
+    sourceProse(path, oldJoined.texts, lineRuleOf?.(old)),
+    sourceProse(path, newJoined.texts, lineRuleOf?.(next)),
+  ];
+  const translation = translate.sides([newProse, oldProse]);
+  return {
+    shown: () =>
+      diffDrawnFrom(diff, {
+        old: translatedLinesOf(oldJoined, oldProse, translation),
+        new: translatedLinesOf(newJoined, newProse, translation),
+      }),
+    isComing: translation.isComing,
+  };
+}
+
+export const translatesDiff = ((handed, lineRuleOf?: LineRuleOf) => {
+  const translation = createMemo(() =>
+    handed.translated()
+      ? translationOfDiff(handed.path, handed.diff(), lineRuleOf, handed.translate)
+      : undefined,
+  );
+  const shown = createMemo(() => translation()?.shown());
+  return {
+    translates: () => sidesOfDiff(handed.diff()) !== undefined,
+    isTranslating: () => translation()?.isComing() === true,
+    shown,
+  };
+}) satisfies Kind["diff"];

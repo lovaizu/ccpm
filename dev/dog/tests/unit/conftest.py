@@ -10,8 +10,6 @@ from sessions_bench import Bench, bench
 
 @pytest.fixture(autouse=True)
 def git_of_the_case(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    """git reads the machine's settings and runs upkeep of its own, so that each case's git reads
-    only the case's settings and does only what the case asks."""
     settings = os.path.join(str(tmp_path), "gitconfig")
     with open(settings, "w", encoding="utf-8"):
         pass

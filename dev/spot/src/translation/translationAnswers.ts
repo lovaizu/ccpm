@@ -1,4 +1,3 @@
-// How a passage and a file's names are asked of the session, and how each answer ends.
 import { readByServer } from "../../../../plugins/spot/contract/message";
 import {
   type Name,
@@ -15,10 +14,8 @@ export async function askForNames(ask: Ask, asked: NamesAsked): Promise<Name[]> 
   return namesCameOf(await ask({ command: "names", params: asked }));
 }
 
-/** `toTell` is what the user should know of an answer that didn't end whole. */
 type PassageAnswer = { ended: HowEnded; toTell?: Error | undefined };
 
-/** `reply` takes each part before `onPart` hears of it. */
 export async function askForPassage(
   { ask, isLost, t }: { ask: Ask; isLost: () => boolean; t: Words },
   asked: PassageAsked,
@@ -43,7 +40,6 @@ export async function askForPassage(
   } catch (error) {
     /* istanbul ignore if -- ask() and each check of its result throw Error alone */
     if (!(error instanceof Error)) throw error;
-    // Where the link to the session ended, the page has told why.
     return { ended: "cut", toTell: isLost() ? undefined : error };
   }
 }

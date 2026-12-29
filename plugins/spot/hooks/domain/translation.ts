@@ -1,7 +1,3 @@
-// How a model is asked to put a passage of a file into the page's language, and to name the file's
-// things in it, and how its reply is read. Its types write out the engine's own,
-// ModelCompleteRequest and ModelCompleteResult of "claude-code", as the page's tests import this
-// module, and their type checks have none of Claude Code's declarations.
 import * as v from "../../packages/valibot.js";
 import type { Language } from "../../contract/languages";
 import { WrongMessage } from "../../contract/message";
@@ -24,7 +20,6 @@ import {
   type TranslationReply,
 } from "../../contract/translation";
 
-/** For a check of the reply's shape, which then names a text that is no JSON as any other fault. */
 function jsonOrText(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -35,8 +30,7 @@ function jsonOrText(text: string): unknown {
   }
 }
 
-// The reply is one object, whose list holds the items.
-const ITEM_DEPTH = 2;
+const LIST_ITEM_DEPTH_IN_REPLY = 2;
 
 function itemReader(): (nextWritten: string) => unknown[] {
   let depth = 0;
@@ -49,7 +43,7 @@ function itemReader(): (nextWritten: string) => unknown[] {
     else if (char === '"') isInString = false;
   };
   const take = (char: string): boolean => {
-    if (depth >= ITEM_DEPTH) item += char;
+    if (depth >= LIST_ITEM_DEPTH_IN_REPLY) item += char;
     if (isInString) {
       takeInString(char);
       return false;
@@ -57,11 +51,11 @@ function itemReader(): (nextWritten: string) => unknown[] {
     if (char === '"') isInString = true;
     if (char === "{") {
       depth += 1;
-      if (depth === ITEM_DEPTH) item = char;
+      if (depth === LIST_ITEM_DEPTH_IN_REPLY) item = char;
     }
     if (char !== "}") return false;
     depth -= 1;
-    return depth === ITEM_DEPTH - 1;
+    return depth === LIST_ITEM_DEPTH_IN_REPLY - 1;
   };
   return (written) => [...written].flatMap((char) => (take(char) ? [jsonOrText(item)] : []));
 }
@@ -70,7 +64,6 @@ export type Completion = {
   model: string;
   effort: "low";
   system: string;
-  /** What the requests on one file open with alike is marked for the API's cache. */
   prompt: { text: string; cache?: true }[];
   maxTokens: number;
   schema: Record<string, unknown>;
@@ -80,8 +73,7 @@ export type Completed = { isAnswered: true; text: string } | { isAnswered: false
 
 const IN_ENGLISH: Readonly<Record<Language, string>> = { en: "English", ja: "Japanese" };
 
-// What a translation must do for a reader of each language, which the other of the two is put into.
-const GUIDES = {
+const GUIDES_BY_TARGET_LANGUAGE = {
   ja: `You are a Japanese technical writer. A Japanese engineer will read this document in Japanese only, from top to bottom, to review it, and must understand it at the first read. Write the document that a careful Japanese writer would have written to say the same thing, rather than a rendering of the English sentences.
 
 How to work out each block:
@@ -110,12 +102,8 @@ const KEPT = `- Say all that the original says and nothing more. When a natural 
 
 const MARKDOWN_RULES = `Keep code between backticks, math between dollar signs, URLs, the targets of links and images, footnote marks such as [^1], and Markdown marks as written. Translate the text of each link and the alt text of each image. Give each HTML tag of a block back exactly once, as the same tag with the same attributes, and add no tag.`;
 
-// The page puts a translation among the file's own elements, which it finds by their tags, so a
-// mark of Markdown in a tag's place would leave the text as written.
 const HTML_RULES = `Each block is a piece of an HTML file, with its heading level where it's a heading, and its translation is HTML too. Give each tag of a block back exactly once, as the same tag with the same attributes, around the words that it marks in your translation, and add no tag. Write no Markdown: what stands in <code> stays in <code>, never between backticks, and bold words and links stay in their tags. Keep the words in <code>, URLs, and character references such as &lt; and &amp; as written. Translate the text of each link.`;
 
-// A piece of prose alone comes back, as a model that copies the rest of its line drops a comma or
-// breaks a quote.
 const sourceRulesIn = (
   language: string,
 ) => `Each block is a run of lines of a file, each line after its number and an arrow →. Translate only the prose in them, which a person reads as sentences, such as a comment, a paragraph, or a string that tells a reader something. Leave out all else, such as code, keys, identifiers, tags, and each value that a program reads, and the prose that is in ${language} already.
@@ -128,13 +116,11 @@ Your translation of a piece of prose takes its place in its line, and the rest o
 - In a translation, keep names of files and commands, code, URLs, and numbers as written, and put no line break. Where the prose stands in a string, escape each character that the string needs escaped, such as the quote that ends it. Elsewhere, write a quote or a backslash with no escape.
 
 For example, where <prose> and <other "prose"> stand for the prose of a line and <prose in ${language}> and <other "prose" in ${language}> for your translations of them, the block
-${numberedBlock(EXAMPLE_RUN)}
+${numberedBlock(EXAMPLE_RUN_OF_SLOTS)}
 takes the reply
 ${exampleReplyIn(language)}`;
 
-// Slots stand for the prose, as real words could slip into a translation, and would be in one of
-// the languages that the page shows.
-const EXAMPLE_RUN: Block = {
+const EXAMPLE_RUN_OF_SLOTS: Block = {
   id: 1,
   text: '  "note": "<prose>",\n  "port": 8080,\nsay("<prose>"); // <other "prose">',
 };
@@ -149,18 +135,10 @@ function exampleReplyIn(language: string): string {
   });
 }
 
-// A model plans its reply before it writes, which keeps the user waiting for the first block. The
-// request for the names leaves this out, as the names came out worse with it in the trials of
-// 2026-12-24. A passage asked for again leaves it out too, as most of what a reply leaves out is left
-// out for want of a plan, and the user reads the rest meanwhile.
 const NO_PLANNING = "Write the reply straight away, with no planning first.";
 
-// The most that a reply can hold, as a block goes whole however long it is.
-const MAX_TOKENS = 64000;
+const MOST_TOKENS_A_REPLY_HOLDS = 64000;
 
-// As the file holds each line, not as JSON, as Haiku takes the escapes of JSON for the file's own
-// and copies them into the prose. The mark is one that files seldom hold, so that the number doesn't
-// slip into the translated text.
 function numberedBlock({ id, text }: Block): string {
   const lines = text.split("\n").map((line, at) => `${id + at}→${line}`);
   return `<block id="${id}">\n${lines.join("\n")}\n</block>`;
@@ -169,17 +147,13 @@ function numberedBlock({ id, text }: Block): string {
 type FormAsked = {
   rulesIn: (language: string) => string;
   tagged: (block: Block) => string;
-  /** What of each block to translate, where it isn't all of it. */
   part: string;
   replyWith: string;
   reply: TranslationReply;
-  /** For a passage of `blocks`, what of an item of the reply goes to the page, and none of a wrong one. */
   itemReaderFor: (blocks: readonly Block[]) => (item: unknown) => unknown[];
-  /** What a name's "written" is. */
   written: string;
 };
 
-// A heading goes with its marks in Markdown, and may come back with them.
 function translatedBlockReader(blocks: readonly Block[]): (item: unknown) => unknown[] {
   const headings = new Set(
     blocks.flatMap(({ id, headingLevel }) => (headingLevel === undefined ? [] : [id])),
@@ -200,7 +174,6 @@ const WHOLE_BLOCKS = {
   written: "a thing's name in the document",
 } as const;
 
-// A heading goes as one, so that the model writes it as one.
 const FORMS: Readonly<Record<PassageAsked["form"], FormAsked>> = {
   markdown: {
     ...WHOLE_BLOCKS,
@@ -229,9 +202,8 @@ const FORMS: Readonly<Record<PassageAsked["form"], FormAsked>> = {
   },
 };
 
-/** The part of the system prompt that says how to translate. */
 export function guideOf({ form, language }: Pick<PassageAsked, "form" | "language">): string {
-  return `${GUIDES[language]}\n${KEPT}\n${FORMS[form].rulesIn(IN_ENGLISH[language])}`;
+  return `${GUIDES_BY_TARGET_LANGUAGE[language]}\n${KEPT}\n${FORMS[form].rulesIn(IN_ENGLISH[language])}`;
 }
 
 function section(tag: string, lines: readonly string[]): string {
@@ -266,12 +238,11 @@ export function passageRequest(params: Record<string, unknown>): Completion {
         text: `${isNamed ? namesSection(names) : ""}${section("blocks_to_translate", blocks.map(tagged))}\n${task}`,
       },
     ],
-    maxTokens: MAX_TOKENS,
+    maxTokens: MOST_TOKENS_A_REPLY_HOLDS,
     schema: reply.schema,
   };
 }
 
-// No mark for the cache, as the first passage goes beside it, so neither finds the other's there.
 export function namesRequest(params: Record<string, unknown>): Completion {
   const asked = namesAskedOf(params);
   const language = IN_ENGLISH[asked.language];
@@ -285,7 +256,7 @@ export function namesRequest(params: Record<string, unknown>): Completion {
 Give the one name in ${language} that each thing which the document names in several places takes through all of it, and the one wording of each label that opens lines in several places, such as "Note:". Give only those that a translator could render in two ways, at most 30, the most frequent first. Leave out what stays as written.`,
       },
     ],
-    maxTokens: MAX_TOKENS,
+    maxTokens: MOST_TOKENS_A_REPLY_HOLDS,
     schema: NAMES_REPLY.schema,
   };
 }

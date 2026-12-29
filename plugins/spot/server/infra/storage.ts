@@ -1,6 +1,3 @@
-// How a record is written whole and read back: the work in the repository's .spot/, so that the next
-// run of the server goes on where the user left off, and the preferences in spot's data folder, the
-// same in every repository.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as v from "../../packages/valibot.js";
@@ -20,7 +17,6 @@ export type Storage = {
   keepPreferences(preferences: Preferences): void;
 };
 
-/** A kept file that can't be read, named with what to do. */
 export class Unreadable extends Error {}
 
 const THREADS = 'its "threads" must be the list of threads that spot wrote';
@@ -55,8 +51,7 @@ function readKept<T>(path: string, read: (value: unknown) => T): T | undefined {
   }
 }
 
-// Renamed into place, so that a run stopped in the middle of a write leaves the file as it was.
-function writeKept(path: string, value: unknown): void {
+function writeKeptByRename(path: string, value: unknown): void {
   const next = `${path}.new`;
   writeFileSync(next, `${JSON.stringify(value, null, 2)}\n`);
   renameSync(next, path);
@@ -71,16 +66,14 @@ export function storageIn(top: string, data: string): Storage {
     keepWork(work) {
       if (!existsSync(folder)) {
         mkdirSync(folder);
-        // The folder's own, so that git leaves it out in any repository, without a line of the
-        // user's.
         writeFileSync(join(folder, ".gitignore"), "*\n");
       }
-      writeKept(state, work);
+      writeKeptByRename(state, work);
     },
     readPreferences: () => readKept(preferences, preferencesOf) ?? {},
     keepPreferences(kept) {
       mkdirSync(data, { recursive: true });
-      writeKept(preferences, kept);
+      writeKeptByRename(preferences, kept);
     },
   };
 }

@@ -4,7 +4,7 @@ import { createComponent, render } from "@solidjs/web";
 import { flush } from "solid-js";
 import * as v from "valibot";
 import { LanguageContext } from "../../../../../src/i18n/words";
-import Pickable from "../../../../../src/elements/Pickable";
+import Pickable from "../../../../../src/elements/picking/Pickable";
 import {
   type Frame,
   framesIn,
@@ -144,8 +144,6 @@ test("Given a view that shows no lines, when the lines selected are read, then t
   expect(linesSelected({ range, backward: false }, [])).toBeUndefined();
 });
 
-// The parts of a JSON file as their frames hold them: the list of users, each user in it, and a
-// pair at the file's top.
 function partsOfJson(): Frame[] {
   document.body.innerHTML =
     "<section><div>Ann owner</div><div>Bo guest</div></section><div>name spot</div>";

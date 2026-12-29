@@ -1,7 +1,3 @@
-"""How records' cases stand in for GitHub and the user's computers: the private repository on
-GitHub as a bare repository in the case's own folder, and each computer as its own data folder and
-host name, as records takes them from outside."""
-
 from __future__ import annotations
 
 import io
@@ -22,7 +18,6 @@ BRANCH = "12-invoice-csv"
 RECORD = f"work/{SHOP}/{BRANCH}.json"
 ENDED = f"archive/{SHOP}/{BRANCH}.json"
 KNOWLEDGE = '{"values": ["目的とあるべき姿から判断する", "推測せず事実ベースで判断する"]}'
-# The knowledge as records writes it: indented, and in the user's own letters.
 KNOWLEDGE_WRITTEN = """{
   "values": [
     "目的とあるべき姿から判断する",
@@ -30,7 +25,6 @@ KNOWLEDGE_WRITTEN = """{
   ]
 }
 """
-# The knowledge with the arrangements for every piece that the user gave dog first.
 ARRANGED = (
     '{"values": ["目的とあるべき姿から判断する"], "arrangements": ['
     '"The user reviews each deliverable through a spot URL on its files, which rn gives them.",'
@@ -46,7 +40,6 @@ ARRANGED_WRITTEN = """{
   ]
 }
 """
-# The knowledge with an evaluation for every piece beside the arrangements.
 EVALUATED = (
     '{"values": ["目的とあるべき姿から判断する"], "evaluations": ['
     '"Each command in the README runs as written."], "arrangements": ['
@@ -64,7 +57,6 @@ EVALUATED_WRITTEN = """{
   ]
 }
 """
-# Evaluations, arrangements, and progress as dog's orchestrator notes them for a piece.
 EVALUATIONS = ("The CSV opens in the user's spreadsheet with each amount in yen.",)
 ARRANGEMENTS = (
     "Rebuilds dog itself, tried in the user's conversation of dog as it goes.",
@@ -82,7 +74,6 @@ LATER_WRITTEN = """{
 
 
 def github(folder: str) -> str:
-    """GitHub, holding the private repository empty, as `gh repo create --private` makes it."""
     base = os.path.join(folder, "github")
     bare = os.path.join(base, f"{REPOSITORY}.git")
     os.makedirs(bare)
@@ -94,10 +85,6 @@ GH_LOGIN = "login-of-gh"
 
 
 def github_asking_a_login(folder: str) -> tuple[str, str]:
-    """GitHub as git reaches it over HTTPS, asking for a login before it lists the repository, and
-    gh logged in to it, on a computer whose git keeps no login for GitHub. Gives where GitHub
-    serves, and the folder to put first on PATH; GitHub writes the login it got to `login` in
-    `folder`."""
     programs = os.path.join(folder, "programs")
     os.makedirs(programs)
     _program(
@@ -130,7 +117,6 @@ def github_asking_a_login(folder: str) -> tuple[str, str]:
 
 
 def computer(github: str, folder: str, name: str) -> Outside:
-    """A computer whose user named their private repository there."""
     data = os.path.join(folder, "computers", name, "data")
     outside = Outside({"CLAUDE_PLUGIN_DATA": data}, f"{name}.local", github)
     records(outside, "repository", "name", REPOSITORY)
@@ -155,14 +141,13 @@ def on_github(github: str, path: str) -> str | None:
     return done.stdout if done.returncode == 0 else None
 
 
-def record_of(
+def written_record(
     computer: str | None,
     evaluations: tuple[str, ...] = (),
     arrangements: tuple[str, ...] = (),
     progress: str | None = None,
     active: bool = True,
 ) -> str:
-    """A piece's record as records writes it."""
     return (
         "{\n"
         f'  "computer": {json.dumps(computer)},\n'
@@ -181,7 +166,6 @@ def _listed(sentences: tuple[str, ...]) -> str:
 
 @contextmanager
 def unreachable(github: str) -> Iterator[None]:
-    """GitHub out of the network's reach, as on a train, until the block ends."""
     away = f"{github}-unreachable"
     os.rename(github, away)
     try:
@@ -192,8 +176,6 @@ def unreachable(github: str) -> Iterator[None]:
 
 @contextmanager
 def turning_down(github: str) -> Iterator[None]:
-    """GitHub taking fetches but turning each push down, as it does a push that another computer's
-    came before, until the block ends."""
     hook = os.path.join(_bare(github), "hooks", "pre-receive")
     with open(hook, "w", encoding="utf-8") as f:
         f.write("#!/bin/sh\necho 'rejected: another push came first' >&2\nexit 1\n")
@@ -204,8 +186,7 @@ def turning_down(github: str) -> Iterator[None]:
         os.remove(hook)
 
 
-# Far longer than a push to a folder takes, so that a case whose push never comes fails, not hangs.
-_PUSH_SECONDS = 10
+_SECONDS_TO_FAIL_RATHER_THAN_HANG = 10
 
 
 class _Release:
@@ -216,7 +197,7 @@ class _Release:
     def wait_for_push(self) -> None:
         waited = time.monotonic()
         while not os.path.exists(self.held):
-            if time.monotonic() - waited > _PUSH_SECONDS:
+            if time.monotonic() - waited > _SECONDS_TO_FAIL_RATHER_THAN_HANG:
                 raise AssertionError("no push reached GitHub")
             time.sleep(0.01)
 
@@ -227,7 +208,6 @@ class _Release:
 
 @contextmanager
 def holding_pushes(github: str) -> Iterator[_Release]:
-    """GitHub holding each push until the case releases it, so that a write stays under way."""
     folder = os.path.dirname(github)
     release = _Release(folder)
     hook = os.path.join(_bare(github), "hooks", "pre-receive")
@@ -244,7 +224,6 @@ def holding_pushes(github: str) -> Iterator[_Release]:
 
 
 def pushed_by_hand(github: str, folder: str, path: str, text: str) -> None:
-    """Another writer than records, such as the user by hand, puts a file on GitHub."""
     work = os.path.join(folder, "by-hand")
     if not os.path.isdir(work):
         _git(folder, "clone", "--quiet", _bare(github), work)

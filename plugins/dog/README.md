@@ -215,6 +215,9 @@ and tell dog, such as `Set lovaizu/shop#15 aside`.
 ## Documentation
 
 - [Changelog](CHANGELOG.md): for you after an update, the changes in each version.
+- [Product vision](PRODUCT.md): why dog is, and the user stories that it's built for.
+- [Architecture strategy](ARCHITECTURE.md): for one who changes dog, the choices that hold for the
+  whole of it, and its tests.
 - [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault.
 
 ## License

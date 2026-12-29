@@ -31,7 +31,6 @@ function eventsIn(text: string): Event[] {
     });
 }
 
-/** Follows the stream of events, from `ready` on, until `isEnough` of what came. */
 async function follow(server: Server) {
   const leave = new AbortController();
   const response = await server.ask("/api/events", { signal: leave.signal });
@@ -434,10 +433,6 @@ async function hold(port: number, address: string) {
 }
 
 test("Given no port and port 7531 in use, when the server starts, then it listens on a free port, which it prints and answers the page on", async () => {
-  // The test holds 7531 itself, as another program that holds it, such as spot's server of another
-  // session or of another run of the tests, may let it go before the server starts, which would
-  // then take it. It holds the port on ::1, where a session's server, on 127.0.0.1 or 0.0.0.0,
-  // doesn't hold it, so that the test doesn't wait for a session that runs on.
   const taken = await hold(7531, "::1");
   const server = await startServer(newRepository(), {
     ...settingsFor(freePort()),

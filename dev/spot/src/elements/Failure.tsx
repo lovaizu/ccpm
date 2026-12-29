@@ -1,4 +1,3 @@
-// How a part of the page that failed says why, in its place.
 import type { Accessor } from "solid-js";
 
 export function whyOf(error: unknown): string {

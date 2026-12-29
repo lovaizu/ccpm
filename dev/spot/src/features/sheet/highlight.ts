@@ -1,6 +1,3 @@
-// Which language a file of the page is in, as its name tells, and the color of each run of its lines,
-// as Shiki's grammar of the language reads them, in Catppuccin's themes, which the diff of a file
-// takes too.
 import type { JSX } from "@solidjs/web";
 import type { BundledLanguage } from "shiki";
 import { createDeferred } from "solid-js";
@@ -13,21 +10,14 @@ import {
 } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
-export type Run = { text: string; style: JSX.CSSProperties };
+export type Token = { text: string; style: JSX.CSSProperties };
 
-// The grammar is fetched only once a file in its language opens.
 type Language = {
   id: BundledLanguage;
   aliases: string[];
   grammar: () => Promise<{ default: LanguageRegistration[] }>;
 };
 
-// The languages common in repositories: the ten most used on GitHub, as GitHub's Octoverse 2024
-// counts them, then Rust, Ruby, Kotlin, and Swift, then the languages of a repository's
-// documents, data, and builds. Every installed copy of spot carries each grammar listed here, and
-// all of Shiki's grew the page from about 0.56 MB to 8.9 MB, so a file in another language shows
-// plain. The aliases are Shiki's own. Each grammar's import names its module in full, not by the
-// id, as the bundler makes a grammar a file of the page only from an import that names it.
 export const BUNDLED: Language[] = [
   { id: "python", aliases: ["py"], grammar: () => import("shiki/langs/python.mjs") },
   {
@@ -79,20 +69,13 @@ const LANGUAGES = new Map(
   ),
 );
 
-// Chosen for the reasons that the Color section of dev/spot/DESIGN.md gives. highlighterOf() imports
-// each by a module path that names it again.
 export const THEMES = { light: "catppuccin-latte", dark: "catppuccin-mocha" } as const;
 
-// A line longer than this, such as one of a minified bundle, takes the grammar long enough to hold
-// up the page, so it comes as one run in the themes' color of text.
-const LONGEST_LINE = 1000;
+const LONGEST_COLORED_LINE = 1000;
+const NO_TIME_LIMIT = 0;
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
-// Made once, as the first file in a known language opens, which is when the page fetches the
-// themes, with no language loaded until a file asks for one. The engine is the one in JavaScript,
-// as the page's Content-Security-Policy runs no WebAssembly; a pattern of a grammar that it can't
-// translate matches nothing, so the grammar still colors the rest.
 function highlighterOf(): Promise<HighlighterCore> {
   highlighter ??= createHighlighterCore({
     themes: [
@@ -113,32 +96,26 @@ export function languageIdOf(path: string): BundledLanguage | undefined {
   return languageOf(path)?.id;
 }
 
-async function runsOf(path: string, lines: string[]): Promise<Run[][] | undefined> {
+async function tokensOf(path: string, lines: string[]): Promise<Token[][] | undefined> {
   const language = languageOf(path);
   if (language === undefined) return undefined;
   const shiki = await highlighterOf();
   try {
     await shiki.loadLanguage(language.grammar);
   } catch {
-    // Whatever stops the grammar, such as a server stopped or a page older than the build that
-    // the server hands out, the file still reads in the ink.
     return undefined;
   }
   const tokens = shiki.codeToTokensWithThemes(lines.join("\n"), {
     lang: language.id,
     themes: THEMES,
-    tokenizeMaxLineLength: LONGEST_LINE,
-    // Shiki stops a line after half a second by default, and the first line's time holds the making
-    // of the grammar's patterns, so on a busy computer that line would stay in one color.
-    // LONGEST_LINE already bounds a line's time.
-    tokenizeTimeLimit: 0,
+    tokenizeMaxLineLength: LONGEST_COLORED_LINE,
+    tokenizeTimeLimit: NO_TIME_LIMIT,
   });
   return tokens.map((line) =>
     line.map((token) => ({ text: token.content, style: styleOf(token.variants) })),
   );
 }
 
-// Latte and Mocha give each token the same face, so the face is Latte's alone.
 function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSProperties {
   return {
     ...getTokenStyleObject(variants.light),
@@ -146,19 +123,13 @@ function styleOf(variants: Record<keyof typeof THEMES, TokenStyles>): JSX.CSSPro
   };
 }
 
-/**
- * Called where a component runs, as it reads the runs again on each change to `path()` or
- * `lines()`.
- */
-export function useRuns(
+export function useTokens(
   path: () => string,
   lines: () => string[],
-): (indexFrom0: number, line: string) => Run[] | undefined {
-  // The runs of the lines as last read, which the lines that Claude Code left keep while the
-  // changed ones wait for their new colors.
-  const runs = createDeferred(() => runsOf(path(), lines()), { loadingValue: undefined });
+): (indexFrom0: number, line: string) => Token[] | undefined {
+  const tokens = createDeferred(() => tokensOf(path(), lines()), { loadingValue: undefined });
   return (indexFrom0, line) => {
-    const read = runs()?.[indexFrom0];
-    return read?.map((run) => run.text).join("") === line ? read : undefined;
+    const read = tokens()?.[indexFrom0];
+    return read?.map((token) => token.text).join("") === line ? read : undefined;
   };
 }

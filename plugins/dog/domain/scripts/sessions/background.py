@@ -1,7 +1,3 @@
-"""How a piece's session runs where dog's own conversation runs outside herdr: as a background
-session of Claude Code's, which the user opens in Claude Code's agent view, so that dog needs
-nothing beyond Claude Code."""
-
 from __future__ import annotations
 
 import json
@@ -19,14 +15,12 @@ from sessions.turn import Shown
 
 WAY = "claude"
 _STARTED = re.compile(r"backgrounded · (\w+)")
-# Below the 0.6 s or so that an end with work to do takes, but no less, as a look runs `claude`.
+_END_OF_OPTIONS = "--"
 _LOOK_FOR_END_SECONDS = 0.25
 
 
 def made(piece: Piece, data: str) -> Place:
-    worktree = checkout.own_worktree(data, piece)
-    checkout.add(piece.checkout, piece.branch, worktree)
-    return opened(piece, worktree)
+    return opened(piece, checkout.add_own_worktree(data, piece))
 
 
 def opened(piece: Piece, worktree: str) -> Place:
@@ -35,13 +29,14 @@ def opened(piece: Piece, worktree: str) -> Place:
 
 def start(launch: Launch) -> Place:
     piece, worktree = launch.place.piece, launch.place.worktree
-    # `--` before the word, so that claude takes a word that begins with a dash as the word.
-    ran = _claude(worktree, "--bg", "--name", piece.named, *launch.options, "--", launch.word)
+    ran = _claude(
+        worktree, "--bg", "--name", piece.named, *launch.options, _END_OF_OPTIONS, launch.first_word
+    )
     started = _STARTED.match(ran.out)
     if ran.code or not started:
         raise CantRun(
             f"Claude Code didn't start the session of {piece.named}: {ran.said.rstrip('.')}."
-            f" {launch.at_a_question()}"
+            f" {launch.advice_on_claudes_startup_question()}"
         )
     short = started.group(1)
     listed = _listed(worktree, short)
@@ -52,20 +47,16 @@ def shown(session: Place) -> Shown | None:
     listed = _listed(session.worktree, session.ids["id"])
     if not listed:
         return None
-    # By its status, as its state says working also where no turn runs, such as once a clear ended.
     status = listed.get("status")
     return Shown(status == "busy", status == "idle")
 
 
-def say(session: Place, word: str, clock: Clock, deadline: float) -> None:
-    """The session stopped and woken with the word, as Claude Code gives a word from outside to a
-    running background session only as a copy of it, and wakes a stopped one with the options it
-    started with."""
+def say(session: Place, word: str, clock: Clock, deadline_epoch_seconds: float) -> None:
     short = session.ids["id"]
     _must(session, "stop", short)
-    while _still_ending(session, short) and clock.now() < deadline:
-        clock.pause(_LOOK_FOR_END_SECONDS)
-    woken = _must(session, "--resume", session.ids["session"], "--bg", "--", word)
+    while _still_ending(session, short) and clock.epoch_seconds() < deadline_epoch_seconds:
+        clock.pause_seconds(_LOOK_FOR_END_SECONDS)
+    woken = _must(session, "--resume", session.ids["session"], "--bg", _END_OF_OPTIONS, word)
     started = _STARTED.match(woken.out)
     if started and started.group(1) != short:
         _stop_and_remove(session, started.group(1))
@@ -77,8 +68,6 @@ def say(session: Place, word: str, clock: Clock, deadline: float) -> None:
 
 
 def end(session: Place) -> None:
-    # A worktree that session ready made has had no session yet, and the user may have deleted the
-    # session in agent view.
     short = session.ids.get("id")
     if short and _listed(session.worktree, short):
         _stop_and_remove(session, short)
@@ -95,8 +84,6 @@ def _listed(worktree: str, short: str) -> dict[str, object]:
 
 
 def _still_ending(session: Place, short: str) -> bool:
-    # By its logs, which Claude Code gives until the session's process has ended, as its list shows
-    # the session as stopped from the stop on, while a wake would still start a copy.
     return _claude(session.worktree, "logs", short).code == 0
 
 
@@ -115,5 +102,4 @@ def _must(session: Place, *args: str) -> Ran:
 
 
 def _claude(worktree: str, *args: str) -> Ran:
-    # The user may have removed the worktree by hand, and Claude Code lists its sessions anywhere.
     return run(["claude", *args], cwd=worktree if os.path.isdir(worktree) else None)

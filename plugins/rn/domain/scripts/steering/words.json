@@ -10,6 +10,7 @@
   "left_out": "left out",
   "for_you": "For you",
   "to_decide": "{} things wait for your decision in all. I ask them one at a time.",
+  "as_it_is": "Found and left as it is",
   "in_progress": "In progress",
   "nothing": "nothing now",
   "left": "Left",
@@ -25,7 +26,7 @@
    "architect": {"name": "Architecture design", "for": "so that the change fits the existing architecture"},
    "decomposer": {"name": "Task breakdown", "for": "so that tasks that can run in parallel do"},
    "inspector": {"name": "Review of the pull request", "for": "to find needless changes and gaps before the merge"},
-   "acceptance-tester": {"name": "Acceptance test", "for": "to check that users can do what they came to do, from start to end"}
+   "acceptance-tester": {"name": "Acceptance test", "for": "to check that users come closer to what they're after than without this work"}
   }
  },
  "ja": {
@@ -39,6 +40,7 @@
   "left_out": "省略",
   "for_you": "お願い",
   "to_decide": "決めていただきたいことは全部で{}件あります。1件ずつお聞きします。",
+  "as_it_is": "見つけて、直さずに残すこと",
   "in_progress": "進行中",
   "nothing": "今はありません",
   "left": "残り",
@@ -54,7 +56,7 @@
    "architect": {"name": "アーキテクチャ設計", "for": "変更を既存の構成と矛盾なく組み込むため"},
    "decomposer": {"name": "タスク分割", "for": "並行できるタスクを待たせずに進めるため"},
    "inspector": {"name": "プルリクエストのレビュー", "for": "不要な変更や漏れをマージ前に見つけるため"},
-   "acceptance-tester": {"name": "受け入れテスト", "for": "利用者が目的の操作を最後までできるか確かめるため"}
+   "acceptance-tester": {"name": "受け入れテスト", "for": "利用者がこの作業の前より目的に近づくかを確かめるため"}
   }
  }
 }

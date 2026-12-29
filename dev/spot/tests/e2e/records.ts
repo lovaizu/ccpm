@@ -74,7 +74,6 @@ export const RunRecord = v.object({
   claudeCode: v.string(),
   model: v.string(),
   gh: v.optional(v.string()),
-  // The folder that stands for the stand-in in a recorded work.
   project: v.optional(v.string()),
   start: v.object({ head: v.string(), isClean: v.boolean(), isWorkKept: v.boolean() }),
   end: v.optional(v.object({ status: v.string(), error: v.optional(v.string()) })),

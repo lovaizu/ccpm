@@ -1,5 +1,3 @@
-// spot's server runs as a process of its own, as the mod starts it, so that a case reaches it as
-// the page and the mod do.
 import { afterEach } from "bun:test";
 import type { Subprocess } from "bun";
 import { join } from "node:path";
@@ -19,7 +17,6 @@ export type Server = {
   ask: (path: string, init?: RequestInit) => Promise<Response>;
   tell: (path: string, init?: RequestInit) => Promise<Response>;
   stop: () => Promise<Ended>;
-  /** Ends the server at once, as a crash does, so that it clears nothing away. */
   crash: () => Promise<void>;
 };
 
@@ -46,8 +43,6 @@ export function settingsFor(port: number) {
   };
 }
 
-// The server asks `gh` of the header as it starts, and the machine's own writes into the case's
-// folder, at times after the case has removed it, so each case's server takes a double.
 function spawnServer(top: string, settings: Record<string, string>) {
   const { PATH } = ghAnswering("a branch with no pull request");
   return Bun.spawn(["bun", join(PLUGIN, "server", "main.ts")], {
@@ -58,8 +53,6 @@ function spawnServer(top: string, settings: Record<string, string>) {
   });
 }
 
-// Its standard error is read as its standard output is, so that neither fills and holds the server
-// up.
 async function endedOf(
   server: Subprocess<"ignore", "pipe", "pipe">,
   stdout: string | Promise<string>,
@@ -90,7 +83,6 @@ export async function startServer(
     if (done) throw new Error(`the server ended: ${await new Response(server.stderr).text()}`);
     printed += new TextDecoder().decode(value);
   }
-  // Read from what it prints, as it picks the port where SPOT_PORT is empty.
   const page = /^ready (\S+)\/$/m.exec(printed)?.[1] ?? "";
   const socket = settings.SPOT_SOCKET;
   return {

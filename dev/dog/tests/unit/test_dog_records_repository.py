@@ -1,6 +1,3 @@
-"""The unit cases of records' `repository sync`, by which a conversation of dog on any computer
-starts from what every computer kept."""
-
 from __future__ import annotations
 
 import os
@@ -192,3 +189,14 @@ def test_sync_out_of_github_s_reach_on_a_computer_with_no_clone_exits_2_saying_w
     assert (code, printed) == (2, "")
     assert said.startswith(f"records: git clone --quiet {github}/lovaizu/double.git ")
     assert "failed: " in said
+
+
+def test_sync_with_a_knowledge_file_that_isnt_json_goes_on_asking_for_the_values(
+    github: str, tmp_path: Any
+):
+    """Given GitHub holding a knowledge.json that isn't JSON, as another writer put it
+    When records runs `repository sync`
+    Then it exits 0 saying that no values are kept, so that dog's start asks the user for them"""
+    pushed_by_hand(github, str(tmp_path), "knowledge.json", "- Judge from the purpose\n")
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "repository", "sync") == (0, clone_of(desktop) + "\n" + _NONE, "")

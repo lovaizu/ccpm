@@ -1,5 +1,3 @@
-// Solid's own compiler, the one that its Vite plugin runs as it builds the page, so that a case
-// mounts a part of the page as the browser runs it.
 import { plugin } from "bun";
 import { join } from "node:path";
 import { transform } from "@solidjs/compiler";

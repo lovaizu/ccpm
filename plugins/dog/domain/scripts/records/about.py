@@ -1,6 +1,3 @@
-"""The private repository's own README, so that the user who opens it on GitHub knows what it holds
-and why."""
-
 from __future__ import annotations
 
 import os
@@ -22,7 +19,6 @@ keeps for its user, so that each of their computers picks up the same knowledge 
 
 
 def write_where_missing(clone: str) -> None:
-    """Only where missing, so that a README the user wrote stays theirs."""
     path = os.path.join(clone, _FILE)
     if not os.path.exists(path):
         with open(path, "w", encoding="utf-8") as f:

@@ -1,5 +1,3 @@
-"""Where the best practice of each kind lies, and what of it each role gets."""
-
 from __future__ import annotations
 
 import copy
@@ -10,15 +8,12 @@ from typing import Any
 from fault import Wrong
 
 _FILE = "best-practice.json"
+_OF_THE_USE_WHERE_HELD = ("at_a_loss", "trial")
 
-# A best practice as its best-practice.json holds it, in the form of
-# dev/rn/best-practice.schema.json.
 Practice = dict[str, Any]
 
 
 def kinds(plugin_root: str, worktree: str | None = None) -> dict[str, str]:
-    """A worktree's own best practice of a kind comes before rn's, as a project's own rules come
-    before any other's."""
     found = _found(os.path.join(plugin_root, "domain", "best-practices"))
     if worktree is not None:
         found.update(_found(os.path.join(worktree, ".rn", "best-practices")))
@@ -47,15 +42,16 @@ def read(folder: str) -> Practice:
 
 
 def judged(practice: Practice) -> dict[str, Any]:
-    """An evaluator judges what the people get, not how it was made."""
     goal = copy.deepcopy(practice["goal"])
+    goal.update(
+        {key: copy.deepcopy(practice[key]) for key in _OF_THE_USE_WHERE_HELD if key in practice}
+    )
     for condition in conditions(goal):
         del condition["why"], condition["items"]
     return goal
 
 
 def judged_by(practices: dict[str, Practice]) -> dict[str, dict[str, Any]]:
-    """Each goal stays under its kind, as each best practice numbers its conditions from N1."""
     return {kind: judged(practice) for kind, practice in practices.items()}
 
 

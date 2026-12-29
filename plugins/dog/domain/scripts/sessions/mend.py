@@ -1,7 +1,3 @@
-"""How long a mend's worktree stays on this computer: until the mend is merged, all of an open one
-lies on GitHub at /dog:dn, or its piece ends, so that a mend leaves nothing on the user's computers
-and an open one goes on at the next start."""
-
 from __future__ import annotations
 
 from fault import Refused
@@ -9,12 +5,10 @@ from fault import Refused
 from sessions import checkout, herdr, register
 from sessions.register import MENDS, Piece, Place
 
-# A worktree that no tool runs a session in, made by git alone.
-_GIT = "git"
+_MADE_BY_GIT_ALONE = "git"
 
 
 def branch_of(failing: str) -> str:
-    """By its name alone, so that a piece's end finds the mend that another computer made."""
     return f"{failing}-ci"
 
 
@@ -60,9 +54,8 @@ def remove_worktree(place: Place, loss_confirmed: bool) -> None:
 
 
 def _made_by_git(data: str, mend: Piece) -> Place:
-    worktree = checkout.own_worktree(data, mend)
-    checkout.add(mend.checkout, mend.branch, worktree)
-    return Place(mend, worktree, _GIT, {})
+    worktree = checkout.add_own_worktree(data, mend)
+    return Place(mend, worktree, _MADE_BY_GIT_ALONE, {})
 
 
 def _lying_here(data: str, repository: str, branch: str) -> Place:

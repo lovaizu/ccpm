@@ -1,6 +1,6 @@
 {
  "goal": {
-  "what": "The developers build and change the parts of the product so that together they deliver what the product promises its users, each part putting its work on what brings the users there.",
+  "what": "The developers who change different parts of the product make choices that fit together and bring about what its users want.",
   "critical_success_factors": [
    {
     "what": "The developers read the document whole and rely on every line of it, however often the product and the document change.",
@@ -8,40 +8,37 @@
      {
       "id": "N1",
       "about": "the whole",
-      "what": "Outside User stories, which gives the scope, does each line say how the whole product is built or tested to bring those stories about: either what a later condition asks for, at the level it asks for it, or a choice of how the parts divide, depend, and act on one another, what they're built with, or how they're tested?",
-      "why": "The developers open the document to decide where a change belongs and what it must keep. Each other line buries what they decide by, says again what the code and its tests already show, and goes untrue at their next change. Alex Kladov's [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) keeps such a document short by specifying only what's unlikely to change often.",
+      "what": "Beside the line that says where the user stories stand, does each line say how the whole product is built or tested to bring its user stories about: either what a later condition asks for, at the level it asks for it, or a choice of how the parts divide, depend, and act on one another, what they're built with, or how they're tested?",
+      "why": "The developers decide by the document where a change belongs and what it must keep, and each other line buries that and goes untrue at their next change. Alex Kladov's [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) specifies only what's unlikely to change often.",
       "items": [
-       "So that the document stays an architecture strategy, ask of each line, before you write it, ask for it, or keep it, whether it's one of the two that the question names: what a later condition asks for, such as a row of the table in Components, or a choice, such as to run a part in a process of its own. Such a line belongs, even where a test case would show it to hold.",
+       "So that the document stays an architecture strategy, ask of each line beside the one that says where the user stories stand, before you write it, ask for it, or keep it, whether it's one of the two that the question names: what a later condition asks for, such as a row of the table in Components, or a choice, such as to run a part in a process of its own. Such a line belongs, even where a test case would show it to hold.",
        "So that two makers or judges answer alike on each other line, ask whether it says what the product or a part does at a given moment, such as `the work's records lie on the work's branch` or `each file is replaced whole`. One test case, with its given, when, and then, would show such a line to hold, so it's a rule for the code and its tests, whatever reason stands beside it.",
-       "So that each fact stands in one place, leave what the product does or provides to its tests and its README, and how one part is built inside to its code, and drop a choice that serves no user story.",
-       "So that the line stays true, ask whether it would need rewriting while the product's scope, its components' roles, and its structure stay, and take it out where it would.",
-       "So that a later change adds no detail, change the document only where the scope, the roles, or the structure change. Where a finding, a gap, or a request asks for anything finer, meet it in the code or its tests."
+       "So that each fact stands in one place, leave what the product does or provides to its tests and to what tells its users how to use it, and how one part is built inside to its code, and drop a choice that serves no user story.",
+       "So that a later change adds no detail, change the document only where the scope, the roles, or the structure change. Where a finding, a gap, or a request asks for anything finer, meet it in the code or its tests.",
+       "So that no story is lost, where the document you change holds user stories, take each out only once it stands where the product keeps what its users want, and where it keeps none, ask where they go."
       ]
      }
     ]
    },
    {
-    "what": "The developers know which user stories the product is built for, and by which choices.",
+    "what": "The developers know what the product is built for, and by which choices.",
     "necessary_conditions": [
      {
       "id": "N2",
-      "about": "User stories",
-      "what": "Does each user story say in one sentence, `As a <role>, I want <want>, so that <why>.` in the role's words, with a why that says more than the want and with no condition, no exception, and no means of the product, and do the stories together cover each objective of the users and each promise that the product makes them?",
-      "why": "The stories give the scope of all that follows, so a developer sees what the product is built for, why each role wants it, and what lies outside it. A [user story](https://www.mountaingoatsoftware.com/agile/user-stories) leaves the solution open, and a story that names a means, such as a command, states a design as a want, so that no one asks whether the design serves the want.",
+      "about": "`<Product>` architecture strategy",
+      "what": "Does the document say, in one line under its title, where the user stories that its choices bring about are written, without saying them again?",
+      "why": "A developer weighs each choice by what the users want, so reads it first, and a copy of it here would drift from its original. [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) likewise opens with the problem that the project solves.",
       "items": [
-       "To find what each role is after, take each objective of the users and each promise that the product makes them, as agreed, and ask what value the role takes away on its own from a use of the product, such as a deliverable, or a pause and a pick-up. Write it as a story, `As a <role>, I want <want>, so that <why>.`, in the role's words.",
-       "So that no one who changes the product has to guess what a story is for, take its why from what's on record, such as a decision of the user, and ask what the want gets the role there. Where nothing on record gives it, judge it from the product vision, the desired state of the issue, then what the product does, in this order, since the earlier says more of what the role is after. Write what says more than the want does: `so that my order is paid` only says `I want to pay for my order` again. Where these point to different wants, end with `point`, since only the user can settle what the role wants.",
-       "So that each story is a want and not a step toward one, leave out a want that brings no value on its own, such as answering a question, unless the role wants that means itself, such as working within the tool they already use.",
-       "So that the stories give the whole scope, name for each objective and each promise the story that carries it, and add one only where none does."
+       "To know what the choices serve, read what the users want from whatever holds it, such as a file of user stories, an issue, or the code. Where nothing says it, ask, and ask where to keep it.",
+       "So that a developer reaches it, link the place that holds the stories. Where the stories are written nowhere that a link reaches, leave the line out."
       ]
      },
      {
       "id": "N3",
       "about": "Core strategy, Concept model, Components, Flows, Deployment, Directory structure",
       "what": "Does each choice of how the whole product is built that developers of different parts would otherwise each make in their own way stand once, as one line with its aim, in the section that it belongs to, or in Core strategy where it belongs to no other?",
-      "why": "Developers who make the same choice apart build parts that don't fit, and one who can't see a choice's aim undoes it. The aim also carries them to a case that no line names. The [solution strategy](https://docs.arc42.org/section-4/) of arc42 sums up the few choices that shape the whole in this way.",
+      "why": "Developers who make the same choice apart build parts that don't fit, and one who can't see a choice's aim undoes it. arc42 sums up the few choices that shape the whole in its [solution strategy](https://docs.arc42.org/section-4/).",
       "items": [
-       "To find the choices, read the decisions agreed and what the repository already holds, and ask of each user story which choices it rests on, now and as the product changes: how the parts divide, depend, and act on one another, and what they're built with. Take each that developers of two parts would settle differently.",
        "To find a choice that the stories don't show, name the product's kind, such as a web API or a command-line tool, and research what products of that kind settle for the whole, in widely accepted guides and real examples, as [decision-examples.md](decision-examples.md) does. Take those that a user story needs.",
        "To settle a choice, compare its options by how far each brings the user stories about. Where the product builds on another's architecture that settles it, such as a guide to building a plugin of its host, point to that and write only what this product adds or changes.",
        "So that a developer reads what holds and why, write the choice as one line with its aim, such as `We take the onion architecture, so that a change of the host leaves the domain as it is`, and leave the options not chosen to the pull request, which keeps how the choice came about."
@@ -56,11 +53,10 @@
       "id": "N4",
       "about": "Concept model",
       "what": "Does Concept model show how the product's terms relate, in a figure, and say in one sentence what each term means, without its fields?",
-      "why": "Developers who take one term for the same thing join their parts at it, while its fields stay free to change in the code.",
+      "why": "Developers who take one term for the same thing join their parts at it, while its fields stay free to change in the code. It's the [ubiquitous language](https://martinfowler.com/bliki/UbiquitousLanguage.html) of domain-driven design, kept to what parts share.",
       "items": [
        "To find the terms, walk the user stories, and take each thing that more than one part keeps or hands on, by the name the users know it by where they have one, such as an order.",
-       "So that the parts join the terms the same way, draw each term as a box by its name alone, and a named line between each two whose relation a developer would otherwise get wrong.",
-       "So that two developers mean the same by a term, say below the figure in one sentence what it is."
+       "So that the parts join the terms the same way, draw each term as a box by its name alone, and a named line between each two whose relation a developer would otherwise get wrong."
       ]
      },
      {
@@ -70,16 +66,15 @@
       "why": "A developer finds the one part that a change belongs to, and leaves the rest to the others. Two components that answer for the same thing each hold a copy of it, and the copies drift apart. David Parnas's [information hiding](https://doi.org/10.1145/361598.361623) has each component hide from the others a decision that's hard to make or likely to change.",
       "items": [
        "To find the components, walk the user stories, and ask which decisions that are hard to make or likely to change the product takes to bring them about, such as how a payment is taken. Give each to one component, and join two that would always change together.",
-       "So that a developer knows what to build there and what to leave to the others, write what the component answers for, not its tasks, such as `Answers for taking the payments`.",
-       "So that no part costs effort for no one, name for each component the user story that fails without it, and take out one with none.",
-       "Where a design or a test case made from the document shows a decision that no component or more than one answers for, mend the roles here."
+       "So that no part costs effort for no one, name for each component the user story, or, where none are written, the thing that the users come to get, that fails without it, and take out one with none.",
+       "Where work made from the document shows a decision that no component or more than one answers for, mend the roles here."
       ]
      },
      {
       "id": "N6",
       "about": "Components",
       "what": "Does each component state its type?",
-      "why": "A developer who doesn't know what kind of thing a component is chooses alone, and the components stop fitting. The [C4 model](https://c4model.com/diagrams/container) gives each box its name and its type.",
+      "why": "A developer who doesn't know what kind of thing a component is chooses alone, and the components stop fitting. The [C4 model](https://c4model.com/diagrams/notation) asks that each element of a diagram say its type.",
       "items": [
        "So that the parts fit what they run on, take each component's type from the kinds that the architecture the product builds on offers, such as a skill, a hook, or a script of a Claude Code plugin, and from the product's constraints."
       ]
@@ -88,23 +83,22 @@
       "id": "N7",
       "about": "Components",
       "what": "Does Components show the layers that the components lie in, the direction in which the layers depend on one another, and the tool that checks it?",
-      "why": "A developer knows what a part may call, so a change in one layer reaches no more than the layers that depend on it. A direction that no tool checks gives way one import at a time.",
+      "why": "A developer knows what a part may call, so a change in one layer reaches no more than the layers that depend on it, and a direction that no tool checks gives way one import at a time. It's the [Dependency Rule](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) of Robert C. Martin.",
       "items": [
        "To find the layers, ask of the components which must stay as they are when another changes, such as the domain when the host or an outside service changes, and put those that change for the same reason in one layer.",
-       "To set the direction, have what changes more often depend on what changes less, and draw in the figure each layer, its components, and one arrow for each dependency allowed between layers, with the layer that alone calls each thing outside the product.",
-       "So that the direction holds at every change, name in one sentence the tool that fails on a dependency against it, such as dependency-cruiser for TypeScript or import-linter for Python."
+       "To set the direction, have what changes more often depend on what changes less, and draw in the figure each layer, its components, and one arrow for each dependency allowed between layers, with the layer that alone calls each thing outside the product."
       ]
      },
      {
       "id": "N8",
       "about": "Components",
-      "what": "Does Components say, for each kind of state that developers of other parts would otherwise read or keep again in their own, which component holds it and for how long?",
-      "why": "State that no component holds is read or kept again by each part that needs it, which costs time at each use and lets the copies disagree. In one product built without this, a page made 97 calls to an outside service for one value that no component held.",
+      "what": "Does Components say, for each kind of state that developers of other parts would otherwise read or keep again in their own, which component holds it, for how long, and why it's held?",
+      "why": "State that no component holds is read or kept again by each part that needs it, which costs time at each use and lets the copies disagree. No source that this rests on asks for such a table; a product built without it showed the need, as one of its pages made 97 calls to an outside service for one value. Why it's held tells a developer whether it may go, as Ben Moseley and Peter Marks's [Out of the Tar Pit](https://curtclifton.net/papers/MoseleyMarks06a.pdf) keeps only the state that the users' needs or a stated gain call for.",
       "items": [
        "To find the state, ask what several parts need that a developer of one of them, seeing only the roles, would read or keep there again, such as what the product reads from a service outside it. Leave what one component keeps for itself, such as a lock, to its code.",
        "So that a new setting or file leaves the table as it is, name the state by its kind, such as `the user's settings`, never each value of it.",
-       "So that each kind has one holder, give it to the component that answers for it, and have the others get it from there.",
-       "To settle for how long it's held, ask when it goes out of date and what reading it again costs, and take a span that the product has, such as one request, the life of the process, or until the user deletes it."
+       "To settle for how long it's held, ask when it goes out of date and what reading it again costs, and take a span that the product has, such as one request, the life of the process, or until the user deletes it.",
+       "To settle why it's held, ask whether it could be read or worked out again when it's used. Where it could, hold it only for a gain that you can name, such as a call to a slow service that would otherwise repeat, and else drop it."
       ]
      },
      {
@@ -115,14 +109,14 @@
       "items": [
        "To find the interactions, walk the user stories across the components, and take those whose handoffs a developer couldn't tell from the roles alone. Where several stories hand things on in the same way, draw them once, by what they share.",
        "So that the figure shows how the roles act on one another, draw the way that brings the story about, each arrow a handoff from its giver to its taker, labeled with what's handed on, by its term in Concept model.",
-       "Where a design or a test case made from the document shows a handoff that no component gives or takes, mend the flow here."
+       "Where work made from the document shows a handoff that no component gives or takes, mend the flow here."
       ]
      },
      {
       "id": "N10",
       "about": "the whole",
       "what": "Do the figures, lists, and sentences agree with one another, and with the architecture that the product builds on, on what each part answers for?",
-      "why": "A developer who finds two places that say different things about a part must choose which to follow, and two developers choose differently.",
+      "why": "A developer who finds two places that say different things about a part must choose which to follow, and two developers choose differently. No source that this rests on states it for these sections; it follows from their describing one product.",
       "items": [
        "So that one name means one thing, follow each component and each term through every section by the name that Components or Concept model gives it.",
        "Where two places disagree, or one goes against the architecture that the product builds on, take the one that serves the user stories, and change the other."
@@ -137,9 +131,8 @@
       "id": "N11",
       "about": "Deployment",
       "what": "Does Deployment show each environment the product runs in, what runs in it, each store of data, and each service outside the product, and say how the product starts?",
-      "why": "A developer setting up the product needs to know where each part runs, what it can reach, and how it starts. A [C4 deployment diagram](https://c4model.com/diagrams/deployment) shows this.",
+      "why": "A developer setting up the product needs to know where each part runs and what it can reach, as a [C4 deployment diagram](https://c4model.com/diagrams/deployment) shows. How the product starts is added to it here, as the developer can't try a part without that.",
       "items": [
-       "So that the figure holds what a developer sets up, place each component and each store of data in the environment it runs or lies in, such as the user's computer or CI, with the environment's technology.",
        "So that a developer sees what the product can't start without, add each service outside it that the components depend on, with what they use of it.",
        "Write in one sentence how the product starts, and check that a developer could set the product up from nothing by the figure and that sentence."
       ]
@@ -148,7 +141,7 @@
       "id": "N12",
       "about": "Directory structure",
       "what": "Does Directory structure show the folder that each component lies in, with no single files?",
-      "why": "A developer making a change finds the one place it belongs. Folders that follow the layers and components that the architecture draws lead from the drawing to that place.",
+      "why": "A developer making a change finds the one place it belongs, as the codemap of [ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) answers where the thing that does something lies.",
       "items": [
        "So that a component has one place, lay out the folders by component, within their layers.",
        "So that the list leads from a component to its place, show each folder by its real name, nested as on disk, down to the folder that holds a component and no further, with the component or the purpose beside it.",
@@ -163,25 +156,22 @@
      {
       "id": "N13",
       "about": "Test strategy",
-      "what": "Does Test strategy give, in its table alone, each check that the test strategy guide says to pick always, each other whose condition in the guide the product meets in bringing its user stories about, and no more, each with its test target, its kind, when it runs, and its criterion for a quality or what it measures for a benchmark?",
-      "why": "A failure that no test looks for reaches the users unseen, and a case's pass or fail decides the work only where its criterion is set before anyone writes it. Where a result varies from run to run, as a prompt's does, a benchmark measures it and a person decides. A row for every check of the guide would decide nothing for most of them.",
+      "what": "Does the table of Test strategy, with nothing beside it, have one row for each check that the test strategy guide says to pick always, one for each other check whose condition in the guide the product meets in bringing its user stories about, and no other row? Does each row give the check's test target, its kind, when it runs, and its criterion where it's a quality or what it measures where it's a benchmark?",
+      "why": "A failure that no test looks for reaches the users unseen, and a pass or fail decides only where its criterion is set before the case is written. It's the test approach of a test plan, with its test levels, test types, and exit criteria, in the [ISTQB Foundation syllabus](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), kept to the checks that decide something here.",
       "items": [
        "To know what each check is for and when it's worth its cost, read [the test strategy guide](test-strategy-guide.md) to its end.",
-       "So that a failure of a user story shows, pick each check that the guide says to pick always, and each other whose condition the product meets in bringing its user stories about, given what it is and what it builds on, such as a contract test where the tests use a double of a host that changes on its own schedule.",
        "So that each case's level tells what it checks, take each check's test target from the guide, and use no other name for a test.",
        "So that the work waits only on what decides whether a part is done, set when each check runs by the guide's rule of timing. Where the product needs another time, say why in the row.",
        "So that a pass means the same to everyone, take each quality's criterion from the guide, or from the architecture that the product builds on. Where the product can't meet it or a user story needs more, say why in the row. Where a check's configuration holds the criterion, write the policy that sets it, such as each limit at the default of the tool.",
-       "So that a person can decide by a benchmark, name what it measures, such as a key result, with no criterion.",
-       "Write one row for each check picked, in the guide's order, and leave its cases and its means to the tests."
+       "So that a person can decide by a benchmark, name what it measures, such as a key result, with no criterion."
       ]
      },
      {
       "id": "N14",
       "about": "Components, Test strategy",
       "what": "Does each thing that the document says the product does rest on a part that a unit or integration test can check?",
-      "why": "A test that runs the product whole is slow and few, and for a product that holds a prompt it's the user's E2E run that a developer watches, so only the lower levels show what each change does, and a thing that only a prompt holds shows only where the prompt is tried, never in a unit or integration test. The [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) pattern of Gerard Meszaros's *xUnit Test Patterns* moves the logic out of a part that's hard to test into a part that a test can run.",
+      "why": "A test that runs the product whole is slow and few, and for a product that holds a prompt it's one E2E run that a developer watches, so only the lower levels show what each change does, and a thing that only a prompt holds shows only where the prompt is tried, never in a unit or integration test. The [Humble Object](https://martinfowler.com/bliki/HumbleObject.html) pattern of Gerard Meszaros's *xUnit Test Patterns* moves the logic out of a part that's hard to test into a part that a test can run.",
       "items": [
-       "For each thing the document says the product does, name the part that holds it.",
        "Where only a prompt holds a rule that must hold on every run, give the rule to a part that a test can run, such as a hook, and draw that part in Components.",
        "Leave a judgment that only an AI can make, such as whether a point is the user's, with the AI, to be tried as the test strategy guide's rule of Prompts says."
       ]
@@ -189,6 +179,11 @@
     ]
    }
   ]
+ },
+ "at_a_loss": "Without a good architecture strategy, a developer can't tell which part a change belongs to or what it must keep, developers of different parts settle the same choice each in their own way so that the parts don't fit, and what a document says of the code turns out untrue.",
+ "trial": {
+  "play": "As developers of different parts of the product, take changes that really came up, such as open issues, and by the document alone say for each which part and folder it goes in, what it gets from and hands to the others, what it must keep, and which check shows it works, and how they'd set the product up and start it. Note each place where you guess.",
+  "pinpoint": "For a doubt that parts won't fit, ask two readers the one question it turns on, such as who holds a state, from the document alone, and compare their answers. For a doubt that a line is untrue, open the code or run the command that it speaks of."
  },
  "template": "template.md"
 }

@@ -1,5 +1,3 @@
-// Which commands the page may give, and what each carries: as the page sends one, as the mod pulls
-// it, and as its result answers.
 import * as v from "../packages/valibot.js";
 import { fieldsOf, JsonObject, JsonRecord, parsed, Words } from "./message";
 import { CommandId, placeIn, placeParamsOf, type PlaceParams } from "./thread";
@@ -18,35 +16,38 @@ const COMMANDS = ["comment", "reply", "passage", "names", "compact", "clear", "s
 
 export type CommentParams = PlaceParams & { comment: string };
 
-/** As the mod pulls a reply, with the place of its thread, which the page doesn't send. */
 export type PlacedReplyParams = CommentParams & { thread: string };
 
 type NoParams = Record<string, never>;
 
-type Modelled =
+type PassedOn =
   | { command: "passage"; params: PassageAsked }
   | { command: "names"; params: NamesAsked }
   | { command: "compact"; params: NoParams }
   | { command: "clear"; params: NoParams };
 
-/** `again` names by `exchange` the id of a comment or reply to send once more. */
 export type PageCommand =
   | { command: "comment"; params: CommentParams }
   | { command: "reply"; params: { thread: string; comment: string } }
   | { command: "again"; params: { exchange: string } }
-  | Modelled;
+  | PassedOn;
 
-/** A command of the page that a thread of the review takes. */
-export type ThreadCommand = Extract<PageCommand, { command: "comment" | "reply" | "again" }> & {
+const THREAD_COMMANDS = ["comment", "reply", "again"] as const;
+
+export type ThreadCommand = Extract<PageCommand, { command: (typeof THREAD_COMMANDS)[number] }> & {
   id: string;
 };
 
-/** `stop` comes from the server, its `id` the thread's and its `exchanges` the works to stop. */
+export function isThreadCommand(command: PageCommand & { id: string }): command is ThreadCommand {
+  const threadCommands: readonly string[] = THREAD_COMMANDS;
+  return threadCommands.includes(command.command);
+}
+
 export type Command = { id: string } & (
   | { command: "comment"; params: CommentParams }
   | { command: "reply"; params: PlacedReplyParams }
   | { command: "stop"; params: { exchanges: string[] } }
-  | Modelled
+  | PassedOn
 );
 
 export type Comment = Extract<Command, { command: "comment" }>;
@@ -75,7 +76,7 @@ function commentParamsOf(params: Params): CommentParams {
   return { ...place, comment: parsed(CommentText, params).comment };
 }
 
-function modelledOf(command: Modelled["command"], params: Params): Modelled {
+function passedOnOf(command: PassedOn["command"], params: Params): PassedOn {
   if (command === "passage") return { command, params: passageAskedOf(params) };
   if (command === "names") return { command, params: namesAskedOf(params) };
   return { command, params: {} };
@@ -88,7 +89,7 @@ function pageCommandIn(command: (typeof PAGE_COMMANDS)[number], params: Params):
     return { command, params: { thread, comment: parsed(CommentText, params).comment } };
   }
   if (command === "again") return { command, params: parsed(ExchangeNamed, params) };
-  return modelledOf(command, params);
+  return passedOnOf(command, params);
 }
 
 function commandIn(id: string, command: (typeof COMMANDS)[number], params: Params): Command {
@@ -98,7 +99,7 @@ function commandIn(id: string, command: (typeof COMMANDS)[number], params: Param
     return { id, command, params: { ...commentParamsOf(params), thread } };
   }
   if (command === "stop") return { id, command, params: stopParamsOf(params) };
-  return { id, ...modelledOf(command, params) };
+  return { id, ...passedOnOf(command, params) };
 }
 
 function envelopeOf<const TNames extends readonly string[]>(value: unknown, names: TNames) {
@@ -110,13 +111,11 @@ function envelopeOf<const TNames extends readonly string[]>(value: unknown, name
   });
 }
 
-/** The page makes the id, so that it waits for the result before the result can come. */
 export function pageCommandOf(value: unknown): PageCommand & { id: string } {
   const { id, command, params } = envelopeOf(value, PAGE_COMMANDS);
   return { id, ...pageCommandIn(command, params) };
 }
 
-/** The commands that the mod pulls. */
 export function commandsOf(value: unknown): Command[] {
   return parsed(v.array(v.unknown(), "the commands must be a list"), value).map((each) => {
     const { id, command, params } = envelopeOf(each, COMMANDS);
@@ -124,13 +123,10 @@ export function commandsOf(value: unknown): Command[] {
   });
 }
 
-/** The result of a comment or reply that its worker takes. */
 export const Taken = v.strictObject({ taken: v.literal(true) });
 
-/** The result of `compact` and `clear`, with what Claude Code said. */
 export const SlashRan = v.strictObject({ text: v.string() });
 
-/** The result of a command that was refused. */
 const Refused = JsonObject({ error: v.string() });
 
 export function whyRefused(result: unknown): string | undefined {

@@ -1,0 +1,1078 @@
+{
+  "tasks": [
+    {
+      "id": "004",
+      "name": "spotの目的と設計の文書の移動",
+      "for": "spotを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move spot's product vision and architecture strategy from dev/spot/ to plugins/spot/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of spot.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, dev/spot/README.md's and plugins/spot/README.md's pointers. dev/README.md, .claude/rules/, .vale.ini and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "016",
+      "name": "仕事の終わりの受け入れ判定",
+      "for": "頼んだ人が、使う人が目的に近づいたと確かめられた結果を受け取れるようにするため",
+      "task": "Change acceptance-tester.md, about-rn.md and orchestrator.md in plugins/rn/domain/ so that every work ends on whether the product's people came closer to its purpose than without it, as the design says.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: these three. The scripts, changed by another task, take the result so: it says first whether they came closer; not closer is a fact the orchestrator gives by `steering plan`, or `steering design` where it breaks the design; closer goes in the merge request, after the user's own try where the product has a UI."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "017",
+      "name": "基準の使い方の説明の更新",
+      "for": "作る人と評価する人が、誰が使い何に困るかを基準から読み取れるようにするため",
+      "task": "Change references/generating-with-best-practices.md and evaluating-with-best-practices.md so that they say how a maker and a judge use each part of a best practice, at_a_loss and trial among them, and nothing of the way itself.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: these two. at_a_loss is what the deliverable's users are at a loss with without a good one; trial is how a use is played and a hypothesis tested at its pinpoint for the kind."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "name": "作る前に使う人になりきる手順",
+      "for": "作る人が、使う人の困りごとを先に確かめてから作るようにするため",
+      "task": "Write plugins/rn/domain/references/one-way.md with its first two steps (play the use as things stand, design and make), taking in all of references/designing-a-change.md, which goes, and put those steps into generator.md, refactorer.md, fixer.md and every pointer to the old file; the third and fourth steps, on trying, are left to a later task.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: references/one-way.md, references/designing-a-change.md, generator.md, refactorer.md, fixer.md, architect.md. The trial half of one-way.md, with what the prompt best practice's N16 says of trying at a pinpoint, evaluator.md, is a later task's; mark that place TODO(rn@ccpm):."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "005",
+      "name": "rnの目的と設計の文書の移動",
+      "for": "rnを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move rn's product vision and architecture strategy from dev/rn/ to plugins/rn/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of rn.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, dev/rn/README.md's and plugins/rn/README.md's pointers. dev/README.md, .claude/rules/, .vale.ini, prompts and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "025",
+      "name": "開発者向け案内の参照先の更新",
+      "for": "開発者が、移動した文書を迷わず開けるようにするため",
+      "task": "Point .claude/rules/plugin-development.md (its tree, its Test section, its pointer to the prompt best practice), dev/README.md and .vale.ini at the new places of the documents.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Own files: these three. Each plugin's documents move to plugins/<plugin>/PRODUCT.md and ARCHITECTURE.md with figures in plugins/<plugin>/images/, by other tasks at the same time; overnight has neither."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "name": "rnの進行の仕組みの変更",
+      "for": "頼んだ人の仕事が、目的に近づいたと判定されるまで進むようにするため",
+      "task": "Change rn's scripts in plugins/rn/domain/scripts/ with domain/schemas/ and their tests in dev/rn/tests/ as the design says: a refactoring goes to the evaluator, a construction task of code gets the best practice `code` alone, practice.py hands at_a_loss and trial to judges-by.json, and the acceptance test's result changes the plan or goes with the merge request.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/domain/scripts/, plugins/rn/domain/schemas/, dev/rn/tests/. Other tasks write the prompts, the best practices and dev/rn/best-practice.schema.json.",
+        "The folder best-practices/test-implementation is removed by another task at the same time, so no test depends on it."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "name": "dogの目的と設計の文書の移動",
+      "for": "dogを開発する人が、なぜと全体の選択を一か所で見つけられるようにするため",
+      "task": "Move dog's product vision and architecture strategy from dev/dog/ to plugins/dog/PRODUCT.md and ARCHITECTURE.md with their figures, the user stories going to PRODUCT.md, and put into ARCHITECTURE.md what the design's `lasting` says of dog.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: the moved documents and figures, plugins/dog/README.md's pointers and any dev/dog/README.md. dev/README.md, .claude/rules/, .vale.ini and code are other tasks'."
+      ],
+      "phase": "architecture",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "name": "ベストプラクティスの新しい形とコードの基準",
+      "for": "どの成果物も、誰が使い何に困るかから作られ試されるようにする形を、まず一つで確かめるため",
+      "task": "Give the best practice's form its two new fields in dev/rn/best-practice.schema.json and best-practices/meta, and rewrite best-practices/code in that form, taking in the tests of the code so that best-practices/test-implementation goes.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/rn/best-practice.schema.json, best-practices/meta/, best-practices/code/, best-practices/test-implementation/.",
+        "The schema takes at_a_loss and trial as optional for now, so that the checks pass on the practices not yet rewritten; the task that tries the new rn whole makes them required.",
+        "scripts/, their tests and dev/checks/ are other tasks'."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "name": "コメント禁止の検査の規則",
+      "for": "コードを読む人が、古くなるコメントに惑わされないようにするため",
+      "task": "Make the ast-grep rules and their tests in dev/checks/ast-grep/ that refuse a comment in ccpm's code, with ast-grep pinned in the repository's mise settings and installed by setup.sh.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/checks/ast-grep/, .config/mise/, setup.sh, whose own comments this task removes. check.sh gets the check only in a later task, once no comment is left.",
+        "Every lock file for Linux and macOS on x64 and arm64 goes in the same commit."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "name": "spotのサーバー側のコメント整理",
+      "for": "spotのサーバーと連携部分を直す人が、名前とコードだけで読めるようにするため",
+      "task": "Remove every comment from plugins/spot/server/, hooks/ and contract/, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/spot/server/, hooks/, contract/. Do not write spot's ARCHITECTURE.md: why a state is held, or a second copy stays, is put into its table of states by a later task that reads the comments on main.",
+        "Directives to a tool and license notices stay. packages/ and dist/ are built, not written by hand."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "name": "spotのテストと道具のコメント整理",
+      "for": "spotのテストを読む人が、何を確かめるかだけを読めるようにするため",
+      "task": "Remove every comment from spot's tests, video scripts and build tools in dev/spot/ outside src/, keeping each test's Given, When, Then.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: all code in dev/spot/ outside src/. Directives to a tool stay; files a build or recording wrote are left."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "name": "spotの画面コードのコメント整理",
+      "for": "spotの画面を直す人が、名前とコードだけで読めるようにするため",
+      "task": "Remove every comment from spot's page code in dev/spot/src/, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: dev/spot/src/, and what a build writes from it. Do not write spot's ARCHITECTURE.md: why a state is held, or a second copy stays, is put into its table of states by a later task that reads the comments on main.",
+        "Directives to a tool, license notices and a test's Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "015",
+      "name": "共通の検査コードのコメント整理",
+      "for": "検査を直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from the code in dev/checks/ and any other code outside plugins/ and dev/<plugin>/, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Not own: dev/checks/check.sh, dev/checks/ast-grep/, setup.sh, .config/, which other tasks write. Comments in YAML and TOML and in files that lovaizu/repofiles puts stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "022",
+      "name": "プロンプトの基準の書き直し",
+      "for": "AIが迷わず目的を果たすプロンプトが作られるようにするため",
+      "task": "Rewrite best-practices/prompt in the new form, keeping only what is a prompt's own, its way of trying gone to one-way.md.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folder: best-practices/prompt/. N16's trying at a pinpoint and reading a transcript leave it; the task that writes one-way.md's trial half reads them on the main branch.",
+        "Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "019",
+      "name": "テスト設計の基準の書き直し",
+      "for": "使う人が達したいことから、何をどう試すかが決まるようにするため",
+      "task": "Rewrite best-practices/test-design in the new form, as the design says of it.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folder: best-practices/test-design/. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "024",
+      "name": "READMEと一般の基準の書き直し",
+      "for": "読む人が次に何をすればよいか分かる文書が作られるようにするため",
+      "task": "Rewrite best-practices/readme and general in the new form.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folders: best-practices/readme/ and general/. Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "name": "overnightのコードのコメント整理",
+      "for": "overnightを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from overnight's code and tests, putting what only it told into a name, a type or a test's case, with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/overnight/ code, dev/overnight/tests/. overnight gets no ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "021",
+      "name": "目的と設計の文書の基準の書き直し",
+      "for": "開発者が、なぜと全体の選択を読める文書が作られるようにするため",
+      "task": "Rewrite best-practices/product-vision and architecture in the new form, so that the user stories come to PRODUCT.md and leave ARCHITECTURE.md.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folders: best-practices/product-vision/ and architecture/, whose names stay. A story is `As a ..., I want ..., so that ...`, under its objective, numbered US<n>, never given again. A user's repository that keeps the documents elsewhere keeps them there.",
+        "Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "020",
+      "name": "ソフトウェア設計の基準の書き直し",
+      "for": "一緒に変わるものが一か所にまとまり、直しやすいコードになるようにするため",
+      "task": "Rewrite best-practices/software-design in the new form, as the design says of it.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folder: best-practices/software-design/. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "023",
+      "name": "全体の見直しの基準の書き直し",
+      "for": "一部分だけ見ても分からないコードや文書の問題が直るようにするため",
+      "task": "Rewrite best-practices/refactor-code and refactor-doc in the new form, holding only what shows across the whole, with behavior or meaning unchanged.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "確かめ終えた新しい基準の形",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "Own folders: best-practices/refactor-code/ and refactor-doc/. Follow the worktree's best-practices/meta. No practice names another kind, deliverable, phase or role."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "name": "rnのコードのコメント整理",
+      "for": "rnを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from rn's code and tests, putting what only it told into a name, a type, a test's case or rn's ARCHITECTURE.md, with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "変更し終えたrnの進行の仕組み",
+          "task": "001"
+        },
+        {
+          "what": "移動後のrnの設計文書",
+          "task": "005"
+        }
+      ],
+      "rests_on": [
+        "Own files: plugins/rn/ code, dev/rn/tests/, plugins/rn/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "name": "dogのコードのコメント整理",
+      "for": "dogを直す人が、名前とテストだけで意図を読めるようにするため",
+      "task": "Remove every comment from dog's code and tests, putting what only it told into a name, a type, a test's case or dog's ARCHITECTURE.md, with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "移動後のdogの設計文書",
+          "task": "006"
+        }
+      ],
+      "rests_on": [
+        "Own files: plugins/dog/ code, dev/dog/tests/, plugins/dog/ARCHITECTURE.md. Directives to a tool, license notices and Given, When, Then stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "018",
+      "name": "使う人になりきって試す手順",
+      "for": "評価する人が、使う人が困る不具合を見つけられるようにするため",
+      "task": "Write the third and fourth steps of plugins/rn/domain/references/one-way.md, with what the prompt best practice's N16 says of trying at a pinpoint and reading a transcript (read it on the main branch), make plugins/rn/domain/evaluator.md carry them out for every kind, after a making and a refactoring, and remove the TODOs that wait for this.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: references/one-way.md, evaluator.md, agents/evaluator.md, the Test section of .claude/rules/plugin-development.md, and in plugins/rn/ARCHITECTURE.md the three TODO comments on the one way, the parts to come and the scripts. Its TODO on the check that refuses comments, and every lint row, are a later task's.",
+        "A comparison trial showed that these steps find far more of users' troubles than rn 0.19.0's evaluator: the people first, then the play, the hypotheses, the pinpoint tests, and only then the findings, each step a step of the prompt with a file of its own. The hypotheses' file is the design's trial.md. The prototype is /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/first-trial/proto/domain/player.md.",
+        "What the prototype missed: runs that put a stand-in in place of the real thing, or didn't notice that the product's instructions never reached it, and troubles of how a page looks and moves as its user works in it, such as in a window of another size. So the play runs the real thing with no stand-in where one can run, and looks at the real screen where the product has one.",
+        "The evaluator still answers each condition of the best practice beside the play. Its step 3 points to a last condition of the prompt best practice that is gone."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "name": "spotが状態を持つ理由の整理と通し確認",
+      "for": "spotの利用者が今までどおり使え、開発者が状態の理由を一か所で読めるようにするため",
+      "task": "Put into the table of states in spot's ARCHITECTURE.md the reason for each state that only a removed comment gave, then try the whole of spot as its user does and mend what the comment removal broke.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Read the removed comments on the main branch. A state for which neither the table nor a test's case gives a reason goes.",
+        "Three tasks removed comments apart (page, server and hooks and contract, tests and tools), so this one tries the joined whole; its next role is the generator even to mend, so that another judges it."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "027",
+      "name": "コメント禁止の検査の有効化",
+      "for": "今後もコードにコメントが戻らないようにするため",
+      "task": "Enter the ast-grep scan and its rule tests in dev/checks/check.sh, remove check.sh's own comments, remove whatever comment the scan still finds, make ast-grep available wherever check.sh runs, and remove the TODOs that wait for this check from the ARCHITECTURE.md of rn, dog, and spot.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "spotのコメント整理と確認",
+          "task": "011"
+        },
+        {
+          "what": "TODOを一部除いたrnの設計文書",
+          "task": "018"
+        }
+      ],
+      "rests_on": [
+        "Own files: dev/checks/check.sh, dev/checks/ast-grep/, .github/workflows/, lefthook-repo.yml, the lint rows of the three ARCHITECTURE.md and the TODO comment on this check in rn's.",
+        "The check goes on in the same change that leaves no comment for it to find, with no script around it that a rule can do.",
+        "The commands are `ast-grep scan -c dev/checks/ast-grep/sgconfig.yml --no-ignore hidden` and `ast-grep test -c dev/checks/ast-grep/sgconfig.yml --skip-snapshot-tests`. CI runs check.sh in .github/workflows/suites.yml, which has no mise step, so ast-grep has to be installed there; lefthook-repo.yml names the tools of its `mise exec`.",
+        "A trailing `# ast-grep-ignore` can hide a comment, and a shell script without an extension has to be named in languageGlobs."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "026",
+      "name": "新しいrnの通し試行",
+      "for": "rnに頼んだ人が、新しいやり方で目的に近づく成果を受け取れると実物で確かめるため",
+      "task": "Try the new rn whole as its user would, on a moment of real work, mend what fails where its parts don't fit, make at_a_loss and trial required in dev/rn/best-practice.schema.json, and write rn's CHANGELOG entry.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "試す側の手順",
+          "task": "018"
+        }
+      ],
+      "rests_on": [
+        "Many tasks made rn's parts apart, so this one tries the joined whole; its next role is the generator even to mend, so that another judges it.",
+        "A trial uses only moments of real work restored from its records; the AI tried is told nothing of known faults, and no file it can reach names them.",
+        "Not own while other tasks run: evaluator.md and references/one-way.md (name a fault of theirs in the result instead), every ARCHITECTURE.md, PRODUCT.md and README.md, dev/checks/, .github/, lefthook-repo.yml and spot. Code written here has no comments."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "035",
+      "name": "別の版のspotでの不具合発見の試行",
+      "for": "rnに頼んだ人が、どんな成果物でも使う人の困る不具合を見つけてもらえると確かめるため",
+      "task": "Try the worktree's evaluator on an earlier version of spot other than 0.3.0, such as at commit 8edd89d5f, beside rn 0.19.0's evaluator on the same code, and mend in evaluator.md and one-way.md what keeps it from finding users' troubles.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "試す側の手順",
+          "task": "018"
+        }
+      ],
+      "rests_on": [
+        "Own files: plugins/rn/domain/evaluator.md and references/one-way.md. Another task tries rn whole at the same time and leaves these two alone.",
+        "The first trial's prototype was written after its author had seen spot's later issues, so its result may lean to spot 0.3.0; this one shows whether it holds elsewhere.",
+        "The AI tried is told nothing of known faults. They are taken from the later history of the code tried, stay with whoever judges, and are named in no file that the tried AI can reach."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "033",
+      "name": "目的の文書の見直し",
+      "for": "開発者が、製品がなぜあるかを重複なく読めるようにするため",
+      "task": "Refactor the PRODUCT.md of rn, dog and spot so that each holds why the product is, with its objectives, key results and user stories, and no more.",
+      "kind": "product-vision",
+      "needs": [
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Own files: the three PRODUCT.md."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "032",
+      "name": "ベストプラクティスの見直し",
+      "for": "どの基準も単独で良い成果物を作れるようにするため",
+      "task": "Refactor rn's best practices as a whole so that each holds only what is its kind's and works alone.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "031",
+      "name": "プロンプトの見直し",
+      "for": "rn・dog・spotのAIが、重複や矛盾なく動くようにするため",
+      "task": "Refactor the prompts of rn, dog and spot so that each holds what its own reader needs and no other place holds, with behavior unchanged.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Best practice files are another task's.",
+        "Own files: the Markdown prompts. Code files are other tasks', the text in them that an AI reads among it: name in the result what needs a change there."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "036",
+      "name": "spot以外のコード全体の構造の見直し",
+      "for": "rn・dog・overnightと検査を開発する人が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor the code of rn, dog, overnight and dev/checks, and setup.sh, as a whole by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        },
+        {
+          "what": "コメントのないコードと検査",
+          "task": "027"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's.",
+        "Own files: the code and tests of rn, dog and overnight (plugins/ and dev/), dev/checks/ outside dev/checks/typescript/, and setup.sh. plugins/spot/, dev/spot/, the root tsconfig.json and dev/checks/typescript/ are another task's, which runs at the same time: name in the result what needs a change there.",
+        "Markdown files are other tasks'. Text that an AI reads and that stands inside a code file is this task's."
+      ],
+      "refactor": "refactor-code",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "028",
+      "name": "spotのコード全体の構造の見直し",
+      "for": "spotを開発する人が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor spot's code (plugins/spot and dev/spot) as a whole by the new way, finding what makes it hard to change and mending it with behavior unchanged.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "通しで確かめた新しいやり方",
+          "task": "026"
+        },
+        {
+          "what": "別の版でも確かめた試し方",
+          "task": "035"
+        },
+        {
+          "what": "コメントのないコードと検査",
+          "task": "027"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best-practices/refactor-code, software-design and code, not the installed rn's.",
+        "Own files: the code in plugins/spot/ and dev/spot/ with what a build writes from it, the root tsconfig.json and dev/checks/typescript/. The code of rn, dog and overnight, the rest of dev/checks/ and setup.sh are another task's, which runs at the same time: name in the result what needs a change there.",
+        "Markdown files are other tasks'. Text that an AI reads and that stands inside a code file is this task's.",
+        "Of .rn/, read only the file your start is in and the steering's `design`."
+      ],
+      "refactor": "refactor-code",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "030",
+      "name": "READMEの見直し",
+      "for": "利用者と開発者が、必要なことを迷わず読めるようにするため",
+      "task": "Refactor every README and dev/spot/DESIGN.md so that each holds what its readers need and no other place holds.",
+      "kind": "readme",
+      "needs": [
+        {
+          "what": "見直し後のspotのコード",
+          "task": "028"
+        },
+        {
+          "what": "見直し後のspot以外のコード",
+          "task": "036"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's. Past CHANGELOG entries stay.",
+        "rn's README answer under \"It looks done, but the people it's for can't use it\" doesn't yet tell of trying first with nothing there."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "034",
+      "name": "開発ルール文書の見直し",
+      "for": "開発者とAIが、今の構成に合ったルールに従えるようにするため",
+      "task": "Refactor .claude/rules/*.md so that each holds what its readers need and no other place holds.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "見直し後のspotのコード",
+          "task": "028"
+        },
+        {
+          "what": "見直し後のspot以外のコード",
+          "task": "036"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "029",
+      "name": "設計文書の見直し",
+      "for": "開発者が、今のコードに合った全体の選択を読めるようにするため",
+      "task": "Refactor the ARCHITECTURE.md of rn, dog and spot so that each fits the code and holds only what no other place holds.",
+      "kind": "architecture",
+      "needs": [
+        {
+          "what": "見直し後のspotのコード",
+          "task": "028"
+        },
+        {
+          "what": "見直し後のspot以外のコード",
+          "task": "036"
+        }
+      ],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "037",
+      "name": "作り方と試し方の共通手順",
+      "for": "作る人が、使う人の困りごとから作り、結果の原因を確かめてから直すようにするため",
+      "task": "Rewrite plugins/rn/domain/references/one-way.md as the design says of it, leave in generator.md, fixer.md and refactorer.md only what the design gives each, and leave in the two with-best-practices references only how each part of a best practice is used.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/domain/references/ (one-way.md and the two with-best-practices files), domain/generator.md, fixer.md, refactorer.md, and agents/generator.md, fixer.md, refactorer.md. evaluator.md, the other roles' files, scripts, schemas and best practices are other tasks'.",
+        "one-way.md holds how the third and fourth steps are done, for whoever takes them, the evaluator or the orchestrator. evaluator.md, written by another task at the same time, holds only its two starts, what each gets and writes, and where each ends, and points to one-way.md for the rest. The first start's record is `<round>/play.json`.",
+        "After a fixer's mend, the evaluator's second start alone tests the same problem again on the Fix, whose problem.md stands there for the hypothesis, and writes evaluator.json in the Fix. A mend that changes the form of the deliverable is a new Round by its generator, role-played anew."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "040",
+      "name": "依頼の受け方と結果の判断の手順",
+      "for": "頼んだ人が、結果の原因を確かめずに直されることなく、新しい依頼も全体の設計から反映してもらえるようにするため",
+      "task": "Change plugins/rn/domain/orchestrator.md and about-rn.md only for the agreement on the purpose, intent and way, the return to the design at a new request or fact, the weighing of each result by its cause, and the evaluator's two starts.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/domain/orchestrator.md and about-rn.md. one-way.md, the roles' files and the scripts are other tasks': in a Round the evaluator's first start writes `<round>/play.json`, and a second, which writes evaluator.json, comes only where play.json has a hypothesis. After a fixer's mend the second start alone tests the Fix."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "041",
+      "name": "一連の操作の試行を計画に入れる手順",
+      "for": "部品ごとには正しくても、つなげて使うと困る所が見つかるようにするため",
+      "task": "Change plugins/rn/domain/decomposer.md so that the plan gives, for each user story whose parts are made by more than one task, a role-play of that story once they stand.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/domain/decomposer.md and agents/decomposer.md.",
+        "Settled with the scripts, changed by another task: the story's role-play is a task of the phase construction that makes nothing, with `next` evaluator, the needs of the tasks that make the story's parts, the story in its words, and a kind like any task, `general` where its parts are of several kinds."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "042",
+      "name": "rnの設計文書の更新",
+      "for": "rnを開発する人が、今の役割の分け方とその理由を読めるようにするため",
+      "task": "Change plugins/rn/ARCHITECTURE.md, with its figures, so that it says what the design's `lasting` says of rn and what the design says of the roles and their files.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/ARCHITECTURE.md and the figures in plugins/rn/images/ that it shows and README.md doesn't. Prompts, scripts, schemas and other documents are other tasks', at the same time.",
+        "The evaluator's first start writes `<round>/play.json`, in the form of domain/schemas/play.schema.json, and its second writes evaluator.json."
+      ],
+      "phase": "architecture",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "038",
+      "name": "評価を2回に分ける手順",
+      "for": "使う人が困る所を先に仮説にして、疑わしい1か所だけを手早く確かめてもらうため",
+      "task": "Rewrite plugins/rn/domain/evaluator.md, with its agent entry, so that the evaluator plays the use in one start and tests that record's hypotheses at their pinpoints in another, for every kind, with no people.md, trial.md or findings.md.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/domain/evaluator.md and agents/evaluator.md. one-way.md is rewritten by another task at the same time and holds how the third and fourth steps are done, so point to it and don't say them again.",
+        "Scripts and schemas are another task's, at the same time: the first start's record is `<round>/play.json` in the form of domain/schemas/play.schema.json, with its hypotheses in the array `hypotheses`, empty where it has none, and the second start writes `<round>/evaluator.json` in the form of domain/schemas/evaluator-round.schema.json. In a Round, the start tells which it is by whether the Round holds play.json. Each start ends its last message with the absolute path of the record it wrote, alone on the last line.",
+        "After a fixer's mend, the second start alone tests the same problem again on the Fix, whose problem.md stands there for the hypothesis, and writes evaluator.json in the Fix."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "039",
+      "name": "評価2回と一連の操作の試行を進める仕組み",
+      "for": "頼んだ人の仕事で、仮説がある時だけ確かめ、部品がそろった一連の操作も試されるようにするため",
+      "task": "Change rn's scripts in plugins/rn/domain/scripts/, with domain/schemas/ and their tests in dev/rn/tests/, so that an evaluator starts once to play and once to test the hypotheses, and a task that makes nothing can start at the evaluator once its needs are met, with older records read as before.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/domain/scripts/, plugins/rn/domain/schemas/, dev/rn/tests/. Prompts, best practices and documents are other tasks'. No comments in code.",
+        "Settled with the evaluator's prompt, written at the same time: the first start writes `<round>/play.json` in the form of a new domain/schemas/play.schema.json, with its hypotheses in the array `hypotheses`, empty where it has none; the second writes `<round>/evaluator.json` in the form of evaluator-round.schema.json. In a Round, which start it is follows from whether the Round holds play.json. Each start ends its last message with the absolute path of the record it wrote, alone on the last line.",
+        "After a fixer's mend, the evaluator's second start alone tests the same problem again on the Fix, whose problem.md stands there for the hypothesis, and writes evaluator.json in the Fix.",
+        "Settled with the decomposer's prompt: a user story's role-play is a task of the phase construction with `next` evaluator, the needs of the tasks that make the story's parts, the story in its words, and a kind like any task, `general` where its parts are of several kinds. It has no generator's Round before it."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "043",
+      "name": "rnの利用者向け説明の更新",
+      "for": "rnを使う人が、仕事がどう試されて届くかを正しく読めるようにするため",
+      "task": "Change what plugins/rn/README.md says of the roles and their files so that it says what the steering's `design` says of them: the prompts and scripts that bring it about are changed by other tasks at the same time.",
+      "kind": "readme",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/README.md and the figures in plugins/rn/images/ that it shows. Prompts, scripts, schemas and other documents are other tasks'.",
+        "Settled: an evaluator starts once to play the use and, only where that gives a hypothesis, again to test each at its pinpoint; after a fixer's mend the second start alone tests the same problem; a user story whose parts are made by more than one task is role-played once they stand."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "044",
+      "name": "変更履歴と開発者向け案内の更新",
+      "for": "使う人が何が変わったかを知り、開発者が今の役割に合った案内に従えるようにするため",
+      "task": "Write rn's CHANGELOG entry for the changed roles as their users notice them, and change what dev/rn/README.md and .claude/rules/plugin-development.md say of rn's roles and their files, both as the steering's `design` says of them: the prompts and scripts that bring it about are changed by other tasks at the same time.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Own files: plugins/rn/CHANGELOG.md, dev/rn/README.md, .claude/rules/plugin-development.md. dev/rn/tests/ and dev/rn/best-practice.schema.json aren't this task's. Where a file says nothing of the change, leave it.",
+        "Settled: an evaluator starts once to play the use and, only where that gives a hypothesis, again to test each at its pinpoint; after a fixer's mend the second start alone tests the same problem; a user story whose parts are made by more than one task is role-played once they stand."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "048",
+      "name": "コードの整理の基準の手直し",
+      "for": "整理を頼んだ人が、動きが変わらず答えも決まっている直しは済んだ形で受け取り、判断が要ることだけを聞かれるようにするため",
+      "task": "Mend N2 of plugins/rn/domain/best-practices/refactor-code so that a departure of the code from the choices for the whole that is already settled, and whose mend changes neither what the code does now nor who holds a state, is made and reported, and a change of behavior or of a state's holder is asked.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own folder: plugins/rn/domain/best-practices/refactor-code/. Another task mends software-design at the same time. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role. No condition is renumbered.",
+        "Evidence: the run departure-325-view, /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/practices/pinpoints/departure-325-view/plan.md with its start.md and request.md, ended with a question alone on a departure of the code from the architecture document, though it wrote itself that the other option breaks the request's \"works as before\". N2 has each change that moves a role or a state taken out of the plan and asked.",
+        "Made without asking, the document with it, and reported: only what the request, the document and what the code does now settle to one answer, and what changes neither what the code does now nor who holds a state.",
+        "Asked, as now: a change of behavior or of a state's holder, and whatever the request, the document and the code leave open.",
+        "This best practice's reach stays the whole of the code."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "047",
+      "name": "ソフトウェア設計の基準の手直し",
+      "for": "設計を頼んだ人が、動くまま新しい形になったコードと、検査を通る新しい部品の骨組みを受け取れるようにするため",
+      "task": "Mend plugins/rn/domain/best-practices/software-design so that a design made by it moves standing code into the new form, where it goes on working, still hands a new part on as a skeleton with its tests' cases, which passes the checks as it stands, reaches what the change calls for and no more, and has its maker think of a known form, of how the folders stand, and of running tests at the same time.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own folder: plugins/rn/domain/best-practices/software-design/. Another task mends refactor-code at the same time. Follow the worktree's best-practices/meta, not the installed one. No practice names another kind, deliverable, phase or role. No condition is added, and none is renumbered.",
+        "Evidence: runs that stopped an AI at its plan on real requests, /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/practices/pinpoints/<run>/plan.md, beside each its start.md and request.md, the runs being plan-133, plan-242, plan-258 and tests-197.",
+        "Say none of the points below by a rule for the case: each has its place in the form of the whole best practice, and fewer words serve better than more.",
+        "Reach: plan-133 and plan-242 added a table of all of the product's or the mod's state and lint rules for folders that the request doesn't touch, quoting N2, N4 and the template's State note. Say what the conditions reach, the code that the change makes or touches, once, in the goal, and in no condition apart. It must read so that where a thing is made for the first time, the whole of it is the reach.",
+        "Skeletons stay, as they're what a design hands to whoever writes the code next: a part that's new gets its functions with no body and its tests' cases as Given, When, Then.",
+        "For the item on a part that's new, as the orchestrator tried on a copy of the repository: such a skeleton passes the tests, the full coverage, and check.sh as they stand. A function with no body fails by its own name, and its case is a real test marked as expected to fail, such as `@pytest.mark.xfail(raises=NotImplementedError, strict=True)` in pytest and `test.failing` in bun. The case runs the function, so no line stays unrun. Once the body is written, the mark itself makes the run fail, so whoever writes it takes the mark off.",
+        "The fault is only that standing code got a skeleton too: plan-258, plan-133 and plan-242 left failing stubs, and told whoever asked what changes in standing code in place of doing it, so the desired state wasn't reached and the push checks would fail. They quote the template's notes and N3's item on a body that isn't written yet. Standing code moves into the new form and goes on working.",
+        "The template goes, with what of it no condition holds already kept in the condition it belongs to, as no run made a document of its headings. It goes only once the conditions are seen to hold that the skeleton and the tests' Given, When, Then are handed on. With no template, each condition's about is as the worktree's meta has it.",
+        "Forms, folders, and tests at the same time go in because the user asked for the three by name, not because the runs showed harm: plan-133 and tests-197 only didn't speak of them. Each goes in briefly inside a condition that stands.",
+        "Forms: choose a known one, such as a design pattern, by the problem where one fits, and say why it's better than the plain form. Using one is never the aim. plan-242 gave a flag checked after each wait and weighed it against no other known form.",
+        "Folders: plan-133 added a file to a folder of 16 files that lie flat and never asked whether to divide it, as N1 doesn't ask how the folder stands after the addition.",
+        "Tests at the same time: tests-197 read `workers: 1` in the test runner's settings and never thought of running the tests at the same time or of how long the whole takes, as N9 speaks of the fast tests alone."
+      ],
+      "phase": "construction",
+      "next": "fixer",
+      "entry": "02-fix",
+      "closed": "completed"
+    },
+    {
+      "id": "049",
+      "name": "コードとテスト設計のひな形の削除",
+      "for": "コードとテスト設計を頼んだ人が、結果を変えない指示に左右されない成果を受け取れるようにするため",
+      "task": "Remove the template.md and the `template` key of the code and test-design best practices, as plans made with and without them came out the same in substance, make each condition's `about` that names a part of the template `the whole`, and delete the two agreed items of test-design.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own folders: plugins/rn/domain/best-practices/code/ and test-design/. The other folders of best-practices are another task's, which runs at the same time. Follow the worktree's best-practices/meta, not the installed one.",
+        "The items to delete are those that /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/practices/pinpoints/go.json names for test-design, by <condition>.<place in its items as the worktree holds them before any change>; cut.md beside it gives each one's text and reason: match each by its text there, not by its place alone. go.json names none for code. Delete no other item and renumber no condition. Where a deletion would leave a condition without an item, hand it back and invent none.",
+        "No other wording changes: nothing of a removed template is moved into a condition. The items by which a best practice is used alone stay."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "046",
+      "name": "ベストプラクティスの余分な指示の削除と範囲の手直し",
+      "for": "成果物を頼んだ人が、要らない指示に左右されず、頼んだ範囲を越えない成果を受け取れるようにするため",
+      "task": "In nine of rn's best practices under plugins/rn/domain/best-practices/ (software-design, architecture, product-vision, refactor-doc, prompt, test-implementation, meta, readme, refactor-code), delete the agreed items, keep what readme, test-implementation, and meta lead to within what was asked, and say the agreed places of software-design and refactor-code in fewer words with nothing lost.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Own folders: best-practices/software-design/, architecture/, product-vision/, refactor-doc/, prompt/, test-implementation/, meta/, readme/, refactor-code/. code/ and test-design/ are another task's, which runs at the same time. Follow the worktree's best-practices/meta, not the installed one. Below, R is /tmp/rn-20261228-user-comes-closer-to-purpose-ced526b665aab6fe/practices/pinpoints.",
+        "Delete the items that R/go.json names for these nine folders, by kind and <condition>.<place in its items as the worktree holds them before any change>: software-design 2, architecture 9, product-vision 4, refactor-doc 3, prompt 5, test-implementation 3, meta 5, readme 7, refactor-code 2. R/cut.md gives each one's text and reason: match each by its text there, not by its place alone. Delete nothing beside these and renumber no condition. Where a deletion would leave a condition without an item, which dev/rn/best-practice.schema.json refuses, hand it back and invent none.",
+        "Reach, one cause in three kinds: what is written spreads beyond what was asked. Mend each in one place of its best practice, by rewriting and not adding, as software-design's goal does with \"the code that a request makes or touches\".",
+        "Reach of readme: R/readme-285/plan.md, asked for a figure alone, reordered sections, cut Non-goals and How it works, and asked an unrelated question, quoting N2, N5, N6, N8, N9, and N11. A request for a whole README, as in R/whole-readme/plan.md, still reaches the whole.",
+        "Reach of test-implementation: R/test-implementation-197/plan.md planned to take the comments out of every E2E file, quoting N6. N6 narrows to what the maker wrote. Comment-free code stays what it asks for, as the user asked for it.",
+        "Reach of meta: R/meta-240/plan.md rewrote nearly every condition's items to open with their purpose, quoting N6. The reach narrows, and the core, building a best practice up from the purpose, stays.",
+        "Shorten only where the same is said in fewer words with nothing lost: software-design's goal, N3, N6, and N7, and refactor-code's N2. Add no sentence to software-design's N6.",
+        "No other wording changes. The items by which a best practice is used alone stay, and best-practices/general/ isn't touched.",
+        "The orchestrator tries readme, test-implementation, and meta again at the same requests after this task; that trial is not this task's."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "045",
+      "name": "変えた手順を使う人として試す",
+      "for": "使う人が、変えた手順で目的に近づけるかを、受け入れ判定の前に確かめるため",
+      "task": "The orchestrator role-plays the changed wording of rn's prompts as its people and tests each hypothesis at its pinpoint, and what that bears out is mended.",
+      "kind": "prompt",
+      "needs": [
+        {
+          "what": "the results of the role-plays and pinpoint tests of the changed prompts, which the orchestrator runs"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "051",
+      "name": "再試行で見つかった範囲の問題の手直し",
+      "for": "README、テスト実装、ベストプラクティスを頼んだ人が、頼んだ範囲の成果を受け取れると実際の依頼で確かめられるようにするため",
+      "task": "What the orchestrator's new trials of the readme, test-implementation, and meta best practices at the same requests bear out is mended.",
+      "kind": "meta",
+      "needs": [
+        {
+          "what": "the mended readme, test-implementation, and meta best practices",
+          "task": "046"
+        },
+        {
+          "what": "the results of the new trials of readme, test-implementation, and meta at the same requests, which the orchestrator runs"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "canceled"
+    },
+    {
+      "id": "054",
+      "name": "READMEの整理",
+      "for": "rnを使う人と開発する人が、必要なことを迷わず読めるようにするため",
+      "task": "Refactor plugins/rn/README.md and dev/rn/README.md so that each holds what its readers need and no other place holds, with meaning unchanged.",
+      "kind": "readme",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/README.md, dev/rn/README.md and plugins/rn/images/overview.svg. Other documents, prompts and code are other tasks', at the same time.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "052",
+      "name": "ベストプラクティスの整理",
+      "for": "成果物を頼んだ人が、どの基準でも重複や矛盾のない指示から作られた成果を受け取れるようにするため",
+      "task": "Refactor rn's best practices as a whole, and review the project's own .rn/best-practices/concept-video/, which no refactoring has reviewed, so that each holds only what is its kind's and works alone, with meaning unchanged.",
+      "kind": "meta",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/domain/best-practices/ and .rn/best-practices/. Prompts, code, schemas with dev/rn/best-practice.schema.json, and the documents are other tasks', at the same time.",
+        "A best practice says nothing of the way that one-way.md holds. No kind's name changes, and no condition's id is given again or renumbered.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "056",
+      "name": "変更履歴と開発ルールの整理",
+      "for": "使う人が何が変わったかを正しく知り、開発者が今の構成に合ったルールに従えるようにするため",
+      "task": "Refactor the Unreleased entry of plugins/rn/CHANGELOG.md and .claude/rules/plugin-development.md so that each holds what its readers need and no other place holds, with meaning unchanged.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/CHANGELOG.md, .claude/rules/plugin-development.md. Past CHANGELOG entries stay. Other documents, prompts and code are other tasks', at the same time.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "055",
+      "name": "rnの設計文書の整理",
+      "for": "rnを開発する人が、今の構成に合った全体の選択を重複なく読めるようにするため",
+      "task": "Refactor plugins/rn/ARCHITECTURE.md with its figures so that it fits the prompts and code and holds only what no other place holds, with meaning unchanged.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/ARCHITECTURE.md and the figures in plugins/rn/images/ that it shows (concepts-work, concepts-task, components, deployment). Other documents, prompts and code are other tasks', at the same time.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "053",
+      "name": "rnのコードの整理",
+      "for": "rnを直す人が、他を壊さずに一部分を直せるようにするため",
+      "task": "Refactor rn's scripts, schemas and tests as a whole, finding what this work's changes made hard to change and mending it with behavior unchanged.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/domain/scripts/, plugins/rn/domain/schemas/, plugins/rn/hooks/, dev/rn/tests/, dev/rn/best-practice.schema.json. Markdown files and best practices are other tasks', at the same time.",
+        "Text that an AI reads and that stands inside a code file or a schema's description is this task's. What it tells its reader stays there, as the prompts' task may take a repeat of it out of a prompt.",
+        "The folders under plugins/rn/ stay where they are, as documents changed at the same time name them. Records that an older rn wrote are read as before. No comments in code.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-code",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "entry": "01-refactor",
+      "closed": "completed"
+    },
+    {
+      "id": "050",
+      "name": "rnの手順の整理",
+      "for": "rnを使う人が、役割どうしの重複や矛盾に惑わされないAIに仕事を任せられるようにするため",
+      "task": "Refactor rn's Markdown prompts (plugins/rn/domain/*.md and references/, plugins/rn/agents/ and skills/) so that words repeated between the roles go and each holds only what its reader needs, with behavior unchanged.",
+      "kind": "prompt",
+      "needs": [],
+      "rests_on": [
+        "Work by the worktree's one-way.md and best practices, not the installed rn's.",
+        "Own files: plugins/rn/domain/*.md, plugins/rn/domain/references/, plugins/rn/agents/, plugins/rn/skills/. Best practices, code and schemas, and the documents are other tasks', at the same time: name in the result what needs a change there.",
+        "A sentence that a schema's description under domain/schemas/ or a script's text also says to the same reader may leave the prompt, as the code's task keeps what those say. No prompt's sentence leaves because a best practice says it.",
+        "Nothing that the user asked for is deleted, and a wording that was tried and held stays in meaning."
+      ],
+      "refactor": "refactor-doc",
+      "phase": "refactoring",
+      "next": "refactorer",
+      "closed": "completed"
+    }
+  ]
+}

@@ -1,7 +1,3 @@
-"""Which tool runs the sessions on this computer: herdr where dog's conversation runs in herdr, and
-Claude Code's background sessions where it doesn't, each an Adapter of the same names, so that dog
-works the same with either."""
-
 from __future__ import annotations
 
 from typing import Protocol
@@ -18,19 +14,15 @@ from sessions.turn import Shown
 class Way(Protocol):
     def made(self, piece: Piece, data: str, /) -> Place: ...
 
-    def opened(self, piece: Piece, worktree: str, /) -> Place:
-        """For a worktree that held the piece's branch before dog."""
-        ...
+    def opened(self, piece: Piece, worktree: str, /) -> Place: ...
 
     def start(self, launch: Launch, /) -> Place: ...
 
-    def shown(self, session: Place, /) -> Shown | None:
-        """None where the user deleted the session, which takes no word."""
-        ...
+    def shown(self, session: Place, /) -> Shown | None: ...
 
-    def say(self, session: Place, word: str, clock: Clock, deadline: float, /) -> None:
-        """The deadline is in seconds, as the clock's now."""
-        ...
+    def say(
+        self, session: Place, word: str, clock: Clock, deadline_epoch_seconds: float, /
+    ) -> None: ...
 
     def end(self, session: Place, /) -> None: ...
 

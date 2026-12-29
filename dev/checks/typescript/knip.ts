@@ -1,37 +1,37 @@
-// What knip takes as code that something uses, in dev/ and plugins/. The workspaces lie as
-// dev/checks/typescript/package.json names them, but Mermaid's check, whose package.json and lock
-// dev/checks/mermaid/ keeps apart.
 import type { KnipConfig } from "knip";
+
+const MOD = "../../../plugins/spot/hooks/register.ts";
+const SERVER = "../../../plugins/spot/server/main.ts";
+const PICKER = "../../../plugins/spot/server/picker.ts";
+const COMMAND_LINE_TOOLS = ["jscpd", "oxfmt"];
+const CLAUDE_CODE_TYPES = "claude-code";
+const IMPORTED_WHERE_KNIP_FOLLOWS_NO_IMPORT = [
+  "../../../plugins/spot/hooks/commands.ts",
+  "../../../plugins/spot/hooks/permissions.ts",
+  "../../../plugins/spot/hooks/session.ts",
+  "../../../plugins/spot/hooks/state.ts",
+  "../../../plugins/spot/hooks/telling.ts",
+  "../../../plugins/spot/hooks/works.ts",
+  "../../../plugins/spot/server/domain/limits.ts",
+  "../../../plugins/spot/server/handlers/served.ts",
+  "../../../plugins/spot/server/handlers/timeLimit.ts",
+];
 
 export default {
   workspaces: {
     ".": {
-      entry: [
-        // What Claude Code loads, by spot's hooks.json, and what the mod runs.
-        "../../../plugins/spot/hooks/register.ts",
-        "../../../plugins/spot/server/main.ts",
-        // What spot's server sends into the frame of an HTML file, which the browser runs there.
-        "../../../plugins/spot/server/picker.ts",
-      ],
+      entry: [MOD, SERVER, PICKER, ...IMPORTED_WHERE_KNIP_FOLLOWS_NO_IMPORT],
       project: [
         "../../../plugins/**/*.ts",
         "!../../../plugins/*/dist/**",
         "!../../../plugins/*/packages/**",
       ],
-      // check.sh runs jscpd and oxfmt, which no file imports. claude-code, the types of the mod, is
-      // no package: Claude Code gives it as it loads the mod.
-      ignoreDependencies: ["jscpd", "oxfmt", "claude-code"],
+      ignoreDependencies: [...COMMAND_LINE_TOOLS, CLAUDE_CODE_TYPES],
     },
     "../mermaid": {
       entry: ["*.mjs"],
       project: ["*.mjs"],
     },
-    // The page: the files of src/ that the routes and Solid's start mode reach; spot's unit
-    // tests, with what bun test loads before them, by spot's bunfig.toml, what a case loads before a
-    // script it runs, and the report of their coverage, which tests.sh runs; and spot's E2E test,
-    // by its Playwright settings, with its report, which tests.sh runs, and the recording of the
-    // replies that it replays, which a developer runs; and the build of what spot's server and mod
-    // carry of valibot, with the names it bundles, which a developer runs.
     "../../spot": {
       entry: [
         "src/routes/**/*.tsx",

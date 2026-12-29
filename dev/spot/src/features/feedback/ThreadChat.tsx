@@ -1,4 +1,3 @@
-// How a thread shows in its open card in the lane.
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type {
   Exchange,
@@ -7,16 +6,22 @@ import type {
   Thread,
 } from "../../../../../plugins/spot/contract/thread";
 import { isUnfinished, isWorking } from "../../../../../plugins/spot/contract/thread";
-import Bubble from "../../elements/Bubble";
+import Bubble from "../../elements/lane/Bubble";
 import Button from "../../elements/Button";
-import FileImage from "../../elements/FileImage";
-import Markdown, { type ShowImage } from "../../elements/Markdown";
-import Quote from "../../elements/Quote";
-import { showError } from "../../elements/notices";
+import FileImage from "../../elements/images/FileImage";
+import Markdown, { type ShowImage } from "../../elements/markdownView/Markdown";
+import Quote from "../../elements/lane/Quote";
+import { showError } from "../../elements/notices/notices";
 import { useWords } from "../../i18n/words";
 import ChoiceCard from "./ChoiceCard";
 import { type Feedback, messagesOf } from "./feedback";
 import MessageForm from "./MessageForm";
+import {
+  useOpenedCardInView,
+  drawnInOpenCard,
+  OPENED_CARD_ROOM,
+  useNewestInOpenCard,
+} from "./pageMoves";
 import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
 import StateLabel from "./StateLabel";
@@ -25,7 +30,6 @@ function Note(props: { text: string }) {
   return <p class="text-ink-muted italic">{props.text}</p>;
 }
 
-// A path in a worker's words is read from the repository's top, as a worker names a file that way.
 function Said(props: { text: string; feedback: Feedback }) {
   const image: ShowImage = (shown) => <FileImage {...shown} read={props.feedback.image} />;
   return <Markdown text={props.text} image={image} files={props.feedback.links} />;
@@ -73,12 +77,6 @@ function inOrder(exchange: Exchange): Array<Message | Permission> {
   ];
 }
 
-// Changes whenever anything that the chat shows of `exchange` changes.
-function shownOf(exchange: Exchange): string {
-  const permissions = exchange.permissions?.map((permission) => permission.ended).join();
-  return `${exchange.id}:${exchange.state}:${exchange.messages?.length}:${permissions}:${exchange.stopped}:${exchange.failed ?? ""}`;
-}
-
 function SendAgain(props: { exchange: Exchange; onSendAgain: Feedback["sendAgain"] }) {
   const t = useWords();
   const send = async () => {
@@ -105,12 +103,8 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   const place = () => nameOfThread(t, props.thread);
   let messages: HTMLOListElement | undefined;
   let thread: HTMLElement | undefined;
-  const shown = () => (props.open ? props.thread.exchanges.map(shownOf) : []);
-  createEffect(shown, (now) => {
-    if (now.length === 0) return;
-    // Within the card alone, so the file beside it stays where the user left it.
-    messages?.scrollTo({ top: messages.scrollHeight });
-  });
+  const shown = () => drawnInOpenCard(props.open, props.thread.exchanges);
+  useNewestInOpenCard(() => messages, shown);
   const [inView, setInView] = createSignal(false);
   onSettled(() => {
     const observer = new IntersectionObserver((entries) => {
@@ -123,13 +117,10 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   createEffect(seen, (now) => {
     if (now.length > 0) props.feedback.see(messagesOf(props.thread).map((each) => each.id));
   });
-  // A memo, as an effect runs each time its compute does, and `open` is read again on any thread's
-  // change.
-  const open = createMemo(() => props.open);
-  createEffect(open, (now) => {
-    // Once the card has opened, as the lane lays it out where it's open.
-    if (now) onSettled(() => thread?.scrollIntoView({ block: "nearest" }));
-  });
+  useOpenedCardInView(
+    () => thread,
+    () => props.open,
+  );
   const resolveThread = () => props.feedback.resolve([props.thread.id]).catch(showError);
   const stopThread = () => props.feedback.stop(props.thread.id).catch(showError);
   const send = async () => {
@@ -139,7 +130,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
     void taken.catch(showError);
   };
   return (
-    <section ref={thread} aria-label={t("thread.on", place())} class="scroll-mt-12">
+    <section ref={thread} aria-label={t("thread.on", place())} class={OPENED_CARD_ROOM}>
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
         <Show when={props.thread.lines?.text}>
           {(text) => (
@@ -187,8 +178,6 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
           onSend={send}
           actions={
             <>
-              {/* Hidden, not taken out, so that the row under the reply field wraps the same as the
-                  work starts and ends. */}
               <div class={props.thread.exchanges.some(isWorking) ? undefined : "invisible"}>
                 <Button onClick={stopThread} pendingAnnouncement={t("thread.stopping")}>
                   {t("thread.stop")}

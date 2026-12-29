@@ -67,7 +67,6 @@ test("Given the diff of a Markdown file in Japanese shown rendered, when the use
   const before = translations();
   await after(() => toggle()?.click());
   const now = translations();
-  // So that the passage waits into no other case.
   await answerPassage(0, []);
   expect([before, now]).toEqual([[], ["変えた見出し", "足した段落です。"]]);
 });
@@ -124,8 +123,6 @@ function clickRow(text: string): void {
     ?.click();
 }
 
-// A diff that both sides' files give whole, each side one run of its own, named by the path, as
-// the page asks for a run once.
 const oldNote = (path: string) => `{\n  "note": "古い行 ${path}"\n}`;
 const newNote = (path: string) => `{\n  "note": "新しい行 ${path}"\n}`;
 
@@ -136,7 +133,6 @@ function diffOfNote(path: string): { diff: string; sides: { old: string; new: st
   };
 }
 
-// The page asks for the new side's run, then the old side's.
 async function answerSides(path: string): Promise<void> {
   await answerPieces(0, [2, `新しい行 ${path}`, `A new line ${path}`]);
   await answerPieces(1, [2, `古い行 ${path}`, `An old line ${path}`]);
@@ -149,7 +145,6 @@ const translatedRows = (path: string) => [
   "}",
 ];
 
-// One of each kind of file.
 const PATHS = ["src/a.ts", "config/a.json", "logs/run.log", "docs/deck.html"];
 
 test("Given the diff of a file in Japanese, when the page shows it, then its lines show as written with Translate off, and none goes to be translated", async () => {
@@ -179,7 +174,6 @@ test("Given a JSON file's diff, when a translation of its new side translates a 
   await after(() => toggle()?.click());
   await answerPieces(0, [2, "note", "メモ"]);
   const read = [rows(), translations().filter((text) => text === newNote(path)).length];
-  // So that the file waits into no other case.
   await answerPassage(1, []);
   await answerPassage(2, []);
   expect(read).toEqual([
@@ -194,7 +188,6 @@ test("Given a code file's diff whose translation is on its way, when the model h
   await after(() => toggle()?.click());
   await partComes(0, pieceOf([2, "新しい二行目", "A new line two"]));
   const read = [rows(), isUnderWay()];
-  // So that the file waits into no other case.
   await answerPassage(0, []);
   await answerPassage(1, []);
   expect(read).toEqual([
@@ -230,9 +223,6 @@ test("Given the diff of a code file that gives no sides and holds neither whole,
   expect([rows(), toggle()]).toEqual([["// 古い", "// 新しい"], null]);
 });
 
-// happy-dom's Selection has no getComposedRanges(), which a pick reads to tell a press on a line
-// from a selection of text, so a press selects no text here, as in a browser, unless a case gives
-// the range that Chromium gives in its state.
 let composedRanges: StaticRangeInit[] = [];
 afterEach(() => {
   composedRanges = [];
@@ -247,8 +237,6 @@ const commentForm = () =>
     ?.querySelector<HTMLTextAreaElement>('textarea[aria-label^="Comment on"]')
     ?.getAttribute("aria-label");
 
-// A diff whose removed lines and added line lie at other numbers on their sides, each side one run
-// of its own, named by `tag`, as the page asks for a run once.
 function diffOfLines(tag: string): { diff: string; sides: { old: string; new: string } } {
   const path = "src/a.ts";
   return {
@@ -284,8 +272,6 @@ test.each([
   },
 );
 
-// Chromium gives the caret in a field as a range around the field, which a press on a line's number
-// leaves in place, as a number takes no selection.
 test("Given the caret in a field beside the diff, when the user presses an added line's number, then the comment form opens on that line", async () => {
   await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines("caret")]);
   const lane = document.createElement("div");
@@ -298,6 +284,19 @@ test("Given the caret in a field beside the diff, when the user presses an added
     );
   await after(() => number?.click());
   expect(commentForm()).toBe("Comment on line 2 of the new side");
+});
+
+test("Given text selected on an added line of the diff, when the user releases on it, then the comment form opens on that line with the selected text", async () => {
+  await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines("selected")]);
+  const added = shownRows().find((each) => each.textContent.startsWith("two(); // 新しい"));
+  const words = document.createTreeWalker(added ?? document.body, NodeFilter.SHOW_TEXT).nextNode();
+  if (words === null) throw new Error("the diff shows no text on the added line");
+  composedRanges = [{ startContainer: words, startOffset: 0, endContainer: words, endOffset: 3 }];
+  await after(() => added?.click());
+  expect(keptView().open).toMatchObject({
+    kind: "form",
+    range: { start: 2, end: 2, side: "new", text: "two" },
+  });
 });
 
 const PATCH = "--- a/src/a.ts\n+++ b/src/a.ts\n@@ -2,2 +2,2 @@\n two\n-three\n+3\n";

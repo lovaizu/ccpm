@@ -31,16 +31,12 @@ def test_the_design_takes_the_software_design_and_the_test_design_in_one_task(ki
     assert given(flow, task_of(kind, "architecture")) == ["software-design", "test-design"]
 
 
-def test_making_and_testing_take_code_and_test_implementation() -> None:
+def test_the_construction_of_code_takes_code_alone() -> None:
     """Given the basic flow whole, standing in the construction, and its task of code.
     When the kinds that its roles are given are asked.
-    Then they're code and test-implementation, in that order, as the task makes the code with its
-    tests."""
+    Then it's code alone, as its best practice takes in the code's tests."""
     flow = rn_files.standing_at("construction")
-    assert given(flow, task_of("code", "construction")) == [
-        "code",
-        "test-implementation",
-    ]
+    assert given(flow, task_of("code", "construction")) == ["code"]
 
 
 @pytest.mark.parametrize("phase", ["construction", "inspection"])
@@ -56,11 +52,11 @@ def test_a_deliverable_of_a_kind_the_phase_does_not_make_takes_its_own_kind(phas
 def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
     """Given the basic flow whole, standing in the refactoring, and its task of code.
     When the kinds that its refactorer is given are asked.
-    Then they're software-design, test-design, code, and test-implementation, in that order, as
-    the architecture and the construction made the code by them."""
+    Then they're software-design, test-design, and code, in that order, as the architecture and
+    the construction made the code by them."""
     flow = rn_files.standing_at("refactoring")
     task = {"id": "005", **rn_files.REFACTORING}
-    assert given(flow, task) == ["software-design", "test-design", "code", "test-implementation"]
+    assert given(flow, task) == ["software-design", "test-design", "code"]
 
 
 @pytest.mark.parametrize(
@@ -72,7 +68,7 @@ def test_code_is_refactored_by_each_best_practice_that_made_it() -> None:
                 {"phase": "construction"},
                 {"phase": "refactoring"},
             ],
-            ["code", "test-implementation"],
+            ["code"],
         ),
         ([{"phase": "inception", "word": "given"}, {"phase": "refactoring"}], ["code"]),
     ],
@@ -84,8 +80,7 @@ def test_code_in_a_flow_that_skips_the_design_is_refactored_by_what_made_it(
     """Given an older rn's flow with no design, standing in the refactoring, with its task of
     code, after the construction or alone.
     When the kinds that its refactorer is given are asked.
-    Then they're code and test-implementation, in that order, or code alone, as only the phases
-    the flow took made the code."""
+    Then it's code alone, as only the phases the flow took made the code."""
     flow = rn_files.standing_at("refactoring", phases=phases)
     task = {"id": "005", **rn_files.REFACTORING}
     assert given(flow, task) == kinds

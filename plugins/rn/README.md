@@ -13,7 +13,7 @@ rn is below version 1.0, so what it does may still change from one version to th
 ## Non-goals
 
 - rn doesn't put what it makes in front of real people: an AI tries it as those people would, and
-  where it has a user interface, you try it too.
+  where the work changes on purpose how a user interface feels to use, you try it too.
 - rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.
 - rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to you.
 
@@ -49,9 +49,9 @@ Claude Code, on a branch for this work, you type `/rn:up` and tell rn what you w
 A command that lets our accounting team print an invoice from a statement, without writing Python
 ```
 
-rn starts on what no answer of yours could change, looks up facts itself, such as the items that the
-law requires of an invoice, and makes you one proposal. Each message of rn's has this form: where the
-work is, what you do now, what goes on and what for, and what's left.
+rn starts on what no answer of yours could change, and looks up facts itself, such as the items that
+the law requires of an invoice. It also makes you one proposal. Each message of rn's has this form:
+where the work is, what you do now, what goes on and what for, and what's left.
 
 ```text
 **[Inception]** › **[Architecture]** › **[Construction]** › Refactoring › Inspection
@@ -75,7 +75,7 @@ Are this understanding and this way right? Tell me about anything that isn't.
 **Left:** shown once the work is broken down into tasks
 ```
 
-You type `yes`. rn opens a draft pull request, and asks about one selection that the rest builds on:
+You type `yes`. rn opens a draft pull request, and asks about one choice that the rest builds on:
 
 ```text
 Inception › **[Architecture]** › **[Construction]** › Refactoring › Inspection
@@ -96,7 +96,7 @@ Which library writes the PDF?
 ```
 
 You type `1` and do something else. rn makes the command, the law's items, and the guide, as many of
-them at the same time as it can, and AI evaluators try each:
+them at the same time as it can. AI evaluators try them:
 
 ```text
 Inception › Architecture › **[Construction]** › Refactoring › Inspection
@@ -111,7 +111,7 @@ The deliverables are made and tested, in line with the architecture.
 **Left:** 5 tasks (the first invoice, which the rest builds on)
 ```
 
-As the command has no user interface, an AI then plays your accounting team, printing an invoice
+As the work changes no user interface, an AI then plays your accounting team, printing an invoice
 from a statement with the guide alone. Then rn proposes the merge:
 
 ```text
@@ -135,8 +135,8 @@ You mark the pull request ready for review and merge it.
 
 ## How it works
 
-rn works from the purpose that you agree to, and tries the smallest version that runs before it
-builds on it.
+rn works from the purpose that you agree to. It builds up only what the people it's for can't reach
+that purpose without, and tries the smallest version that runs before it builds on it.
 
 ### "I can't spell out every detail up front, so it builds the wrong thing."
 
@@ -146,9 +146,9 @@ works out the details from it.
 ### "Does it ask a lot of questions before anything starts?"
 
 No. It makes one proposal, on the purpose and the way of the work, and starts meanwhile on what your
-answer can't change. Later, it asks only about a technical choice that much is built on, a change of
-the purpose, or an act that can't be undone. It asks nothing that your request or your issue already
-says.
+answer can't change. Later, it asks only what's yours to decide, such as a technical choice that
+much is built on, a change of the purpose, an act that can't be undone, or the merge. It asks
+nothing that your request or your issue already says.
 
 ### "Does it work in a language other than English?"
 
@@ -156,11 +156,12 @@ Yes. rn talks in the language that you write in, and writes the work in your rep
 
 ### "Can you choose which model does what?"
 
-Yes, for a work at any time by telling rn. The orchestrator, which talks with you and judges, runs
-on your conversation's model, which you choose with `/model`, and Opus suits it. The architect,
-which works by all that you said, takes the same model. The decomposer, generator, evaluator, fixer,
-refactorer, inspector, and acceptance-tester run on Sonnet, to spend less of your usage. If you set
-`CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model instead.
+Yes. You can choose for one work at any time by telling rn. The orchestrator, which talks with you
+and judges, runs on your conversation's model, which you choose with `/model`. Opus suits it. The
+architect, which works by all that you said, takes the same model. The decomposer, generator,
+evaluator, fixer, refactorer, inspector, and acceptance-tester run on Sonnet, to spend less of your
+usage. If you set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, Claude Code runs these seven on one model
+instead.
 
 ### "Each change is patched on, and the whole gets messy."
 
@@ -170,15 +171,27 @@ When something new comes up, only what stands on it is made again, and the rest 
 
 ### "Its output misses what this kind of work needs."
 
-rn makes each deliverable, such as a README, by the best practice of its kind. The deliverable stays
-the smallest version that runs, yet meets each condition that its kind needs.
+rn makes each deliverable, such as a README, by the best practice of its kind, which says where such
+work tends to fail its people. rn takes care of each of those places that matters to your purpose,
+and leaves the rest out.
 
 ### "It looks done, but the people it's for can't use it."
 
-AI evaluators try each deliverable, then an AI uses the whole as the people it's for would. They
-have only what those people have, and aren't told what rn meant. rn mends the faults they find that
-matter. Where the product has a user interface, you then try it yourself, and type `/rn:ty` if it's
-enough, or `/rn:gm` followed by what to change.
+Before rn makes or mends a deliverable, an AI goes through its use as things stand, as the people
+it's for would, to find where they're at a loss. After rn makes a deliverable that the work rests
+on, an AI evaluator that isn't told what rn meant goes through its use with only what those people
+have. It runs nothing yet, and writes down the few places where the deliverable may keep them from
+the purpose. Only where there's such a place does an evaluator start again, to test each one just
+where it would show. Where several tasks make what one use needs, such as a command and its guide,
+an evaluator also goes through that use after those tasks finish.
+
+rn mends a fault that keeps those people from the purpose once it knows the cause, and tests that
+place again, with what the mend reaches. Where a mend brings new trouble, rn goes back to the design
+of the whole instead of mending on top. What only needs tidying waits, and is tidied once at the
+end. At the end of the work, an AI uses the whole as those people would, and judges whether it
+brought them closer to your purpose. Where the work changes on purpose how a user interface feels to
+use, you then try it yourself, and type `/rn:ty` if it's enough, or `/rn:gm` followed by what to
+change.
 
 ### "Can rn's work stop and go on later?"
 
@@ -189,13 +202,15 @@ what to remove, such as the work's branch, and removes only what you confirm.
 ### "Does it change the repository's files, or merge on its own?"
 
 rn changes files only on the work's own branch, where it commits and pushes as it goes. If you start
-it on your default branch, it makes one. It never merges. When you ask a question,
+it on your default branch, it makes a branch for the work. It never merges. When you ask a question,
 rn answers it, and changes nothing until you ask for a change.
 
 ## Documentation
 
 - [Changelog](CHANGELOG.md): for you after an update, the changes in each version.
 - [Issues](https://github.com/lovaizu/ccpm/issues): where you ask for help or report a fault.
+- [Product vision](PRODUCT.md) and [architecture strategy](ARCHITECTURE.md): for those who change
+  rn, why rn exists and the choices that hold for the whole of it.
 
 ## License
 

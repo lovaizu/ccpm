@@ -1,6 +1,3 @@
-"""When one work's runs are asked of Claude Code: the retries in the same conversation, the waits
-before each, and what each run adds to the work's state and log."""
-
 from __future__ import annotations
 
 import threading
@@ -12,14 +9,9 @@ from datetime import datetime, timedelta
 
 from overnight import claude, record
 
-# What a retry asks Claude, in the conversation that the stop left, as a user at the keyboard would
-# type once the limit lifts.
 GO_ON = "Go on with the work from where it stopped."
-# The waits before the first retries, then before each after them: 5 and 10 minutes catch a short
-# error soon, and 60 minutes each go on within an hour of the limit's lifting, while the command's
-# default count of retries, RETRIES, says how long they go on in all.
-_FIRST_WAITS = (timedelta(minutes=5), timedelta(minutes=10))
-_LATER_WAIT = timedelta(minutes=60)
+_SOON_WAITS_FOR_SHORT_ERRORS = (timedelta(minutes=5), timedelta(minutes=10))
+_HOURLY_WAIT_FOR_THE_LIMIT_TO_LIFT = timedelta(minutes=60)
 
 
 @dataclass(frozen=True)
@@ -32,25 +24,18 @@ class Work:
 
 @dataclass(frozen=True)
 class Clock:
-    """The time and the waits of a work and of the runner, which a case replaces with its own."""
-
     now: Callable[[], datetime] = datetime.now
     sleep_seconds: Callable[[float], None] = time.sleep
     wait_seconds: Callable[[threading.Event, float], object] = threading.Event.wait
 
 
 def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
-    """Goes on from the work's recorded state, so that a work that its queue's stop cut short goes
-    on as a retry in its conversation."""
     recorded = record.read(record_dir)
-    # overnight names the conversation itself before the first run, and keeps it in the state, as
-    # Claude Code names it only in a run's reply, which a run stopped short may never give.
     new = recorded.session_id is None
     session_id = recorded.session_id or str(uuid.uuid4())
     runs = recorded.runs
     while True:
         runs += 1
-        # The state is written as the run starts, so that a run cut short counts.
         record.write(record_dir, record.State("running", work.dir, session_id, runs))
         record.log(record_dir, f"{_hhmm(clock.now())} run {runs} started")
         if new:
@@ -72,9 +57,9 @@ def carry(record_dir: str, work: Work, clock: Clock) -> record.State:
 
 
 def _wait_before(retry: int) -> timedelta:
-    if retry <= len(_FIRST_WAITS):
-        return _FIRST_WAITS[retry - 1]
-    return _LATER_WAIT
+    if retry <= len(_SOON_WAITS_FOR_SHORT_ERRORS):
+        return _SOON_WAITS_FOR_SHORT_ERRORS[retry - 1]
+    return _HOURLY_WAIT_FOR_THE_LIMIT_TO_LIFT
 
 
 def _end(record_dir: str, state: record.State, last: str) -> record.State:

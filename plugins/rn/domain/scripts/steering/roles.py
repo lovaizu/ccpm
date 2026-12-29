@@ -1,23 +1,28 @@
-"""Which role takes a task next in each phase of the flow."""
-
 from __future__ import annotations
 
 from typing import Any
 
 from fault import Wrong
 
-# A fixer's mend closes its task in any phase, and the inception is the orchestrator's alone.
+REFACTOR = "refactor"
+FIX = "fix"
+PLAY = "play"
+_ROLE_OF = {PLAY: "evaluator"}
+
 _RUNS = {
     "architecture": ("generator", "fixer"),
-    "construction": ("generator", "fixer"),
+    "construction": ("generator", "fixer", "evaluator"),
     "refactoring": ("refactorer", "fixer"),
-    # What the last try finds missing is made there, as the work never moves back.
     "inspection": ("fixer", "generator"),
 }
 
 
 def next_role(task: dict[str, Any]) -> str:
     return str(task.get("next", "generator"))
+
+
+def role_of(record: str) -> str:
+    return _ROLE_OF.get(record, record)
 
 
 def first(phase: str, told: str | None) -> str:
@@ -36,16 +41,18 @@ def first(phase: str, told: str | None) -> str:
     return told
 
 
-def after(task: dict[str, Any], role: str, result: dict[str, Any]) -> str | None:
-    """A task that names a refactor goes to its refactorer once its trial finds it good, as an
-    older rn refactored each task's deliverables once they settled, and its records hold such tasks
-    part way; in a flow, only the refactoring's tasks name one."""
+def judges_a_refactoring(task: dict[str, Any]) -> bool:
+    return str(task.get("entry", "")).endswith(f"-{REFACTOR}")
+
+
+def after(task: dict[str, Any], record: str, result: dict[str, Any]) -> str | None:
     if result["result"] == "point":
         return "orchestrator"
-    if role == "generator":
+    if record in ("generator", "refactorer", "fixer") or (record == PLAY and result["hypotheses"]):
         return "evaluator"
-    if role == "evaluator" and result["more"]:
+    if record == "evaluator" and result["more"]:
         return "orchestrator"
-    if role == "evaluator" and "refactor" in task:
+    mends = str(task.get("entry", "")).endswith(f"-{FIX}")
+    if "refactor" in task and not mends and not judges_a_refactoring(task):
         return "refactorer"
     return None

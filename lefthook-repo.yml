@@ -32,7 +32,7 @@ pre-push:
     - name: check
       run: >-
         unset $(git rev-parse --local-env-vars);
-        mise exec uv node bun -- sh -c '
+        mise exec uv node bun ast-grep -- sh -c '
         sh dev/checks/packages.sh --silent &&
         PATH="$PWD/dev/checks/claude-code/node_modules/.bin:$PATH"
         uv run --project dev/checks/python --locked --group test-quality sh dev/checks/check.sh'

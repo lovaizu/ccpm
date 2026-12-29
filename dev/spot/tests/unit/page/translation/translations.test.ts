@@ -15,7 +15,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { flush } from "solid-js";
 import * as v from "valibot";
 import { keepNames } from "../../../../src/translation/keptTranslations";
-import type { FileProse } from "../../../../src/features/sheet/fileProse";
+import type { FileProse } from "../../../../src/features/prose/fileProse";
 import {
   passageEnded,
   passagePartsOf,
@@ -29,7 +29,6 @@ const Asked = v.variant("command", [
   v.object({ command: v.literal("names"), params: v.unknown() }),
 ]);
 
-// Anew, as each page loads it, so that a case starts from what the browser kept alone.
 async function openPage() {
   const page = makeTranslations({
     ask: app.commands.ask,
@@ -60,9 +59,12 @@ afterEach(() => {
   flush();
 });
 
-// Each block is a passage of its own, as it's longer than any passage.
-const long = (words: string) => words.padEnd(5001, " note");
-const TEXTS = [long("One."), long("Two."), long("Three.")];
+const longerThanAnyPassage = (words: string) => words.padEnd(5001, " note");
+const TEXTS = [
+  longerThanAnyPassage("One."),
+  longerThanAnyPassage("Two."),
+  longerThanAnyPassage("Three."),
+];
 const fileOf = (texts: readonly string[], path = "README.md"): FileProse => ({
   path,
   form: "markdown",
@@ -76,7 +78,6 @@ let read = 0;
 
 const commands = () => bodiesAsked().map((body) => v.parse(Asked, body));
 
-/** What went since the last call: "names", or a passage's model, its blocks, its names, and "again". */
 async function sent(): Promise<unknown[]> {
   await settle();
   const all = commands();
@@ -94,7 +95,6 @@ async function sent(): Promise<unknown[]> {
   );
 }
 
-/** `index` counts the passages alone, or the requests for names alone, in the order that they went. */
 function idOf(command: "passage" | "names", index: number): string {
   const places = commands().flatMap((each, at) => (each.command === command ? [at] : []));
   return commandIdAt(places[index] ?? asked.length);
@@ -105,7 +105,6 @@ async function shown(): Promise<void> {
   flush();
 }
 
-/** What of a passage's reply has come so far: a list of its blocks or pieces. */
 async function part(index: number, ...items: unknown[]): Promise<void> {
   takePart(idOf("passage", index), items);
   await shown();
@@ -182,8 +181,6 @@ test("Given a passage of two blocks, when the model writes each, then each shows
   ]);
 });
 
-// The sizes as tried on 2026-12-24 are 900 characters for the first passage and for Haiku's others,
-// and 5000 for Sonnet's.
 test.each([
   ["sonnet" as const, [3, 16, 16, 5]],
   ["haiku" as const, [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1]],
@@ -243,7 +240,6 @@ test("Given a file with one block translated, one that failed and one that the s
   await end(1, { error: ABORTED });
   await end(2);
   await sent();
-  // The second reply for the block left out, which holds it no more than the first.
   await end(3);
   translationOfFile(fileOf(TEXTS));
   const before = await sent();
@@ -304,7 +300,7 @@ test("Given a file whose first passage is still on its way, when it's read again
 });
 
 test("Given a file whose first passage is still on its way, when a block that waits is edited, then the block as it was never goes, and once the edit is undone, it goes", async () => {
-  const edited = [TEXTS[0] ?? "", long("Edited."), TEXTS[2] ?? ""];
+  const edited = [TEXTS[0] ?? "", longerThanAnyPassage("Edited."), TEXTS[2] ?? ""];
   translationOfFile(fileOf(TEXTS, "docs/edited.md"));
   await sent();
   translationOfFile(fileOf(edited, "docs/edited.md"));
@@ -344,7 +340,7 @@ test("Given a file translated on a page before, when it's opened again with one 
   await answer(1, 1, "二。");
   await answer(2, 2, "三。");
   await sent();
-  const changed = [TEXTS[0] ?? "", long("A note."), TEXTS[2] ?? ""];
+  const changed = [TEXTS[0] ?? "", longerThanAnyPassage("A note."), TEXTS[2] ?? ""];
   const translation = translationOfFile(fileOf(changed, "docs/again.md"));
   expect([await sent(), readIn(translation, changed)]).toEqual([
     [["sonnet", [1], NAMES]],
@@ -530,7 +526,6 @@ test("Given a rendered file mostly in the page's language, when it's translated,
   expect([translation, await sent()]).toEqual([undefined, []]);
 });
 
-/** On a page opened anew, once the file's names came, none among them. */
 async function firstPassageSent(file: FileProse) {
   const page = await openPage();
   const told = (await notices()).length;
@@ -540,7 +535,7 @@ async function firstPassageSent(file: FileProse) {
   return { told, translation };
 }
 
-test("Given a passage whose reply gives a heading, a title, and a line of a paragraph back untranslated, beside a cell in Japanese that holds a link and names in English, when they alone are asked for again, and that reply gives the heading back too, nothing for the title, and the paragraph's other line back, then each translation that came stays, and the rest is kept as written with no notice", async () => {
+test("Given a reply leaving a heading, a title, and a line in English beside a Japanese cell naming English things, when asked again, then the cell isn't, what came stays, and the rest is kept as written with no notice", async () => {
   const heading = "Do you read long reports in the thread?";
   const lines = ["The page shows both.", "It waits for the user."] as const;
   const title = "The Design of Everyday Things";
@@ -772,7 +767,7 @@ test("Given a line whose translation didn't fit it, when its run is asked for ag
   expect([read, await sent()]).toEqual([[MIDDLE_AS_WRITTEN, [UNPLACED]], [["sonnet", [3], []]]]);
 });
 
-test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, a blank for a line of code, and a part of a short comment as it was, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
+test("Given two code runs, when the reply numbers one's piece in the other, blanks a code line, and repeats part of a comment, then a page opened anew shows the piece by its prose, the rest as written, and asks nothing", async () => {
   const page = await openPage();
   page.translationOfFile(CODE);
   await sent();

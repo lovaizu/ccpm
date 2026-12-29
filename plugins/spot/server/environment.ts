@@ -1,35 +1,21 @@
-// Which settings the mod hands the server in its environment, and the first free port.
 import { isIP } from "node:net";
 import { isAbsolute } from "node:path";
 import { isEveryAddress, isToken, portsToTry } from "../contract/address";
 import { hasCode } from "../contract/message";
 
-// The longest path a Unix socket takes on macOS, whose limit is the lowest.
-const SOCKET_BYTES = 103;
+const MOST_SOCKET_PATH_BYTES_ON_MACOS = 103;
 
-/**
- * Where the user sets SPOT_ADDRESS, as plugins/spot/README.md says, for a message that sends them
- * there.
- */
 export const SETTINGS_PLACE = "the env of Claude Code's settings.json";
 
 export type Settings = {
   token: string;
   address: string;
-  /** In the order that the page's server tries them, 0 asking the system for a free port. */
   ports: readonly number[];
-  /** The Unix socket that the mod reaches the server on. */
   socket: string;
-  /** spot's data folder, where the user's preferences are kept. */
   data: string;
-  /** The comments and replies whose work the mod still runs, from the server before. */
   working: string[];
 };
 
-/**
- * A setting that the server can't start with, named with what it accepts: SPOT_ADDRESS as the
- * user sets it in SETTINGS_PLACE, or as the mod picks it, the others as the mod gives them.
- */
 export class WrongSetting extends Error {}
 
 function required(env: Record<string, string | undefined>, name: string): string {
@@ -57,9 +43,9 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
     );
   }
   const socket = required(env, "SPOT_SOCKET");
-  if (!isAbsolute(socket) || Buffer.byteLength(socket) > SOCKET_BYTES) {
+  if (!isAbsolute(socket) || Buffer.byteLength(socket) > MOST_SOCKET_PATH_BYTES_ON_MACOS) {
     throw new WrongSetting(
-      `SPOT_SOCKET must be an absolute path of at most ${SOCKET_BYTES} bytes, not "${socket}"`,
+      `SPOT_SOCKET must be an absolute path of at most ${MOST_SOCKET_PATH_BYTES_ON_MACOS} bytes, not "${socket}"`,
     );
   }
   const data = required(env, "SPOT_DATA");
@@ -70,10 +56,6 @@ export function settingsOf(env: Record<string, string | undefined>): Settings {
   return { token, address, ports: portsToTry(port), socket, data, working };
 }
 
-/**
- * A sandbox's published port, which a server on every address takes, is reached at the host's
- * 127.0.0.1.
- */
 export function pageHostOf(address: string, port: number): string {
   const host = isEveryAddress(address) ? "127.0.0.1" : address;
   return `${isIP(host) === 6 ? `[${host}]` : host}:${port}`;

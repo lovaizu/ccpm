@@ -10,7 +10,6 @@ import { openFile } from "./screens";
 
 const PATH = "docs/design.md";
 
-// Each block's text as the page shows it, without its Markdown's marks.
 function shown(markdown: string): string[] {
   return fromMarkdown(markdown).children.flatMap((block) =>
     block.type === "code" ? [] : [toString(block)],
@@ -54,7 +53,6 @@ test(TRANSLATION.title, async ({ page, spot }) => {
   await spot.did("turn Translate on again", () => toggle.click());
   await spot.then("each block shows in English with no new command sent", async () => {
     const texts = await expectBlocks(translated, written);
-    // Once the server holds nothing more for the mod, as a command takes a pull to reach it.
     await page.waitForTimeout(1_000);
     expect(sent()).toBe(commands);
     return { texts, commands };

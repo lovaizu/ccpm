@@ -1,12 +1,11 @@
-// How a card of questions to choose shows in its thread.
 import { createMemo, For, type ParentProps, Show } from "solid-js";
 import Button from "../../elements/Button";
-import TextField from "../../elements/TextField";
-import { showError } from "../../elements/notices";
+import TextField from "../../elements/lane/TextField";
+import { showError } from "../../elements/notices/notices";
 import { useWords } from "../../i18n/words";
 import type { Question } from "../../../../../plugins/spot/contract/thread";
 import type { Feedback } from "./feedback";
-import { NOTHING, replyOf, withOption, withUnknown, withWritten, type Pick } from "./choices";
+import { NOTHING, replyOf, withOption, withUnknown, withWritten, type Choice } from "./choices";
 
 function Tag(props: ParentProps) {
   return <span class="rounded-control bg-hover-deep px-1.5 text-small">{props.children}</span>;
@@ -15,8 +14,8 @@ function Tag(props: ParentProps) {
 function Asked(props: {
   question: Question;
   name: string;
-  pick: Pick;
-  onPick: (pick: Pick) => void;
+  choice: Choice;
+  onChoose: (choice: Choice) => void;
 }) {
   const t = useWords();
   const type = () => (props.question.multiSelect ? "checkbox" : "radio");
@@ -33,8 +32,10 @@ function Asked(props: {
               type={type()}
               name={props.name}
               class="mt-1 accent-spot"
-              checked={props.pick.labels.includes(option.label)}
-              onChange={() => props.onPick(withOption(props.question, props.pick, option.label))}
+              checked={props.choice.labels.includes(option.label)}
+              onChange={() =>
+                props.onChoose(withOption(props.question, props.choice, option.label))
+              }
             />
             <span>
               <span class="flex items-center gap-2">
@@ -50,8 +51,10 @@ function Asked(props: {
       </For>
       <TextField
         label={t("choice.write")}
-        value={props.pick.written}
-        onValueChange={(written) => props.onPick(withWritten(props.question, props.pick, written))}
+        value={props.choice.written}
+        onValueChange={(written) =>
+          props.onChoose(withWritten(props.question, props.choice, written))
+        }
         onKeyDown={undefined}
       />
       <label class="flex cursor-pointer gap-2">
@@ -59,8 +62,8 @@ function Asked(props: {
           type={type()}
           name={props.name}
           class="accent-spot"
-          checked={props.pick.isUnknown}
-          onChange={() => props.onPick(withUnknown(props.pick))}
+          checked={props.choice.isUnknown}
+          onChange={() => props.onChoose(withUnknown(props.choice))}
         />
         {t("choice.unknown")}
       </label>
@@ -77,8 +80,8 @@ export default function ChoiceCard(props: {
 }) {
   const t = useWords();
   const draft = createMemo(() => props.feedback.draft({ card: { message: props.id } }));
-  const picks = () => draft().picks();
-  const answer = () => replyOf(props.questions, picks(), t("choice.unknown"));
+  const choices = () => draft().choices();
+  const answer = () => replyOf(props.questions, choices(), t("choice.unknown"));
   const send = async () => {
     const text = answer();
     if (text === undefined) return;
@@ -97,11 +100,11 @@ export default function ChoiceCard(props: {
             <Asked
               question={question}
               name={`${props.id}-${index()}`}
-              pick={picks()[index()] ?? NOTHING}
-              onPick={(pick) => {
-                const next = [...picks()];
-                next[index()] = pick;
-                draft().pick(next);
+              choice={choices()[index()] ?? NOTHING}
+              onChoose={(choice) => {
+                const next = [...choices()];
+                next[index()] = choice;
+                draft().choose(next);
               }}
             />
           )}

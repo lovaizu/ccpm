@@ -1,4 +1,3 @@
-// What a Feature is given of the threads, and what it works out of one.
 import type {
   Decision,
   Message,
@@ -6,15 +5,15 @@ import type {
   State,
   Thread,
 } from "../../../../../plugins/spot/contract/thread";
-import type { FileLinks } from "../../elements/Markdown";
-import type { ReadImage } from "../../elements/FileImage";
-import type { Pick } from "./choices";
+import type { FileLinks } from "../../elements/markdownView/Markdown";
+import type { ReadImage } from "../../elements/images/FileImage";
+import type { Choice } from "./choices";
 
 export type KeyAction = "send" | "newline";
 
 type Sent = { id: string; taken: Promise<void> };
 
-export type Picks = Pick[];
+export type Choices = Choice[];
 
 export type DraftPlace =
   | { comment: { path?: string; onDiff: boolean } }
@@ -24,8 +23,8 @@ export type DraftPlace =
 export type Draft = {
   text: () => string;
   write(text: string): void;
-  picks: () => Picks;
-  pick(picks: Picks): void;
+  choices: () => Choices;
+  choose(choices: Choices): void;
   clear(): void;
 };
 

@@ -1,4 +1,3 @@
-// Which status each refusal answers with, and how a request's message reads.
 import { jsonOf, WrongMessage } from "../../contract/message";
 import { Refusal, type Why } from "../domain/refusal";
 
@@ -32,5 +31,7 @@ export async function answeringRefusals(
 export async function messageIn(request: Request, what: string): Promise<unknown> {
   return jsonOf(await request.text(), what);
 }
+
+export const accepted = () => new Response(null, { status: 202 });
 
 export const noContent = () => new Response(null, { status: 204 });

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { questionsIn } from "../../../../../plugins/spot/contract/thread";
+import { questionsIn, SAID_SCHEMA } from "../../../../../plugins/spot/contract/thread";
 import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import { thrown } from "../thrown";
 
@@ -90,4 +90,13 @@ test("Given a question alone, not in a list, when questionsIn reads it, then it 
     type: WrongMessage,
     message: `${REFUSAL}, not {"question":"Which color do you prefer?","header":"Color","options":[{"label":"Red","description":"A…`,
   });
+});
+
+test("Given a card with every field that the thread tool's schema asks for, when questionsIn reads it, then it keeps those fields and no other", () => {
+  const card = SAID_SCHEMA.properties.questions.items;
+  const kept = questionsIn([COLOR])[0];
+  expect([
+    Object.keys(kept ?? {}).toSorted(),
+    Object.keys(kept?.options[0] ?? {}).toSorted(),
+  ]).toEqual([card.required.toSorted(), card.properties.options.items.required.toSorted()]);
 });

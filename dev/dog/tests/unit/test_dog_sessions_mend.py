@@ -1,8 +1,3 @@
-"""The unit cases of sessions' `mend` subcommands, by which dog's CI agent makes a mend's worktree
-on a branch cut from the failing branch, or on the open mend's own, where the user has herdr and
-where they don't, and the orchestrator removes it with its branch once the mend is merged, or once
-all of an open mend lies on GitHub at /dog:dn."""
-
 from __future__ import annotations
 
 import os
@@ -27,8 +22,6 @@ MEND = f"{BRANCH}-ci"
 
 @pytest.fixture
 def shop(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> Bench:
-    """lovaizu/shop whose branch 12-invoice-csv, the one that fails, another computer pushed with a
-    commit of its own, and that this checkout has yet to fetch."""
     made = bench(str(tmp_path), monkeypatch)
     other = os.path.join(str(tmp_path), "other")
     git(str(tmp_path), "clone", "--quiet", os.path.join(made.github, f"{SHOP}.git"), other)
@@ -55,7 +48,6 @@ def _bare(shop: Bench) -> str:
 
 
 def _mended(worktree: str) -> str:
-    """The CI agent's commit of the mend, pushed for its pull request."""
     git(worktree, "commit", "--quiet", "--allow-empty", "--message", "mended")
     git(worktree, "push", "--quiet", "origin", MEND)
     return git(worktree, "rev-parse", "HEAD")

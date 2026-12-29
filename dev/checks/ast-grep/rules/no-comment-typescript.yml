@@ -1,0 +1,21 @@
+id: no-comment-typescript
+# TypeScript and JavaScript too, which sgconfig.yml reads as TSX.
+language: tsx
+severity: error
+message: A comment goes out of date as the code changes.
+note: >-
+  Say it in a name, a type, or a test's case, or in the plugin's ARCHITECTURE.md, or remove it.
+  Only a directive to a tool and a license notice stay.
+rule:
+  kind: comment
+  not:
+    any:
+      - regex: '^///\s*<reference\b'
+      - regex: '^(//|/\*+)\s*(@ts-(expect-error|ignore|nocheck|check)\b|istanbul ignore\b|jscpd:ignore-)'
+      - regex: '^(//|/\*+)\s*((eslint|oxlint)-(disable|enable)|oxfmt-ignore)'
+      - regex: '^(//|/\*[*!]?)[\s*]*(SPDX-[A-Za-z-]+:|Copyright\s+(\(c\)|©|\d{4})|@license\b)'
+ignores:
+  # What a build writes.
+  - 'plugins/*/dist/**'
+  - 'plugins/*/packages/**'
+  - dev/spot/file-routes.d.ts

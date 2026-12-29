@@ -1,8 +1,3 @@
-"""The record, in dog's data folder, of each worktree that dog has on this computer and what runs
-in it, so that a later run of sessions stops, starts again, or removes it the way it was made, the
-knowledge hook finds the piece of the session it runs in, and the watch knows the pull requests to
-look at."""
-
 from __future__ import annotations
 
 import contextlib
@@ -12,14 +7,8 @@ from typing import NamedTuple
 
 from records import piece as piece_record
 
-# Each piece's worktree that its session runs in.
 SESSIONS = "sessions"
-# Each mend's worktree, kept apart from the sessions, so that no session's subcommand takes a mend
-# for a piece.
 MENDS = "mends"
-# Each piece's worktree with no session in it, which a stop kept or session ready made, kept apart
-# from the sessions, as no session runs the piece here until its next start: no watch looks at its
-# pull request, and no conversation in it is the piece's session.
 KEPT = "kept"
 
 
@@ -27,7 +16,6 @@ class Piece(NamedTuple):
     repository: str
     branch: str
     checkout: str
-    """The user's checkout of the repository on this computer, from which the worktree is made."""
 
     @property
     def named(self) -> str:
@@ -38,9 +26,7 @@ class Place(NamedTuple):
     piece: Piece
     worktree: str
     way: str
-    """Which tool made it or runs its session, so that each later step goes through that tool."""
     ids: dict[str, str]
-    """What that tool names the session or its workspace by, none where it has none yet."""
 
 
 def write(data: str, place: Place, kind: str) -> None:

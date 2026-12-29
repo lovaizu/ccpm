@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import {
+  MODEL_TRAITS,
   modelAnswerOf,
   nextModel,
   nextTranslationModel,
@@ -36,4 +37,11 @@ test("Given a model that no worker runs on, when modelAnswerOf reads the server'
     type: WrongMessage,
     message: 'Invalid type: Expected ("opus" | "sonnet" | "haiku") but received "gpt", not "gpt"',
   });
+});
+
+test("Given each translation model, when later passages are sized, then Sonnet's are long and Haiku's short, as each rereads the file from the cache, cheap by Haiku alone, and short ones end sooner", () => {
+  expect([MODEL_TRAITS.sonnet.passagesAfterFirst, MODEL_TRAITS.haiku.passagesAfterFirst]).toEqual([
+    "long",
+    "short",
+  ]);
 });

@@ -1,15 +1,3 @@
-"""Records spot's concept movie: spot's name, /spot:up in Claude Code's terminal, and spot's page
-on the demo project, driven by headless Chromium.
-
-It stands in for spot's mod and replays the real work of spot's workers and Claude Sonnet's real
-translation, which replies.ts got from Claude Code, at the moments the scenes set, so that each
-scene fits its seconds.
-
-    uv run --no-project --python 3.13 --with playwright==1.65.3 --with pillow==12.0.0 \\
-        --with numpy==2.3.5 python -I dev/spot/video/record.py \\
-        <demo project> <work folder> <video.mp4>
-"""
-
 import base64
 import http.client
 import json
@@ -28,56 +16,36 @@ from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
-# Python's isolated mode leaves the script's own folder off the path, where sounds.py lies.
 sys.path.insert(0, str(HERE))
 import sounds
 
 PLUGIN = HERE.parent.parent.parent / "plugins" / "spot"
+USAGE = "record.py <demo project> <work folder> <video.mp4>, run as video/README.md says"
 PORT = 7642
-# The server takes a token of 22 characters of URL-safe Base64.
 TOKEN = "WalkthroughVideo0spot0"
 ADDRESS = f"http://127.0.0.1:{PORT}/"
-# In seconds, as hooks/lifecycle.ts's PULL_MS.
-PULL = 0.25
-# replies.ts names the demo project's folder by this stand-in, which the replay gives its own for.
+PULL_SECONDS = 0.25
 STAND_IN = "<demo project>"
-# The demo project's pull request lies on no GitHub, so the server's gh answers as gh does for one.
 GH = """#!/bin/sh
 [ "$*" = "pr view --json baseRefName,number,url,state" ] || exit 1
 echo '{"baseRefName":"main","number":7,"url":"https://github.com/example/tidy/pull/7","state":"OPEN"}'
 """
-# The video's size. The page lies above a band of the headlines, so that no headline covers it.
 WIDTH, HEIGHT, BAND = 1280, 720, 104
 VIEWPORT = {"width": WIDTH, "height": HEIGHT - BAND}
-# Chromium paints the page at twice its size, so that the camera's zoom keeps the text sharp.
 SCALE = 2
 FPS = 30
-# How far the camera zooms at most, so that a close-up still shows what lies around its subject.
 ZOOM = 1.9
-MOVE = 0.7
-# How fast the camera keeps pushing in on where it looks once it gets there, as a share of its zoom
-# each second, so that no held view stands still.
-DRIFT = 0.025
-# In seconds, as OVERLAY's transition of the cursor.
-GLIDE = 0.3
-KEY = 0.022
-# How long the card's gist holds in view before its option is pressed, in seconds: the question and
-# the recommended option's label, read once.
-CHOOSE = 2.6
-# How long an answer's gist, its opening words, holds in view once it arrives, in seconds, read once
-# as the camera drifts in on it.
-GIST = 2.8
-# How long an answer's gist holds in No waiting, in seconds, and the pace at which its comments are
-# made, as a share of the time they'd take elsewhere, as there the viewer needs to see each comment
-# go and each answer come, and to read only the answer's opening words.
-GLANCE, BRISK = 1.6, 0.5
-# How much of an answer the camera frames for its gist, from its top, in the page's pixels: its
-# first lines, which carry its conclusion.
-GIST_HEIGHT = 92
+MOVE_SECONDS = 0.7
+ZOOM_DRIFT_PER_SECOND = 0.025
+CURSOR_GLIDE_SECONDS = 0.3
+KEY_SECONDS = 0.022
+CHOOSE_SECONDS = 2.6
+GIST_SECONDS = 2.8
+GLANCE_SECONDS, BRISK_PACE = 1.6, 0.5
+GIST_HEIGHT_PAGE_PX = 92
 GROUND, INK, MUTED, PINK = (18, 14, 17), (255, 255, 255), (205, 190, 198), (245, 116, 170)
 FONTS = Path("/usr/share/fonts/opentype/inter")
 MONO = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
-# As the storyboard of README.md gives them.
 HEADLINES = {
     "point": "Point at the line",
     "talk": "Talk beside it",
@@ -87,19 +55,14 @@ HEADLINES = {
     "html": "Point at it as you see it",
     "translate": "Read it in your language",
 }
-# How long spot's name shows over the whole frame, in seconds: long enough to read once.
-NAME = 2.0
-# The line that spot's README opens with.
+NAME_SECONDS = 2.0
 LOGO, LINE, KIND = (
     "spot",
     "Comment on any line. Claude Code takes it from there.",
     "A Claude Code plugin",
 )
 START = "One command opens your review page"
-# The address that /spot:up gives on a first run outside a sandbox, on the first port of spot's
-# range, which the terminal shows, as the recording's own server listens on PORT.
 SHOWN = f"http://127.0.0.1:7531/#token={TOKEN}"
-# The commands that install spot, as spot's README gives them, which the closing frame shows.
 INSTALL = ("claude plugin marketplace add lovaizu/ccpm", "claude plugin install spot@ccpm")
 HOLD = 6.0
 
@@ -115,7 +78,6 @@ class UnixConnection(http.client.HTTPConnection):
 
 
 def asked_of(command):
-    """As the mod words them for a worker, so that the replay finds the work recorded."""
     params = command["params"]
     said = params["comment"].strip()
     if command["command"] == "reply":
@@ -128,8 +90,6 @@ def asked_of(command):
 
 
 class Mod:
-    """Stands in for spot's mod and its workers."""
-
     def __init__(self, sock, project, replies):
         self.sock = sock
         self.project = project
@@ -185,7 +145,7 @@ class Mod:
             for command in commands:
                 result = self.carry(command)
                 self.call("POST", "/results", {"id": command["id"], "result": result})
-            time.sleep(PULL)
+            time.sleep(PULL_SECONDS)
 
     def sent(self, name):
         for _ in range(100):
@@ -206,7 +166,6 @@ class Mod:
                 (self.project / path).write_text(text)
         elif step["post"] == "/permissions":
             body = json.loads(json.dumps(step["body"]).replace(STAND_IN, str(self.project)))
-            # The answer waits until the page decides, as spot's mod does.
             asking = threading.Thread(
                 target=self.call, args=("POST", "/permissions", {"id": self.ids[name], **body})
             )
@@ -240,8 +199,6 @@ OVERLAY = """
   cursor.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l16 10-7
     1.5L9.5 21z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
   document.body.append(cursor);
-  // The cursor glides to where the next press lands, as the pointer's own events stop at the
-  // frame of an HTML file.
   window.videoCursor = (x, y) => {
     cursor.style.left = `${x - 3}px`;
     cursor.style.top = `${y - 2}px`;
@@ -256,7 +213,6 @@ OVERLAY = """
     document.body.append(ripple);
     setTimeout(() => ripple.remove(), 600);
   };
-  // What arrives or changes glows once around its box, in place of a sound.
   window.videoGlow = (x, y, width, height) => {
     const glow = document.createElement("div");
     glow.className = "video-glow";
@@ -281,8 +237,6 @@ OVERLAY = """
 })
 """
 
-# Claude Code's terminal lies over spot's page until the page opens, so that the page shows as it
-# was made ready before the screencast started.
 TERMINAL = """
 (() => {
   const style = document.createElement("style");
@@ -313,8 +267,6 @@ PROMPT = '<span class="muted">❯</span> '
 
 
 def started():
-    """Claude Code's answer to /spot:up outside a sandbox: the call of spot's tool start, its result
-    as hooks/domain/sandbox.ts gives it, and the reply that says it, as skills/up/SKILL.md asks."""
     found = "spot found SANDBOX_NAME unset, so this session runs outside a Docker Sandbox (sbx)."
     return (
         '<span class="dot">●</span> spot - start (MCP)\n'
@@ -345,11 +297,9 @@ class Recorder:
         size = {"maxWidth": VIEWPORT["width"] * SCALE, "maxHeight": VIEWPORT["height"] * SCALE}
         self.cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 90, **size})
         self.began = time.time()
-        # A page at rest paints no frame, so the first frame comes only once something moves.
         self.page.evaluate("window.videoNudge(300)")
 
     def stop(self):
-        """A page at rest paints no frame, so the last frame kept holds until now."""
         self.cdp.send("Page.stopScreencast")
         self.ended = time.time()
 
@@ -360,17 +310,15 @@ class Recorder:
         self.page.wait_for_timeout(int(seconds * 1000))
 
     def on_beat(self):
-        """So that each cut lands on a beat of sounds.py."""
-        beat = math.ceil(self.now() / sounds.BEAT) * sounds.BEAT
+        beat = math.ceil(self.now() / sounds.BEAT_SECONDS) * sounds.BEAT_SECONDS
         self.wait(max(beat - self.now(), 0))
         return beat
 
     def headline(self, key):
         self.headlines.append((self.on_beat(), HEADLINES[key]))
 
-    def look(self, *targets, move=MOVE):
+    def look(self, *targets, move=MOVE_SECONDS):
         boxes = [t if isinstance(t, dict) else t.bounding_box() for t in targets]
-        # Only the part of each box in view, as the lane runs the file's whole length.
         w, h = VIEWPORT["width"], VIEWPORT["height"]
         boxes = [
             {
@@ -398,8 +346,6 @@ class Recorder:
         )
 
     def show_top(self, top, bottom):
-        """A card taller than half the thread's list shows cut at the list's edge where it's
-        centered, so `top` goes to the list's top."""
         self.page.evaluate("window.videoNudge(900)")
         top.evaluate(
             """(element) => {
@@ -421,7 +367,6 @@ class Recorder:
         if box is None or box["y"] < 0 or box["y"] + box["height"] > VIEWPORT["height"]:
             self.page.evaluate("window.videoNudge(900)")
             locator.scroll_into_view_if_needed()
-            # The page scrolls smoothly, so the box is where it comes to rest once it ends.
             self.wait(0.45)
             box = locator.bounding_box()
         return box
@@ -431,7 +376,7 @@ class Recorder:
         x, y = box["x"] + min(box["width"] / 2, 60), box["y"] + min(box["height"] / 2, 14)
         self.page.evaluate("([x, y]) => window.videoCursor(x, y)", [x, y])
         self.page.mouse.move(x, y, steps=6)
-        self.wait(GLIDE)
+        self.wait(CURSOR_GLIDE_SECONDS)
         return x, y
 
     def press(self, locator):
@@ -439,7 +384,7 @@ class Recorder:
         self.page.evaluate("([x, y]) => window.videoPress(x, y)", [x, y])
         self.page.mouse.click(x, y)
 
-    def type(self, text, key=KEY):
+    def type(self, text, key=KEY_SECONDS):
         self.page.keyboard.type(text, delay=int(key * 1000))
 
 
@@ -448,7 +393,6 @@ def lane(page):
 
 
 def beside(rec, target, below=170):
-    """`below` leaves room for the comment form or the thread that opens under `target`."""
     box, side = rec.bring(target), lane(rec.page).bounding_box()
     right = side["x"] + side["width"]
     return {
@@ -482,7 +426,6 @@ def thread_on(page, lines):
 
 
 def row_of(page, lines):
-    """The camera frames it for the thread's state that it shows, open or folded."""
     return lane(page).get_by_role("button", name=re.compile(rf"^{lines}\b"))
 
 
@@ -491,29 +434,23 @@ def last_said(thread):
 
 
 def dismiss(rec):
-    """As a user closes it once read, so that it covers no answer or card that comes in the thread
-    above it."""
     close = rec.page.get_by_role("region", name="Notifications").get_by_role("button", name="Close")
     close.first.wait_for()
     rec.press(close.first)
     close.first.wait_for(state="detached")
 
 
-def gist(rec, mod, name, thread, hold=GIST):
-    """The answer's first lines carry its gist, and its thread lies low beside its line, where the
-    camera can't center them, so they scroll to the middle of the page, as a user scrolls to read
-    them."""
+def gist(rec, mod, name, thread, hold=GIST_SECONDS):
     steps = mod.works[name]["steps"]
     text = [step["body"]["text"] for step in steps if "text" in step.get("body", {})][-1]
     answer = thread.get_by_text(text[:30]).first
     rec.page.evaluate("window.videoNudge(900)")
     answer.evaluate("(element) => element.scrollIntoView({ block: 'center', behavior: 'smooth' })")
     box, last = answer.bounding_box(), None
-    # The page scrolls smoothly, so the box is where it comes to rest once it ends.
     while last is None or box["y"] != last["y"]:
         rec.wait(0.1)
         last, box = box, answer.bounding_box()
-    rec.look({**box, "height": min(box["height"], GIST_HEIGHT)}, move=min(1.0, hold / 2))
+    rec.look({**box, "height": min(box["height"], GIST_HEIGHT_PAGE_PX)}, move=min(1.0, hold / 2))
     rec.wait(hold)
 
 
@@ -522,7 +459,7 @@ def comment_on(rec, target, text, below=170, pace=1.0):
     rec.wait(0.25 * pace)
     rec.press(target)
     rec.wait(0.2 * pace)
-    rec.type(text, KEY * pace)
+    rec.type(text, KEY_SECONDS * pace)
     rec.wait(0.15 * pace)
     rec.page.keyboard.press("Enter")
 
@@ -541,8 +478,6 @@ def comment_text(mod, name):
 
 
 def opening(rec, mod):
-    """The folders lie open in the page's tree under the terminal, as a user who has looked through
-    the project left them."""
     page = rec.page
     page.goto(f"{ADDRESS}#token={TOKEN}")
     page.evaluate(OVERLAY)
@@ -556,7 +491,7 @@ def opening(rec, mod):
     mod.session()
     rec.start()
     rec.look({"x": 0, "y": 0, "width": 560, "height": 160})
-    rec.wait(NAME)
+    rec.wait(NAME_SECONDS)
     rec.named = rec.on_beat()
     command = "/spot:up"
     for end in range(1, len(command) + 1):
@@ -606,16 +541,15 @@ def talk(rec, mod):
     question = page.get_by_role("region", name="Claude Code's question")
     question.wait_for()
     mod.step("python")
-    # The thread scrolls to its end as the card comes, so the camera finds the question after.
     rec.wait(0.25)
     choice = question.locator("label").filter(has_text="3.11 or later")
     rec.show_top(question.locator("legend"), choice)
     rec.glow(question)
     rec.look(question.locator("legend"), choice.locator(":scope > span > span").first)
-    still = rec.now() + MOVE
+    still = rec.now() + MOVE_SECONDS
     radio = choice.get_by_role("radio")
     rec.point_at(radio)
-    rec.wait(max(still + CHOOSE - GLIDE - rec.now(), 0))
+    rec.wait(max(still + CHOOSE_SECONDS - CURSOR_GLIDE_SECONDS - rec.now(), 0))
     rec.press(radio)
     rec.wait(0.2)
     rec.press(question.get_by_role("button", name="Send answer"))
@@ -650,7 +584,7 @@ def no_wait(rec, mod):
     open_in_tree(rec, "src/tidy/cli.py")
     line = page.get_by_role("button", name="Line 60", exact=True)
     line.wait_for()
-    comment_on(rec, line, comment_text(mod, "read"), below=120, pace=BRISK)
+    comment_on(rec, line, comment_text(mod, "read"), below=120, pace=BRISK_PACE)
     mod.sent("read")
     rec.wait(0.26)
     mod.step("read")
@@ -662,18 +596,17 @@ def no_wait(rec, mod):
     rec.wait(0.2)
     said(rec, mod, "read", thread)
     mod.step("read")
-    gist(rec, mod, "read", thread, GLANCE)
+    gist(rec, mod, "read", thread, GLANCE_SECONDS)
     rec.look(page.get_by_role("tree"))
     open_in_tree(rec, "README.md")
     block = page.locator("pre").get_by_text("tidy notes.txt")
-    comment_on(rec, block, comment_text(mod, "folder"), below=150, pace=BRISK)
+    comment_on(rec, block, comment_text(mod, "folder"), below=150, pace=BRISK_PACE)
     mod.sent("folder")
     folder = thread_on(page, "line 18")
     folder.wait_for()
     rec.look(row_of(page, "line 7"), folder)
     dismiss(rec)
     rec.wait(0.2)
-    # Line 7's work ends, so that the comment on line 18 starts.
     mod.step("pick")
     rec.wait(0.25)
     mod.step("folder")
@@ -682,7 +615,7 @@ def no_wait(rec, mod):
     rec.wait(0.2)
     said(rec, mod, "folder", folder)
     mod.step("folder")
-    gist(rec, mod, "folder", folder, GLANCE)
+    gist(rec, mod, "folder", folder, GLANCE_SECONDS)
 
 
 def diff(rec, mod):
@@ -691,7 +624,6 @@ def diff(rec, mod):
     pr = page.get_by_role("radio", name="PR")
     rec.look(pr, page.get_by_role("tree"))
     rec.press(pr)
-    # The tree lists the pull request's files alone once the page has them.
     tree_item(page, "design.md").wait_for(state="hidden")
     rec.wait(0.3)
     open_in_tree(rec, "src/tidy/cli.py")
@@ -761,7 +693,6 @@ def translate(rec):
 
 
 def closing(rec):
-    """Titles draws the closing frame, so the scene only holds it."""
     rec.page.evaluate("document.getElementById('video-cursor').style.display = 'none'")
     rec.ending = rec.on_beat()
     rec.wait(HOLD)
@@ -801,7 +732,6 @@ def serve(project, work, sock, bin):
 
 def record(project, work):
     replies = json.loads((HERE / "replies.json").read_text())
-    # A socket's path holds at most 103 bytes, which a work folder's path may pass.
     sock = str(Path(tempfile.gettempdir()) / f"spot-video-{os.getpid()}.sock")
     (work / "data").mkdir(parents=True)
     (work / "frames").mkdir()
@@ -814,7 +744,6 @@ def record(project, work):
     thread.start()
     try:
         with sync_playwright() as playwright:
-            # Chromium paints the screencast at the device scale only when its flag sets it.
             browser = playwright.chromium.launch(args=[f"--force-device-scale-factor={SCALE}"])
             page = browser.new_page(
                 viewport=VIEWPORT, device_scale_factor=SCALE, color_scheme="dark", locale="en-US"
@@ -837,8 +766,7 @@ def ease(x):
 
 class Camera:
     def __init__(self, shots):
-        # The camera starts where the first shot looks, so that the first frame shows its place.
-        first = (0.0, self.view(shots[0][1]), MOVE)
+        first = (0.0, self.view(shots[0][1]), MOVE_SECONDS)
         self.views = [first] + [(at, self.view(box), move) for at, box, move in shots]
 
     @staticmethod
@@ -867,7 +795,7 @@ class Camera:
     @staticmethod
     def position(before, view, since, move):
         p = ease(since / move)
-        drifted = view[2] * (1 + DRIFT * since)
+        drifted = view[2] * (1 + ZOOM_DRIFT_PER_SECOND * since)
         zoom = math.exp(math.log(before[2]) + (math.log(drifted) - math.log(before[2])) * p)
         return (before[0] + (view[0] - before[0]) * p, before[1] + (view[1] - before[1]) * p, zoom)
 
@@ -901,7 +829,6 @@ class Titles:
             self.band(draw, words, t - at)
 
     def name(self, frame, t):
-        """Whole from the first frame, which the README shows before the video plays."""
         alpha = max(0.0, min(1.0, (self.named + 0.4 - t) / 0.4))
         draw = ImageDraw.Draw(frame, "RGBA")
         draw.rectangle((0, 0, WIDTH, HEIGHT), fill=(*GROUND, int(255 * alpha)))
@@ -973,10 +900,8 @@ def film(rec, out):
 
 def encode(rec, work, out):
     length = rec.ended - rec.began
-    # The whooshes of sounds.py peak on each cut.
     cuts = [rec.named, *(at for at, _ in rec.headlines), rec.ending]
     sound = work / "sound.wav"
-    # The build runs under the last two scenes.
     rising = rec.headlines[-2][0]
     sounds.write(sound, sounds.soundtrack(length, cuts, rec.ending, rising))
     frames = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS)]
@@ -1010,5 +935,5 @@ def main(project, work, out):
 
 if __name__ == "__main__":
     if len(sys.argv) != 4:
-        sys.exit(__doc__)
+        sys.exit(USAGE)
     main(*(Path(arg).resolve() for arg in sys.argv[1:]))

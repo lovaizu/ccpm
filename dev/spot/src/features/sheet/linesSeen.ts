@@ -1,17 +1,11 @@
-// Where the lines that a comment carries as the user saw them now lie, so that the page marks the
-// part where an earlier comment's fix has moved it.
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 
 export const LINES_AROUND = 3;
-// A minified file may hold a megabyte on one line, which would go into the prompt whole.
-const CHARS_OF_LINE = 500;
-// More than the lines on one side of the pick, so that the mark follows a pick with a line added right
-// above it, and fewer than those on both sides, so that it stays where the comment's own work rewrote
-// the pick and its old words lie elsewhere too.
+const MOST_CHARS_OF_A_LINE = 500;
 const WEIGHT_OF_PICKED_LINE = LINES_AROUND + 1;
 
 export function cut(line: string): string {
-  return line.length > CHARS_OF_LINE ? `${line.slice(0, CHARS_OF_LINE)}…` : line;
+  return line.length > MOST_CHARS_OF_A_LINE ? `${line.slice(0, MOST_CHARS_OF_A_LINE)}…` : line;
 }
 
 function shiftNow(range: LineRange, seen: string, sourceLines: string[]): number {
@@ -19,7 +13,6 @@ function shiftNow(range: LineRange, seen: string, sourceLines: string[]): number
   for (const numbered of seen.split("\n")) {
     const tab = numbered.indexOf("\t");
     const text = numbered.slice(tab + 1);
-    // A blank line lies anywhere, so it tells nothing of where the part went.
     if (text.trim() === "") continue;
     const lineFrom1 = Number(numbered.slice(0, tab));
     const isPicked = lineFrom1 >= range.start && lineFrom1 <= range.end;
@@ -37,17 +30,12 @@ function shiftNow(range: LineRange, seen: string, sourceLines: string[]): number
   return likeliest?.[0] ?? 0;
 }
 
-/**
- * By the lines around the pick too, so that the mark holds where the comment's own work rewrote the
- * picked lines.
- */
 export function rangeNow(
   range: LineRange | undefined,
   sourceLines: string[],
 ): LineRange | undefined {
   if (range?.seen === undefined) return range;
   const shift = shiftNow(range, range.seen, sourceLines);
-  // A fix may leave fewer lines before the part than the shift takes away.
   const moved = (lineFrom1: number) => Math.max(1, lineFrom1 + shift);
   return { ...range, start: moved(range.start), end: moved(range.end) };
 }

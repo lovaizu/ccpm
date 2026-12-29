@@ -1,4 +1,3 @@
-// How where a comment stands shows, the same in its thread and on its folded row.
 import { Show } from "solid-js";
 import Spinner from "../../elements/Spinner";
 import { useWords } from "../../i18n/words";

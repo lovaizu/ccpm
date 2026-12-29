@@ -1,6 +1,3 @@
-"""dev/checks/scripts/practices.py, not these cases, holds each of rn's best practices to its
-schema."""
-
 from __future__ import annotations
 
 import json
@@ -24,7 +21,6 @@ def rns_kinds() -> dict[str, str]:
 
 
 def normalized(found: dict[str, str]) -> dict[str, str]:
-    """Normalized, so that a closing `/` tells nothing apart."""
     return {kind: os.path.normpath(folder) for kind, folder in found.items()}
 
 
@@ -52,7 +48,8 @@ def test_kinds_leave_out_a_folder_with_no_best_practice_json(tmp_path: Any) -> N
 def test_kinds_take_the_repositorys_own_before_rns(tmp_path: Any) -> None:
     """Given a worktree whose .rn/best-practices holds general, and batch, a kind rn hasn't
     When the kinds are asked with the worktree
-    Then batch is a kind, and general is the repository's, beside each other kind of rn's"""
+    Then batch is a kind, and general is the repository's, beside each other kind of rn's, as a
+    project's own rules come before any other's"""
     top = os.path.join(str(tmp_path), ".rn", "best-practices")
     for kind in ("general", "batch"):
         rn_files.write_json(os.path.join(top, kind, _FILE), rn_files.practice("general"))
@@ -90,7 +87,8 @@ def test_judged_gives_the_goal_and_each_condition_without_its_practice():
     """Given rn's best practice of the kind readme, read from JSON
     When what an evaluator judges by is asked
     Then it gives the goal's what and each factor, each condition with its id, about, and what
-    alone, in the best practice's order, with no why and no item"""
+    alone, in the best practice's order, with no why and no item, as an evaluator judges what the
+    people get, not how it was made"""
     given = judged(rn_files.practice("readme"))
     assert given == rn_files.judged_by("readme")
     assert "items" not in json.dumps(given) and '"why"' not in json.dumps(given)
@@ -114,3 +112,13 @@ def test_judged_by_several_kinds_gives_each_goal_under_its_own_kind():
         ("software-design", rn_files.judged_by("software-design")),
         ("test-design", rn_files.judged_by("test-design")),
     ]
+
+
+def test_judged_gives_what_the_users_are_at_a_loss_with_and_the_trial() -> None:
+    """Given a best practice that says what its users are at a loss with and how a use of it is
+    tried.
+    When what an evaluator judges by is asked.
+    Then it gives both beside the goal's what, and no why and no item."""
+    of_the_use = {"at_a_loss": "They can't find the total.", "trial": "Print one invoice."}
+    given = judged({**rn_files.practice("readme"), **of_the_use})
+    assert given == {**rn_files.judged_by("readme"), **of_the_use}

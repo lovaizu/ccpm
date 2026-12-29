@@ -130,9 +130,12 @@ test.each([
     '{"bindings":[{"context":"Global","bindings":{"enter":"chat:newline"}}]}',
     DEFAULT,
   ],
-])("Given %s, when the keys are asked, then each is written out once", (_what, text, expected) => {
-  expect(settingsWith({}, text).keys()).toEqual(expected);
-});
+])(
+  "Given %s, when the keys are asked, then each is written out once, Shift+Enter among Claude Code's own though its keybindings documentation leaves it out",
+  (_what, text, expected) => {
+    expect(settingsWith({}, text).keys()).toEqual(expected);
+  },
+);
 
 const FILE = "/home/u/.claude/keybindings.json";
 const WHOLE = `${FILE} must be a JSON object whose "bindings" is an array of blocks`;

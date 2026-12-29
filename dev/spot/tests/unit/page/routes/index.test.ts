@@ -158,7 +158,6 @@ test.each([
     await after(() => {});
     const image = page?.querySelector("img");
     await after(() => page?.querySelector<HTMLElement>('a[href^="?path=guide.md"]')?.click());
-    // The address follows once the file that it names is read.
     answerRead({ lines: ["# Setup"] }, "/api/file");
     await after(() => {});
     expect([image?.getAttribute("src")?.startsWith("blob:"), image?.alt, history.get()]).toEqual([

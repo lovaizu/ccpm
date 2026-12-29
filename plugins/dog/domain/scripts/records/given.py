@@ -1,5 +1,3 @@
-"""What records checks of any JSON that it's given for the private repository, whatever its form."""
-
 from __future__ import annotations
 
 import json

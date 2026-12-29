@@ -1,5 +1,38 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Every part of rn now judges by the same five principles, such as building up the few things that your purpose needs and cutting the rest, so rn spends no time on trouble that keeps no one from it.
+- rn now goes through each deliverable's use before designing it, to find where its people are at a loss.
+- After rn makes a deliverable that the work rests on, another AI goes through its use and tests each doubt that's left where it would show.
+- Every work now ends on whether your product's people came closer to its purpose than without the work.
+- If an AI that uses your product with and without the work doesn't see its people closer to the purpose, rn changes the plan instead of asking you to merge.
+- rn has an AI try what it refactors, as it does what it makes.
+- rn tries each mend again where the problem showed, before it takes the mend as done.
+- Before rn asks you to merge, an AI that made none of it reviews the whole pull request, looking where the best practices point, yours in `.rn/best-practices/` included. It reads again only what changes after that.
+- What that AI and the one that uses your product find to keep people from the purpose is mended at once, or rn's message shows it to you as left, with the reason. What only needs tidying is tidied once at the end, and rn tells you what it left of that when you ask.
+- Before rn makes or mends anything, it now looks at the whole for what your users meet now, what that lacks of the purpose, what the change reaches, whether it brings them to the purpose, and what new trouble it brings. Its request to merge tells you the same five, as seen on the real thing.
+- After a mend of what the AI that uses your product found, rn has only that place, and what the mend reaches, tried again.
+- When a mend brings new trouble or doesn't end its problem, rn goes back to the design in place of one more mend.
+- rn asks you to try a user interface only where the work changes on purpose how it feels to use. For a fault, it shows you that the fault happened, was mended, and no longer happens.
+- When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
+- rn mends a fault only once it knows the cause, so it takes the cause away instead of adding a rule for one case.
+- A refactoring now also puts right what shows only across the whole code or set of documents.
+- rn aims to write code with no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then. It may still follow the comments of your code.
+- The design that rn makes for code puts what changes together in one place.
+- A design that rn makes moves your existing code, still working, into its new form, and leaves only new parts to write.
+- When you ask for a change to a part of a README, a best practice, or a test of the whole product, rn leaves the rest as it stands.
+- The user stories now stand in the product vision, `PRODUCT.md`, and the architecture strategy, `ARCHITECTURE.md`, holds only your choices about how to build and test the product.
+- rn now puts `PRODUCT.md` and `ARCHITECTURE.md` in your product's folder, unless your repository already keeps them elsewhere.
+- A best practice of yours in `.rn/best-practices/` can also say what its users are at a loss with, in `at_a_loss`, and how to try a deliverable, in `trial`.
+
+### Fixed
+
+- When rn asks you to merge, it leaves the pull request a draft for you to mark ready. It could mark it ready by itself before.
+- If rn finishes every task before you agree to the way, its message now counts what's left to check before the merge, instead of saying that it hasn't divided the work yet.
+
 ## [0.20.0] - 2026-12-28
 
 ### Changed

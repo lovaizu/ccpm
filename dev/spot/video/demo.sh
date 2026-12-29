@@ -1,8 +1,4 @@
 #!/bin/sh
-# Makes tidy, the walkthrough's demo project, a small Python tool, as a git repository in the
-# folder given, which must not exist yet.
-#
-#   sh dev/spot/video/demo.sh <folder>
 set -e
 [ -n "$1" ] && [ ! -e "$1" ] || { echo "demo.sh: give a folder that doesn't exist yet" >&2; exit 2; }
 mkdir -p "$1/src/tidy"

@@ -50,7 +50,6 @@ test("Given a thread told opened, then changed, then resolved, when the page tak
   app.threads.setAll([]);
   app.threads.put(ON_FILE);
   flush();
-  // As it showed then, as the page changes the thread it holds in place.
   const opened = threadsOn(app.threads.all(), "README.md", false).map((thread) => snapshot(thread));
   app.threads.put({
     ...ON_FILE,
@@ -71,7 +70,6 @@ test("Given a thread told and shown, then told changed, when the server tells th
   const told = structuredClone(ON_FILE);
   app.threads.setAll([told]);
   flush();
-  // Shown, as the page reads the thread's state.
   const dispose = createRoot((done) => {
     createMemo(() =>
       threadsOn(app.threads.all(), "README.md", false).map((thread) =>

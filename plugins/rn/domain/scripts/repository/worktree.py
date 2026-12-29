@@ -1,16 +1,15 @@
-"""Where the work lies in the worktree that rn runs in, so that it's found again."""
-
 from __future__ import annotations
 
+import functools
 import os
 import re
+import tempfile
 
 from fault import Missing, Wrong
-from host import Host
+from host import Host, checked
 from place import WorkPlace
 
-# The name of a piece of work's folder, as `place.named` gives it.
-_NAME = re.compile(r"[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4}")
+_WORK_FOLDER_NAME = re.compile(r"[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+){0,4}")
 
 
 def top(cwd: str, host: Host) -> str:
@@ -18,6 +17,22 @@ def top(cwd: str, host: Host) -> str:
     if shown.code != 0:
         raise Missing(f"{cwd} lies in no git worktree; start rn in the worktree of the work")
     return shown.out.strip()
+
+
+def snapshot(worktree: str, host: Host) -> str:
+    with tempfile.TemporaryDirectory(prefix="rn-") as folder:
+        env = {"GIT_INDEX_FILE": os.path.join(folder, "index")}
+
+        on_the_throwaway_index = functools.partial(host, env=env)
+
+        def git(*argv: str) -> str:
+            what = f"git {argv[0]} can't record {worktree} as it stands"
+            ran = checked(on_the_throwaway_index, ["git", *argv], worktree, Wrong, what)
+            return ran.out.strip()
+
+        git("read-tree", "HEAD")
+        git("add", "-A")
+        return git("commit-tree", git("write-tree"), "-p", "HEAD", "-m", "rn: before a refactoring")
 
 
 def new(work: WorkPlace) -> WorkPlace:
@@ -37,6 +52,6 @@ def works(cwd: str, host: Host) -> list[WorkPlace]:
     found = [
         each
         for each in names
-        if _NAME.fullmatch(each) and os.path.isdir(os.path.join(folder, each))
+        if _WORK_FOLDER_NAME.fullmatch(each) and os.path.isdir(os.path.join(folder, each))
     ]
     return [WorkPlace(worktree, each) for each in sorted(found, reverse=True)]

@@ -1,4 +1,3 @@
-// The walkthrough video's comments and replies, each as spot's page sends it.
 import { NOTHING, replyOf, withOption } from "../src/features/feedback/choices";
 import type { Message } from "../tests/e2e/case";
 
@@ -40,7 +39,6 @@ export const SCRIPT: Message[] = [
     name: "pick",
     command: "reply",
     params: {
-      // The card has no "I don't know" picked, so its words never go.
       comment: (card) =>
         replyOf(
           card,

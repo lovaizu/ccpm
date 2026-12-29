@@ -1,5 +1,3 @@
-// How a choice of one among a few looks, as UI SDK's segmented control draws it, within a faint
-// line, as GitHub's and macOS's do, so that the row reads as one control.
 import {
   SegmentedControl,
   SegmentedControlIndicator,

@@ -1,9 +1,3 @@
-// How the user picks a part of an HTML file shown on spot's page, or selects text in it, reads its
-// text in the page's language, and keeps their place in it as the page shows the file again. spot's
-// server puts this script first into the file, so that it runs in the file's frame before the
-// file's own. The messages it trades with the page are in contract/picker.ts.
-//
-// domain/marks.ts bundles it with what it imports, as the frame loads nothing but the file.
 import {
   MARK,
   type Scroll as KeptScroll,
@@ -15,27 +9,18 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
 
 (() => {
   const shown = document.querySelector(`script[${SHOWN}]`)?.getAttribute(SHOWN);
-  // The presses that, while Point is on, reach none of the file's own handlers, so that a slide
-  // framework turns no slide and a link leads nowhere on a pick.
-  const PRESSES = ["pointerdown", "pointerup", "mousedown", "mouseup"];
-  // The acts of the user that end scrolling the parts back, so that a part that lays out late, as a
-  // diagram that a script draws, takes the user nowhere they didn't scroll to.
-  const ACTS = ["wheel", "keydown", "pointerdown", "touchstart"];
-  // How long the parts are scrolled back while the file still lays out, as its scripts draw what
-  // makes it longer, such as a Mermaid diagram, which they do in a moment after it loads.
-  const RESTORE_MS = 3000;
+  const PRESSES_HELD_WHILE_POINTING = ["pointerdown", "pointerup", "mousedown", "mouseup"];
+  const ACTS_THAT_END_RESTORING = ["wheel", "keydown", "pointerdown", "touchstart"];
+  const RESTORE_WHILE_LAYING_OUT_MS = 3000;
 
   let pointing = false;
   let lit: Element | undefined;
-  // The light over the part under the pointer, in spot's pink.
   const light = document.createElement("div");
   light.style.cssText =
     "position:fixed;z-index:2147483647;pointer-events:none;box-sizing:border-box;" +
     "border:2px solid #c4185f;background:rgb(196 24 95 / 12%)";
 
-  // The elements that the event passed through that the source writes, each with its mark,
-  // nearest first.
-  const partsOf = (event: Event): { element: Element; mark: string }[] =>
+  const markedPartsOf = (event: Event): { element: Element; mark: string }[] =>
     event
       .composedPath()
       .filter((target): target is Element => target instanceof Element)
@@ -97,13 +82,11 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
         top: element.scrollTop,
       }));
 
-  // A part, or what it scrolls, that has yet to lay out doesn't reach where it goes.
   const reach = (scroll: KeptScroll): boolean => {
     const element = elementAt(scroll.at);
     if (element === undefined) return false;
     element.scrollLeft = scroll.left;
     element.scrollTop = scroll.top;
-    // A browser keeps a part's scroll in device pixels, which may round what it was given.
     return (
       Math.abs(element.scrollLeft - scroll.left) < 1 && Math.abs(element.scrollTop - scroll.top) < 1
     );
@@ -118,34 +101,30 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
 
   const restore = (back: KeptScroll[]) => {
     restoring = back;
-    restoringUntil = performance.now() + RESTORE_MS;
+    restoringUntil = performance.now() + RESTORE_WHILE_LAYING_OUT_MS;
     restoreStep();
   };
 
-  const told = new Set<string>();
+  const sentTexts = new Set<string>();
   let translations: Translated[] = [];
 
-  // Each text goes to the page once, and the picker itself puts the translation of one that the
-  // file's script draws again, as a deck does with a slide that the user comes back to.
   const showTranslated = () => {
     putTranslations(document, translations);
-    // The picker's own changes are no text that the file's script drew.
     drawn.takeRecords();
     const texts = blockTextsIn(document).filter(({ text }) => {
-      const isNew = !told.has(text);
-      told.add(text);
+      const isNew = !sentTexts.has(text);
+      sentTexts.add(text);
       return isNew;
     });
     if (texts.length > 0) window.parent.postMessage({ spot: "texts", texts }, "*");
   };
   const drawn = new MutationObserver(showTranslated);
 
-  // Turned on again, as the page does once its language changes, it starts from the file as written.
   const translate = (on: boolean) => {
     drawn.disconnect();
     putWritten();
     translations = [];
-    told.clear();
+    sentTexts.clear();
     if (!on) return;
     drawn.observe(document, { childList: true, characterData: true, subtree: true });
     showTranslated();
@@ -166,7 +145,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     }
   });
 
-  for (const act of ACTS) {
+  for (const act of ACTS_THAT_END_RESTORING) {
     window.addEventListener(
       act,
       () => {
@@ -176,9 +155,6 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     );
   }
 
-  // Each file that the frame loads from spot's server, as the browser loads it, those loaded before
-  // this script ran among them. A file of another site, which Claude Code doesn't change in the
-  // repository, goes untold.
   new PerformanceObserver((list) => {
     const addresses = list
       .getEntries()
@@ -192,13 +168,12 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     "pointerover",
     (event) => {
       if (!pointing) return;
-      lit = partsOf(event)[0]?.element;
+      lit = markedPartsOf(event)[0]?.element;
       showLight();
     },
     true,
   );
 
-  // A part moves as the file scrolls, and the light with it.
   window.addEventListener(
     "scroll",
     () => {
@@ -207,7 +182,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     true,
   );
 
-  for (const press of PRESSES) {
+  for (const press of PRESSES_HELD_WHILE_POINTING) {
     window.addEventListener(
       press,
       (event) => {
@@ -226,12 +201,9 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     return marks;
   };
 
-  // White space alone doesn't count, as a triple click ends the selection where the next block
-  // starts.
   const textsIn = (range: Range): Text[] => {
     const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
     const texts: Text[] = [];
-    // A walker of text alone gives a Text or, at its end, null.
     for (let text = walker.nextNode(); text instanceof Text; text = walker.nextNode()) {
       if (!range.intersectsNode(text)) continue;
       const end = text === range.endContainer ? range.endOffset : text.length;
@@ -245,9 +217,6 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     const selection = getSelection();
     return selection?.rangeCount ? selection.getRangeAt(0) : undefined;
   };
-  // A browser gives a new range for each selection that the user makes, and the same one while the
-  // selection stands, so the click that ends a selection finds another range, and a later click with
-  // it standing, such as on a slide's Next button, finds the same one and tells nothing.
   let rangeBefore: Range | undefined;
   window.addEventListener(
     "pointerdown",
@@ -287,7 +256,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
         return;
       }
       hold(event);
-      const marks = partsOf(event).map((part) => part.mark);
+      const marks = markedPartsOf(event).map((part) => part.mark);
       setPointing(false);
       window.parent.postMessage({ spot: "picked", marks, shown }, "*");
     },

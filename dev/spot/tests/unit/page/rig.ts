@@ -1,5 +1,3 @@
-// What App and Page make, anew for each case, so that a case renders a part of the page with what
-// the page itself would hand it.
 import { PAGE, TOKEN } from "./browser";
 import { afterEach } from "bun:test";
 import { createComponent, type JSX } from "@solidjs/web";
@@ -14,12 +12,12 @@ import { makeChanges } from "../../../src/app/changes";
 import { makeCommands } from "../../../src/app/commands";
 import { createPickedLanguage, makePreferences } from "../../../src/app/preferences";
 import { makeThreads } from "../../../src/app/threads";
-import { showError } from "../../../src/elements/notices";
+import { showError } from "../../../src/elements/notices/notices";
 import { type Feedback, threadsOn } from "../../../src/features/feedback/feedback";
 import type { PickedFile } from "../../../src/features/sheet/PickedMarkdown";
 import { makeWords, type Words } from "../../../src/i18n/words";
 import { makePage } from "../../../src/layouts/SpotLayout";
-import type { FileProse } from "../../../src/features/sheet/fileProse";
+import type { FileProse } from "../../../src/features/prose/fileProse";
 import { makeTranslations } from "../../../src/translation/translations";
 import { type FromApp, type Page, PageContext } from "../../../src/page/context";
 
@@ -59,7 +57,6 @@ afterEach(() => {
   sent = undefined;
   made = undefined;
   translating = undefined;
-  // The address as the case found it, as a router leaves it named.
   history.replaceState(null, "", PAGE);
 });
 
@@ -75,7 +72,6 @@ export const put = (thread: Thread) => app.threads.put(thread);
 export const restorePreferences = (preferences: Preferences) =>
   app.preferences.restore(preferences);
 
-/** What a Feature is given of the threads, from the Page that shows. */
 export function feedback(): Feedback {
   const page = shownPage();
   const { threads } = app;
@@ -97,7 +93,6 @@ export function feedback(): Feedback {
   };
 }
 
-/** What a picked view of a Markdown file is given, from the Page that shows. */
 export function pickedFile(path: string): PickedFile {
   const page = shownPage();
   return {
@@ -110,7 +105,6 @@ export function pickedFile(path: string): PickedFile {
 
 let translating: ReturnType<typeof makeTranslations> | undefined;
 
-/** The one Translate of the page, as Page makes it. */
 export function translations(): ReturnType<typeof makeTranslations> {
   translating ??= makeTranslations({
     ask: app.commands.ask,
@@ -124,21 +118,18 @@ export function translations(): ReturnType<typeof makeTranslations> {
 
 export const translationOfFile = (file: FileProse) => translations().file(file);
 
-/** The link's end, as App tells it to each that waits on the server. */
 export function loseLink(why: string): void {
   app.setLink("lost");
   app.commands.abandon(why);
   showError(new Error(why));
 }
 
-/** As the server's first `ready` gave the view, so before anything renders. */
 export function restoreView(view: View): void {
   kept = view;
 }
 
 export const keptView = (): View => sent ?? kept;
 
-/** The Page that shows, once a case has rendered one. */
 export function shownPage(): Page {
   if (made === undefined) throw new Error("the case rendered no page");
   return made;
@@ -161,11 +152,10 @@ export function fromApp(): FromApp {
     link,
     session,
     version: () => "0.0.0",
-    kept: { view: kept, widthsPx: {}, filesHidden: false },
+    kept: { view: kept, preferences: {} },
   };
 }
 
-/** `view` with a Page around it, made where it renders, as the address is the router's. */
 export function WithPage(props: { view: () => JSX.Element }): JSX.Element {
   const page = untrack(() => makePage(fromApp(), t));
   made = page;

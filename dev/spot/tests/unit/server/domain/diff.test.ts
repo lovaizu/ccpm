@@ -127,8 +127,6 @@ test.each([
   },
 );
 
-// What git writes of a file big.txt added since the base before its one line: its six lines of
-// header, of 117 bytes, then the + that marks the line added. The line's end follows the line.
 const ADDED_HEADER_BYTES = 118;
 const ADDED_END_BYTES = 1;
 
@@ -237,7 +235,7 @@ test("Given a binary file changed since the base, when its diff is asked, then i
   });
 });
 
-test("Given a base that is no commit's full hash, when its diff is asked, then it is refused, naming what base takes", async () => {
+test("Given a base that is no commit's full hash, when its diff is asked, then it is refused, naming what base takes, so that git never takes it for an option", async () => {
   const { top } = newBase({ "a.txt": "one\n" });
   expect(await run(top, { base: "--output=x", path: "a.txt" })).toEqual({
     why: "wrong",
@@ -335,7 +333,7 @@ test("Given a changed file whose path git would quote, when the files are asked,
   expect(await files(top)).toEqual({ base, paths: ['my "file" é.md'] });
 });
 
-test("Given main moved on past where the branch left it, when the files are asked, then it gives where the branch left main, and none of the files that main changed since", async () => {
+test("Given main moved on past where the branch left it, when the files are asked, then it gives where the branch left main, and none of the files that main changed since, as GitHub's Files changed starts at the merge base", async () => {
   const { top, origin, base } = newClone(DOCS);
   writeFileSync(join(origin, "kept.md"), "main's\n");
   git(origin, "commit", "-q", "-am", "main moves on");
@@ -397,7 +395,6 @@ test("Given a base branch with no commit in common with the branch, when the fil
   expect(await files(top)).toEqual({ why: "failed", message: LEFT_NOWHERE });
 });
 
-// A GitHub whose answers a case gives when it means to, and which counts how often it's asked.
 function heldGitHub() {
   const asks: { resolve: (base: string) => void; reject: (error: Error) => void }[] = [];
   const github: GitHub = {

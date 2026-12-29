@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   messageTold,
   reviewTold,
@@ -51,7 +53,7 @@ function promptOf(params: CommentParams): unknown {
   return "prompt" in work ? work.prompt : undefined;
 }
 
-test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and that they're of the pull request's diff", () => {
+test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and the pull request's diff", () => {
   expect(
     promptOf({ path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" }),
   ).toBe(
@@ -79,7 +81,7 @@ test("Given a comment on the whole file, when its prompt is made, then it names 
   );
 });
 
-test("Given a comment on a cell whose header has text, when its prompt is made, then it names the cell by its column's header and its text, as JSON quotes them", () => {
+test("Given a comment on a cell whose header has text, when its prompt is made, then it names the cell by its column's header and its text, as JSON quotes them, so that Claude Code finds that very cell on the line", () => {
   const cell = { column: 2, header: 'Ro"le', text: "Owner" };
   expect(promptOf({ path: "a.md", start: 4, end: 4, cell, comment: "Who?" })).toBe(
     'A comment from spot\'s page on a.md, line 4, the cell in the column "Ro\\"le" that reads "Owner":\n\nWho?',
@@ -109,7 +111,7 @@ test("Given a comment on lines with the text selected on them, when its prompt i
   );
 });
 
-test("Given a comment on a line with the lines that the user saw around it, when its prompt is made, then its first line names the file and the line, then those lines, then the comment", () => {
+test("Given a comment on a line with the lines that the user saw around it, when its prompt is made, then its first line names the file and the line, then those lines, then the comment, which find the part once a fix has moved it", () => {
   expect(
     promptOf({ path: "a.md", start: 2, end: 2, seen: "1\tone\n2\ttwo", comment: "Why?" }),
   ).toBe(
@@ -182,7 +184,7 @@ function talkOf(...threads: Thread[]) {
   return talkOfThreads(threads);
 }
 
-test("Given a resolved thread on selected lines and an open one on no file, when the main loop is told the review, then each thread names its place, whether it's resolved, and the selected text, then its talk in the order said, the threads in the order they opened", () => {
+test("Given a resolved thread on selected lines and an open one on no file, when the main loop is told the review, then each, in the order opened, shows its place, whether resolved, any selected text, and its talk in order", () => {
   expect(reviewTold(talkOf(COMMAS, QUESTION))).toBe(
     `What was said on spot's page in this working tree, each thread in the order it opened, its talk in the order said:
 
@@ -395,4 +397,9 @@ test("Given words that are no text, when the tool's input is read, then it refus
     type: WrongMessage,
     message: `${NEITHER}, not 3 at text`,
   });
+});
+
+test("Given the tag that a prompt puts around the lines that the user saw, when the worker's prompt is read, then it names that tag", () => {
+  const worker = join(import.meta.dir, "../../../../../../plugins/spot/agents/worker.md");
+  expect(readFileSync(worker, "utf-8")).toContain("<seen>");
 });

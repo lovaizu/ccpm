@@ -1,6 +1,3 @@
-"""What a piece's session starts with: rn's start with what the user said, given as their own
-word, and the options that claude takes."""
-
 from __future__ import annotations
 
 import json
@@ -13,9 +10,6 @@ from fault import Refused
 from sessions.register import Place
 
 _START = "/rn:up"
-# The data folder that Claude Code gives dog where dog's conversation loads it by --plugin-dir,
-# as dog@inline. Each piece's session then loads dog by the same folder, so that its hooks read
-# that same data folder.
 _INLINE = "dog-inline"
 _FORM = (
     'must be a JSON object such as {"text": "<what records piece text prints>", "request": "<the'
@@ -28,20 +22,15 @@ _FORM = (
 class Given(NamedTuple):
     text: str
     request: str | None
-    """None for a piece that goes on where it stood, which rn takes from the records on its
-    branch."""
     options: tuple[str, ...]
 
 
 class Launch(NamedTuple):
     place: Place
-    word: str
-    """The first word, given as the user's own input."""
+    first_word: str
     options: tuple[str, ...]
 
-    def at_a_question(self) -> str:
-        """What the user does where Claude Code asks its question before the session's first
-        word, as trusting the checkout trusts each worktree of it."""
+    def advice_on_claudes_startup_question(self) -> str:
         return (
             "Claude Code asks a question as it starts, such as whether to trust the repository:"
             f" have the user run claude in {self.place.piece.checkout} once and answer it"

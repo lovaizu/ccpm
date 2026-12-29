@@ -1,4 +1,3 @@
-// What App holds and hands down, against the stream of a server that kept the work.
 import {
   answerRead,
   asked,
@@ -17,7 +16,6 @@ import { after, mount } from "./mount";
 
 const SRC = join(import.meta.dir, "..", "..", "..", "src");
 
-// The page's routes come of Vite's plugin, so the one page stands here for them.
 mock.module(join(SRC, "router.ts"), () => ({
   Router: createRouter({
     routes: [{ path: "/", component: () => createComponent(FilePage, {}) }],
@@ -33,16 +31,12 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-// Both the file list and the kept file's finding ask for the repository's files.
 async function filesCome(): Promise<void> {
   await after(() => {
     for (let each = 0; each < 2; each++) answerRead({ paths: ["README.md"] }, "/api/tree");
   });
 }
 
-// Shows the page with the file that the server kept, against a server that then stops and comes back.
-// The page tries again 2 seconds after the link ends, which the case lets pass by the fake clock, so
-// it renders the page and settles by that clock until then.
 async function followUntilStopped() {
   replyThenStop(KEPT);
   reply(KEPT);

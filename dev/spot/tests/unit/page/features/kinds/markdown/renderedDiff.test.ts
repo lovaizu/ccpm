@@ -6,7 +6,7 @@ import {
   proseOnDiff,
   renderedDiffOf,
 } from "../../../../../../src/features/kinds/markdown/renderedDiff";
-import { treeOf } from "../../../../../../src/elements/leaves";
+import { treeOf } from "../../../../../../src/elements/markdownView/leaves";
 
 const OLD = [
   "# tidy",
@@ -382,7 +382,6 @@ test("Given a file added whole, when its rendered diff is laid out, then each bl
   ]).toEqual([true, [], []]);
 });
 
-// With no word marked, so that the changed paragraph shows as a removed block and an added block.
 const ELEMENTS = renderedDiffOf(DIFF, { old: OLD, new: NEW }, false).elements;
 
 test("Given a line of a removed code block, when the element it lies beside is asked, then it's that line's element on the old side, counted from 1", () => {

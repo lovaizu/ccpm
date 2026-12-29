@@ -1,7 +1,3 @@
-"""The unit cases of records' `knowledge keep`, by which the user's few values, and the evaluations
-and arrangements for every piece, reach every computer of theirs in words they agreed to, in the
-form that dog reads, with no secret in them."""
-
 from __future__ import annotations
 
 from typing import Any
@@ -226,3 +222,18 @@ def test_keep_refuses_an_arrangement_that_holds_a_secret(github: str, tmp_path: 
         ),
     )
     assert on_github(github, "knowledge.json") is None
+
+
+@pytest.mark.parametrize(
+    "words, code",
+    [("password: 1234567", 0), ("password: 12345678", 1)],
+    ids=["seven characters", "eight characters"],
+)
+def test_keep_takes_a_value_after_password_as_a_secret_from_eight_characters_on(
+    github: str, tmp_path: Any, words: str, code: int
+):
+    """Given knowledge whose value holds `password:` followed by seven or eight characters
+    When records keeps it
+    Then it keeps the shorter, which is more likely words than a password, and refuses the longer"""
+    desktop = computer(github, str(tmp_path), "desktop")
+    assert records(desktop, "knowledge", "keep", given=f'{{"values": ["{words}"]}}')[0] == code

@@ -1,20 +1,10 @@
-// Where each part of the page sits, how wide each pane is, and whether the file list is hidden.
-import {
-  createEffect,
-  createSignal,
-  Match,
-  onSettled,
-  type ParentProps,
-  Show,
-  Switch,
-  untrack,
-} from "solid-js";
+import { createEffect, Match, onSettled, type ParentProps, Show, Switch, untrack } from "solid-js";
 import { nextModel, type ModelName } from "../../../../plugins/spot/contract/models";
 import { nextScheme, type Scheme } from "../../../../plugins/spot/contract/preferences";
-import CopiedNotice from "../elements/CopiedNotice";
+import CopiedNotice from "../elements/notices/CopiedNotice";
 import IconButton from "../elements/IconButton";
 import { Bot, Globe, Moon, Screen, Sun } from "../elements/Icons";
-import { showError } from "../elements/notices";
+import { showError } from "../elements/notices/notices";
 import Segments from "../elements/Segments";
 import About from "../features/about/About";
 import { countsByPath, messagesOf, pathsWithUnseenMessage } from "../features/feedback/feedback";
@@ -26,6 +16,7 @@ import { LANGUAGE_NAMES, nextLanguage, useWords, type Words } from "../i18n/word
 import { type FromApp, type Page, PageContext } from "../page/context";
 import { makeCopied } from "../page/copied";
 import { makeDrafts } from "../page/drafts";
+import { makePaneChoices } from "../page/panes";
 import { makeReads } from "../page/reads";
 import { makeView } from "../page/view";
 import { makeTranslations } from "../translation/translations";
@@ -45,17 +36,6 @@ export function makePage(from: FromApp, t: Words): Page {
     (kept) => void client.keepView(kept).catch(showError),
     async (path) => (await client.tree()).includes(path),
   );
-  const paneOf = (name: "files" | "lane") => {
-    const [widthPx, setWidthPx] = createSignal(from.kept.widthsPx[name]);
-    return {
-      widthPx,
-      onWidthPx(px: number) {
-        setWidthPx(px);
-        preferences.send({ [name]: px });
-      },
-    };
-  };
-  const [filesHidden, setFilesHidden] = createSignal(from.kept.filesHidden);
   const drafts = makeDrafts();
   from.threads.hearGone((thread) => drafts.forget(thread));
   return {
@@ -71,38 +51,23 @@ export function makePage(from: FromApp, t: Words): Page {
       link: from.link,
       t,
     }),
-    lane: paneOf("lane"),
-    files: paneOf("files"),
-    filesHidden,
-    turnFilesHidden() {
-      const next = !untrack(filesHidden);
-      setFilesHidden(next);
-      preferences.send({ filesHidden: next });
-    },
+    panes: makePaneChoices(from.kept.preferences, preferences.send),
   };
 }
 
-// The messages that the threads hold, which the messages seen are cut to.
 function messagesIn(from: FromApp): string[] {
   return untrack(() =>
     from.threads.all().flatMap((thread) => messagesOf(thread).map(({ id }) => id)),
   );
 }
 
-// Sends what Page holds of the user's choices as the link opens again, to a server that lacks each
-// change made while it was down.
 function keepAcrossLinks(page: Page): void {
   createEffect(
     () => page.link(),
     (link, before) => {
       if (link !== "open" || before !== "lost") return;
       page.view.resend(messagesIn(page));
-      const [files, lane] = untrack(() => [page.files.widthPx(), page.lane.widthPx()]);
-      page.preferences.send({
-        ...(files !== undefined && { files }),
-        ...(lane !== undefined && { lane }),
-        filesHidden: untrack(page.filesHidden),
-      });
+      page.panes.resend();
     },
   );
 }
@@ -142,7 +107,6 @@ function Header(props: { page: Page }) {
       >
         <Bot />
       </IconButton>
-      {/* The two buttons of how the page shows, close together as one group. */}
       <div class="flex items-center gap-0.5">
         <IconButton
           label={t(
@@ -180,7 +144,6 @@ function Header(props: { page: Page }) {
   );
 }
 
-// Made anew for each mode, so that its list loads as the first did, in place of the other mode's.
 function Tree(props: { page: Page; onDiff: boolean }) {
   const view = untrack(() => props.page.view);
   const reads = untrack(() => props.page.reads);
@@ -198,7 +161,6 @@ function Tree(props: { page: Page; onDiff: boolean }) {
   );
 }
 
-/** Makes Page's state from what App hands it, and gives it on to the routes. */
 export default function SpotLayout(props: ParentProps<FromApp>) {
   const t = useWords();
   const page = untrack(() => makePage(props, t));
@@ -215,10 +177,10 @@ export default function SpotLayout(props: ParentProps<FromApp>) {
             </Show>
           }
           listOf={page.view.mode()}
-          widthPx={page.files.widthPx()}
-          onWidthPx={page.files.onWidthPx}
-          isHidden={page.filesHidden()}
-          onTurnHidden={page.turnFilesHidden}
+          widthPx={page.panes.files.widthPx()}
+          onWidthPx={page.panes.files.onWidthPx}
+          isHidden={page.panes.filesHidden()}
+          onTurnHidden={page.panes.turnFilesHidden}
         >
           {props.children}
         </FilesBeside>

@@ -1,6 +1,6 @@
 ---
 name: acceptance-tester
-description: rn's role that uses the whole product as the people it's for would, from a real case of theirs to what they're after, knowing nothing of how it was made, and tells whether it brings them there. Started by rn's orchestrator alone.
+description: rn's role that uses the whole product as the people it's for would, from a real case of theirs, with the work and without it, knowing nothing of how it was made, and tells whether the work brought them closer to its purpose. Started by rn's orchestrator alone.
 tools: Read, Grep, Glob, Write, Bash
 background: true
 ---

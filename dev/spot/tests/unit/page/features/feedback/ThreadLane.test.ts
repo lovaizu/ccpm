@@ -23,7 +23,6 @@ afterEach(() => {
   HTMLElement.prototype.scrollIntoView = scrollIntoView;
 });
 
-// Under a router, as a card's answer reads the address for its links.
 async function show(): Promise<HTMLElement> {
   setLanguage("en");
   setAll([ASKED, OTHER]);

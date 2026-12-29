@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import * as v from "valibot";
 import { register } from "../../../../../plugins/spot/hooks/register";
-import { THREAD_DESCRIPTION, THREAD_INPUT } from "../../../../../plugins/spot/hooks/domain/prompts";
+import { SAID_SCHEMA } from "../../../../../plugins/spot/contract/thread";
+import { THREAD_DESCRIPTION } from "../../../../../plugins/spot/hooks/domain/prompts";
 import { namesRequest, passageRequest } from "../../../../../plugins/spot/hooks/domain/translation";
 import { engineFor, eventOf, settle } from "./engine";
 import { postedTo, pull, started, up } from "./mod";
@@ -31,7 +32,7 @@ test("Given a session that starts, when spot's mod hears it, then it registers t
           inputSchema: { type: "object", properties: {}, additionalProperties: false },
         },
       ],
-      [{ name: "thread", description: THREAD_DESCRIPTION, inputSchema: THREAD_INPUT }],
+      [{ name: "thread", description: THREAD_DESCRIPTION, inputSchema: SAID_SCHEMA }],
     ],
     [eventOf("session.start")],
   ]);
@@ -80,7 +81,7 @@ const PASSAGE = {
 const PASSAGE_ID = "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21";
 const HEADING_PART = { id: PASSAGE_ID, part: [{ id: 0, text: "メモ" }] };
 
-test("Given a passage to translate, when the picked model writes its reply, then each block reaches the page once the one before it did, before the reply ends, and the answer after them", async () => {
+test("Given a passage, when the picked model writes through the session's client, for its cost, then each block is posted after the one before it, before the reply ends, and the result last", async () => {
   const engine = await started();
   await up(engine);
   const posted = () => [postedTo(engine, "/parts"), postedTo(engine, "/results")];

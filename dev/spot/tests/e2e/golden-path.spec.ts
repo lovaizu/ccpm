@@ -19,8 +19,6 @@ import {
 const [COMMENT, REPLY] = GOLDEN_PATH.messages;
 const LINES = `lines ${PLACE.start}-${PLACE.end}`;
 
-// Headless Chromium hides scrollbars, so the heights show what would bring one, not the width that
-// it takes. The page is read at each frame, as the ring reaches past its line at some angles alone.
 async function expectNothingToScroll(thread: Locator) {
   const saw = await thread.locator(":scope > ol").evaluate(async (list) => {
     const ring = list.getAnimations({ subtree: true }).find((each) => each.playState === "running");
@@ -49,8 +47,6 @@ async function heightsPxOf(thread: Locator) {
   };
 }
 
-// The list's and the card's own heights stay out, as the words that Claude Code adds between change
-// them.
 async function expectHeightsKept(thread: Locator) {
   await expectStand(exchangeOf(thread, 0), "Doing");
   const doingPx = await heightsPxOf(thread);
@@ -122,7 +118,6 @@ test(GOLDEN_PATH.title, async ({ page, spot }) => {
   await spot.did("press Resolve", () => thread.getByRole("button", { name: "Resolve" }).click());
   await spot.then("Resolve takes the thread off the page", async () => {
     await expect(thread).toHaveCount(0);
-    // What the server keeps, as a reload shows it.
     await page.reload();
     await expect(page.getByRole("region", { name: /^Thread on / })).toHaveCount(0);
     return { threads: 0 };

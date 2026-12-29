@@ -1,10 +1,12 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "best practice",
-  "description": "A kind's best practice. Its goal holds the goal's sentence and the critical success factors, the few things that must go right for the deliverable's users to reach that goal. Each factor holds its necessary conditions, each a state of the deliverable that the factor needs, written as a question such a deliverable answers yes to, and each condition holds its practice: its why, which says what the condition gives the users and the method the items come from, and its items, in the order the maker takes them. It names the template beside it, which holds the form a good deliverable of the kind takes, and whose sections each condition's about names. Its conditions name what the deliverable rests on as what it is, never as another kind's document. An evaluator gets its goal, its factors, and its conditions, without their practices.",
+  "description": "A kind's best practice. Beside its goal, it says what the goal's users are at a loss with, in at_a_loss, and how a use of the deliverable is tried, in trial. Its goal holds the goal's sentence and the critical success factors, the few things that must go right for the deliverable's users to reach that goal. Each factor holds its necessary conditions, each a state of the deliverable that the factor needs, written as a question such a deliverable answers yes to, and each condition holds its practice: its why, which says what the condition gives the users and the method the items come from, and its items, in the order the maker takes them. Where the kind has a template, it names it beside it: the form a good deliverable of the kind takes, whose sections each condition's about names. Its conditions name what the deliverable rests on as what it is, never as another kind's document. An evaluator gets its goal, its factors, its conditions without their practices, at_a_loss, and trial.",
   "type": "object",
   "required": [
-    "goal"
+    "goal",
+    "at_a_loss",
+    "trial"
   ],
   "additionalProperties": false,
   "properties": {
@@ -25,6 +27,32 @@
           "items": {
             "$ref": "#/$defs/factor"
           }
+        }
+      }
+    },
+    "at_a_loss": {
+      "description": "What the goal's users are at a loss with when they have no good deliverable of the kind.",
+      "type": "string",
+      "minLength": 1
+    },
+    "trial": {
+      "description": "How this kind of deliverable is tried: only what is the kind's own.",
+      "type": "object",
+      "required": [
+        "play",
+        "pinpoint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "play": {
+          "description": "How a use of the deliverable is role-played, in the mind, as its users would go through it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pinpoint": {
+          "description": "How a hypothesis of where the deliverable fails its users is tested at the one place where it would show.",
+          "type": "string",
+          "minLength": 1
         }
       }
     },

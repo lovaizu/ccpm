@@ -589,7 +589,7 @@ test("Given a comment doing, when its worker makes a permission request, then it
   expect<unknown>([opened, told, threads.shown()]).toEqual([true, [["thread", thread]], [thread]]);
 });
 
-test("Given a comment whose worker wrote a first word, when its worker makes a permission request, then its card comes after that one message", () => {
+test("Given a comment whose worker wrote a first word, when its worker makes a permission request, then its card comes after that one message, which a list of cards of its own would lose", () => {
   const { threads } = doing();
   threads.say("c1", { text: "Looking at it." });
   threads.requestPermission("c1", BASH);
@@ -765,7 +765,6 @@ function thrownBy(call: () => unknown): { why: string; message: string } | undef
   return undefined;
 }
 
-// A review whose writes fail once it holds a comment being done with an open card.
 function unkeepable() {
   const told: Told[] = [];
   let isFull = false;
@@ -832,7 +831,6 @@ function doing2() {
   return made;
 }
 
-// A thread resolved while its work ran with a card open, and a thread no one holds.
 function gone() {
   const made = doing2();
   made.threads.resolve("c1");

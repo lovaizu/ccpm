@@ -297,7 +297,6 @@ test("Given the store refuses, when start runs, then the server runs, and the us
 test("Given the server running, when a /clear gives the process another session id, then the store keeps the server under that id and no longer under the old one", async () => {
   const engine = await started();
   await up(engine);
-  // Raised twice, as the id it's kept under then stays.
   for (let time = 0; time < 2; time++) {
     await engine.raise(
       "classic.SessionStart",

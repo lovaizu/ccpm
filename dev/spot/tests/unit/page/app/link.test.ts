@@ -22,7 +22,6 @@ const LOST =
 
 const KEPT = "GET /api/events, with work kept, then 10 seconds with nothing told";
 
-// What each holder was handed, in order, and why the link was told lost.
 function follow(token: string = TOKEN) {
   const heard: Array<[string, unknown]> = [];
   const lost: string[] = [];

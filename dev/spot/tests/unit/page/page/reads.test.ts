@@ -20,7 +20,6 @@ async function pass(): Promise<void> {
   flush();
 }
 
-// What `read` gives, as a part of the page that shows it reads it, each value and failure in turn.
 async function showing<T>(
   reads: Reads,
   read: (reads: Reads) => Accessor<T>,

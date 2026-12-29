@@ -1,4 +1,3 @@
-// How the page follows the server, and links again.
 import { type Accessor, createSignal } from "solid-js";
 import {
   type EventName,
@@ -16,10 +15,6 @@ export type Holders = { [E in EventName]: (data: ServerEvents[E]) => void };
 
 export type Link = {
   state: Accessor<"connecting" | "open" | "lost">;
-  /**
-   * Follows the server until what it gives is called, telling `lost` why, once as the link ends,
-   * and not again at each try that fails after.
-   */
   start(lost: (why: string) => void): () => void;
 };
 
@@ -49,9 +44,6 @@ export function followServer(client: Client, holders: Holders, t: Words): Link {
       if (signal.aborted) return false;
       /* istanbul ignore if -- events() and hear() throw Error alone */
       if (!(error instanceof Error)) throw error;
-      // fetch throws a TypeError where it can't reach the server, or once the server has ended,
-      // which may run again. Any other error, such as a missing or refused token, or an event that
-      // the page can't read, comes again at each try.
       if (!(error instanceof TypeError)) {
         lose(error.message);
         return false;
@@ -68,7 +60,6 @@ export function followServer(client: Client, holders: Holders, t: Words): Link {
     });
   }
 
-  // The server that ran the session may come back with the same token, as when the session resumes.
   async function follow(signal: AbortSignal, lose: (why: string) => void): Promise<void> {
     while (await followOnce(signal, lose)) {
       await pause(RETRY_MS, signal);

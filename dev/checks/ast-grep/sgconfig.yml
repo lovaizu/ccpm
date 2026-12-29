@@ -1,0 +1,14 @@
+# Refuses a comment in ccpm's code, as a comment that the code no longer matches misleads whoever
+# reads it. From the top of the repository, as each rule's `ignores` starts there, these scan the
+# code and test the rules:
+#   ast-grep scan -c dev/checks/ast-grep/sgconfig.yml --no-ignore hidden
+#   ast-grep test -c dev/checks/ast-grep/sgconfig.yml --skip-snapshot-tests
+ruleDirs:
+  - rules
+testConfigs:
+  - testDir: tests
+languageGlobs:
+  # So that one rule reads TypeScript and JavaScript.
+  tsx: ['*.ts', '*.mts', '*.cts', '*.js', '*.mjs', '*.cjs']
+  # overnight's command is a shell script with no extension.
+  bash: [overnight]

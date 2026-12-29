@@ -22,7 +22,7 @@ test("Given 127.0.0.1, ::1, and an address of one interface, when spot tells whe
   expect(["127.0.0.1", "::1", "172.17.0.1"].map(isEveryAddress)).toEqual([false, false, false]);
 });
 
-test("Given no fixed port, when spot lists the ports to try, then they are 7531 to 7540 in turn, then 0 for a free port that the system gives", () => {
+test("Given no fixed port, when spot lists the ports to try, then they are 7531 to 7540 in turn, then 0 for a free port that the system gives, so that a sandbox's user publishes them once for every page, and a page still starts where all are in use", () => {
   expect(portsToTry(undefined)).toEqual([
     7531, 7532, 7533, 7534, 7535, 7536, 7537, 7538, 7539, 7540, 0,
   ]);

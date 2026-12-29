@@ -1,11 +1,3 @@
-"""The doubles of herdr, claude, and gh that the unit cases of sessions and watch put on the PATH in
-their place, as the plugin guide's Each result of a double from a record says. Each answer is one
-call's record in recorded/, which says how it was recorded and from which version. herdr's double
-makes and removes the worktree with git, as herdr does, and gives the record with its path put as
-the worktree it made or opened. A case picks the record of a call by `answer`, of gh's pull request
-list for one branch by naming the branch after the call, and reads the calls that came by
-`calls`."""
-
 from __future__ import annotations
 
 import functools
@@ -22,8 +14,7 @@ RECORDS = {
     "claude": "claude-code-2.1.346.json",
     "gh": "gh-2.106.1.json",
 }
-# The paths that the records hold, which the double puts as those of the case.
-HERDR_WORKTREE = "/home/kiyo/.herdr/worktrees/shop/12-invoice-csv"
+RECORDED_HERDR_WORKTREE = "/home/kiyo/.herdr/worktrees/shop/12-invoice-csv"
 SESSION_ID = "ae3a82bb-780c-474b-af11-072f7ddbf921"
 SHORT_ID = "ae3a82bb"
 WORKSPACE = "w8"
@@ -60,29 +51,26 @@ def record(program: str) -> dict[str, Any]:
 
 class Double:
     def __init__(self, folder: str) -> None:
+        skip_site_so_coverage_stays_out = "-S"
         self.folder = folder
         self.path = os.path.join(folder, "bin")
         os.makedirs(self.path)
         for program in RECORDS:
             path = os.path.join(self.path, program)
             with open(path, "w", encoding="utf-8") as f:
-                # `-S` keeps coverage from loading by its .pth file in site-packages, as a double
-                # runs none of dog's code, and loading it at each call took most of the cases' time.
-                f.write(
-                    f'#!/bin/sh\nexec "{sys.executable}" -S "{os.path.abspath(__file__)}"'
-                    f' {program} "$@"\n'
-                )
+                python = f'"{sys.executable}" {skip_site_so_coverage_stays_out}'
+                f.write(f'#!/bin/sh\nexec {python} "{os.path.abspath(__file__)}" {program} "$@"\n')
             os.chmod(path, 0o755)
-        _write(folder, _ANSWERS, {})
-        _write(folder, _CALLS, [])
+        _write_whole_at_once(folder, _ANSWERS, {})
+        _write_whole_at_once(folder, _CALLS, [])
 
     def answer(self, call: str, recorded: str) -> None:
-        """`call` as `<program> <subcommand>`, such as `herdr agent start`, or as
-        `gh pr list <branch>` for one branch's pull request."""
-        _write(self.folder, _ANSWERS, {**_read(self.folder, _ANSWERS), call: recorded})
+        _write_whole_at_once(
+            self.folder, _ANSWERS, {**_read(self.folder, _ANSWERS), call: recorded}
+        )
 
     def forget_calls(self) -> None:
-        _write(self.folder, _CALLS, [])
+        _write_whole_at_once(self.folder, _CALLS, [])
 
     def calls(self) -> list[dict[str, Any]]:
         return _read(self.folder, _CALLS)
@@ -93,8 +81,7 @@ def _read(folder: str, name: str) -> Any:
         return json.load(f)
 
 
-def _write(folder: str, name: str, value: Any) -> None:
-    # Whole at once, as a case may change an answer while sessions runs the double.
+def _write_whole_at_once(folder: str, name: str, value: Any) -> None:
     path = os.path.join(folder, name)
     with open(path + ".writing", "w", encoding="utf-8") as f:
         json.dump(value, f)
@@ -102,7 +89,7 @@ def _write(folder: str, name: str, value: Any) -> None:
 
 
 def _run(folder: str, program: str, args: list[str]) -> int:
-    _write(
+    _write_whole_at_once(
         folder,
         _CALLS,
         [*_read(folder, _CALLS), {"program": program, "args": args, "cwd": os.getcwd()}],
@@ -131,20 +118,20 @@ def _made(folder: str, args: list[str], recorded: str) -> str:
     subprocess.run(
         ["git", "-C", checkout, "worktree", "add", "--quiet", worktree, branch], check=True
     )
-    _write(folder, _WORKTREES, {WORKSPACE: [checkout, worktree]})
-    return recorded.replace(HERDR_WORKTREE, worktree)
+    _write_whole_at_once(folder, _WORKTREES, {WORKSPACE: [checkout, worktree]})
+    return recorded.replace(RECORDED_HERDR_WORKTREE, worktree)
 
 
 def _opened(folder: str, args: list[str], recorded: str) -> str:
     checkout, worktree = args[args.index("--cwd") + 1], args[args.index("--path") + 1]
-    _write(folder, _WORKTREES, {WORKSPACE: [checkout, worktree]})
-    return recorded.replace(HERDR_WORKTREE, worktree)
+    _write_whole_at_once(folder, _WORKTREES, {WORKSPACE: [checkout, worktree]})
+    return recorded.replace(RECORDED_HERDR_WORKTREE, worktree)
 
 
 def _removed(folder: str, recorded: str, force: list[str]) -> str:
     checkout, worktree = _read(folder, _WORKTREES)[WORKSPACE]
     subprocess.run(["git", "-C", checkout, "worktree", "remove", *force, worktree], check=True)
-    return recorded.replace(HERDR_WORKTREE, worktree)
+    return recorded.replace(RECORDED_HERDR_WORKTREE, worktree)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 {
  "goal": {
-  "what": "The people that a deliverable is made for use it toward their aim, where no best practice of its kind exists, as it holds what their aim needs and nothing more.",
+  "what": "The people that a deliverable of no settled kind is made for reach their aim with it, as it holds what their aim needs and nothing more.",
   "critical_success_factors": [
    {
     "what": "The people get from the deliverable what their aim needs, and nothing more.",
@@ -8,18 +8,18 @@
      {
       "id": "N1",
       "about": "the whole",
-      "what": "Does the deliverable give each of its people what they need for their aim, as agreed?",
-      "why": "A deliverable with no best practice of its kind behind it has no form that says what its people need, so it serves them only where whoever makes it names its people and what each does with it, and makes it for that.",
+      "what": "Does the deliverable give each of its people what they need for their aim?",
+      "why": "A deliverable of no settled kind has no form that says what its people need, so it serves them only where whoever makes it names its people and what each does with it, and makes it for that. A [user need statement](https://www.nngroup.com/articles/user-need-statements/) likewise names the user and the need before any solution.",
       "items": [
-       "Read to its end each decision agreed for the deliverable and what the repository already holds that bears on it, and name each person or program that meets the deliverable and what they do with it, such as a person who installs two plugins from one pull request, or the tool that loads a manifest.",
-       "For each, write what they need from the deliverable to do that, in their terms. Where the agreed decisions leave one open, end with `point`, naming the one you'd take."
+       "To know whom it's for, read to its end whatever there bears on the deliverable, such as an issue or the files beside it, and name each person or program that meets it and what they do with it, such as a person who installs two plugins from one pull request, or the tool that loads a manifest.",
+       "For each, write what they need from the deliverable to do that, in their terms. Where nothing there settles one, ask the user, naming the one you'd take."
       ]
      },
      {
       "id": "N2",
       "about": "the whole",
       "what": "Does each part of the deliverable give its people something they need for their aim?",
-      "why": "A part that its people don't need slows the deliverable's making and their reading, and each later change must carry it.",
+      "why": "A part that its people don't need slows the deliverable's making and their reading, and each later change must carry it. It's [Yagni](https://martinfowler.com/bliki/Yagni.html), which counts what each part that no one needs yet costs to carry.",
       "items": [
        "For each part of the deliverable, such as a section, a key, or a step, name the need of its people that it carries, and remove each part that carries none."
       ]
@@ -33,7 +33,7 @@
       "id": "N3",
       "about": "the whole",
       "what": "Is the deliverable in the form that the program or the person who reads it takes?",
-      "why": "A deliverable that its reader can't take in fails them whatever it holds, and one that differs from the others of its sort in the repository leaves its people to learn a second form.",
+      "why": "A deliverable that its reader can't take in fails them whatever it holds, and one that differs from the others of its sort in the repository leaves its people to learn a second form. [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html#consistency) likewise keeps new work consistent with what surrounds it.",
       "items": [
        "Take the format that the program or the person who reads it takes, such as the JSON that a tool loads or the Markdown that a person reads, and, where the repository holds others of its sort, their form, such as the keys and their order in the other manifests.",
        "Write the deliverable in that form, and where the program that reads it has its own check of the form, such as a schema or a parser, run it."
@@ -43,9 +43,9 @@
       "id": "N4",
       "about": "the whole",
       "what": "Does the deliverable say what the repository already holds, wherever it carries it?",
-      "why": "A deliverable that says otherwise than what the repository already holds leaves its people to find which one is right.",
+      "why": "A deliverable that says otherwise than what the repository already holds leaves its people to find which one is right. It follows the [DRY principle](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself), one authoritative statement of each piece of knowledge.",
       "items": [
-       "For each place where the deliverable carries what the repository already holds, such as a walkthrough that it repeats, compare the two where they meet, and change the deliverable where they differ, since what the repository holds decides, unless an agreed decision changes it."
+       "For each place where the deliverable carries what the repository already holds, such as the name of a command or a setting, compare the two where they meet, and change the deliverable where they differ, since what the repository holds decides, unless what was asked of the deliverable changes it."
       ]
      }
     ]
@@ -56,15 +56,20 @@
      {
       "id": "N5",
       "about": "the whole",
-      "what": "Does the deliverable pass the check agreed for it, run as its people meet it?",
-      "why": "Its people get what they're after only where a concrete check, written before it's made, shows it: acceptance test-driven development writes the acceptance test before the work, and Gojko Adzic's [Specification by Example](https://gojko.net/books/specification-by-example/) states it as the key examples its people would check.",
+      "what": "Does the deliverable pass a check that shows its people reach their aim with it, run as they meet it?",
+      "why": "Its people get what they're after only where a concrete check, written before it's made, shows it: acceptance test-driven development writes the acceptance test before the work, and Gojko Adzic states it as [key examples](https://gojko.net/2014/05/05/focus-on-key-examples/), a few simple scenarios that its people can understand and judge.",
       "items": [
-       "Take the check agreed for the deliverable: the command to run or the record to read that shows it right, such as `claude plugin validate` on each plugin's folder. Where none is agreed and its people's use gives none, end with `point`, naming the one you'd take, since a check that shows nothing, such as `it works`, holds the deliverable to nothing.",
+       "To know when it's right, before you write it, take the check asked of it, such as in its issue: the command to run or the record to read, such as `claude plugin validate` on each plugin's folder. Where none is asked and its people's use gives none, ask the user, naming the one you'd take, since a check that shows nothing, such as `it works`, holds the deliverable to nothing.",
        "Run the command or read the record as the deliverable's people meet it, such as in a fresh checkout, and mend the deliverable until it passes."
       ]
      }
     ]
    }
   ]
+ },
+ "at_a_loss": "Without a good deliverable, its people can't do what they came to do with it: they miss something they need, search past parts they don't, can't read or load it, meet two places that disagree, or find only once they rely on it that it isn't right.",
+ "trial": {
+  "play": "As each person or program that meets the deliverable, go through what they do with it toward their aim, from the moment they first meet it, with only what they have at hand: what they run, load, or read there, and what they have from it at each moment.",
+  "pinpoint": "For a doubt that it fails in one place, give that one input to what reads it, or follow that one step as written, in a throwaway copy. For a doubt that no one needs a part, remove it in a throwaway copy and repeat the use that would need it."
  }
 }

@@ -1,4 +1,3 @@
-// How the dot of an answer that the user hasn't seen looks.
 export default function Dot() {
   return (
     <span

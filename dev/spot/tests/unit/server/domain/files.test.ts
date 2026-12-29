@@ -11,7 +11,6 @@ import { useEnv, useOwnGit } from "../env";
 
 useOwnGit();
 
-// The picker as a browser runs it, bundled with what it imports.
 const built = await Bun.build({
   entrypoints: [join(import.meta.dir, "../../../../../../plugins/spot/server/picker.ts")],
   target: "browser",
@@ -231,7 +230,7 @@ test("Given the repository's top as the HTML file's folder, when a file in a fol
   });
 });
 
-test("Given a link in the HTML file's folder to a file elsewhere in the repository, when it's shown, then it is refused as outside the folder", async () => {
+test("Given a link in the HTML file's folder to a file elsewhere in the repository, when it's shown, then it is refused as outside the folder, as a browser long kept a local HTML file to its own folder", async () => {
   write("secret.txt", "secret");
   symlinkSync(join(top, "secret.txt"), join(top, "docs", "slides", "secret.txt"));
   expect(await shown("docs/slides/secret.txt", "docs/slides")).toEqual({
@@ -257,7 +256,7 @@ test.each([
   "server.der",
   "SERVER.PEM",
 ])(
-  "Given the hidden or secret file %s in the HTML file's folder, when it's shown, then it is refused as outside, saying why",
+  "Given the hidden or secret file %s in the HTML file's folder, when it's shown, then it is refused as outside, saying why, in any case of its name, by the list of Vite that developers already rely on",
   async (file) => {
     write(`docs/slides/${file}`, "secret");
     expect(await shown(`docs/slides/${file}`, "docs/slides")).toEqual(
@@ -280,7 +279,7 @@ test.each([
   },
 );
 
-test("Given an HTML file in a hidden folder, when the file beside it is shown, then it gives it", async () => {
+test("Given an HTML file in a hidden folder, when the file beside it is shown, then it gives it, as the user who opens it means to see it with the files beside it", async () => {
   write(".vitepress/dist/site.css", "h1 {}");
   expect(await shown(".vitepress/dist/site.css", ".vitepress/dist")).toEqual({
     type: CSS,

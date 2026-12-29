@@ -1,0 +1,16 @@
+id: no-comment-shell
+valid:
+  - |
+    #!/bin/sh
+  - |
+    # shellcheck disable=SC2086
+    echo $words
+  - '# SPDX-License-Identifier: a license notice in SPDX form'
+  - 'echo "# a string, not a comment"'
+  - 'echo "${#words}"'
+invalid:
+  - '# a comment on a line of its own'
+  - 'echo done # a comment after code'
+  - |
+    echo start
+    #!/a-shebang-that-is-not-first

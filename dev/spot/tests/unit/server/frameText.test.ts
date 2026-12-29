@@ -1,5 +1,3 @@
-// frameText.ts runs in the frame of an HTML file, so its cases run it in happy-dom's window, on a
-// body as spot's server marks it, each start tag with its line and column.
 import { beforeEach, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import * as v from "valibot";
@@ -26,7 +24,7 @@ beforeEach(() => {
   document.body.innerHTML = DECK;
 });
 
-test("Given blocks of words, one holding a link and bold words, within a section, when the frame's texts are read, then each block's words are one text, its inline elements kept and spot's marks left out, in the document's order, and the section that holds them gives none", () => {
+test("Given blocks of words in a section, when the frame's texts are read, then each block is one text in order, inline tags kept, and the section none, without spot's marks, so that a moved line isn't translated again", () => {
   expect(textsIn()).toEqual(TEXTS);
 });
 

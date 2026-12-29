@@ -1,5 +1,3 @@
-"""Which works of the queue run when, carried by one runner at a time."""
-
 from __future__ import annotations
 
 import fcntl
@@ -12,12 +10,8 @@ from datetime import datetime, timedelta
 
 from overnight import queue, record, work
 
-# The file whose lock the one runner holds while it runs the queue, which the system lets go of
-# once the runner's process ends, however it ends, so that a stopped queue gets a runner again.
-_LOCK = "runner.lock"
-# The longest that the runner waits before it looks at the queue again, so that a work added
-# meanwhile, or a count given meanwhile, that lets a work start now starts within it.
-_LOOK_AGAIN = timedelta(minutes=1)
+_ONE_RUNNER_LOCK = "runner.lock"
+_LONGEST_WAIT = timedelta(minutes=1)
 
 
 def startable(
@@ -37,13 +31,11 @@ def startable(
 def run(
     clock: work.Clock, carrying: Callable[[list[str]], None] = lambda record_dirs: None
 ) -> None:
-    # The lock is let go of by hand, not by a `with`, as the runner lets go of it inside the held
-    # queue, below.
-    lock = open(os.path.join(record.folder(), _LOCK), "a", encoding="utf-8")  # noqa: SIM115
+    runner_lock = open(os.path.join(record.folder(), _ONE_RUNNER_LOCK), "a", encoding="utf-8")  # noqa: SIM115
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(runner_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        lock.close()
+        runner_lock.close()
         return
     carriers = _Carriers(clock)
     while True:
@@ -57,9 +49,7 @@ def run(
             if carriers.record_dirs() != before:
                 carrying(carriers.record_dirs())
             if not held.entries:
-                # The runner's lock goes before the queue's, so that a work added right after
-                # finds no runner, and the runner that its command starts runs it.
-                lock.close()
+                runner_lock.close()
                 break
             wait = _until_next_look(held.entries, carriers.running(), now)
         clock.wait_seconds(carriers.ended, wait.total_seconds())
@@ -75,7 +65,6 @@ class _Carriers:
 
     def start(self, entry: queue.Entry) -> None:
         self._carried[entry.record_dir] = entry
-        # A daemon thread, so that what stops the runner's process, such as a signal, stops it.
         threading.Thread(target=self._carry, args=(entry,), daemon=True).start()
 
     def drop_ended(self) -> None:
@@ -106,16 +95,14 @@ def _until_next_look(
 ) -> timedelta:
     start_times = [entry.start_time for entry in entries if entry not in running]
     later = [start - now for start in start_times if start is not None and start > now]
-    return min([*later, _LOOK_AGAIN])
+    return min([*later, _LONGEST_WAIT])
 
 
 def main() -> None:
-    """The process's errors go to the logs of the works it carries, as no one reads the stderr of
-    the process that the command starts."""
-    run(work.Clock(), _errors_to_logs)
+    run(work.Clock(), _send_errors_to_logs_of_carried_works)
 
 
-def _errors_to_logs(record_dirs: list[str]) -> None:
+def _send_errors_to_logs_of_carried_works(record_dirs: list[str]) -> None:
     sys.stderr = _Logs(record_dirs) if record_dirs else sys.__stderr__
 
 
@@ -126,6 +113,6 @@ class _Logs(io.TextIOBase):
 
     def write(self, text: str) -> int:
         for record_dir in self._record_dirs:
-            with open(os.path.join(record_dir, record.LOG), "a", encoding="utf-8") as log:
+            with open(record.log_path(record_dir), "a", encoding="utf-8") as log:
                 log.write(text)
         return len(text)

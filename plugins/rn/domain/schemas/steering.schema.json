@@ -35,7 +35,7 @@
    }
   },
   "purpose": {
-   "description": "What the user wants to do by the work, and why they want it, as the orchestrator reads them until the user agrees and as they agreed to them from then on, against which each decision is weighed. It isn't the outcome, what the work's people get. Once agreed, only the user's word changes it. Absent before the orchestrator has read it from the request, and in a work that an older rn wrote. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "description": "What the user wants to do by the work, and why they want it, as the orchestrator reads them until the user agrees and as they agreed to them from then on, against which each decision is weighed. It isn't the outcome, what the work's people get. Once agreed, only the user's word changes it. Absent before the orchestrator has read it from the request, and in a work that an older rn wrote. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator, the inspector, and the acceptance-tester are given it too, as what matters can be told only from it, but not how the work means to reach it.",
    "type": "object",
    "required": [
     "what",
@@ -69,7 +69,7 @@
    "additionalProperties": false,
    "properties": {
     "purposes": {
-     "description": "Each purpose that the parts in reach serve, the ones that they were made for beside the new one, a line each: the purpose with its why, where it was found, and the part that answers for it. The next design starts from this list.",
+     "description": "Each purpose that the parts in reach serve, the ones that they were made for beside the new one, a line each: the purpose with its why, where it was found, the part that answers for it, what of it lacks now where something does, and what the work changes for whoever relies on it. The next design starts from this list.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -78,7 +78,7 @@
      }
     },
     "direction": {
-     "description": "How the whole brings all its purposes about, the ones it already serves and the work's, in a few sentences: the idea that every part follows, and what it rules out.",
+     "description": "How the whole brings all its purposes about, the ones it already serves and the work's, in a few sentences: the idea that every part follows, what it rules out, and what it gives up, with who meets that.",
      "type": "string",
      "minLength": 1
     },
@@ -245,6 +245,93 @@
    "type": "string",
    "minLength": 1
   },
+  "made": {
+   "description": "The kind of each part that the orchestrator made by itself with no plan holding it, for the inspector to read by, as no closed task tells it. Absent where it made none.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "inspected": {
+   "description": "The commit that the last inspection read, so that the next reads only what changed since. Absent where none has ended.",
+   "type": "string",
+   "minLength": 1
+  },
+  "judged": {
+   "description": "The commit that the last acceptance test judged. Absent where none has ended, or a plan since gave new tasks.",
+   "type": "string",
+   "minLength": 1
+  },
+  "findings": {
+   "description": "What the inspector and the acceptance-tester found that no one has yet said is mended or left. Absent where none waits.",
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "by",
+     "what",
+     "where"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^f[1-9][0-9]*$"
+     },
+     "by": {
+      "enum": [
+       "inspector",
+       "acceptance-tester"
+      ]
+     },
+     "what": {
+      "$ref": "findings.schema.json#/definitions/finding/properties/what"
+     },
+     "where": {
+      "$ref": "findings.schema.json#/definitions/finding/properties/where"
+     },
+     "tidying": {
+      "$ref": "findings.schema.json#/definitions/finding/properties/tidying"
+     },
+     "of_a_mend": {
+      "description": "true where it was found as a role looked again after a mend, so it goes back to the design before it's mended. Absent otherwise, and once a new design has come.",
+      "enum": [true]
+     }
+    }
+   }
+  },
+  "mended": {
+   "description": "What the last acceptance test found and has been mended since, for the next one to try again alone. Absent where nothing waits for that.",
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "remedied": {
+   "description": "true where a finding has been mended since the last design, so that what a role finds as it looks again comes of a mend. Absent where none has.",
+   "enum": [true]
+  },
+  "untidied": {
+   "description": "What was found that only tidying would change, and stays as it is, and why. The user is told of it only where they ask. Absent where nothing is.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "left": {
+   "description": "What was found that keeps the work's people from its purpose and stays as it is, and why, as the user reads it beside the merge's request.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
   "running": {
    "description": "Each part of the work that runs now, from its start until it ends, or a stop. Absent where none does.",
    "type": "array",
@@ -278,6 +365,15 @@
      "phase": {
       "description": "The phase that the part goes on in, for one that the orchestrator makes by itself before any plan holds it.",
       "$ref": "#/definitions/phase/properties/phase"
+     },
+     "commit": {
+      "description": "The commit that stood as the inspector or the acceptance-tester started, which it reads. Absent where an rn before the findings had a file started it.",
+      "type": "string",
+      "minLength": 1
+     },
+     "tries": {
+      "description": "How many of `mended`, from its first, the acceptance-tester that started tries again. Absent where it goes the whole way.",
+      "type": "integer"
      }
     }
    }
@@ -426,14 +522,14 @@
      ]
     },
     "refactor": {
-     "description": "The refactor best practice that the task refactors by, as the decomposer chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once its trial finds it good.",
+     "description": "The refactor best practice that the task refactors by, as the decomposer chose it from the form of what it refactors: refactor-code for code, refactor-doc for a document. Each task of the refactoring names one, and no other task in a flow does; a task of an older rn's record that names one goes to its refactorer once the trial of its Round of content finds it good.",
      "enum": [
       "refactor-code",
       "refactor-doc"
      ]
     },
     "next": {
-     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to judge that Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it by `steering weigh` where a result is to weigh, rn's hook where nothing is, and a plan where the division asks for it.",
+     "description": "Who takes the task next: generator, for a Round of content, as at its start where it's absent; evaluator, to play that Round, or the Round of refactoring, and then to test each hypothesis of its play, to test a Fix's problem again, or, in a task that makes nothing, such as a user story's role-play, to start its first Round; orchestrator, to weigh the result of its entry, as an older rn wrote weigh; fixer, for a Fix; refactorer, for a Round of refactoring. The orchestrator says it by `steering weigh` where a result is to weigh, rn's hook where nothing is, and a plan where the division asks for it.",
      "enum": [
       "generator",
       "evaluator",
@@ -447,7 +543,7 @@
      "type": "boolean"
     },
     "evaluated": {
-     "description": "How many of its Rounds of content an evaluator evaluated, none where it's absent, as a task takes at most LIMIT of them.",
+     "description": "How many of its Rounds of content and of refactoring an evaluator played or tested, a Fix not counted, none where it's absent, as a task takes at most 2 of them.",
      "type": "integer"
     },
     "entry": {
@@ -570,6 +666,42 @@
    "type": "string",
    "minLength": 1
   },
+  "counted": {
+   "type": "string",
+   "pattern": "^[^{}]*\\{\\}[^{}]*$"
+  },
+  "said_phase": {
+   "type": "object",
+   "required": [
+    "name",
+    "says"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "$ref": "#/definitions/said"
+    },
+    "says": {
+     "$ref": "#/definitions/said"
+    }
+   }
+  },
+  "said_part": {
+   "type": "object",
+   "required": [
+    "name",
+    "for"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "$ref": "#/definitions/said"
+    },
+    "for": {
+     "$ref": "#/definitions/said"
+    }
+   }
+  },
   "words": {
    "description": "Each word of what the user sees, where the talk is in a language that rn doesn't know, in the form and the meaning of those that `scripts/steering/words.json` holds.",
    "type": "object",
@@ -605,84 +737,19 @@
      "additionalProperties": false,
      "properties": {
       "inception": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "architecture": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "construction": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "refactoring": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       },
       "inspection": {
-       "type": "object",
-       "required": [
-        "name",
-        "says"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "says": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_phase"
       }
      }
     },
@@ -701,17 +768,19 @@
     "left": {
      "$ref": "#/definitions/said"
     },
-    "to_decide": {
+    "as_it_is": {
+     "description": "Above what was found and is left as it is. Absent in a flow of an rn before it had this, which shows the English.",
      "type": "string",
-     "pattern": "^[^{}]*\\{\\}[^{}]*$"
+     "minLength": 1
+    },
+    "to_decide": {
+     "$ref": "#/definitions/counted"
     },
     "count": {
-     "type": "string",
-     "pattern": "^[^{}]*\\{\\}[^{}]*$"
+     "$ref": "#/definitions/counted"
     },
     "count_so_far": {
-     "type": "string",
-     "pattern": "^[^{}]*\\{\\}[^{}]*$"
+     "$ref": "#/definitions/counted"
     },
     "not_divided": {
      "$ref": "#/definitions/said"
@@ -742,68 +811,16 @@
      "additionalProperties": false,
      "properties": {
       "architect": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       },
       "decomposer": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       },
       "inspector": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       },
       "acceptance-tester": {
-       "type": "object",
-       "required": [
-        "name",
-        "for"
-       ],
-       "additionalProperties": false,
-       "properties": {
-        "name": {
-         "$ref": "#/definitions/said"
-        },
-        "for": {
-         "$ref": "#/definitions/said"
-        }
-       }
+       "$ref": "#/definitions/said_part"
       }
      }
     }

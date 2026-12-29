@@ -16,16 +16,15 @@ def judge(stage: str) -> str:
 
 
 def course(at: str | None, word: str | None = None) -> dict[str, Any]:
-    return rn_files.standing_at(at, word, rn_files.COURSE, "en")
+    return rn_files.standing_at(at, word, rn_files.OLDER_COURSE, "en")
 
 
 def as_read(ids: tuple[str, ...], flow: dict[str, Any]) -> dict[str, Any]:
-    # An older rn names no needs.
-    tasks = [
+    tasks_naming_no_needs = [
         {k: v for k, v in each.items() if k not in ("needs", "name", "for")}
         for each in rn_files.tasks(ids)
     ]
-    return {**rn_files.aim(), "tasks": tasks, "flow": flow, "rn": rn_files.VERSION}
+    return {**rn_files.aim(), "tasks": tasks_naming_no_needs, "flow": flow, "rn": rn_files.VERSION}
 
 
 @pytest.mark.parametrize(
@@ -53,10 +52,11 @@ def test_an_older_rns_work_reads_into_its_course_where_its_facts_put_it(
     """Given a steering that an older rn wrote with no flow, with tasks left or none, its target
     before its hand-over, in the user's hands, enough, or inspected.
     When it's read.
-    Then it holds the course of the inception, given, then the construction and the inspection, in
-    English, standing in the construction where tasks are left, in the inspection where none is, and
-    at the end where it was inspected, each task in the construction, and no stage on the target,
-    and only what was in the user's hands still awaits their judgment."""
+    Then it holds the course of the inception, given, then the construction and the inspection,
+    in English, standing in the construction where tasks are left, in the inspection where none
+    is, and at the end where it was inspected, each task in the construction, and no stage on the
+    target, and only what was in the user's hands still awaits their judgment, as the older rn
+    made each task before the rest."""
     awaited = {"awaited": [judge("making")]} if stage == "trying" else {}
     assert read(rn_files.older(ids, stage)) == {**as_read(ids, flow), **awaited}
 
@@ -219,3 +219,13 @@ def test_an_older_rns_names_give_the_works_language(names: dict[str, str], langu
     then = {"stages": stages, "names": names, "at": "hearing"}
     now = rn_files.held_flow(rn_files.INCEPTION_OPEN, "inception", language)
     assert read(rn_files.flowing([], then)) == rn_files.flowing([], now)
+
+
+def test_an_older_rns_task_of_a_test_of_the_whole_keeps_its_kind() -> None:
+    """Given a steering that an older rn wrote with a flow, whose task is of the kind
+    test-implementation.
+    When it's read.
+    Then the task keeps its kind."""
+    task = {**rn_files.tasks()[0], "kind": "test-implementation"}
+    value = {**rn_files.steering(), "tasks": [task]}
+    assert read(value)["tasks"] == [task]

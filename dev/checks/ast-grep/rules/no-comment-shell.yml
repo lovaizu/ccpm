@@ -1,0 +1,20 @@
+id: no-comment-shell
+language: bash
+severity: error
+message: A comment goes out of date as the code changes.
+note: >-
+  Say it in a name of a variable or a function, or in the plugin's ARCHITECTURE.md, or remove it.
+  Only a directive to a tool and a license notice stay.
+rule:
+  kind: comment
+  not:
+    any:
+      - regex: '^#\s*shellcheck\s'
+      - regex: '^#\s*(SPDX-[A-Za-z-]+:|Copyright\s+(\(c\)|©|\d{4})|@license\b)'
+      - regex: '^#!'
+        nthChild: 1
+        inside:
+          kind: program
+ignores:
+  # lovaizu/repofiles puts it.
+  - .claude/hooks/check-texts.sh

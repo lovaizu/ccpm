@@ -7,7 +7,6 @@ import { type IsFile, makeView, type ViewState } from "../../../../src/page/view
 
 const never: IsFile = () => new Promise(() => {});
 
-// Page's view at `url`, from what the server kept, with each view that it sends.
 async function viewAt(url: string, kept: View = { seen: [] }, isFile: IsFile = never) {
   const sent: View[] = [];
   let made: ViewState | undefined;
@@ -225,7 +224,7 @@ test("Given a change that the server lacks, when the page sends what it holds, t
 
 test("Given a link to a file of the repository, when the page gives its address, then it names the file and keeps the token", async () => {
   const { view } = await viewAt("/");
-  expect(view.links.href("docs/a b.md")).toBe(`?path=docs%2Fa+b.md${location.hash}`);
+  expect(view.links.newTabHref("docs/a b.md")).toBe(`?path=docs%2Fa+b.md${location.hash}`);
 });
 
 test("Given a link to a heading of a file, when the user opens it, then the address names the file and the page waits to scroll to the heading on that file alone, until it lands", async () => {
@@ -244,4 +243,9 @@ test("Given a heading waiting, when the user opens a link to a file with no head
   await act(({ links }) => links.open("guide.md", "get-started"));
   await act(({ links }) => links.open("other.md", undefined));
   expect(view.headingOn("guide.md")).toBeUndefined();
+});
+
+test("Given a view that the server gave with its fields in another order, when the page opens on it, then the server is told nothing", async () => {
+  const { sent } = await viewAt("/?path=a.md", { picked: "a.md", rendered: false, seen: [] });
+  expect(sent).toEqual([]);
 });

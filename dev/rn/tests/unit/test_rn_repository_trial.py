@@ -12,7 +12,6 @@ from place import WorkPlace, temporary
 from repo_files import git, write_files
 from repository.trial import folder, removed, starting_state
 
-NAME = "20261126-invoice-from-statement"
 PRACTICE = ".rn/best-practices/invoice/best-practice.json"
 TEMPLATE = ".rn/best-practices/invoice/template.md"
 
@@ -20,8 +19,10 @@ TEMPLATE = ".rn/best-practices/invoice/template.md"
 @pytest.fixture
 def made(tmp_path: Any) -> WorkPlace:
     repo = rn_files.repository(str(tmp_path / "accounting"))
-    held = WorkPlace(rn_files.worktree_of(repo, str(tmp_path / "invoices"), "invoices"), NAME)
-    rn_files.committed_steering(held.worktree, NAME, rn_files.steering())
+    held = WorkPlace(
+        rn_files.worktree_of(repo, str(tmp_path / "invoices"), "invoices"), rn_files.NAME
+    )
+    rn_files.committed_steering(held.worktree, rn_files.NAME, rn_files.steering())
     write_files(held.worktree, {rn_files.COMMAND: "print('invoice')\n"})
     write_files(held.worktree, {"note.md": "old\n", ".gitignore": "*.log\n"})
     git(held.worktree, "add", "-A")
@@ -78,7 +79,9 @@ def test_the_starting_state_holds_the_worktree_as_it_stands_without_rns_folder(
     """Given a folder of the Round left there from before, holding a stray file.
     When the starting state is made.
     Then it holds a git clone of the worktree with the draft, the README as changed, and the
-    command, and neither rn's folder, the note deleted, the log git ignores, nor the stray file."""
+    command, and neither rn's folder, the note deleted, the log git ignores, nor the stray file, as
+    a trial can start before the orchestrator commits the changes, such as while another role still
+    runs."""
     stale = folder(made, round_of(made))
     write_files(stale, {"stray.txt": "old\n"})
     made_at = starting_state(made, round_of(made), run)
@@ -143,7 +146,8 @@ def test_the_starting_state_holds_nothing_of_rns_folder_but_the_best_practices(
     """Given a best practice committed, the work's steering committed, a record of its Round and
     another work's steering not yet committed, and a file of rn's folder outside any work.
     When the starting state is made.
-    Then rn's folder there holds the best practices' folder alone."""
+    Then rn's folder there holds the best practices' folder alone, so that no work's records reach
+    the one who tries the clone."""
     committed_practice(made)
     write_files(
         made.worktree,
@@ -160,7 +164,8 @@ def test_the_starting_state_holds_nothing_of_rns_folder_but_the_best_practices(
 def test_the_rounds_trial_is_removed_and_another_rounds_stays(made: WorkPlace) -> None:
     """Given the trial of the command's Round made, and a trial of the guide's Round.
     When the command's Round's trial is removed.
-    Then the command's Round's folder is gone, and the guide's stays as it was."""
+    Then the command's Round's folder is gone, and the guide's stays as it was, as their roles may
+    still try in them."""
     starting_state(made, round_of(made), run)
     guide = os.path.join(made.tasks, rn_files.GUIDE_ID, "01-content")
     write_files(folder(made, guide), {"kept.txt": "kept\n"})
@@ -174,9 +179,10 @@ def test_the_last_trial_removed_takes_the_works_trials_and_no_others(
 ) -> None:
     """Given the work's one trial made, and that of another repository's work of the same name.
     When the work's trial is removed.
-    Then the work's folder of trials is gone, and the other's stays."""
+    Then the work's folder of trials is gone, and the other's stays, as two repositories' works can
+    share a name, so the folder's name tells where the work lies too."""
     starting_state(made, round_of(made), run)
-    other = WorkPlace(str(tmp_path / "another"), NAME)
+    other = WorkPlace(str(tmp_path / "another"), rn_files.NAME)
     write_files(folder(other, round_of(other)), {"kept.txt": "kept\n"})
     removed(made, round_of(made))
     assert os.listdir(temp) == [os.path.basename(temporary(other, "rn-trial"))]

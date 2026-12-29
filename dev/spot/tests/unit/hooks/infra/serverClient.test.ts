@@ -14,7 +14,6 @@ const TOKEN = "PM0mWATtMWrk8ORqrghs0A";
 const URL = `http://127.0.0.1:7612/#token=${TOKEN}`;
 const STATE = { to: "/states", id: "c1", state: "done" } as const;
 
-/** The server's answer to `path`: the record of an answer, with what the case gives of it. */
 function answering(path: string, more: Record<string, unknown>): Engine {
   const engine = engineFor(() => {});
   engine.answerWith(`http.fetch ${path}`, "http.fetch, a post to the server", more);

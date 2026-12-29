@@ -1,13 +1,8 @@
-// How a button with an icon looks and acts, named by a tooltip, as UI SDK's tooltip does.
 import type { JSX } from "@solidjs/web";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { createSignal, Show } from "solid-js";
 import Dot from "./Dot";
 
-/**
- * Where `unseen` is true, `label` says so too, as screen readers don't meet the dot. `raised` sets
- * the button on the ground of what's raised, so it reads over what scrolls under it.
- */
 export default function IconButton(props: {
   label: string;
   code?: string;

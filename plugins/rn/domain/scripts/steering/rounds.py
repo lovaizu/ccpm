@@ -1,6 +1,3 @@
-"""Where each Round and each Fix of a task lies in the work's folder, and what it holds. Its number
-comes first in its folder's name, so that they list in the order made."""
-
 from __future__ import annotations
 
 import glob
@@ -16,14 +13,15 @@ from place import WorkPlace
 from steering import roles
 
 CONTENT = "content"
-REFACTOR = "refactor"
-FIX = "fix"
-# In the order in which the roles of one entry give their results.
+REFACTOR = roles.REFACTOR
+FIX = roles.FIX
+PLAY = roles.PLAY
 RESULTS = {
     "generator": ("generator.json", "generator-round.schema.json"),
-    "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
     "refactorer": ("refactorer.json", "generator-round.schema.json"),
     "fixer": ("fixer.json", "generator-round.schema.json"),
+    PLAY: ("play.json", "play.schema.json"),
+    "evaluator": ("evaluator.json", "evaluator-round.schema.json"),
 }
 _NAMED = re.compile(rf"([0-9]{{2,}})-({CONTENT}|{REFACTOR}|{FIX})")
 
@@ -37,6 +35,7 @@ class Entry(NamedTuple):
 class Stand(NamedTuple):
     waits_on_role: str | None
     has_result: bool
+    last_mend_failed: bool = False
 
 
 def folder_of(work: WorkPlace, task: str) -> str:
@@ -72,45 +71,53 @@ def entries(root: str, schemas: str) -> list[Entry]:
 
 
 def results(folder: str, schemas: str) -> dict[str, dict[str, Any]]:
-    return {role: result(folder, role, schemas) for role in given(folder)}
+    return {record: result(folder, record, schemas) for record in given(folder)}
 
 
-def result(folder: str, role: str, schemas: str) -> dict[str, Any]:
-    file, schema = RESULTS[role]
+def result(folder: str, record: str, schemas: str) -> dict[str, Any]:
+    file, schema = RESULTS[record]
     path = os.path.join(folder, file)
-    return form.held(path, os.path.join(schemas, schema), f"the {role}'s result")
+    what = f"the {roles.role_of(record)}'s result"
+    return form.held(path, os.path.join(schemas, schema), what)
 
 
 def given(folder: str) -> list[str]:
-    """Read by the files' names alone, as another role may still be writing its own."""
     return [
-        role for role, (file, _) in RESULTS.items() if os.path.isfile(os.path.join(folder, file))
+        record
+        for record, (file, _) in RESULTS.items()
+        if os.path.isfile(os.path.join(folder, file))
     ]
 
 
 def evaluated(work: WorkPlace, task: str) -> int:
-    """Counted from the Rounds, so that one whose evaluator ends again counts once."""
-    file, _ = RESULTS["evaluator"]
-    return len(glob.glob(os.path.join(folder_of(work, task), f"*-{CONTENT}", file)))
+    return sum(
+        bool({PLAY, "evaluator"}.intersection(given(folder)))
+        for sort in (CONTENT, REFACTOR)
+        for folder in glob.glob(os.path.join(folder_of(work, task), f"*-{sort}"))
+    )
 
 
-def stands(work: WorkPlace, tasks: Iterable[dict[str, Any]]) -> dict[str, Stand]:
-    return {each["id"]: _stand(work, each) for each in tasks}
+def stands(work: WorkPlace, tasks: Iterable[dict[str, Any]], schemas: str) -> dict[str, Stand]:
+    return {each["id"]: _stand(work, each, schemas) for each in tasks}
 
 
-def _stand(work: WorkPlace, task: dict[str, Any]) -> Stand:
+def _stand(work: WorkPlace, task: dict[str, Any], schemas: str) -> Stand:
     root = folder_of(work, task["id"])
     has_result = any(given(each) for each in glob.glob(os.path.join(root, "*")))
     entry = task.get("entry")
     waits_on = None if entry is None else _waits_on(task, os.path.join(root, entry))
-    return Stand(waits_on, has_result)
+    return Stand(waits_on, has_result, _last_mend_failed(entries(root, schemas)))
+
+
+def _last_mend_failed(made: list[Entry]) -> bool:
+    if not made or made[-1].sort != FIX:
+        return False
+    return bool(made[-1].results.get("evaluator", {}).get("more"))
 
 
 def _waits_on(task: dict[str, Any], folder: str) -> str | None:
     role = roles.next_role(task)
     if role != "orchestrator":
         return role
-    # The orchestrator weighs either an evaluator's findings, which end the Round, or a point, whose
-    # role goes on once it has the answer.
     last = given(folder)[-1:]
     return None if last in ([], ["evaluator"]) else last[0]

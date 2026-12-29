@@ -1,5 +1,3 @@
-// Which lines a pick of a line selects, in the source view and in a rendered code block alike: the
-// line alone, or, with Shift held, the lines from the one picked before to this one.
 import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 
 export function linePicker(): (

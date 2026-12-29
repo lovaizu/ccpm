@@ -132,7 +132,6 @@ function stepsFault(
   const done = doneFor(lines, took.id);
   const stop = stoppedAt(lines, took.id);
   const last = done.at(-1);
-  // A stop ends a work wherever it stands, so the recorded steps before it are all that were meant.
   if (stop >= 0 && last !== undefined && last.index > stop && isStoppedEnding(last.line, took.id)) {
     meant.splice(done.length - 1, meant.length, shapeOf(last.line));
   }
@@ -192,14 +191,12 @@ function commandFault(
   return translationFault(recording, lines, took);
 }
 
-// A permission request's answer carries the user's decision, where every other has none.
 function refusalOf(line: ModLine): string | undefined {
   if (line.kind !== "posted") return undefined;
   const meant = line.path === "/permissions" ? 200 : 204;
   return line.status === meant ? undefined : `the server answered ${line.path} with ${line.status}`;
 }
 
-// A run that passed saw each work to its end; one that failed may have stopped a replay midway.
 function replayFault(
   recording: Recording,
   project: string,

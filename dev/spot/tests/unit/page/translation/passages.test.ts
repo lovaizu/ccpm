@@ -1,5 +1,6 @@
 import "../browser";
 import { expect, test } from "bun:test";
+import { WAY_OF_NAMES, WAY_OF_PASSAGES } from "../../../../../../plugins/spot/contract/translation";
 import {
   askedOf,
   namesAskedOf,
@@ -97,4 +98,25 @@ test("Given a code file, when a passage of it and its names are asked for, then 
     { ...of, model: "sonnet", blocks: [CODE_NEXT], whole },
     { ...of, whole },
   ]);
+});
+
+test("Given translations kept under the numbers of the ways of asking, when the form that a file's passage or names go in changes, then its number rises with it, so that the kept ones go to the model again", () => {
+  const block = blockOf(1, "Open the page.");
+  const file = { path: "a.ts", form: "source" as const, blocks: [block] };
+  expect({
+    passage: [WAY_OF_PASSAGES, askedOf(file, [block], { language: "ja", model: "haiku" })],
+    names: [WAY_OF_NAMES, namesAskedOf(file, "ja")],
+  }).toEqual({
+    passage: [
+      10,
+      {
+        language: "ja",
+        model: "haiku",
+        form: "source",
+        blocks: [block],
+        whole: [{ id: 0, text: "a.ts" }, block],
+      },
+    ],
+    names: [5, { language: "ja", form: "source", whole: [{ id: 0, text: "a.ts" }, block] }],
+  });
 });

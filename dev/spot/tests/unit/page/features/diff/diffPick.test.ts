@@ -60,7 +60,6 @@ test("Given the rows of the unified diff, when their frames are read, then a rem
   ]);
 });
 
-// The diff's shadow tree, and a thread's reply field beside it in the page, as the page lays them.
 function diffAndReply(): { root: ShadowRoot; line: Text; lane: HTMLElement } {
   const host = document.createElement("div");
   const root = host.attachShadow({ mode: "open" });
@@ -73,8 +72,6 @@ function diffAndReply(): { root: ShadowRoot; line: Text; lane: HTMLElement } {
   return { root, line, lane };
 }
 
-// happy-dom has no StaticRange, which getComposedRanges() gives, so the range is its four fields
-// and whether it's collapsed, as the DOM Standard's "Interface AbstractRange" defines them.
 function rangeOf(start: [Node, number], end: [Node, number]): AbstractRange {
   return {
     startContainer: start[0],

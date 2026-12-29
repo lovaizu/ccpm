@@ -1,9 +1,3 @@
-"""The double of `claude` that overnight's unit cases put on the PATH in its place, as the plugin
-guide's Each result of a double from a record says. Each answer is one line of a record in
-recorded/: Claude Code 2.1.332's runs of `claude -p --output-format json`, and the runs stopped
-otherwise, written by hand from Claude Code's result form and its message. A run past the answers
-it was given fails with exit 1, so that a body that runs claude once too often shows it."""
-
 from __future__ import annotations
 
 import fcntl
@@ -22,18 +16,16 @@ NO_CONVERSATION = "stopped: --resume names a conversation that isn't there"
 LIMIT = "stopped: the usage limit, exit 1"
 LIMIT_EXIT_0 = "stopped: the usage limit, exit 0"
 NO_IS_ERROR = "stopped: exit 0 with a result that doesn't say is_error"
-# Not a record: the run is killed by a signal, as the system does to a process it stops, so that
-# claude gives no word.
-KILLED = "killed"
+KILLED_BY_SIGNAL_WITH_NO_RECORD = "killed"
 SESSION_ID = "6b538ff6-84dd-497c-9d36-7d705fb56125"
 LIMIT_TEXT = "You've hit your limit · resets 4am (Asia/Tokyo)"
 NO_CONVERSATION_TEXT = "No conversation found with session ID: 00000000-0000-4000-8000-000000000000"
 FOLDER = "OVERNIGHT_CLAUDE_DOUBLE"
 _ANSWERS = "answers.json"
 _CALLS = "calls.jsonl"
-# Locked, as runs in other folders come at once.
-_LOCK = "lock"
+_LOCK_FOR_RUNS_AT_ONCE = "lock"
 _ANY = ""
+_NO_SITE = "-S"
 
 
 @functools.cache
@@ -54,9 +46,9 @@ class Double:
         os.makedirs(self.path)
         claude = os.path.join(self.path, "claude")
         with open(claude, "w", encoding="utf-8") as f:
-            # `-S` keeps coverage from loading by its .pth file in site-packages, as the double runs
-            # none of overnight's code, and loading it at each call took half of the cases' time.
-            f.write(f'#!/bin/sh\nexec "{sys.executable}" -S "{os.path.abspath(__file__)}" "$@"\n')
+            script = os.path.abspath(__file__)
+            flag = _NO_SITE
+            f.write(f'#!/bin/sh\nexec "{sys.executable}" {flag} "{script}" "$@"\n')
         os.chmod(claude, 0o755)
         self.answer()
 
@@ -64,7 +56,6 @@ class Double:
         self._write({_ANY: list(events)})
 
     def answer_in(self, work_dir: str, *events: str) -> None:
-        """Kept apart by folder, as works in other folders run at once in any order."""
         with open(os.path.join(self.folder, _ANSWERS), encoding="utf-8") as f:
             answers = json.load(f)
         answers[work_dir] = list(events)
@@ -89,7 +80,7 @@ def _run(folder: str) -> int:
         "cwd": os.getcwd(),
         "sid": os.getsid(0),
     }
-    with open(os.path.join(folder, _LOCK), "a", encoding="utf-8") as lock:
+    with open(os.path.join(folder, _LOCK_FOR_RUNS_AT_ONCE), "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         with open(os.path.join(folder, _ANSWERS), encoding="utf-8") as f:
             answers = json.load(f)
@@ -106,7 +97,7 @@ def _run(folder: str) -> int:
         sys.stderr.write(f"claude double: no answer for run {count + 1}\n")
         return 1
     name = answers[key][count]
-    if name == KILLED:
+    if name == KILLED_BY_SIGNAL_WITH_NO_RECORD:
         os.kill(os.getpid(), signal.SIGKILL)
     event = _events()[name]
     sys.stdout.write(event["stdout"])

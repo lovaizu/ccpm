@@ -1,6 +1,3 @@
-"""The unit cases of sessions' `session check` and `session ready`, by which dog checks that a
-piece's session can start here, and readies its worktree with no session in it."""
-
 from __future__ import annotations
 
 import os
@@ -17,16 +14,14 @@ from sessions_bench import (
     own_worktree,
     pushed_elsewhere,
     ready,
-    run_piece,
     sessions,
     start,
-    stopped_piece,
+    start_piece_forgetting_calls,
+    stopped_and_retaken_piece,
 )
 
 
 def _held_before_dog(shop: Bench, folder: str) -> str:
-    """A worktree of the checkout that holds the piece's branch, as GitHub holds it, which the
-    user or a tool made before dog, so that no record of dog's keeps it."""
     git(shop.checkout, "branch", BRANCH)
     git(shop.checkout, "push", "--quiet", "origin", BRANCH)
     worktree = os.path.join(folder, "made-before-dog")
@@ -46,7 +41,7 @@ def test_check_of_a_piece_whose_session_runs_here_is_refused(shop: Bench):
     """Given a session of lovaizu/shop 12-invoice-csv that runs on this computer
     When sessions runs `session check` for it
     Then it exits 1 saying to stop it first"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     assert sessions(shop, False, "session", "check", SHOP, BRANCH, shop.checkout) == (
         1,
         "",
@@ -92,7 +87,8 @@ def test_ready_with_herdr_makes_herdrs_worktree_where_start_then_runs_claude(sho
     When sessions runs `session ready` for lovaizu/shop 12-invoice-csv, then `session start`
     Then ready exits 0 printing herdr's worktree, made on a new branch from GitHub's main with no
     agent in it, and start exits 0 printing the same worktree, having had herdr open it and
-    started claude in its pane with rn's start, the request, and the piece's text"""
+    started claude in its pane with rn's start, the request, and the piece's text, as dog has herdr
+    make each worktree, as herdr shows the user only those that it made"""
     worktree = herdr_worktree(shop, BRANCH)
     assert ready(shop, herdr=True) == (0, worktree + "\n", "")
     assert calls(shop) == [
@@ -146,7 +142,7 @@ def test_ready_of_a_kept_worktree_brings_it_up_to_github_and_makes_none(shop: Be
     When sessions runs `session ready` for it
     Then it exits 0 printing the kept worktree, which holds the pushed commit, having run no herdr
     and no claude"""
-    worktree = stopped_piece(shop, herdr=True)
+    worktree = stopped_and_retaken_piece(shop, herdr=True)
     before = len(calls(shop))
     pushed = pushed_elsewhere(shop, str(tmp_path))
     assert ready(shop, herdr=True) == (0, worktree + "\n", "")
@@ -241,7 +237,7 @@ def test_ready_of_a_piece_whose_session_runs_here_is_refused(shop: Bench):
     """Given a session of lovaizu/shop 12-invoice-csv that runs on this computer
     When sessions runs `session ready` for it
     Then it exits 1 saying to stop it first, and runs nothing"""
-    run_piece(shop, herdr=False)
+    start_piece_forgetting_calls(shop, herdr=False)
     assert ready(shop, herdr=False) == (
         1,
         "",
@@ -318,4 +314,18 @@ def test_ready_of_a_branch_whose_commits_here_github_lacks_gives_gits_words(
         f"sessions: git fetch --quiet origin refs/heads/{BRANCH}:refs/heads/{BRANCH} in"
         f" {shop.checkout} failed: "
     )
+    assert not os.path.exists(own_worktree(shop, BRANCH))
+
+
+def test_ready_of_a_branch_that_the_user_s_checkout_is_on_doesnt_take_the_checkout_for_it(
+    shop: Bench,
+):
+    """Given the user's checkout itself on a branch 12-invoice-csv
+    When sessions runs `session ready` for it
+    Then it exits 2 with git's words, as a piece's end removes its worktree, which the checkout
+    can't be"""
+    git(shop.checkout, "checkout", "--quiet", "-b", BRANCH)
+    code, printed, said = ready(shop, herdr=False)
+    assert (code, printed) == (2, "")
+    assert said.startswith("sessions: git ")
     assert not os.path.exists(own_worktree(shop, BRANCH))

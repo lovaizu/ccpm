@@ -1,4 +1,3 @@
-// What a case's call to Domain gives: its value, or why it was refused and in what words.
 import { WrongMessage } from "../../../../../plugins/spot/contract/message";
 import { Refusal } from "../../../../../plugins/spot/server/domain/refusal";
 

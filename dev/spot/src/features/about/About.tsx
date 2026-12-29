@@ -1,11 +1,9 @@
-// What the header tells of spot itself, as a developer tool keeps it in About.
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@ui-sdk/solid/popover";
 import { Show } from "solid-js";
 import { useWords } from "../../i18n/words";
 
 const REPOSITORY = "https://github.com/lovaizu/ccpm";
-// The licenses of the packages that the page bundles, which its build writes beside the page.
-const THIRD_PARTY = "/LICENSES.md";
+const BUNDLED_LICENSES = "/LICENSES.md";
 
 const LINK = "underline decoration-input underline-offset-2 hover:decoration-ink";
 
@@ -32,7 +30,7 @@ export default function About(props: { version: string }) {
           {t("about.copyright")}
         </a>
         <p class="text-ink-muted">{t("about.license")}</p>
-        <a class={LINK} href={THIRD_PARTY} target="_blank" rel="noreferrer">
+        <a class={LINK} href={BUNDLED_LICENSES} target="_blank" rel="noreferrer">
           {t("about.thirdParty")}
         </a>
       </PopoverContent>

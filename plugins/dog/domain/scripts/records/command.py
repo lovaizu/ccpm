@@ -1,5 +1,3 @@
-"""The command line of records: each subcommand's arguments, and what it prints."""
-
 from __future__ import annotations
 
 import json
@@ -37,7 +35,7 @@ USAGE = (
 
 
 def main(argv: Sequence[str], given: TextIO, outside: Outside) -> Answer:
-    run = _SUBCOMMANDS.get((*argv[:2], len(argv)))
+    run = _BY_WORDS_AND_ARGUMENT_COUNT.get((*argv[:2], len(argv)))
     if run is None:
         return 2, "", USAGE
     return answered("records", partial(run, list(argv[2:]), given, outside))
@@ -55,7 +53,7 @@ def _sync(_: list[str], __: TextIO, outside: Outside) -> Answer:
 
 
 def _show_repository(_: list[str], __: TextIO, outside: Outside) -> Answer:
-    repository = name.of(private.data_of(outside), name.REPOSITORY)
+    repository = name.of(private.data_of(outside), name.PRIVATE_REPOSITORY)
     return 0, f"{repository}\n" if repository else "", ""
 
 
@@ -66,7 +64,7 @@ def _name_repository(args: list[str], _: TextIO, outside: Outside) -> Answer:
             f"{repository!r} isn't a repository of GitHub's, as <owner>/<name>, such as"
             " lovaizu/double: ask the user for its owner too."
         )
-    name.keep(private.data_of(outside), name.REPOSITORY, repository)
+    name.keep(private.data_of(outside), name.PRIVATE_REPOSITORY, repository)
     return 0, f"named: {repository} as the private repository on this computer\n", ""
 
 
@@ -76,7 +74,7 @@ def _name_session(args: list[str], _: TextIO, outside: Outside) -> Answer:
         raise Refused(
             "the session's name is empty: give dog's session's name as ListAgents lists it."
         )
-    name.keep(private.data_of(outside), name.SESSION, session)
+    name.keep(private.data_of(outside), name.DOGS_SESSION, session)
     return 0, f"named: {session} as dog's session on this computer\n", ""
 
 
@@ -131,8 +129,9 @@ def _list(_: list[str], __: TextIO, outside: Outside) -> Answer:
     return 0, "".join(f"{line}\n" for line in lines), ""
 
 
-# By a subcommand's two words and how many arguments it's run with, its words among them.
-_SUBCOMMANDS: dict[tuple[object, ...], Callable[[list[str], TextIO, Outside], Answer]] = {
+_BY_WORDS_AND_ARGUMENT_COUNT: dict[
+    tuple[object, ...], Callable[[list[str], TextIO, Outside], Answer]
+] = {
     ("repository", "sync", 2): _sync,
     ("repository", "name", 2): _show_repository,
     ("repository", "name", 3): _name_repository,

@@ -1,5 +1,3 @@
-// The frame loads the file from spot's own server/domain/marks.ts, with the picker that it puts in, so
-// that the pick that the page hears is the one the browser would carry from the frame.
 import { keptView, markChanged, open, restorePreferences, setLanguage } from "../../rig";
 import { answerRead, asked, browserSettings, fetchSettings, notices, reply } from "../../browser";
 import { beforeEach, expect, test } from "bun:test";
@@ -33,10 +31,6 @@ beforeEach(() => {
   writeFileSync(join(top, "docs", "deck.html"), `${DECK.join("\n")}\n`);
 });
 
-// happy-dom loads a frame and runs its scripts only once told to. The frame's address goes to
-// spot's marks.ts, as the browser asks spot's server for it. The warning of happy-dom's
-// insecure environment is for code from outside, and the frame runs only the deck above and spot's
-// picker.
 Object.assign(browserSettings, {
   enableIframePageLoading: true,
   enableJavaScriptEvaluation: true,
@@ -45,7 +39,6 @@ Object.assign(browserSettings, {
 Object.assign(fetchSettings, {
   interceptor: {
     async beforeAsyncRequest({ request }: { request: Request }) {
-      // Past the address's `/html/` and its key.
       const path = decodeURIComponent(new URL(request.url).pathname.split("/").slice(3).join("/"));
       const source = readFileSync(join(top, path), "utf-8");
       return new Response(markedHtml(source, pickerFor(source)), {
@@ -82,10 +75,6 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   postsAsTheFrame();
 }
 
-// happy-dom gives a message that the picker posts to the page the page's own window as its source,
-// where the HTML standard gives the frame's
-// (https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages), so the page's window
-// posts as the frame does.
 function postsAsTheFrame(): void {
   const parent = v.parse(v.instance(Window), frame()?.contentWindow?.parent);
   parent.postMessage = (data: unknown) => {
@@ -99,8 +88,6 @@ function fromFrame(data: unknown): void {
   frame()?.contentWindow?.parent.postMessage(data, "*");
 }
 
-// The server tells of `path`, a file beside the deck, so that the frame shows the deck again only
-// where it watches that file.
 async function changeBeside(text: string, path: string): Promise<void> {
   writeFileSync(join(top, "docs", "deck.html"), text);
   await after(() => markChanged(path));
@@ -346,7 +333,6 @@ test("Given a change that the page didn't tell the frame of, when the frame tell
   expect([shownTitle(), new URL(frame()?.src ?? "").hash]).toEqual(["Deck", ""]);
 });
 
-// Each case's deck holds texts of its own, named by `tag`, as the page asks for a text once.
 const deckOf = (tag: string) => [
   "<section>",
   `  <h1>資料です ${tag}</h1>`,
@@ -369,7 +355,6 @@ const translationsOf = (tag: string, by = "") => [
 
 const NAMES = [{ written: "資料", name: "slides" }];
 
-// The link is the file's own, with its mark.
 const shownOf = (tag: string, by = "") => [
   `Slides ${tag}${by}`,
   `<a data-spot-at="3:6" href="#next">Next</a> to go on ${tag}${by}`,
@@ -401,7 +386,7 @@ async function translateDeck(tag: string): Promise<void> {
 
 const EN_BY_SONNET = { language: "en", model: "sonnet", form: "html" };
 
-test("Given an HTML file in Japanese shown rendered, when the user turns translation on, then the texts that the frame draws, its script's among them, go in one passage with the whole file, the heading with its level, and the frame shows each translation in its text's place", async () => {
+test("Given a rendered Japanese HTML file, when translation is turned on, then the frame's texts, its script's too, go in one passage with the whole file and heading levels, and each translation shows in place", async () => {
   await translateDeck("on");
   expect([paramsAsked(), frameTexts()]).toEqual([
     [{ ...EN_BY_SONNET, blocks: blocksOf("on"), whole: blocksOf("on") }],
@@ -413,7 +398,6 @@ test("Given an HTML file whose translation is on its way, when the model has wri
   await askForDeck("midway");
   await partComes(0, ...translationsOf("midway").slice(0, 1));
   const read = frameTexts();
-  // So that the file waits into no other case.
   await answerPassage(0, []);
   expect(read).toEqual([
     "Slides midway",

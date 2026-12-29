@@ -1,4 +1,3 @@
-// The threads as the server last gave them, and what the user does to them.
 import { createStore, reconcile, snapshot } from "solid-js";
 import {
   type Decision,
@@ -11,7 +10,6 @@ import type { Ask } from "./commands";
 
 export type Threads = {
   all(): readonly Thread[];
-  /** Each thread that leaves the page, as once it's resolved. */
   hearGone(take: (thread: Thread) => void): () => void;
   setAll(threads: Thread[]): void;
   put(thread: Thread): void;
@@ -24,8 +22,6 @@ export type Threads = {
   resolve(thread: string): Promise<void>;
 };
 
-// Matched by id, so that a message the server tells again keeps the element that shows it, as the
-// user's selection and a drawn image or diagram in it stay. A permission card's id is its request.
 function keyOf(item: { id?: string; request?: string }): string | undefined {
   return item.id ?? item.request;
 }
@@ -41,7 +37,6 @@ export function makeThreads(client: Client, ask: Ask): Threads {
   async function sent(command: Parameters<Ask>[0]): Promise<{ id: string; taken: Promise<void> }> {
     const id = Promise.withResolvers<string>();
     const taken = ask(command, { onSent: id.resolve }).then(() => undefined);
-    // A command that the server never held rejects before it gets an id.
     taken.catch(id.reject);
     return { id: await id.promise, taken };
   }
@@ -52,8 +47,6 @@ export function makeThreads(client: Client, ask: Ask): Threads {
       hearing.add(take);
       return () => hearing.delete(take);
     },
-    // Each a copy of the store's own, as Solid's reconcile takes an object that it took before as
-    // one that didn't change, though the store has changed since.
     setAll(all) {
       const ids = new Set(all.map(({ id }) => id));
       let left: Thread[] = [];

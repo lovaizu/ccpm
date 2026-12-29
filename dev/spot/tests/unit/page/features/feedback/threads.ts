@@ -30,7 +30,6 @@ export function answered(thread: Thread, text: string, message = `${thread.id}-m
   };
 }
 
-/** An answered comment on the first line, with a reply still being done. */
 export const REPLIED: Thread = {
   id: "t1",
   path: "README.md",

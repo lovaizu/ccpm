@@ -15,7 +15,9 @@ const PLACES: DraftPlace[] = [
 function written() {
   const drafts = createRoot(makeDrafts);
   PLACES.forEach((place, index) => drafts.at(place).write(`text ${index}`));
-  drafts.at({ card: { message: "m1" } }).pick([{ labels: ["Red"], written: "", isUnknown: false }]);
+  drafts
+    .at({ card: { message: "m1" } })
+    .choose([{ labels: ["Red"], written: "", isUnknown: false }]);
   flush();
   const texts = () => PLACES.map((place) => drafts.at(place).text());
   return { drafts, texts };
@@ -42,7 +44,7 @@ test("Given a reply and picks in a thread, when the thread is resolved, then the
     ],
   });
   flush();
-  expect([texts(), drafts.at({ card: { message: "m1" } }).picks()]).toEqual([
+  expect([texts(), drafts.at({ card: { message: "m1" } }).choices()]).toEqual([
     ["text 0", "text 1", "text 2", "", ""],
     [],
   ]);

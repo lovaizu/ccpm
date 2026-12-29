@@ -1,29 +1,30 @@
-"""Decides what waits now in the work, from its steering and which tasks are under way."""
-
 from __future__ import annotations
 
+from collections.abc import Collection
 from typing import Any
 
-from steering import designing, needs, roles, running
+from steering import designing, findings, needs, roles, running
 from steering.designing import Steering
+from steering.pending import held_back, plan_due, unplanned
 from steering.phases import standing, takes
-from steering.record import held_back, plan_due, unplanned
+
+MERGE = "merge\t"
+_PROPOSE = "propose it to the user"
+_SIGN_FIRST = "`steering mark <work> signed`, then "
 
 
-def due(steering: Steering, begun: set[str]) -> list[str]:
+def due(steering: Steering, begun: set[str], lacks: Collection[str] = ()) -> list[str]:
     tasks = _tasks(steering, begun)
     cut = [f"cut-off\t{each['part']}\t{each['name']}" for each in steering.get("cut", [])]
-    # First, as the user's answer is the slowest of all to come.
     asks = [
         "\t".join(["ask", str(number), *(_one_line(said) for said in each.values())])
         for number, each in enumerate(designing.undecided(steering), 1)
     ]
     first = [*asks, *_tried_first(steering), *_asked_first(steering)]
-    return [*first, *_phase(steering), *cut, *tasks]
+    return [*first, *findings.lines(steering), *_phase(steering, lacks), *cut, *tasks]
 
 
 def _tried_first(steering: Steering) -> list[str]:
-    """What the way tries first is known as soon as the way is, so it waits for no plan."""
     way = steering["flow"].get("way")
     if way is None or "begun" in way or steering["tasks"] or steering["flow"].get("at") is None:
         return []
@@ -35,23 +36,33 @@ def _asked_first(steering: Steering) -> list[str]:
     return [*design, "start\tdecomposer"] if plan_due(steering) else design
 
 
-def _phase(steering: Steering) -> list[str]:
+def _phase(steering: Steering, lacks: Collection[str]) -> list[str]:
     phase = standing(steering["flow"])
     if phase is not None and phase["phase"] == "inception":
-        # One settled only waits for the plan of its phases.
         agree = "agree\tthe purpose, the intent, or the way with the user"
-        return [agree] if phase["word"] == "awaited" else []
-    # A phase inspected before its plan may lack what the plan adds to it.
-    if unplanned(steering):
+        if phase["word"] != "awaited":
+            return []
+        return [agree, *(_starts(steering, lacks) if _all_made(steering) else [])]
+    if unplanned(steering) or (phase is not None and phase["phase"] != "inspection"):
         return []
-    if phase is None:
-        return ["merge\tpropose it to the user"]
-    left = any(each["phase"] == "inspection" for each in steering["tasks"])
-    if phase["phase"] != "inspection" or left:
+    if any(each["phase"] == "inspection" for each in steering["tasks"]):
         return []
-    runs = running.ids(steering)
-    # Each is due until the inspection is signed, as the record can't tell whether it ended well.
-    return [f"start\t{each}" for each in ("inspector", "acceptance-tester") if each not in runs]
+    return _starts(steering, lacks) if lacks else _merge(steering, signed=phase is None)
+
+
+def _merge(steering: Steering, signed: bool) -> list[str]:
+    if "findings" in steering or running.ids(steering):
+        return []
+    return [f"{MERGE}{_PROPOSE if signed else _SIGN_FIRST + _PROPOSE}"]
+
+
+def _all_made(steering: Steering) -> bool:
+    began = "planned" in steering or "made" in steering
+    return began and not steering["tasks"] and not unplanned(steering)
+
+
+def _starts(steering: Steering, lacks: Collection[str]) -> list[str]:
+    return [f"start\t{each}" for each in lacks if each not in running.ids(steering)]
 
 
 def _tasks(steering: Steering, begun: set[str]) -> list[str]:
@@ -71,7 +82,6 @@ def _waits_for(steering: Steering, task: dict[str, Any], begun: bool) -> str | N
     if task["id"] in designing.broken(steering):
         return "the design, then its plan"
     lacked = needs.lacked(task, {each["id"] for each in steering["tasks"]})
-    # One under way had what it needs as it started, even where an older rn named none.
     if lacked is None and begun:
         lacked = []
     if lacked != []:
@@ -100,5 +110,4 @@ def _said(lacked: list[dict[str, str]] | None) -> str:
 
 
 def _one_line(words: str) -> str:
-    # A line each, whatever breaks or tabs the words hold.
     return " ".join(words.split())

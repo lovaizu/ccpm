@@ -1,0 +1,1 @@
+export const MOST_BYTES_DRAWN_FAST = 1024 * 1024;

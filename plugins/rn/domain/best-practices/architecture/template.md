@@ -1,18 +1,13 @@
 # `<Product>` architecture strategy
 
-## User stories
-
-- As a `<role>`, I want `<want>`, so that `<why>`.
+The user stories that these choices bring about are in `<where>`.
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
-> - `<role>`: a role of the product's users, by the name they have, or the product's developer or
->   operator for a need of development or operation. Write `an` for `a` where the name calls for it.
-> - `<want>`: a value that the role takes away on its own, in the role's words.
-> - `<why>`: what that value gets the role, from what's on record, such as a decision of the user.
->   Where nothing is, judge it from the product vision, the desired state of the issue, then what
->   the product does, in this order. It says more than the want does.
-> - Each story is one sentence with no condition, no exception, and no means of the product.
+> - The file is ARCHITECTURE.md in the product's own folder. A repository that already keeps it
+>   elsewhere keeps it there.
+> - `<where>`: the file or page that holds the user stories, as a link with its name as the text.
+>   Optional: left out where the stories are written nowhere that a link reaches.
 
 ## Solution strategy
 
@@ -53,9 +48,9 @@
 
 `<Tool>` checks the direction of the dependencies between the layers.
 
-| State | Held by | For how long |
-|---|---|---|
-| `<state>` | `<component>` | `<span>` |
+| State | Held by | For how long | Why it's held |
+|---|---|---|---|
+| `<state>` | `<component>` | `<span>` | `<why>` |
 
 > [!NOTE]
 > DELETE_TEMPLATE_COMMENT:
@@ -66,10 +61,10 @@
 > - `<Component>`, `<type>`, `<role>`: each component, by its name in the figure; its type, such as
 >   script; and what it answers for toward the user stories, in one sentence.
 > - `<Tool>`: the tool that fails on a dependency against the direction.
-> - `<state>`, `<component>`, `<span>`: each kind of state that developers of other parts would
+> - `<state>`, `<component>`, `<span>`, `<why>`: each kind of state that developers of other parts would
 >   otherwise read or keep again in their own, such as `the user's settings`; the one component that
->   holds it; and how long it's held, such as one request. Leave out the table where the product has
->   none.
+>   holds it; how long it's held, such as one request; and why it's held, such as a call to a slow
+>   service that would otherwise repeat. Leave out the table where the product has none.
 
 ### Flows
 

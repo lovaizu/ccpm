@@ -12,9 +12,7 @@ The golden path follows the Walkthrough of
 
 The golden path also checks that the thread holds still while a worker handles its comment, on the
 real page, as the unit tests' DOM lays nothing out. It reads the thread through a whole turn of the
-ring that shows Doing, as issue #257 reports a scrollbar that came and went there. It compares the
-heights of the state's line and of the row under the reply field in Doing and in Done, as a change
-of either moves the thread when the work ends.
+ring that shows Doing, as issue #257 reports a scrollbar that came and went there.
 
 The question follows the question on no file in
 [spot's README](../../../../plugins/spot/README.md#telling-claude-code-which-part-you-mean-takes-long-and-it-still-guesses-wrong),
@@ -47,18 +45,15 @@ The other cases stand for what else the user does on the page, one for each.
   replies.json that writes and then takes long enough for the server to start again.
 - The draft's case writes half a comment, opens another file, and comes back, and then sends it
   while `.spot/` can't be written, as what the user writes must stay until the server keeps it.
-- The layout's case opens the main screens of [screens.ts](screens.ts) at 1280 pixels wide, and
-  holds their parts, headers, and cards apart, and a rendered file to 320 pixels of text: 20
-  full-width characters, about where studies of Japanese find that reading stops getting faster.
-  It finds each part, header, and card by the role and name that the user meets, and one that isn't
+- The layout's case opens the main screens of [screens.ts](screens.ts). It fails where their parts,
+  headers, or cards overlap or lie out of place, and holds a rendered file to a width of 20
+  full-width characters, about where studies of Japanese find that reading stops getting faster. It
+  finds each part, header, and card by the role and name that the user meets, and one that isn't
   there is a fault.
 
 The cases on a file that isn't Markdown, on the translation, the return, and the layout run on the
 project of [kinds.sh](kinds.sh), so that tidy itself stays as the recorded works have it. A comment
 that no record holds stays Doing.
-
-A thread is beside its line where its card's top and the top of the line's element lie less than
-the element's height apart, as the lane puts the open thread's card at its element's top.
 
 The case of the lane's width puts the page in the state where the lane outgrew the drag in spot
 0.3.0, as issue #205 reports: the file list's width kept, and the window resized since.
@@ -77,7 +72,9 @@ bun dev/spot/tests/e2e/report.ts "$SPOT_E2E_RECORDS"
 ```
 
 `--repeat-each=3` after `-c dev/spot/tests/e2e` runs each case three times. Six cases run at once,
-for the reason that [playwright.config.ts](playwright.config.ts) gives.
+however few the cores, as a case mostly waits while the double of the mod replays recorded work. No
+more run, as each takes a browser, and too many starting at once slow the unit tests that CI runs
+beside them past their timeouts.
 
 ## Records
 
@@ -92,14 +89,20 @@ Each run keeps its records in a folder of its own under `SPOT_E2E_RECORDS`.
 
 Each run starts from a clean environment of its own, with a fresh demo project.
 
+[records/pilot/](records/pilot/) holds one run of each case, in a folder named by its slug, with
+only the records that the tests of the checks and of the report read: `run.json`, `page.jsonl`, and
+`mod.jsonl`. The report on them answers yes. One run of each case on each push that reaches spot is
+enough, as runs of a case differ only in times, ids, and the hashes of the commits that each run's
+fresh demo project makes anew.
+
 ## Checks of a run
 
 [checks.ts](checks.ts) checks, from a run's records alone, that the run ran as its case means. The
 report counts a run only where it passes them all.
 
-## Checks and judges
+## Test doubles and records
 
-Code decides each Then and each check, so no step asks a judge. Each test of a check fails where
+Code decides each Then and each check. Each test of a check fails where
 that check is taken out: [checks.test.ts](../unit/e2e/checks.test.ts) on the pilot's records and on
 copies broken in each way that a check catches, and [report.test.ts](../unit/e2e/report.test.ts) on
 copies of the pilot's records.
@@ -134,37 +137,3 @@ bun dev/spot/tests/e2e/record.ts <slug> /tmp/tidy-record dev/spot/tests/e2e/reco
 
 Then have [recorded.ts](recorded.ts) import the new file in place of the old one, and remove the
 old one.
-
-## Stages
-
-The stages of spot 0.3.0's flow, where one session answered each comment in turns of its own, are
-in this file's history. Its records and checks gave way to these when spot's workers came.
-
-1. One run of the golden path on a record of Claude Code's Haiku: each check passed, and the report
-   counted each Then from its records, as reading them shows. The record showed a fault of
-   record.ts, which credited the comment with the file that the reply's work changed after the
-   comment was done, so record.ts now ends each work's steps at its end.
-2. One run of each case on the records of Claude Code's Opus: each check passed, and the report
-   counted each Then from its records, as reading them shows, each thread 1 pixel from its
-   element's top. In the pull request's diff, the double took the added line's comment while the
-   removed line's worked, and started it only once that one was done. A first try replayed each
-   work ten times faster than recorded, which left the removed line's work under a second, less
-   than the user takes to send the next comment, so the double replays at the recorded time.
-   [records/pilot/](records/pilot/) holds each case's run in a folder named by its slug.
-3. Three runs of each case, by `--repeat-each=3`: each check passed, the report answered yes, and
-   each Then held in all three runs of its case, each thread 1 pixel from its element's top. The
-   runs of a case differed only in times, ids, and the hashes of the commits that each run's fresh
-   demo project makes anew, so one run of each case on each push that reaches spot is enough.
-4. Three runs of each case, the cases side by side and beside the unit tests: each check passed, and
-   the report answered yes each time, so the cases don't lean on each other.
-5. Three runs of each of the eleven cases, by `--repeat-each=3` with `--workers=5`: each check
-   passed, the report answered yes, and each Then held in all three runs of its case.
-   [records/pilot/](records/pilot/) holds a run of each case added since stage 2 in the same way.
-6. Once the server, the mod, and the page were joined, three runs of each of the twelve cases, by
-   `--repeat-each=3` with `--workers=5`: each check passed, the report answered yes, and each Then
-   held in all three runs of its case. [records/pilot/](records/pilot/) holds the first run of each
-   case.
-
-The repository keeps only the pilot's records that code reads, `run.json`, `page.jsonl`, and
-`mod.jsonl`, as the tests of the checks and of the report read them. The report on
-[records/pilot/](records/pilot/) answers yes.

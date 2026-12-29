@@ -1,27 +1,24 @@
-// How the threads of a file, or with no file open the questions on no file, show in the lane at the
-// right of the file.
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import Button from "../../elements/Button";
-import Confirm, { createAsker } from "../../elements/Confirm";
+import Confirm, { createAsker } from "../../elements/lane/Confirm";
 import Dot from "../../elements/Dot";
-import { Fold, Folds } from "../../elements/Folds";
+import { Fold, Folds } from "../../elements/lane/Folds";
 import IconButton from "../../elements/IconButton";
 import { ArrowDown, ArrowUp, Plus } from "../../elements/Icons";
-import Lane from "../../elements/Lane";
-import PaneHeader from "../../elements/PaneHeader";
-import { showError } from "../../elements/notices";
+import Lane from "../../elements/lane/Lane";
+import PaneHeader from "../../elements/panes/PaneHeader";
+import { showError } from "../../elements/notices/notices";
 import { useWords, type Words } from "../../i18n/words";
 import type { LineRange, Thread } from "../../../../../plugins/spot/contract/thread";
-import { anchorOf, cardsOf, groupsOf, threadsOf } from "./cards";
-import { beyondOf, type View } from "./edges";
+import { anchorOf, cardsOf, groupsOf, threadsIn } from "./cards";
+import { beyondOf, type Visible } from "./edges";
+import { bringReachedCardIntoView, REACHED_CARD_ROOM } from "./pageMoves";
 import { namePartsOf } from "./place";
 import { type Feedback, hasUnseenMessage, stateOfThread } from "./feedback";
 import StateLabel from "./StateLabel";
 import ThreadChat from "./ThreadChat";
 
-// On one line beside the state and the arrow, which stay in view: the path gives up its room first,
-// cut short from its start, as a box written right to left puts the ellipsis there.
 function Name(props: { range: LineRange | undefined }) {
   const t = useWords();
   const parts = () => namePartsOf(t, props.range);
@@ -69,10 +66,7 @@ function questionOf(t: Words, count: number) {
   };
 }
 
-// The room at the lane's sides, for its header and its cards alike: clear of the border at its
-// left, and at its right of the page's edge and of a scrollbar that lies over it, as a Mac's does,
-// which takes up to 16 pixels.
-const SIDES = "pr-8 pl-3";
+const SIDE_ROOM = "pr-8 pl-3";
 
 const EDGE_PLACES = {
   top: { edge: "top-10", arrow: "top-2" },
@@ -89,15 +83,7 @@ function Edge(props: {
   children: JSX.Element;
 }) {
   return (
-    <div
-      ref={props.ref}
-      class={[
-        "sticky z-10 h-0",
-        EDGE_PLACES[props.side].edge,
-        // Centered over the cards, clear of the room at the lane's sides.
-        SIDES,
-      ]}
-    >
+    <div ref={props.ref} class={["sticky z-10 h-0", EDGE_PLACES[props.side].edge, SIDE_ROOM]}>
       <Show when={props.count > 0}>
         <div class={["absolute inset-x-0 flex justify-center", EDGE_PLACES[props.side].arrow]}>
           <IconButton
@@ -142,18 +128,17 @@ export default function ThreadLane(props: {
   let aside: HTMLElement | undefined;
   let topEdge: HTMLDivElement | undefined;
   let bottomEdge: HTMLDivElement | undefined;
-  const [view, setView] = createSignal<View>({ topPx: 0, bottomPx: 0 });
+  const [visible, setVisible] = createSignal<Visible>({ topPx: 0, bottomPx: 0 });
   const measure = () => {
     if (aside === undefined || topEdge === undefined || bottomEdge === undefined) return;
     const from = aside.getBoundingClientRect().top;
-    setView({
+    setVisible({
       topPx: topEdge.getBoundingClientRect().top - from,
       bottomPx: bottomEdge.getBoundingClientRect().bottom - from,
     });
   };
   onSettled(() => {
     measure();
-    // Captured, as the page scrolls in a pane, whose scroll doesn't bubble.
     document.addEventListener("scroll", measure, { capture: true, passive: true });
     window.addEventListener("resize", measure);
     return () => {
@@ -162,15 +147,16 @@ export default function ThreadLane(props: {
     };
   });
   const beyond = createMemo(() =>
-    beyondOf(groups(), view(), (thread: Thread) => hasUnseenMessage(thread, props.feedback.isSeen)),
+    beyondOf(groups(), visible(), (thread: Thread) =>
+      hasUnseenMessage(thread, props.feedback.isSeen),
+    ),
   );
   const boxes = new Map<string, HTMLElement>();
   const reach = (group: { key: string; threads: Thread[] } | undefined) => {
     const id = group?.threads[0]?.id;
     if (group === undefined || id === undefined) return;
     props.onOpen(id);
-    // Once the card has opened, as the lane lays it out where it's open.
-    onSettled(() => boxes.get(group.key)?.scrollIntoView({ block: "nearest" }));
+    bringReachedCardIntoView(() => boxes.get(group.key));
   };
   const asker = createAsker();
   const clear = async () => {
@@ -184,8 +170,7 @@ export default function ThreadLane(props: {
       class="flex h-full flex-col font-sans text-body"
       aria-label={t("lane.threads")}
     >
-      {/* Over the lane's top while it holds a card, so each card stays beside its element. */}
-      <PaneHeader overlay={cards().length > 0} class={["gap-2 bg-canvas", SIDES]}>
+      <PaneHeader overlay={cards().length > 0} class={["gap-2 bg-canvas", SIDE_ROOM]}>
         <IconButton
           label={props.path === undefined ? t("lane.ask") : t("lane.commentOnFile")}
           onClick={() => props.onPick()}
@@ -211,18 +196,16 @@ export default function ThreadLane(props: {
       </Edge>
       <Confirm asker={asker} />
       <Show when={cards().length > 0}>
-        <div class={SIDES}>
+        <div class={SIDE_ROOM}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
             <Lane cards={cards()} anchor={anchorOf(groups(), props.open, props.form !== undefined)}>
               {(card) => (
                 <Show when={card().kind === "threads"} fallback={props.form?.view}>
                   <div
                     ref={(element) => boxes.set(card().key, element)}
-                    class="flex scroll-mt-20 scroll-mb-12 flex-col gap-1"
+                    class={["flex flex-col gap-1", REACHED_CARD_ROOM]}
                   >
-                    {/* Keyed by id, so a thread stays, with a draft in it, as the server tells a
-                        change. */}
-                    <For each={threadsOf(card())} keyed={(thread) => thread.id}>
+                    <For each={threadsIn(card())} keyed={(thread) => thread.id}>
                       {(thread) => (
                         <Fold
                           value={thread().id}

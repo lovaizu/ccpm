@@ -1,0 +1,14 @@
+id: no-comment-css
+language: css
+severity: error
+message: A comment goes out of date as the code changes.
+note: >-
+  Say it in a name of a class or a custom property, or in the plugin's ARCHITECTURE.md, or remove
+  it. Only a license notice stays.
+rule:
+  kind: comment
+  not:
+    regex: '^/\*[*!]?[\s*]*(SPDX-[A-Za-z-]+:|Copyright\s+(\(c\)|©|\d{4})|@license\b)'
+ignores:
+  # What a build writes.
+  - 'plugins/*/dist/**'

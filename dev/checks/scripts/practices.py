@@ -1,6 +1,3 @@
-"""Holds each of rn's best practices to its schema. It's ccpm's own tooling, kept out of rn's
-folder, as no run of rn checks the form of rn's own best practices."""
-
 from __future__ import annotations
 
 import os

@@ -13,14 +13,10 @@ import {
 
 let page: HTMLElement | undefined;
 
-// Each case's blocks differ, as the page asks for each block's translation once while the test's file
-// runs.
 const TEXT = "# 見出し\n\n段落です。\n";
 
 const FILE = "/?path=docs%2Fa.md";
 
-// On the page's route, as it shows the file or its diff by the mode that the address names, and the
-// rendered file reads the address for its links.
 async function show(
   onDiff: boolean,
   results: unknown[],
@@ -82,7 +78,6 @@ test("Given a Markdown file whose translation is on its way, when the model has 
   await after(() => toggle()?.click());
   await partComes(0, { id: 0, text: "A heading midway" });
   const read = [textsOf("h1"), textsOf("p"), isUnderWay()];
-  // So that the file waits into no other case.
   await answerPassage(0, []);
   expect(read).toEqual([["A heading midway"], ["途中の段落です。"], true]);
 });

@@ -229,7 +229,6 @@ const REPLIED_WITH_NEWS = {
   text: "What was said in spot's page's other threads since you last heard from the page:\n\n<review>\n<thread>\nOn docs/guide.md, line 8, resolved.\n\n<user>\nNor before 'and' in a title.\n</user>\n</thread>\n</review>\n\nThe user's reply in the thread:\n\nMake it 42.",
 };
 
-/** A comment whose worker reported, after which another thread got feedback. */
 async function newsAfterTheWorker(): Promise<Engine> {
   const engine = await started();
   await up(engine);
@@ -337,13 +336,11 @@ test("Given a comment just taken, when the page stops it while the main loop is 
   const engine = await started();
   await up(engine);
   chooseModel(engine);
-  // The pull that brought the comment ends first, as the next pull comes a tick later.
   engine.during("session.append", async () => {
     await settle();
     await pullCommands(engine, [{ id: NEXT, command: "stop", params: { exchanges: [COMMENT] } }]);
   });
   await pull(engine, "http.fetch, the commands, a comment");
-  // The stop's pull settles inside the append's, so the work goes on only once both have.
   await settle();
   await settle();
   expect([postedTo(engine, "/endings"), engine.argsOf("agent.spawn")]).toEqual([

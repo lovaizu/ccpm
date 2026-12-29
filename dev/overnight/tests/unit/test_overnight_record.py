@@ -1,6 +1,3 @@
-"""The cases of where a work's state and log lie and the form of each, which support the cases of
-the `overnight` command in test_overnight_command.py."""
-
 from __future__ import annotations
 
 import os

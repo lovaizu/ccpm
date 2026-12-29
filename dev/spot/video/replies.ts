@@ -1,19 +1,10 @@
-// Gets the real work of spot's workers for the walkthrough video, and Claude Sonnet's real
-// translation of the demo project's Japanese file, with the demo project's folder named by a
-// stand-in that the video's replay gives its own folder for.
-//
-// Given the names of some of the script's messages, or `translation` for the file's, it gets those
-// alone, and keeps the rest of replies.json as it was, so that a scene added to the video takes its
-// reply without the replies of the others, which the video already shows, changing.
-//
-//   bun dev/spot/video/replies.ts <demo project, as pull-request.sh makes it> <replies.json> [<name>...]
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { passageEndedOf } from "../../../plugins/spot/contract/translation";
 import { whyRefused } from "../../../plugins/spot/contract/commands";
 import { MODEL_UNTIL_PICKED } from "../../../plugins/spot/contract/models";
-import { proseBlocksOf } from "../src/elements/translation";
-import { markdownProse } from "../src/features/sheet/fileProse";
+import { proseBlocksOf } from "../src/elements/markdownView/proseBlocks";
+import { markdownProse } from "../src/features/prose/fileProse";
 import { askedOf, namesAskedOf } from "../src/translation/passages";
 import { recordRun, type Translated, type TranslationAsked } from "../tests/e2e/record";
 import { SCRIPT } from "./script";
@@ -42,7 +33,6 @@ if (names.length > 0 && !existsSync(out)) {
   process.exit(2);
 }
 
-// The page sends a file as short as this one whole, as one passage, and asks for its names beside it.
 function translationOf(project: string, path: string): TranslationAsked[] {
   const file = markdownProse(path, proseBlocksOf(readFileSync(join(project, path), "utf-8")));
   return [
@@ -60,7 +50,6 @@ function whyNotTranslated({ command, result }: Translated): string | undefined {
   return passageEndedOf(result).unreadable;
 }
 
-// Claude Code names a file by its real path, as /private/tmp on macOS for /tmp.
 function withStandIn(text: string, project: string): string {
   return text.replaceAll(realpathSync(project), STAND_IN).replaceAll(resolve(project), STAND_IN);
 }
@@ -79,7 +68,6 @@ if (refusals.length > 0) {
   process.exit(1);
 }
 const kept = names.length === 0 ? run : JSON.parse(readFileSync(out, "utf-8"));
-// The video shows the works as those of one session, and the translation apart from them.
 if (messages.length > 0 && (run.claudeCode !== kept.claudeCode || run.model !== kept.model)) {
   console.error(
     `replies.ts: these replies came from Claude Code ${run.claudeCode} on ${run.model}, and the others from ${kept.claudeCode} on ${kept.model}, so run it with no names to get them all again`,

@@ -2,7 +2,6 @@ import { expect, test } from "bun:test";
 import { type Part, partsOf, placesOf } from "../../../../../../src/features/kinds/json/document";
 import { valueOf } from "../../../../../../src/features/kinds/json/parse";
 
-// Each case reads its JSON as the kind reads a file, so that a part's lines are the file's.
 async function partsFrom(lines: string[]): Promise<Part[]> {
   const value = await valueOf(lines.join("\n"));
   if (value === undefined) throw new Error("the case's JSON isn't strict JSON");
@@ -57,14 +56,14 @@ test("Given objects nested two deep, when their parts are made, then each is a h
       type: "heading",
       path: "server",
       linesFrom1: at(2, 6),
-      depth: 1,
+      depthFrom1: 1,
       name: "server",
       parts: [
         {
           type: "heading",
           path: "server.tls",
           linesFrom1: at(3, 5),
-          depth: 2,
+          depthFrom1: 2,
           name: "tls",
           parts: [
             {
@@ -82,11 +81,11 @@ test("Given objects nested two deep, when their parts are made, then each is a h
 });
 
 test("Given objects nested seven deep, when their parts are made, then each is a heading one deeper than the one that holds it, the seventh too", async () => {
-  const heading = (path: string, depth: number, parts: Part[]): Part => ({
+  const heading = (path: string, depthFrom1: number, parts: Part[]): Part => ({
     type: "heading",
     path,
     linesFrom1: at(1),
-    depth,
+    depthFrom1,
     name: path.slice(path.lastIndexOf(".") + 1),
     parts,
   });
@@ -144,7 +143,7 @@ test("Given a string of 80 characters and one of 81, when their parts are made, 
       type: "heading",
       path: "long",
       linesFrom1: at(3),
-      depth: 1,
+      depthFrom1: 1,
       name: "long",
       parts: [{ type: "paragraph", path: "long", linesFrom1: at(3), text: LONG }],
     },
@@ -157,7 +156,7 @@ test("Given a short string that holds a line break, when its parts are made, the
       type: "heading",
       path: "note",
       linesFrom1: at(1),
-      depth: 1,
+      depthFrom1: 1,
       name: "note",
       parts: [{ type: "paragraph", path: "note", linesFrom1: at(1), text: "one\ntwo" }],
     },
@@ -179,7 +178,7 @@ test("Given an array of objects of one shape, their keys in another order in one
       type: "heading",
       path: "users",
       linesFrom1: at(2, 5),
-      depth: 1,
+      depthFrom1: 1,
       name: "users",
       parts: [
         {
@@ -317,7 +316,7 @@ test("Given an array of objects of one shape that holds an object in a cell, whe
       type: "heading",
       path: "runs",
       linesFrom1: at(1),
-      depth: 1,
+      depthFrom1: 1,
       name: "runs",
       parts: [
         {
@@ -333,7 +332,7 @@ test("Given an array of objects of one shape that holds an object in a cell, whe
                   type: "heading",
                   path: "runs[0].by",
                   linesFrom1: at(1),
-                  depth: 2,
+                  depthFrom1: 2,
                   name: "by",
                   parts: [
                     {

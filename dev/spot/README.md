@@ -3,9 +3,9 @@
 The source of spot's page lies here: a Solid 2 project, built with Vite into
 [plugins/spot/dist](../../plugins/spot/dist/), which spot's server hands to the browser.
 
-What spot must give its users is in [its product vision](product-vision.md). How spot gives it, with
-the page's layers and their folders, and how its tests check it, is in
-[architecture-strategy.md](architecture-strategy.md).
+What spot must give its users, with its user stories, is in
+[PRODUCT.md](../../plugins/spot/PRODUCT.md). How spot gives it, with the page's layers and their
+folders, and how its tests check it, is in [ARCHITECTURE.md](../../plugins/spot/ARCHITECTURE.md).
 
 The page's look follows [DESIGN.md](DESIGN.md): a component names a token of it and never a color of
 its own.
@@ -27,7 +27,11 @@ bun packages/build.ts
 ```
 
 The page's packages install from `dev/checks/typescript/`, as its lock holds this folder as one of
-its workspaces. [Before each push](../README.md#how-it-works), the checks cover the page's code
-and the plugin's and run the unit tests of what your branch changed, and CI runs spot's
-tests when a push reaches spot and each night, as [tests/README.md](tests/README.md) and
-[tests/e2e/README.md](tests/e2e/README.md) say.
+its workspaces.
+
+To try spot in Claude Code as you change it, run `dev/spot/scripts/try.sh` from the top of the
+worktree, which starts a new session with spot loaded from `plugins/spot`.
+
+To run spot's tests, see [its unit tests](tests/README.md) and [its E2E tests](tests/e2e/README.md).
+For which checks and tests run before each push and in CI, see [how ccpm's checks
+run](../README.md#how-it-works).

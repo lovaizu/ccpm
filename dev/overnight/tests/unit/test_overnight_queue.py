@@ -1,7 +1,3 @@
-"""The cases of the queue's file and who may change it at a time, with how many works it runs at
-once, which support the cases of the queue's runner in test_overnight_runner.py and of the
-`overnight` command in test_overnight_command.py."""
-
 from __future__ import annotations
 
 import threading
