@@ -28,7 +28,7 @@
     "The user's: each question, report, and hand-over goes to dog's session by SendMessage, in Japanese, and dog reviews the pull request once when it's finished and CI passes.",
     "rn rises to 0.21.0 and spot to 0.9.0, as each changes what its users see before 1.0, which raised the middle part in each earlier release.",
     "The pull request only raises the versions and dates the CHANGELOGs; an entry changes only where it misstates what was merged or is missing.",
-    "No decomposer runs, as the whole is one edit of four files that the orchestrator makes by itself."
+    "The orchestrator made the whole by itself, as it is one edit of four files, so the plan holds no task."
   ],
   "flow": {
     "phases": [
@@ -47,23 +47,48 @@
         "word": "awaited"
       }
     ],
-    "at": "architecture",
+    "at": "inspection",
     "language": "ja"
   },
-  "facts": [
-    "an aim changed the tree",
-    "an aim changed the flow's phases"
-  ],
-  "redesign": {
-    "asked": [
-      "an aim changed the purpose"
-    ]
+  "end": "仕上がりの検査を待っています",
+  "planned": {
+    "completed": 0,
+    "decisions": 6
+  },
+  "design": {
+    "purposes": [
+      "Users get an update only when the version rises, as Claude Code compares it (.claude/rules/plugin-development.md, The version): each plugin's plugin.json.",
+      "Users decide from the notes whether to update, what to try, and what they must do (.claude/rules/plugin-development.md, The CHANGELOG): each plugin's CHANGELOG.md.",
+      "Readers learn of a release from the repository's Releases page, and dependencies resolve against tags (.claude/rules/plugin-development.md, Tags and GitHub Releases): the tags and the GitHub Releases, made after the merge.",
+      "New: users of rn and spot get what main holds since rn 0.20.0 and spot 0.8.0 (the work's purpose): the same three parts, for these two plugins."
+    ],
+    "direction": "The release goes by the structure that the repository's Release rules give: each plugin is versioned by itself, its version stands once in plugin.json, and its notes stand once in its CHANGELOG, from which the GitHub Release takes them. The pull request changes nothing that behaves, so anything else found waits for work of its own.",
+    "parts": [
+      {
+        "part": "plugins/rn/.claude-plugin/plugin.json and plugins/spot/.claude-plugin/plugin.json",
+        "answers_for": "The version that brings the update: rn 0.21.0 and spot 0.9.0."
+      },
+      {
+        "part": "plugins/rn/CHANGELOG.md and plugins/spot/CHANGELOG.md",
+        "answers_for": "What users notice in the version: the Unreleased section becomes the version's, and an entry changes only where it misstates or misses a merged change."
+      },
+      {
+        "part": "The tags rn--v0.21.0 and spot--v0.9.0 and their GitHub Releases",
+        "answers_for": "Making the release known, once the user has merged; outside the pull request."
+      }
+    ],
+    "between": [
+      "Each CHANGELOG's top heading is `## [<version>] - 2026-12-29`, with the version that its plugin.json holds.",
+      "Each GitHub Release is titled `<plugin> <version>` and takes that CHANGELOG section as its notes."
+    ],
+    "lasting": [],
+    "open": []
   },
   "untold": true,
   "rn": "0.20.0",
   "running": [
     {
-      "part": "architect"
+      "part": "acceptance-tester"
     }
   ]
 }
