@@ -1,0 +1,18 @@
+{
+  "tasks": [
+    {
+      "id": "005",
+      "name": "アーキテクチャ方針の更新",
+      "for": "後で開発する人が、プルリクエストの画面でHTMLをどう見せるかとその理由を知ることができるようにするため",
+      "task": "Bring plugins/spot/ARCHITECTURE.md up to what the design's `lasting` says, on the picker's part in Components and on the flow 'An HTML file is reviewed as it looks'.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Its only file is plugins/spot/ARCHITECTURE.md, and its figures where one of them shows what `lasting` changes. The code is made by other tasks at the same time."
+      ],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
+    }
+  ]
+}

@@ -22,7 +22,96 @@
     "what": "プルリクエストの変更一覧からスライドなどのHTMLファイルを開いた人が、ソースの差分ではなくブラウザーで見るとおりの画面を見て、どこが変わったかがわかり、気になった所をその場でコメントできるようにする。",
     "why": "今はソースの行の差分しか出ず、読む人にどう見えるかを確かめるには、プルリクエストの画面を離れて全ファイルの一覧から開き直し、変わった所も自分で探すことになるから。"
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "name": "プルリクエスト画面でのHTML表示",
+      "for": "プルリクエストの画面を離れずに、変更したHTMLをブラウザーで見るとおりに確かめ、その場でコメントできるようにするため",
+      "task": "In the pull request's view, show a changed HTML file in the frame that the list of all files draws, with its Point, selection, reload, and Translate, a pick's comment carrying the new side and its lines, and the source's diff under Source.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are dev/spot/src/features/sheet/kind.ts, features/diff/DiffView.tsx, routes/index.tsx, features/kinds/html/kind.tsx, their unit tests, and plugins/spot/dist/, which it builds and commits. The other tasks that run beside it write htmlChanges.ts, htmlLines.ts, plugins/spot/server/picker.ts, and plugins/spot/contract/picker.ts, which are not its own, and they don't build dist/.",
+        "Marking what changed is a later task's: leave it marked TODO(rn@ccpm): where the diff's view is made, so that kind.tsx has one place for it."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "name": "変更箇所の割り出し",
+      "for": "HTMLのどこが変わったかを、探さずに知ることができるようにするため",
+      "task": "Make dev/spot/src/features/kinds/html/htmlChanges.ts, which works out from a diff and its two sides the elements of an HTML file to mark and the changes that no element on the new page can show, with unit tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are htmlChanges.ts (new), htmlLines.ts, only to share its reading of elements by their start tags, and their unit tests. It builds no plugins/spot/dist/ and changes no kind.tsx or FileHtml.tsx, as a later task hands its result on to the frame."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "003",
+      "name": "画面上の印の仕組み",
+      "for": "ページの見た目や操作を崩さずに、変わった所が目に入り、そこへ移れるようにするため",
+      "task": "Make the picker draw, over the elements that the page names, marks that take no room and no clicks and stay on them as the file scrolls, lays out anew, or turns a slide, say which of them show, and bring one into view, with those messages and unit tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are plugins/spot/server/picker.ts, plugins/spot/contract/picker.ts, and their unit tests. It builds no plugins/spot/dist/ and changes nothing under dev/spot/src/, as later tasks use these messages on the page."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "004",
+      "name": "変更箇所の印の試作と確認",
+      "for": "見た目を崩さずに、最初は隠れているスライドでも変わった所がわかることを、実際の画面で確かめるため",
+      "task": "In the pull request's view, hand the frame the changes worked out for the diff so that the changed elements are marked, and try the whole on spot's real page in a browser as its user would, mending what fails.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "The HTML file shown in the pull request's view",
+          "task": "001"
+        },
+        {
+          "what": "The elements to mark, from htmlChanges.ts",
+          "task": "002"
+        },
+        {
+          "what": "The picker drawing the marks it's sent",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "It joins what the other tasks made (the HTML view on a diff, htmlChanges.ts, and the picker's marks), so it tries the joined whole as its people use it and mends what fails in any of those parts. Its next is generator, even in a mend, so that another role judges it.",
+        "Its own files are features/kinds/html/kind.tsx, FileHtml.tsx, their unit tests, and plugins/spot/dist/, which it builds and commits.",
+        "The try takes a changed slide deck in a throwaway repository outside this one, with a change on a slide that doesn't show at first, and also a deck that wasn't written for the try.",
+        "The header's count of changes, going to a change, and telling of those that don't show are a later task's: leave them marked TODO(rn@ccpm):."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "name": "見えない変更の案内と仕上げ",
+      "for": "削除や見た目に出ない変更も見落とさず、順にたどって確かめられる状態で使えるようにするため",
+      "task": "Once the marks have been tried, make the header's control that goes to each change and tells of those that don't show with a way to Source, the E2E case, and the documents and built page for users.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "What the try of the marks on the real page shows",
+          "task": "004"
+        }
+      ],
+      "phase": "construction",
+      "coarse": true,
+      "next": "generator"
+    }
+  ],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The user's: they talk in dog's session, so each question, report, and hand-over goes there by SendMessage, one decision at a time, and an answer marked there as the user's is their word.",
@@ -139,14 +228,23 @@
     "open": []
   },
   "rn": "0.20.0",
-  "asked": [
-    "an aim changed the tree",
-    "an aim changed the purpose",
-    "the architect settled the design, in the steering's `design`"
-  ],
+  "end": "印の試作を実際の画面で確かめた結果を待っています",
+  "planned": {
+    "completed": 0,
+    "decisions": 8
+  },
   "running": [
     {
-      "part": "decomposer"
+      "part": "001",
+      "role": "generator"
+    },
+    {
+      "part": "002",
+      "role": "generator"
+    },
+    {
+      "part": "003",
+      "role": "generator"
     }
   ]
 }
