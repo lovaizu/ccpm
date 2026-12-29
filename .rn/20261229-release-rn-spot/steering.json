@@ -1,0 +1,69 @@
+{
+  "ost": {
+    "outcome": "Users of rn and spot get the changes merged since each plugin's last release as an update, and learn from its release notes what changed.",
+    "opportunities": [
+      {
+        "opportunity": "Changes to rn and spot are on main, but no update brings them to the plugins' users.",
+        "solutions": [
+          {
+            "solution": "rn 0.21.0 and spot 0.9.0 are ready to tag once the pull request merges, each with its release notes in its CHANGELOG.",
+            "target": true,
+            "assumptions": [
+              "Each plugin.json holds its new version, and no other place holds one that disagrees.",
+              "Each CHANGELOG's Unreleased section became the version's section and tells each change that users notice since the last release."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "rnとspotの利用者が、プラグインを更新すると、前回のリリース以降にmainへ入った変更を使え、何が変わったかをリリースノートで読める。",
+    "why": "変更はmainに入っているが、版が上がるまで利用者には届かないため。"
+  },
+  "tasks": [],
+  "decisions": [
+    "The user's: release now, in one pull request, what main holds since rn 0.20.0 and spot 0.8.0, as #343 went, without waiting for #342.",
+    "The user's: only the user marks the pull request ready and merges it. After the merge, this session makes both tags and GitHub Releases, then tells dog.",
+    "The user's: each question, report, and hand-over goes to dog's session by SendMessage, in Japanese, and dog reviews the pull request once when it's finished and CI passes.",
+    "rn rises to 0.21.0 and spot to 0.9.0, as each changes what its users see before 1.0, which raised the middle part in each earlier release.",
+    "The pull request only raises the versions and dates the CHANGELOGs; an entry changes only where it misstates what was merged or is missing.",
+    "No decomposer runs, as the whole is one edit of four files that the orchestrator makes by itself."
+  ],
+  "flow": {
+    "phases": [
+      {
+        "phase": "inception",
+        "word": "given"
+      },
+      {
+        "phase": "architecture"
+      },
+      {
+        "phase": "construction"
+      },
+      {
+        "phase": "inspection",
+        "word": "awaited"
+      }
+    ],
+    "at": "architecture",
+    "language": "ja"
+  },
+  "facts": [
+    "an aim changed the tree",
+    "an aim changed the flow's phases"
+  ],
+  "redesign": {
+    "asked": [
+      "an aim changed the purpose"
+    ]
+  },
+  "untold": true,
+  "rn": "0.20.0",
+  "running": [
+    {
+      "part": "architect"
+    }
+  ]
+}
