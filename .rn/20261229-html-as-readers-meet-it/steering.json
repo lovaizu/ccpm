@@ -33,9 +33,13 @@
     "Seen in the same try: marking each innermost changed element drew eight boxes on the one new slide 'Lightbox', so a new element is marked once, at its outermost.",
     "Seen on 2026-12-29 on the built page in the pull request's view, in Chromium, 1280x800, with a stand-in for gh, on tidy's slides.html and reveal.js's demo.html from 75c0be8^ to 2f76a34: the marks came with their slides, hidden ones too, a pick opened the form on the new side's lines, Source and back worked, and the marks followed an edit of the file and Translate.",
     "Seen in the same try: demo.html opens on a slide with no change, and nothing on screen tells where the changes are, so the header's control is what makes a real deck's changes found. A reveal.js slide inside a stack isn't reached by the stack's id, so where the picker can't show a change, the page names its place by the nearest heading.",
-    "Not seen yet: a change that the page can't show as told in the header, a real session answering a comment given there, and any browser but Chromium.",
     "The controls of the changes stand in a slim bar right below the file's header, not in its row, as at 1280x800 with the lane the row cut off the file's path and the words that say where a change is. The bar has one button that tells the number of changes and goes to the next one on the page, and one that tells how many are only in Source and leads there. It holds no list of changes.",
-    "Accepted: on a deck whose slides have no id, such as most of reveal.js's demo.html, the button names the changed slide by its heading and the user turns to it themselves, as going there would take code for each slide framework."
+    "Accepted: on a deck whose slides have no id, such as most of reveal.js's demo.html, the button names the changed slide by its heading and the user turns to it themselves, as going there would take code for each slide framework.",
+    "The draft pull request is https://github.com/lovaizu/ccpm/pull/353. On 2026-12-30, with main's rn 0.21.0 and spot 0.9.0 merged in at 75d6f3142, its CI passed; spot's CHANGELOG holds this work's line under a new Unreleased.",
+    "What's left: the user's agreement to the purpose, the intent, and the way, asked twice through dog's session on 2026-12-29 and not answered; then the inspection, dog's review once, and the request to merge.",
+    "The independent trial of the joined whole on 2026-12-29 met 14 of 15 conditions; the one that fell short, elements with no box of their own that no test held, was mended. Left as it is: a changed source of a picture is outlined by a thin strip under the image.",
+    "Left as it is: going to Source and back shows a deck from its first slide again, as the list of all files does.",
+    "Not seen: a real session answering a comment given on the pull request's HTML, a real pull request on GitHub in place of the stand-in for gh, and any browser but Chromium."
   ],
   "flow": {
     "phases": [
