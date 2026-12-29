@@ -1,0 +1,272 @@
+import { expect, test } from "bun:test";
+import { htmlChanges } from "../../../../../../src/features/kinds/html/htmlChanges";
+
+const page = (...body: string[]) =>
+  ["<!DOCTYPE html>", "<html>", "<body>", ...body, "</body>", "</html>", ""].join("\n");
+
+const headed = (...head: string[]) =>
+  ["<html>", "<head>", ...head, "</head>", "<body><p>a</p></body>", "</html>"].join("\n");
+
+const changes = (old: string, now: string) => htmlChanges({ old, new: now });
+
+test("Given a file with no sides, as one that the pull request adds, when its changes are read, then there are none", () => {
+  expect(htmlChanges(null)).toEqual({ marks: [], unshown: 0 });
+});
+
+test("Given two sides that are the same, when the changes are read, then there are none", () => {
+  const text = page("<p>One</p>");
+  expect(changes(text, text)).toEqual({ marks: [], unshown: 0 });
+});
+
+test("Given one word changed in a slide's paragraph, when the changes are read, then the paragraph alone is marked", () => {
+  const old = page("<section>", "  <h1>Deck</h1>", "  <p>One cat</p>", "</section>");
+  const now = page("<section>", "  <h1>Deck</h1>", "  <p>One dog</p>", "</section>");
+  expect(changes(old, now)).toEqual({ marks: ["6:3"], unshown: 0 });
+});
+
+test("Given an attribute changed on a slide, when the changes are read, then the slide alone is marked", () => {
+  const old = page('<section class="a">', "<p>One</p>", "</section>");
+  const now = page('<section class="b">', "<p>One</p>", "</section>");
+  expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 0 });
+});
+
+test("Given an element's attributes written in another order, when the changes are read, then there are none", () => {
+  const old = page('<p id="a" class="b">One</p>');
+  const now = page('<p class="b" id="a">One</p>');
+  expect(changes(old, now)).toEqual({ marks: [], unshown: 0 });
+});
+
+test("Given a file only indented anew, when the changes are read, then there are none", () => {
+  const old = page("<ul><li>One two</li><li>Three</li></ul>");
+  const now = page("<ul>", "  <li>One", "      two</li>", "  <li>Three</li>", "</ul>");
+  expect(changes(old, now)).toEqual({ marks: [], unshown: 0 });
+});
+
+test("Given the spaces changed in preformatted code, when the changes are read, then the code is marked", () => {
+  const old = page("<pre><code>a = 1</code></pre>");
+  const now = page("<pre><code>a  =  1</code></pre>");
+  expect(changes(old, now)).toEqual({ marks: ["4:6"], unshown: 0 });
+});
+
+test("Given a no-break space put for a space, when the changes are read, then the paragraph is marked", () => {
+  expect(changes(page("<p>a b</p>"), page("<p>a\u00a0b</p>"))).toEqual({
+    marks: ["4:1"],
+    unshown: 0,
+  });
+});
+
+test("Given one item changed on a line of many, when the changes are read, then that item alone is marked", () => {
+  const old = page("<ul><li>One</li><li>Two</li><li>Three</li></ul>");
+  const now = page("<ul><li>One</li><li>2</li><li>Three</li></ul>");
+  expect(changes(old, now)).toEqual({ marks: ["4:17"], unshown: 0 });
+});
+
+test("Given a new slide with much in it, when the changes are read, then the slide alone is marked", () => {
+  const old = page("<section><h2>Cats</h2></section>");
+  const now = page(
+    "<section><h2>Cats</h2></section>",
+    "<section><h2>Dogs</h2><ul><li>Bark</li></ul></section>",
+  );
+  expect(changes(old, now)).toEqual({ marks: ["5:1"], unshown: 0 });
+});
+
+test("Given a slide added before an edited one, when the changes are read, then the new slide and the edited paragraph are marked", () => {
+  const old = page("<section><p>Cats sleep all day</p></section>");
+  const now = page(
+    "<section><p>Fish swim</p></section>",
+    "<section><p>Cats sleep all night</p></section>",
+  );
+  expect(changes(old, now)).toEqual({ marks: ["4:1", "5:10"], unshown: 0 });
+});
+
+test("Given a slide added before an edited one in Japanese, when the changes are read, then the new slide and the edited paragraph are marked", () => {
+  const old = page("<section><p>猫は一日中寝ています</p></section>");
+  const now = page(
+    "<section><p>魚が泳ぐ</p></section>",
+    "<section><p>猫は一晩中寝ています</p></section>",
+  );
+  expect(changes(old, now)).toEqual({ marks: ["4:1", "5:10"], unshown: 0 });
+});
+
+test("Given a paragraph rewritten with no word kept, when the changes are read, then it is marked and nothing is told as removed", () => {
+  expect(changes(page("<p>Old</p>"), page("<p>New</p>"))).toEqual({ marks: ["4:1"], unshown: 0 });
+});
+
+test("Given a slide replaced by one of another id, when the changes are read, then the new one is marked and the old told as removed", () => {
+  const old = page('<section id="cats"><p>Purr</p></section>');
+  const now = page('<section id="dogs"><p>Bark</p></section>');
+  expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 1 });
+});
+
+test("Given a slide's id renamed, when the changes are read, then the slide is marked and nothing is told as removed", () => {
+  const old = page('<section id="cats"><p>Purr</p></section>');
+  const now = page('<section id="felines"><p>Purr</p></section>');
+  expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 0 });
+});
+
+test("Given a slide with an id edited beside a new one of the same words, when the changes are read, then the id keeps the pair", () => {
+  const old = page('<section id="a"><p>Cats sleep</p></section>');
+  const now = page(
+    "<section><p>Cats sleep</p></section>",
+    '<section id="a"><p>Dogs run</p></section>',
+  );
+  expect(changes(old, now)).toEqual({ marks: ["4:1", "5:17"], unshown: 0 });
+});
+
+test("Given a heading's level changed, when the changes are read, then the heading is marked and nothing is told as removed", () => {
+  expect(changes(page("<h2>Cats</h2>"), page("<h3>Cats</h3>"))).toEqual({
+    marks: ["4:1"],
+    unshown: 0,
+  });
+});
+
+test("Given a paragraph removed, when the changes are read, then one change is told that the page can't show", () => {
+  const old = page("<p>One</p>", "<p>Two</p>");
+  expect(changes(old, page("<p>One</p>"))).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given a slide removed with all in it, when the changes are read, then it is told once", () => {
+  const old = page("<section><p>One</p></section>", "<section><p>Two</p><p>2</p></section>");
+  const now = page("<section><p>One</p></section>");
+  expect(changes(old, now)).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given two slides swapped, when the changes are read, then the one that moved down is marked and none is told as removed", () => {
+  const old = page("<section>Cats</section>", "<section>Dogs</section>");
+  const now = page("<section>Dogs</section>", "<section>Cats</section>");
+  expect(changes(old, now)).toEqual({ marks: ["5:1"], unshown: 0 });
+});
+
+test("Given a paragraph wrapped in a new box, when the changes are read, then the box is marked and nothing is told as removed", () => {
+  expect(changes(page("<p>One</p>"), page("<div><p>One</p></div>"))).toEqual({
+    marks: ["4:1"],
+    unshown: 0,
+  });
+});
+
+test("Given a line break removed while a new slide holds another, when the changes are read, then the removal is still told", () => {
+  const old = page("<p>ab<br></p>");
+  const now = page("<p>ab</p>", "<section><br></section>");
+  expect(changes(old, now)).toEqual({ marks: ["5:1"], unshown: 1 });
+});
+
+test("Given words put in bold, when the changes are read, then the bold alone is marked", () => {
+  expect(changes(page("<p>one two</p>"), page("<p>one <b>two</b></p>"))).toEqual({
+    marks: ["4:8"],
+    unshown: 0,
+  });
+});
+
+test("Given bold taken off words, when the changes are read, then their paragraph is marked and nothing is told as removed", () => {
+  expect(changes(page("<p>one <b>two</b></p>"), page("<p>one two</p>"))).toEqual({
+    marks: ["4:1"],
+    unshown: 0,
+  });
+});
+
+test("Given a new word put in bold within a sentence, when the changes are read, then the bold alone is marked", () => {
+  expect(changes(page("<p>a cat</p>"), page("<p>a <b>big</b> cat</p>"))).toEqual({
+    marks: ["4:6"],
+    unshown: 0,
+  });
+});
+
+test("Given words moved past an element of their sentence, when the changes are read, then the sentence is marked", () => {
+  const old = page("<p>Hello <b>big</b> world</p>");
+  const now = page("<p><b>big</b> Hello world</p>");
+  expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 0 });
+});
+
+test("Given a style changed in the head, when the changes are read, then one change is told that the page can't show", () => {
+  const old = headed("<style>p { color: red }</style>");
+  const now = headed("<style>p { color: blue }</style>");
+  expect(changes(old, now)).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given the title changed and a stylesheet added in the head, when the changes are read, then each is told", () => {
+  const old = headed("<title>Cats</title>");
+  const now = headed("<title>Dogs</title>", '<link rel="stylesheet" href="a.css">');
+  expect(changes(old, now)).toEqual({ marks: [], unshown: 2 });
+});
+
+test("Given the head's own tag changed, when the changes are read, then it is told", () => {
+  const now = headed().replace("<head>", '<head data-a="1">');
+  expect(changes(headed(), now)).toEqual({ marks: [], unshown: 1 });
+});
+
+for (const name of ["style", "script", "template", "noscript"]) {
+  test(`Given a ${name} changed in the body, when the changes are read, then one change is told that the page can't show`, () => {
+    const old = page(`<div><${name}>a</${name}></div>`);
+    const now = page(`<div><${name}>b</${name}></div>`);
+    expect(changes(old, now)).toEqual({ marks: [], unshown: 1 });
+  });
+}
+
+test("Given a script added to the body, when the changes are read, then one change is told that the page can't show", () => {
+  expect(changes(page("<p>a</p>"), page("<p>a</p>", "<script>go()</script>"))).toEqual({
+    marks: [],
+    unshown: 1,
+  });
+});
+
+test("Given a comment changed, when the changes are read, then one change is told that the page can't show", () => {
+  const old = page("<div><!-- say hello --><p>a</p></div>");
+  const now = page("<div><!-- say goodbye --><p>a</p></div>");
+  expect(changes(old, now)).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given a comment added before the file's html, when the changes are read, then one change is told that the page can't show", () => {
+  const now = page().replace("<html>", "<!-- draft -->\n<html>");
+  expect(changes(page(), now)).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given two comments removed, when the changes are read, then each is told", () => {
+  const old = page("<!-- a --><!-- b --><p>x</p>");
+  expect(changes(old, page("<p>x</p>"))).toEqual({ marks: [], unshown: 2 });
+});
+
+test("Given the doctype changed, when the changes are read, then one change is told that the page can't show", () => {
+  const now = page("<p>a</p>").replace(
+    "<!DOCTYPE html>",
+    '<!DOCTYPE html SYSTEM "about:legacy-compat">',
+  );
+  expect(changes(page("<p>a</p>"), now)).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given text changed in a body that the file writes no tag for, when the changes are read, then it is told", () => {
+  expect(changes("Cats", "Dogs")).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given text added to a file that writes no body tag and no element, when the changes are read, then it is told", () => {
+  expect(changes("<title>a</title>", "<title>a</title>Dogs")).toEqual({ marks: [], unshown: 1 });
+});
+
+test("Given rows added to a table that had none, when the changes are read, then each new row is marked, as the source writes no tag for their body", () => {
+  const old = page("<table></table>");
+  const now = page("<table><tr><td>1</td></tr></table>");
+  expect(changes(old, now)).toEqual({ marks: ["4:8"], unshown: 0 });
+});
+
+test("Given a new formatting element that the browser splits in two, when the changes are read, then its mark is given once, for the element that holds both halves", () => {
+  const old = page("<div></div>");
+  const now = page("<div></div>", "<b><p>one</p>");
+  expect(changes(old, now)).toEqual({ marks: ["5:1"], unshown: 0 });
+});
+
+test("Given changes at several places, when the changes are read, then the marks run in the file's order", () => {
+  const old = page("<div><p>a</p></div>", "<p>b</p>");
+  const now = page("<div><p>A</p></div>", "<p>B</p>");
+  expect(changes(old, now)).toEqual({ marks: ["4:6", "5:1"], unshown: 0 });
+});
+
+test("Given a file whose lines end in CR LF, when the changes are read, then the marks count its lines and columns as the file has them", () => {
+  const old = "<div>\r\n  <p>a</p>\r\n</div>\r\n";
+  const now = "<div>\r\n  <p>b</p>\r\n</div>\r\n";
+  expect(changes(old, now)).toEqual({ marks: ["2:3"], unshown: 0 });
+});
+
+test("Given a comment added beside one kept, when the changes are read, then the new one alone is told", () => {
+  const old = page("<!-- a --><p>x</p>");
+  const now = page("<!-- a --><!-- b --><p>x</p>");
+  expect(changes(old, now)).toEqual({ marks: [], unshown: 1 });
+});

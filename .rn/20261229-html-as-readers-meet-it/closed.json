@@ -28,6 +28,21 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "002",
+      "name": "変更箇所の割り出し",
+      "for": "HTMLのどこが変わったかを、探さずに知ることができるようにするため",
+      "task": "Make dev/spot/src/features/kinds/html/htmlChanges.ts, which works out from a diff and its two sides the elements of an HTML file to mark and the changes that no element on the new page can show, with unit tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are htmlChanges.ts (new), htmlLines.ts, only to share its reading of elements by their start tags, and their unit tests. It builds no plugins/spot/dist/ and changes no kind.tsx or FileHtml.tsx, as a later task hands its result on to the frame."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

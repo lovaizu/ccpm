@@ -4,6 +4,21 @@ import type { LineRange } from "../../../../../../plugins/spot/contract/thread";
 
 export type Part = { kind: "lines"; range: LineRange } | { kind: "changed" } | { kind: "outside" };
 
+type Element = Extract<DefaultTreeAdapterMap["childNode"], { tagName: string }>;
+
+export function readHtml(source: string): DefaultTreeAdapterMap["document"] {
+  return parse(source, { sourceCodeLocationInfo: true });
+}
+
+export function markOf(element: Element): string | undefined {
+  const tag = element.sourceCodeLocation?.startTag;
+  return tag && `${tag.startLine}:${tag.startCol}`;
+}
+
+export function contentOf(element: Element): DefaultTreeAdapterMap["parentNode"] {
+  return "content" in element ? element.content : element;
+}
+
 function linesByStartTag(
   node: DefaultTreeAdapterMap["parentNode"],
   lines: Map<string, LineRange>,
@@ -11,12 +26,12 @@ function linesByStartTag(
   for (const child of node.childNodes) {
     if (!("tagName" in child)) continue;
     const place = child.sourceCodeLocation;
-    if (place?.startTag) {
-      const tag = place.startTag;
+    const mark = markOf(child);
+    if (place && mark !== undefined) {
       const end = place.endCol === 1 ? place.endLine - 1 : place.endLine;
-      lines.set(`${tag.startLine}:${tag.startCol}`, { start: place.startLine, end });
+      lines.set(mark, { start: place.startLine, end });
     }
-    linesByStartTag("content" in child ? child.content : child, lines);
+    linesByStartTag(contentOf(child), lines);
   }
   return lines;
 }
@@ -28,7 +43,7 @@ function holdsLines(shown: string, lines: readonly string[]): boolean {
 
 export function partOf(lines: readonly string[], shown: string, marks: readonly string[]): Part {
   if (!holdsLines(shown, lines)) return { kind: "changed" };
-  const ranges = linesByStartTag(parse(shown, { sourceCodeLocationInfo: true }), new Map());
+  const ranges = linesByStartTag(readHtml(shown), new Map());
   for (const mark of marks) {
     const range = ranges.get(mark);
     if (range) return { kind: "lines", range };
