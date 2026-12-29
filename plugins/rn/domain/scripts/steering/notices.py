@@ -34,9 +34,9 @@ LEARNED = (
 )
 FOUND = (
     "What `weigh` names keeps the work's people from its purpose, and is mended now, or left with a"
-    " reason that the user reads in the message that asks for the merge. What `tidy` names only makes"
-    " the work easier to read or change, and is mended together, once, after all of the others. What"
-    " of it you leave stays in the record alone. One that keeps no one from anything is left.\n"
+    " reason that the user reads in the message that asks for the merge. What `tidy` names only"
+    " makes the work easier to read or change, and is mended together, once, after all of the"
+    " others. What of it you leave stays in the record alone.\n"
 )
 MERGE_ASKED = (
     "The work stands at its inspection, and no part of it runs now. Its merge goes by whether"
