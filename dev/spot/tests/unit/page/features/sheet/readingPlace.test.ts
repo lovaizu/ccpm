@@ -313,12 +313,12 @@ test.each<[string, LineRange, (range: LineRange | undefined) => number]>([
   },
 );
 
-test("Given several lines picked, when a change adds lines among them, then the last one, beside which the card stands, stays", () => {
+test("Given several lines picked, when a change adds lines among them, then the page stays, as the picked lines' start does", () => {
   const page = pageOf(WORDS);
   page.scrollTo(100);
   page.place.holdPicked(page.file, { start: 8, end: 12 });
   change(page, page.drawnAs([...WORDS.slice(0, 11), "new 1", "new 2", ...WORDS.slice(11)]));
-  expect(page.scroller.scrollTop).toBe(140);
+  expect(page.scroller.scrollTop).toBe(100);
 });
 
 test("Given a picked line that isn't drawn, when lines are added above, then the page holds what shows", () => {

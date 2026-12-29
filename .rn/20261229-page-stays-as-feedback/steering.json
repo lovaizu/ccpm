@@ -36,7 +36,8 @@
     "The line held as the file changes is the commented one while it's in the window and the user hasn't scrolled since the card opened, and else the one in the middle of the window. Both rest on tries on 2026-12-29: with the first line below the file's header held, as the design first said, a fix that lengthened the commented paragraph pushed the paragraph two below it from 344 to 708 of a 720 pixel window; with the middle line always held, the same kind of fix pushed the commented paragraph up by 146 pixels under a user who still looked at it. A user who reads just under the commented paragraph without having scrolled still sees those lines move down as it grows, as nothing on the page tells them from one who looks at the paragraph.",
     "A field that the user writes in is at most 30% of the window high and scrolls inside itself, and the page goes back at once where the browser scrolled it to the caret, as a paste of 20 lines moved the page by 246 pixels.",
     "The pull request's diff's E2E cases run in a window 1080 pixels high, as they hold each thread beside its line, and a card with no room beside its line now goes up to show whole.",
-    "Left as it is: a scroll that the user makes in the fraction of a second in which a file's diagrams are drawn anew after a change is undone once, by up to the 200 pixels tried, as the line that they read stays and they scroll on."
+    "Left as it is: a scroll that the user makes in the fraction of a second in which a file's diagrams are drawn anew after a change is undone once, by up to the 200 pixels tried, as the line that they read stays and they scroll on.",
+    "Of several picked lines, the page holds the place that the whole range gives, as the card stands there. Tried on the real page on 2026-12-29 with five paragraphs picked and two added before the last: the picked text's start, what is above it, and the card stay, and only the last paragraph goes down. With the last picked line held instead, the start and the card went up by 88 pixels."
   ],
   "flow": {
     "phases": [
@@ -149,7 +150,14 @@
     ],
     "open": []
   },
-  "inspected": "1d0bc82ee73baf1d3313f909f666f2c091949ea5",
+  "running": [
+    {
+      "part": "acceptance-tester",
+      "commit": "c686558c2434e59ed64c7be9bd071f53d52e3c67",
+      "tries": 1
+    }
+  ],
+  "inspected": "3b9439bfd1eaacc17d827a9ef17093ee3ef091ee",
   "judged": "bff030d01fec704cbb5ec6e677fc863df720db59",
   "mended": [
     "A reader whose eyes are on the commented paragraph or above it loses their line when the fix lengthens the text there, which is worse than without the work. The reader commented on a paragraph whose first line was about 250 px from the top, didn't scroll, and asked for five more sentences at its end. With the work, the answer's arrival pushed the paragraph up about 146 px and the heading above it out of view. Without the work, the paragraph stayed exactly where it was. The first run showed the same: the lines above the commented item moved up about 170 px with the work and stayed without it. (Preview of a Markdown file: comment on a paragraph, stay there, and the fix adds text to the end of that paragraph or item)"
@@ -158,12 +166,5 @@
     "この試験の文書には長い表がなく、短い文書でした。いちばん上やいちばん下への飛びは、長い表のある文書と、終わり近くで複数の段落を選んだときに、直す前の版の実ページで再現しています。直したあとは、同じ操作で一度も飛びませんでした。",
     "画面の外の返事へ矢印で移るのは、利用者が自分で選んだ移動で、この作業の前と同じです。元の場所へ戻る手段は新しい機能なので、この作業には入れず、別の課題として提案します。"
   ],
-  "rn": "0.20.0",
-  "running": [
-    {
-      "part": "acceptance-tester",
-      "commit": "c686558c2434e59ed64c7be9bd071f53d52e3c67",
-      "tries": 1
-    }
-  ]
+  "rn": "0.20.0"
 }
