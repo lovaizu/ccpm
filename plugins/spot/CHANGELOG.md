@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- In your pull request's view, a changed HTML file shows as your browser shows it, with what changed outlined, and the header takes you to each change. **Source** still shows the diff of its lines.
+
 ### Changed
 
 - What you're writing, such as a comment or your picks on a card, now stays as you open another file.

@@ -55,19 +55,6 @@
       "entry": "01-content"
     },
     {
-      "id": "008",
-      "name": "利用者向けの説明の更新",
-      "for": "利用者がプルリクエストの画面でHTMLを見た目どおりに確かめられると知り、開発する人が印の見た目の理由を知るため",
-      "task": "Say in plugins/spot/README.md's line on the pull request that an HTML file shows there as a browser shows it, with what changed marked, put that change under Unreleased in plugins/spot/CHANGELOG.md, and say in dev/spot/DESIGN.md how a mark looks and why.",
-      "kind": "general",
-      "needs": [],
-      "rests_on": [
-        "Its files are plugins/spot/README.md, plugins/spot/CHANGELOG.md, and dev/spot/DESIGN.md. The header's control that goes to each change and tells of those that don't show, with a way to Source, is made at the same time by another task, as the design's decisions describe it."
-      ],
-      "phase": "construction",
-      "next": "generator"
-    },
-    {
       "id": "009",
       "name": "全体の通し確認と仕上げ",
       "for": "隠れたスライドや見えない変更まで、順にたどって確かめてコメントできる状態で使えるようにするため",
@@ -223,10 +210,6 @@
     {
       "part": "007",
       "role": "generator"
-    },
-    {
-      "part": "008",
-      "role": "orchestrator"
     }
   ]
 }
