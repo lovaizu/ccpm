@@ -52,7 +52,8 @@
     "The cause, found in the scripts and the prompts: `steering weigh` counted only what the acceptance test found, while the inspector found those faults, and the architect was told to look only as far as could change the structure, so nothing asked before the making what a change reaches and what new trouble it brings.",
     "The user's, 2026-12-29: the architecture is where the whole is looked at and designed. What its people meet now, what that lacks of the purpose, what the change reaches, whether it brings them to the purpose, and what new trouble it brings are answered there, before anything is made, then for each part and mend, then on the real thing, and in the request to merge. A mend that brings new trouble or doesn't end its own goes back to the design, in place of the rule of two mends. A fault that's mended and shown to be gone asks no try of the user.",
     "Checked by role-play from that run's records on 2026-12-29, once each: an architect at the first design, told nothing of what came later, settled before any making the three points that the run had reached only by mending: the topmost line shown is held as the file changes, an open card rises as it grows, and what's below a change on the screen moves. The request to merge left out the new trouble at first; with each question under a heading of its own, it answered all five.",
-    "Left as it is, as it kept no one from the purpose in that run: the progress line that showed the architecture as left out though it was done, and a plan asked for where nothing was left to make."
+    "Left as it is, as it kept no one from the purpose in that run: the progress line that showed the architecture as left out though it was done, and a plan asked for where nothing was left to make.",
+    "The user's, 2026-12-29: #351 was held against the latest rn before its merge. Its design was made anew by the five questions, what was found was mended together, and an inspector looked at the whole once, then at its two mends. As the user agreed, no acceptance test follows, so what `steering due` still names of it is left. The inspector didn't read all of the diff. Six readers had read every line of it, but for built output and lock files, before the mends."
   ],
   "flow": {
     "phases": [
@@ -162,11 +163,11 @@
     ],
     "open": []
   },
-  "rn": "0.20.0",
   "made": [
     "code",
     "meta"
   ],
-  "inspected": "744c608562801286b333ff72d8c4934508d50883",
-  "remedied": true
+  "inspected": "fd80ecb13c752bdb144fa5670e8540a9c1c7571e",
+  "remedied": true,
+  "rn": "0.20.0"
 }
