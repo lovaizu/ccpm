@@ -24,8 +24,7 @@
       "what": "Does `at_a_loss` say what the goal's users are at a loss with when they have no good deliverable of the kind, as trouble that they meet?",
       "why": "A maker and a judge who know the trouble tell a part that relieves it from one that only fills a section. A [user need statement](https://www.nngroup.com/articles/user-need-statements/) likewise names the user, the need, and why it matters before any solution.",
       "items": [
-       "To start from trouble that happens, take each person that the goal names, and walk their use with no good deliverable of the kind, such as a developer who installs a plugin that has no README, noting where they stop, guess, or go wrong. Read what is there of real trouble, such as issues and reviews, and ask where nothing shows it.",
-       "Keep the few troubles without which the goal would already hold."
+       "To start from trouble that happens, take each person that the goal names, and walk their use with no good deliverable of the kind, such as a developer who installs a plugin that has no README, noting where they stop, guess, or go wrong so that they miss the goal. Read what is there of real trouble, such as issues and reviews, and ask where nothing shows it."
       ]
      },
      {
@@ -152,9 +151,7 @@
       "items": [
        "Go through each section of the template and ask what must be known or decided before it's written, such as who the users are and what they're after for a README's opening. Each such thing is one that the deliverable rests on, and so is each that a deliverable of this kind runs, such as the product that an E2E test runs.",
        "Go the other way, from each thing the deliverable rests on to the deliverable, since a deliverable that drops what it rests on fails its users while every part it holds is sound: take the few things that decide it, such as the one way and the key results of the users' objectives, and ask which of them the deliverable's users need.",
-       "For each of those things that the users need, decide which part of the deliverable carries it.",
-       "Make sure a condition asks for each of those things, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
-       "Name each thing the deliverable rests on by what it is, such as the users' objectives, and never by the document or the section that may hold it, such as a product vision's Roles, since a deliverable is made where that document doesn't exist, and the thing is agreed before it's made.",
+       "For each of those things that the users need, decide which part of the deliverable carries it, and make sure a condition asks for it, as one thing to decide in terms of what the users get, such as a README showing what the key results promise.",
        "So that the deliverable can be made whatever was made before it, say where its maker reads each thing it rests on, from whatever there holds it, such as an issue or the code, and to look it up or ask where nothing does.",
        "Read each string of the best practice for the name of another kind, another's deliverable, a stage of the work, or a role that someone takes in it, and write in its place what is needed from it.",
        "Where you change a best practice that exists, search the other best practices for each condition that carries the same thing, and, in the same change, update each that carries what you changed, such as a README's condition on the key results when the key results' form changes."

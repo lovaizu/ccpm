@@ -74,8 +74,7 @@
       "items": [
        "Keep the sections in the template's order, which answers the questions in the order readers ask them: what the product is and whether it's for them, what it doesn't do, how to install it, what it gives in work like theirs, how it gives it, and where to go next.",
        "Within each section, put first what every reader of it needs, and after it what only some need, such as the one install command before the steps for another platform.",
-       "Where a section answers a question that a newcomer asks only after a later one, move that answer to the section of that question.",
-       "Where a newcomer needs an answer to decide or to start and no section holds it, add it where its question comes."
+       "Where a section answers a question that a newcomer asks only after a later one, move that answer to the section of that question."
       ]
      }
     ]
@@ -119,19 +118,15 @@
       "what": "Does How it works answer the problems and doubts over which a newcomer would otherwise turn away, and only those, each by the part of the product that answers it and how that part follows from the one way?",
       "why": "A reader tries a product when what it gives them for their problem outweighs their doubts about it, so How it works answers both by a mechanism the reader can follow and trust. Amazon's [PR/FAQ](https://workingbackwards.com/concepts/working-backwards-pr-faq-process/) likewise follows the announcement of a product with answers to what its customers would ask before they take it up.",
       "items": [
-       "To find their problems, for each thing that the product's users want to reach, write the problem they have with it in their work today, in their words, such as, for a backup tool, `my backups fail without warning`.",
-       "To find their doubts, for each key result of what they want to reach, such as how well or how fast, write the doubt a reader would raise about whether the product gives it, in their words, such as `does it work with my network drive?`",
+       "To find their problems, for each thing that the product's users want to reach, write the problem with it in their work today over which they would turn away if the README left it open, in their words, such as, for a backup tool, `my backups fail without warning`.",
+       "To find their doubts, for each key result of what they want to reach, such as how well or how fast, write the doubt about whether the product gives it over which a reader would turn away and which the walkthrough leaves open, in their words, such as `does it work with my network drive?`",
        "Where the product has an issue tracker or discussions, read there what people raised before they used the product, and add a problem or doubt only where it bears on what they want to reach and the list doesn't hold it yet.",
-       "Keep only those over which a newcomer would turn away if the README left them open, and drop each that the walkthrough already settles or that comes up only once they use the product, such as how to change a setting.",
        "For each one left, find the part of the product that answers it, in its code, commands, and documents, and the idea by which that part does.",
-       "Where no part answers it, tell what's missing: something that would change what the users do or get, or only the way to make it work.",
-       "Where what's missing would change what they do or get, ask the user whether the product is to do it.",
-       "Where only the way to make it work is missing, ask for it as a change to the product.",
+       "Where no part answers it, ask the user whether the product is to do it, where that would change what its users do or get, and otherwise ask for what's missing as a change to the product.",
        "Put those parts together as one mechanism below the one way, and say for each part how it follows from that way.",
        "Write each answer only as far as it settles its problem or doubt: what the product does there, and what the reader gets from it.",
        "Where the answers alone leave the mechanism unclear, show it in one figure, with each problem and doubt beside the part that answers it, and what the reader gets from that part.",
-       "Label each part in the reader's words.",
-       "Where a part has a name of the product's own, explain the part in a few words."
+       "Label each part in the reader's words, and explain in a few words one that has a name of the product's own."
       ]
      }
     ]
