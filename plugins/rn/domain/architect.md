@@ -31,7 +31,8 @@ their own way.
    `${CLAUDE_PLUGIN_ROOT}/domain/schemas/design.schema.json`. Its descriptions, and those of the
    schema that it points to, say what goes where. Read it again against its `purposes`, and mend
    until each of these holds:
-   - Each purpose has the part that answers for it, and nothing is there that no purpose needs.
+   - Each purpose has the part that answers for it, and nothing is there without which every purpose
+     would be reached as well.
    - Each part answers for one thing, and no two hold the same fact, rule, or duty.
    - Where two purposes pull apart, the direction says which way the whole goes, and why.
    - A maker who meets a case that no line names can tell from the direction what to do, with no

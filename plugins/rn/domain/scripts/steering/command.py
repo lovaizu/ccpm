@@ -266,7 +266,7 @@ def _weigh(work: WorkPlace, call: _Call) -> Answer:
             f"task {task}'s role runs still; weigh it once it ends, or `steering done` it first"
             " where it failed"
         )
-    stand = rounds.stands(work, held["tasks"])[task]
+    stand = rounds.stands(work, held["tasks"], call.schemas)[task]
     steering, over = progress.weighed(held, task, says, stand)
     steering = flow.advanced(steering)
     kept.written(work, steering)

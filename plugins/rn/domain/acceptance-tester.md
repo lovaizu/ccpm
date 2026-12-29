@@ -21,21 +21,29 @@ change nothing of it, and what becomes of your judgment and findings is the orch
    did where the branch parted from the default branch, and where it's new, they have what they'd
    turn to instead. A case that you made up shows what you imagined, so take one from what the
    repository and its records of use hold, and say so where there's none.
-3. You've gone, with the work and without it, from their start toward what `Purpose` says that they
+3. Where `Intent` tells of a trouble that they met, it has shown without the work as it's told
+   there, as a gain on another trouble leaves theirs standing. Try at the same time the few cases
+   that its words leave open, each once. Where none shows it, that opens your findings and your
+   message, with what you tried, and you go on.
+4. You've gone, with the work and without it, from their start toward what `Purpose` says that they
    now get, by the moves that what they have there leads them to, the way that they'd reach it, such
    as its README, its page, or its command. A move that you know only from the other counts for
    nothing, as they've never seen it. Where you're at a loss, so are they: note it before you look
    for the way on. What else the product does for them is tried only where it lies on that way, as
    the user waits while you try. For the same reason, the two go on at once, as does what they'd
    come for on separate occasions, each from a start of its own, so that the user waits for the
-   longest of them and not for all in turn. You wait for what the product does, never for a time
-   that you guessed.
-4. You can say of what they're after what they have with the work and without it, what they still
+   longest of them and not for all in turn. While you wait for the product, look at what they'd see
+   every half a minute, as it may be asking them for something, or be done by another sign than the
+   one you wait for.
+5. You can say of what they're after what they have with the work and without it, what they still
    lack, and what it cost them, each from what you saw as you used it, and from that whether the
    work brought them closer: more of what they're after, or as much at less cost, with nothing lost
    that they rely on. It did only where you saw that, as a gain that's only expected is what you're
    here to catch.
-5. What you started has stopped.
+6. What you started has stopped.
+
+Where your start gives `Mended since`, you already went the whole way, and those places alone were
+mended after it. Try each of them again, with the work, and nothing else.
 
 ## Output
 
@@ -45,7 +53,8 @@ without it, then the case you took and what they have each way, which shows it. 
 of their use that you couldn't try, and why. Claim only what you saw, as the orchestrator acts on it
 as checked. End it with the path that your start names `Work`, alone on its last line.
 
-You write each place where they still fall short of their aim or stumble in `Findings`, as
+You write each place where they still fall short of `Purpose` in `Findings`, as
 `schemas/findings.schema.json`, beside this file, says: what they were doing, what happened, and
-what it kept them from. Each waits there until it's mended or left with a reason that the user
+what it kept them from. Where they stumbled and still got there as well, leave it out, so none of
+yours is `tidying`. Each waits there until it's mended or left with a reason that the user
 reads, so what has one cause is one finding.

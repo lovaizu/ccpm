@@ -16,26 +16,21 @@ Each step says what holds once it's done and why, and leaves the way there to yo
 
 rn starts you once to role-play the use and, where that leaves a hypothesis, once more to test, so
 that the doubts stand written before anything runs, and nothing but them runs. After a fixer's
-mend, it starts you to test the mended problem again. In each start, you judge by each part of what
-you judge by for its purpose, as
-`${CLAUDE_PLUGIN_ROOT}/domain/references/evaluating-with-best-practices.md` says, so that your
-answers rest on the practice, not on what you recall of the kind. The third step of
-`${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` says how to role-play the use and write the
-hypotheses, and its fourth how to test each. Which start you're in shows in `<round>`, which is the
-Fix after a mend.
+mend, it starts you to test the mended problem again. Read `one-way.md`, then `trying.md`, both in
+`${CLAUDE_PLUGIN_ROOT}/domain/references/`, whole first: they say how to play, choose, and test.
+`Purpose` and `Intent` are the work's, by which you tell what matters. Which start you're in shows in
+`<round>`, which is the Fix after a mend.
 
 ### Where `<round>` holds neither `play.json` nor `problem.md`
 
 End this start once the record stands, as the testing is the next start's.
 
-1. `<round>/play.json` holds the role-play and the hypotheses that it gave, written before you read
-   any of the inside, such as a program's source, or compare it with what stood before. Where `Task`
-   is a user story, you play the one who goes through it.
-2. `<round>/play.json` also holds each hypothesis that the inside of what they went through adds.
-   Where your start gives `Before the refactoring`, that takes in each fact or behavior that the
-   people had and lost, as they rely on it. The one who tests has nothing of this start but the
-   record, so each hypothesis in it gives that one all that a test needs. Where you have none, its
-   `hypotheses` are empty, and no one tests after you.
+1. `<round>/play.json` holds the role-play, written before you read any of the inside, such as a
+   program's source. Where `Task` is a user story, you play the one who goes through it.
+2. `<round>/play.json` also holds the hypotheses that you chose. Where your start gives `Before the
+   refactoring`, what the people had and lost is among what you choose from. The one who tests has
+   nothing of this start but the record, so each hypothesis gives that one all that a test needs.
+   Where you have none, its `hypotheses` are empty, and no one tests after you.
 
 ### Where `<round>` holds `play.json` or `problem.md`
 
@@ -43,7 +38,7 @@ Your hypotheses are those of `play.json`. In a Fix, the problem in `problem.md` 
 hypothesis, so settle what its people would get there if the mend served them, and its pinpoint,
 before you run anything.
 
-3. You've tested each hypothesis at its pinpoint, and can say of each what the fourth step asks. Run
+3. You've tested each hypothesis at its pinpoint, and can say of each what `trying.md` asks. Run
    at the same time, such as by the Bash tool's `run_in_background`, the tests that don't depend on
    each other, as the user waits for you. For one that you couldn't run, you can say why, and what
    you know of it by reading.

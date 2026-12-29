@@ -35,7 +35,7 @@
    }
   },
   "purpose": {
-   "description": "What the user wants to do by the work, and why they want it, as the orchestrator reads them until the user agrees and as they agreed to them from then on, against which each decision is weighed. It isn't the outcome, what the work's people get. Once agreed, only the user's word changes it. Absent before the orchestrator has read it from the request, and in a work that an older rn wrote. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator and the inspector are not given it, as each meets the work as its people or its reviewers would.",
+   "description": "What the user wants to do by the work, and why they want it, as the orchestrator reads them until the user agrees and as they agreed to them from then on, against which each decision is weighed. It isn't the outcome, what the work's people get. Once agreed, only the user's word changes it. Absent before the orchestrator has read it from the request, and in a work that an older rn wrote. The architect designs by it, and the generator, the refactorer, and the fixer, each given the steering, make, refactor, and mend by it beside the decisions and their task's rests_on, so that a case that none of them names is met as the user means it; the evaluator, the inspector, and the acceptance-tester are given it too, as what matters can be told only from it, but not how the work means to reach it.",
    "type": "object",
    "required": [
     "what",
@@ -292,12 +292,36 @@
      },
      "where": {
       "$ref": "findings.schema.json#/definitions/finding/properties/where"
+     },
+     "tidying": {
+      "$ref": "findings.schema.json#/definitions/finding/properties/tidying"
      }
     }
    }
   },
+  "mended": {
+   "description": "What the last acceptance test found and has been mended since, for the next one to try again alone. Absent where nothing waits for that.",
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
+  "retried": {
+   "description": "How many times in a row the acceptance test found trouble again where a mend was tried, by which `steering weigh` refuses a third mend. Absent where none did.",
+   "type": "integer"
+  },
+  "untidied": {
+   "description": "What was found that only tidying would change, and stays as it is, and why. The user is told of it only where they ask. Absent where nothing is.",
+   "type": "array",
+   "items": {
+    "type": "string",
+    "minLength": 1
+   }
+  },
   "left": {
-   "description": "What was found and stays as it is, and why, as the user reads it beside the merge's request.",
+   "description": "What was found that keeps the work's people from its purpose and stays as it is, and why, as the user reads it beside the merge's request.",
    "type": "array",
    "items": {
     "type": "string",
@@ -342,6 +366,10 @@
       "description": "The commit that stood as the inspector or the acceptance-tester started, which it reads. Absent where an rn before the findings had a file started it.",
       "type": "string",
       "minLength": 1
+     },
+     "tries": {
+      "description": "How many of `mended`, from its first, the acceptance-tester that started tries again. Absent where it goes the whole way.",
+      "type": "integer"
      }
     }
    }

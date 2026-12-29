@@ -42,6 +42,7 @@ _SORT = {
 _AGENT = RN_AGENT_TYPE_PREFIX + "{}\tsonnet"
 _FORK = "fork\t-"
 _GIVEN = "given.md"
+_PRINCIPLES = "Read {} whole, as you judge each thing by it"
 _STOOD = "stood"
 
 
@@ -55,15 +56,16 @@ def started(
         root = os.path.join(plugin_root, "domain")
         path = _left(os.path.dirname(work.design), given)
         says = (
-            "You're now rn's architect, not its orchestrator. Read"
-            f" {root}/architect.md whole, where rn's folder, `${{CLAUDE_PLUGIN_ROOT}}`, is"
-            f" {plugin_root}, then carry it out by {path}."
+            f"You're now rn's architect, not its orchestrator. {_by_principles(plugin_root)}. Then"
+            f" read {root}/architect.md whole, where rn's folder, `${{CLAUDE_PLUGIN_ROOT}}`, is"
+            f" {plugin_root}, and carry it out by {path}."
         )
         return running.begun(marked, part), f"{_FORK}\t{says}\n"
     if part == "decomposer":
         marked = planning.asked(steering)
         given = _of_the_whole(work, marked["asked"], ("Plan", work.plan))
-        return running.begun(marked, part), _line(part, os.path.dirname(work.plan), given)
+        folder = os.path.dirname(work.plan)
+        return running.begun(marked, part), _line(part, folder, given, plugin_root)
     return _task_started(work, steering, part, stdin, plugin_root)
 
 
@@ -84,10 +86,12 @@ def inspection_started(
     else:
         given = _of_what_is_made(work, steering)
     findings.cleared(work, role)
-    said = _said(role, [*given, ("Findings", work.findings(role))])
+    said = _said(role, [*given, ("Findings", work.findings(role))], plugin_root)
     commit = unseen.head(work, host)
     marked = flow.inspected_again(pending.undivided(steering))
-    return running.begun(marked, role, commit=commit), said
+    held = len(steering.get("mended", []))
+    tries = {"tries": held} if held and role == "acceptance-tester" else {}
+    return running.begun(marked, role, commit=commit, **tries), said
 
 
 def _of_the_change(
@@ -96,6 +100,7 @@ def _of_the_change(
     return [
         ("Work", work.folder),
         ("Worktree", work.worktree),
+        *_aim(steering),
         ("Steering", work.steering),
         *[("Best practice", each) for each in _of_all_made(work, steering, plugin_root)],
         ("Inspected before", unseen.inspected(work, steering, host) or ""),
@@ -112,20 +117,30 @@ def _of_all_made(work: WorkPlace, steering: Steering, plugin_root: str) -> list[
 
 
 def _of_what_is_made(work: WorkPlace, steering: Steering) -> list[tuple[str, str]]:
-    purpose = steering.get("purpose", {})
     return [
         ("Work", work.folder),
         ("Worktree", work.worktree),
-        ("Purpose", purpose.get("what", "")),
-        ("Intent", purpose.get("why", "")),
+        *_aim(steering),
         ("Outcome", steering.get("ost", {}).get("outcome", "")),
         ("Scratch", scratch.given(work, "acceptance-tester")),
+        ("Mended since", " / ".join(steering.get("mended", []))),
     ]
 
 
-def _said(role: str, given: list[tuple[str, str]]) -> str:
+def _aim(steering: Steering) -> list[tuple[str, str]]:
+    purpose = steering.get("purpose", {})
+    said = [("Purpose", purpose.get("what", "")), ("Intent", purpose.get("why", ""))]
+    return [each for each in said if each[1]]
+
+
+def _by_principles(plugin_root: str) -> str:
+    path = os.path.join(plugin_root, "domain", "references", "principles.md")
+    return _PRINCIPLES.format(path)
+
+
+def _said(role: str, given: list[tuple[str, str]], plugin_root: str) -> str:
     said = "; ".join(f"{name}: {' '.join(value.split())}" for name, value in given if value)
-    return f"{_AGENT.format(role)}\t{said}\n"
+    return f"{_AGENT.format(role)}\t{_by_principles(plugin_root)}. {said}\n"
 
 
 def _task_started(
@@ -154,7 +169,7 @@ def _task_started(
     what_for = [("For", each["for"])] if "for" in each else []
     rests_on = [("Rests on", line) for line in each.get("rests_on", [])]
     kept = [("Steering", work.steering), ("Kind", each["kind"]), (place, folder), *practices]
-    return marked, _line(role, folder, [*given, *what_for, *rests_on, *kept])
+    return marked, _line(role, folder, [*given, *what_for, *rests_on, *kept], plugin_root)
 
 
 def _evaluation_started(
@@ -171,9 +186,10 @@ def _evaluation_started(
     folder = os.path.join(root, entry) if entry else _entry(root, role, each, schemas)
     _refused_with_nothing_to_test(task, folder, schemas)
     judges = _judges_by(work, plugin_root, steering, each, folder)
-    given = [("Work", work.folder), *given, ("Round", folder), ("Judges by", judges)]
+    given = [("Work", work.folder), *given, *_aim(steering)]
+    given += [("Round", folder), ("Judges by", judges)]
     given += _before(folder)
-    return _begun_on(steering, task, role, folder), _line(role, folder, given)
+    return _begun_on(steering, task, role, folder), _line(role, folder, given, plugin_root)
 
 
 def _begun_on(steering: Steering, task: str, role: str, folder: str) -> Steering:
@@ -273,8 +289,9 @@ def _problem(words: str) -> str:
     return words if words.endswith("\n") else words + "\n"
 
 
-def _line(role: str, folder: str, given: list[tuple[str, str]]) -> str:
-    return f"{_AGENT.format(role)}\tRead {_left(folder, given)}: it holds what you get.\n"
+def _line(role: str, folder: str, given: list[tuple[str, str]], plugin_root: str) -> str:
+    says = f"{_by_principles(plugin_root)}, then {_left(folder, given)}: it holds what you get."
+    return f"{_AGENT.format(role)}\t{says}\n"
 
 
 def _left(folder: str, given: list[tuple[str, str]]) -> str:

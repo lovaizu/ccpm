@@ -13,6 +13,8 @@ from steering import running, unseen
 from steering.designing import Steering
 
 SETTLES = ("mended", "left")
+MENDS_LIMIT = 2
+_TRIES = "acceptance-tester"
 
 
 def taken_in(work: WorkPlace, steering: Steering, role: str, schemas: str) -> Steering:
@@ -27,6 +29,8 @@ def taken_in(work: WorkPlace, steering: Steering, role: str, schemas: str) -> St
     marked = running.done(steering, role)
     if "commit" in started:
         marked[unseen.READ_AT[role]] = started["commit"]
+    if role == _TRIES:
+        marked = _tried(marked, started.get("tries", 0), still=bool(found))
     waiting = marked.pop("findings", [])
     after = max((int(each["id"][1:]) for each in waiting), default=0)
     new = [{"id": f"f{after + at}", "by": role, **each} for at, each in enumerate(found, 1)]
@@ -53,22 +57,50 @@ def settled(steering: Steering, ids: Sequence[str], says: str, words: str) -> St
     if says not in SETTLES:
         raise Wrong(f"a finding is mended or left, not {says!r}")
     marked = copy.deepcopy(steering)
+    of_them = [each for each in marked["findings"] if each["id"] in ids]
+    tried = [each for each in of_them if each["by"] == _TRIES]
+    if says == "mended" and tried and steering.get("retried", 0) >= MENDS_LIMIT:
+        raise Wrong(
+            f"{MENDS_LIMIT} mends didn't end what the acceptance test found, so its cause lies"
+            " elsewhere; give what it saw by `steering design`, or by `steering plan` where the"
+            " design holds, in place of one more mend"
+        )
     if says == "left":
         reason = " ".join(words.split())
         if not reason:
             raise Wrong(
-                "the user would see nothing of what's left; give on stdin, in the language of the"
-                " talk, what stays as it is and why, as they read it beside the merge's request"
+                "nothing would tell what's left; give on stdin, in the language of the talk, what"
+                " stays as it is and why, as the user reads it beside the merge's request where it"
+                " keeps the work's people from its purpose"
             )
-        marked["left"] = [*marked.get("left", []), reason]
-    waiting = [each for each in marked.pop("findings") if each["id"] not in ids]
+        to = "untidied" if all("tidying" in each for each in of_them) else "left"
+        marked[to] = [*marked.get(to, []), reason]
+    held = marked.pop("findings")
+    if says == "mended" and "judged" in marked:
+        if tried:
+            marked["mended"] = [*marked.get("mended", []), *map(_said, tried)]
+    waiting = [each for each in held if each["id"] not in ids]
     if waiting:
         marked["findings"] = waiting
     return marked
 
 
+def _tried(marked: Steering, tries: int, still: bool) -> Steering:
+    before = marked.pop("retried", 0)
+    if tries and still:
+        marked["retried"] = before + 1
+    later = marked.pop("mended", [])[tries:]
+    if later:
+        marked["mended"] = later
+    return marked
+
+
 def lines(steering: Steering) -> list[str]:
-    return [f"weigh\t{each['id']}\t{_said(each)}" for each in steering.get("findings", [])]
+    waiting = sorted(steering.get("findings", []), key=lambda each: "tidying" in each)
+    return [
+        f"{'tidy' if 'tidying' in each else 'weigh'}\t{each['id']}\t{_said(each)}"
+        for each in waiting
+    ]
 
 
 def _said(finding: dict[str, Any]) -> str:

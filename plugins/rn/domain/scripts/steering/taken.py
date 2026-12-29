@@ -40,7 +40,7 @@ def planned(work: WorkPlace, schemas: str) -> None:
         plan = form.held(work.plan, os.path.join(schemas, "plan.schema.json"), "the plan")
         held = kept.held(work, schemas)
         steering, ended = planning.planned(
-            held, plan, closed.held(work, schemas), rounds.stands(work, held["tasks"])
+            held, plan, closed.held(work, schemas), rounds.stands(work, held["tasks"], schemas)
         )
         steering = running.done(steering, "decomposer")
         left = {each["id"] for each in steering["tasks"]}
@@ -48,7 +48,8 @@ def planned(work: WorkPlace, schemas: str) -> None:
             steering = running.done(steering, part)
         if steering["tasks"]:
             steering = flow.phased(steering)
-            steering.pop("judged", None)
+            for of_the_last_test in ("judged", "mended", "retried"):
+                steering.pop(of_the_last_test, None)
         kept.written(work, flow.advanced(steering))
         closed.added(work, ended, schemas)
         shutil.rmtree(os.path.dirname(work.plan))

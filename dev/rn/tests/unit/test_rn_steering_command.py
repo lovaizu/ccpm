@@ -405,8 +405,13 @@ def text_of(lines: Sequence[tuple[str, str]]) -> str:
     return "".join(f"{name}: {value}\n" for name, value in lines)
 
 
+PRINCIPLES = os.path.join(rn_files.RN, "domain", "references", "principles.md")
+BY_PRINCIPLES = f"Read {PRINCIPLES} whole, as you judge each thing by it"
+
+
 def line_of(role: str, folder: str) -> str:
-    return f"rn:{role}\tsonnet\tRead {os.path.join(folder, 'given.md')}: it holds what you get.\n"
+    path = os.path.join(folder, "given.md")
+    return f"rn:{role}\tsonnet\t{BY_PRINCIPLES}, then {path}: it holds what you get.\n"
 
 
 def left_in(folder: str) -> str:
@@ -654,6 +659,22 @@ def test_a_task_weighed_back_to_the_evaluator_is_tried_in_a_new_round(made: Work
     assert call(made, "weigh", rn_files.COMMAND_ID, "evaluator")[0] == 0
     folder = os.path.join(rounds_of(made), "02-content")
     assert f"Round: {folder}\n" in starts(made, "evaluator", folder)
+
+
+@pytest.mark.parametrize(
+    ("second", "code"), [(rn_files.MORE, 1), (rn_files.GOOD, 0)], ids=["still-there", "ended"]
+)
+def test_a_third_mend_is_refused_only_where_the_last_two_failed(
+    made: WorkPlace, second: dict[str, Any], code: int
+) -> None:
+    """Given a command whose first mend left its problem, and whose second did or ended it.
+    When the orchestrator says one more mend.
+    Then it's refused with where to take the cause only where both failed."""
+    at(made, next="orchestrator", entry="03-fix", evaluated=1)
+    for entry, result in (("02-fix", rn_files.MORE), ("03-fix", second)):
+        rn_files.write_json(os.path.join(rounds_of(made), entry, "evaluator.json"), result)
+    said = call(made, "weigh", rn_files.COMMAND_ID, "fixer")
+    assert (said[0], "didn't end their problem" in said[2]) == (code, code == 1)
 
 
 def test_a_steering_of_another_version_in_this_rns_form_keeps_its_version_until_an_aim(
@@ -1452,9 +1473,9 @@ def test_a_decomposer_whose_reply_names_no_plan_keeps_going(made: WorkPlace, sai
 def architect_line(work: WorkPlace) -> str:
     path = os.path.join(os.path.dirname(work.design), "given.md")
     return (
-        "fork\t-\tYou're now rn's architect, not its orchestrator. Read"
+        f"fork\t-\tYou're now rn's architect, not its orchestrator. {BY_PRINCIPLES}. Then read"
         f" {rn_files.RN}/domain/architect.md whole, where rn's folder, `${{CLAUDE_PLUGIN_ROOT}}`,"
-        f" is {rn_files.RN}, then carry it out by {path}.\n"
+        f" is {rn_files.RN}, and carry it out by {path}.\n"
     )
 
 
@@ -1844,21 +1865,23 @@ def test_a_part_that_is_no_task_runs_until_it_is_said_done(made: WorkPlace) -> N
 def test_the_inspector_and_the_acceptance_tester_get_all_in_their_lines(made: WorkPlace) -> None:
     """Given a work in its inspection with a purpose and no task left.
     When the inspector and the acceptance-tester are started at once.
-    Then the inspector's line gives the work, the worktree, and the steering, and the
-    acceptance-tester's the purpose, the intent, the outcome, and its scratch folder in the
-    steering's place, as it knows nothing of how the product was made."""
+    Then both lines give the principles, the work, the worktree, the purpose, and the intent, the
+    inspector's the steering too, and the acceptance-tester's the outcome and its scratch folder in
+    the steering's place, as it knows nothing of how the product was made."""
     value = rn_files.flowing([], rn_files.standing_at("inspection"))
     steering(made, {**value, "purpose": rn_files.PURPOSE})
     work = f"Work: {made.folder}; Worktree: {made.worktree}"
     purpose = rn_files.PURPOSE
-    asked = f"Purpose: {purpose['what']}; Intent: {purpose['why']}; Outcome: {rn_files.OUTCOME}"
+    work += f"; Purpose: {purpose['what']}; Intent: {purpose['why']}"
+    assert os.path.isfile(PRINCIPLES)
     scratch = f"Scratch: {scratch_of(made, 'acceptance-tester')}"
     assert call(made, "start", "inspector", "acceptance-tester") == (
         0,
         (
-            f"rn:inspector\tsonnet\t{work}; Steering: {made.steering};"
+            f"rn:inspector\tsonnet\t{BY_PRINCIPLES}. {work}; Steering: {made.steering};"
             f" Findings: {made.findings('inspector')}\n"
-            f"rn:acceptance-tester\tsonnet\t{work}; {asked}; {scratch};"
+            f"rn:acceptance-tester\tsonnet\t{BY_PRINCIPLES}. {work};"
+            f" Outcome: {rn_files.OUTCOME}; {scratch};"
             f" Findings: {made.findings('acceptance-tester')}\n"
         ),
         TO_KNOW,
@@ -1941,7 +1964,7 @@ def test_each_finding_waits_until_it_is_mended_or_left_with_what_the_user_reads(
     code, _, err = call(made, "mark", "signed")
     assert (code, "f1\tComments go stale." in err) == (1, True)
     code, _, err = call(made, "weigh", "f2", "f3", "left")
-    assert (code, "the user would see nothing" in err) == (1, True)
+    assert (code, "nothing would tell" in err) == (1, True)
     reason = "印刷に1分かかる: 前からで、\n急ぐ人がいないため"
     assert call(made, "weigh", "f2", "f3", "left", words=reason)[0] == 0
     said = call(made, "say", words="Merge it?")[1]
@@ -2043,6 +2066,77 @@ def test_the_inspection_is_due_before_the_merge_is_asked_while_the_way_awaits_it
     assert call(made, "due") == (0, AGREE, "")
 
 
+def test_what_is_mended_of_an_acceptance_tests_findings_is_tried_again_alone(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose acceptance-tester found two things and whose inspector one.
+    When the inspector's and one of the tester's are mended, the tester starts, the other is mended
+    while it runs, and it ends, starts, and ends again.
+    Then the tester is due until each mend was tried, each start names only what was mended before
+    it, and the signing is refused until then, so that no one goes the whole way twice."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector", "acceptance-tester")
+    inspector_ends(made, COMMENTS)
+    inspector_ends(made, SLOW, {**SLOW, "what": "They see no total."}, role="acceptance-tester")
+    call(made, "weigh", "f1", "f2", "mended")
+    assert "start\tacceptance-tester\n" in call(made, "due")[1]
+    first = call(made, "start", "acceptance-tester")[1]
+    call(made, "weigh", "f3", "mended")
+    inspector_ends(made, role="acceptance-tester")
+    assert call(made, "due") == (0, "start\tacceptance-tester\n", "")
+    assert "none has tried again what was mended" in call(made, "mark", "signed")[2]
+    second = call(made, "start", "acceptance-tester")[1]
+    inspector_ends(made, role="acceptance-tester")
+    slow, total = "They wait a minute. (the first print)", "They see no total. (the first print)"
+    assert (f"Mended since: {slow}; Findings: " in first) and (total not in first)
+    assert f"Mended since: {total}; Findings: " in second
+    assert call(made, "mark", "signed")[0] == 0
+
+
+def test_what_only_needs_tidying_comes_after_the_rest_and_is_left_without_telling_the_user(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose inspector found something to tidy and then what keeps people from the
+    purpose.
+    When what's due is asked, and both are left, each with its reason.
+    Then what keeps people from the purpose is due first, the message shows its reason alone, and
+    the steering holds the other's too."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector")
+    inspector_ends(made, {**COMMENTS, "tidying": True}, SLOW)
+    due = call(made, "due")[1].splitlines()
+    assert [each for each in due if "\tf" in each] == [
+        "weigh\tf2\tThey wait a minute. (the first print)",
+        "tidy\tf1\tComments go stale. (src/a.py:1, src/b.py:2)",
+    ]
+    call(made, "weigh", "f1", "left", words="コメントが残る: 元からあるため")
+    call(made, "weigh", "f2", "left", words="1分待つ: 急ぐ人がいないため")
+    call(made, "start", "acceptance-tester")
+    inspector_ends(made, role="acceptance-tester")
+    said = call(made, "say", words="Merge it?")[1]
+    assert ("1分待つ" in said, "コメントが残る" in said) == (True, False)
+    assert rn_files.held_steering(made)["untidied"] == ["コメントが残る: 元からあるため"]
+
+
+def test_a_third_mend_of_what_the_acceptance_test_found_goes_back_to_the_design(
+    made: WorkPlace,
+) -> None:
+    """Given a work whose acceptance-tester found trouble, and found it again after each of two
+    mends.
+    When a third mend is said, then the trouble is left.
+    Then the mend is refused with where to take its cause, and leaving it is taken."""
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    for finding in ("f1", "f1"):
+        call(made, "start", "acceptance-tester")
+        inspector_ends(made, SLOW, role="acceptance-tester")
+        assert call(made, "weigh", finding, "mended")[0] == 0
+    call(made, "start", "acceptance-tester")
+    inspector_ends(made, SLOW, role="acceptance-tester")
+    code, _, err = call(made, "weigh", "f1", "mended")
+    assert (code, "`steering design`" in err) == (1, True)
+    assert call(made, "weigh", "f1", "left", words="1分待つ: 原因が外にあるため")[0] == 0
+
+
 def test_new_tasks_call_for_a_new_acceptance_test_and_a_new_target_starts_with_none_left(
     made: WorkPlace,
 ) -> None:
@@ -2050,15 +2144,16 @@ def test_new_tasks_call_for_a_new_acceptance_test_and_a_new_target_starts_with_n
     flow ended.
     When a plan gives it a task, and when an aim gives its next target.
     Then the plan takes out the judgment and keeps what's left, and the aim takes out both."""
-    held = {"judged": "abc", "left": ["遅い: 急がないため"]}
+    held = {"judged": "abc", "mended": ["Slow."], "retried": 1, "left": ["遅い: 急がないため"]}
+    held["untidied"] = ["名前が2つある: 次に変える時に直すため"]
     steering(made, {**rn_files.steering(at="inspection"), **held})
     assert planned(made, *rn_files.tasks((rn_files.GUIDE_ID,)))[0] == 0
     now = rn_files.held_steering(made)
-    assert ("judged" in now, now["left"]) == (False, held["left"])
+    assert {key for key in held if key in now} == {"left", "untidied"}
     steering(made, {**rn_files.flowing([], rn_files.standing_at(None)), **held})
     aim = {"decisions": [], "flow": rn_files.told_flow()}
     assert call(made, "aim", words=json.dumps(aim))[0] == 0
-    assert not {"judged", "left"} & set(rn_files.held_steering(made))
+    assert not set(held) & set(rn_files.held_steering(made))
 
 
 def test_what_no_one_wrote_for_the_product_calls_for_no_new_inspection(made: WorkPlace) -> None:

@@ -35,11 +35,8 @@
       "what": "Does the README list each thing that a reader who brings the work that the opening names would count on the product to do but it doesn't, and only those whose lack would turn away a reader who needs them?",
       "why": "A reader who needs something the product doesn't do finds out before they install it, not after their work depends on it. No standard for READMEs asks for it. It takes the non-goals of [design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/), things that could reasonably be goals but are chosen not to be, to the reader, who otherwise expects them.",
       "items": [
-       "Open the READMEs of two or three products of the kind that the opening names, such as those that the product's issues mention or that a search for the kind finds first, and list what each does that a reader who brings that work to this product would count on too.",
-       "Add what the opening's benefit leads a reader to expect on the way to that end, such as undoing its changes, from a tool that edits files.",
-       "Where the product has an issue tracker, add each request it closed without doing, such as one labeled `wontfix`.",
-       "For each expectation, find whether the product meets it, in its commands and settings in the manifest and code, or by trying it.",
-       "For each expectation it doesn't meet, ask whether a reader who needs it would decide against the product, and keep only those.",
+       "To find what a reader would decide against the product without, go through the work that the opening names with the product, from the reader's start to the end that its benefit promises, and stop at each thing that this work can't do without and the product may not do, such as undoing its changes, for a tool that edits files.",
+       "Find whether the product does it, in its commands and settings in the manifest and code, or by trying it, and go on with only those that it doesn't.",
        "For each expectation kept that nothing there says the product will meet or leave out, ask the user `Should <Product> <expectation>?`, and name what each answer does, such as `Should it undo its changes? No lists it in Non-goals; yes adds it to what the users get, and the README says at the top that it doesn't undo them yet.`",
        "Keep each expectation that the repository already rules out or the user answers no to for Non-goals. Take each that the user answers yes to out of Non-goals, as what doesn't work yet for the opening's status.",
        "Where the product meets such a need another way, say so in its item of Non-goals, such as `doesn't undo its changes: commit before you run it, and git brings them back`."

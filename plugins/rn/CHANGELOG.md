@@ -4,18 +4,21 @@
 
 ### Changed
 
+- Every part of rn now judges by the same five principles, such as building up the few things that your purpose needs and cutting the rest, so rn spends no time on trouble that keeps no one from it.
 - rn now goes through each deliverable's use before designing it, to find where its people are at a loss.
 - After rn makes a deliverable that the work rests on, another AI goes through its use and tests each doubt that's left where it would show.
 - Every work now ends on whether your product's people came closer to its purpose than without the work.
 - If an AI that uses your product with and without the work doesn't see its people closer to the purpose, rn changes the plan instead of asking you to merge.
 - rn has an AI try what it refactors, as it does what it makes.
 - rn tries each mend again where the problem showed, before it takes the mend as done.
-- Before rn asks you to merge, an AI that made none of it holds the whole pull request against the best practices, yours in `.rn/best-practices/` included. It reads again only what changes after that.
-- What that AI and the one that uses your product find is mended, or rn's message shows it to you as left, with the reason, before you merge.
+- Before rn asks you to merge, an AI that made none of it reviews the whole pull request, looking where the best practices point, yours in `.rn/best-practices/` included. It reads again only what changes after that.
+- What that AI and the one that uses your product find to keep people from the purpose is mended at once, or rn's message shows it to you as left, with the reason. What only needs tidying is tidied once at the end, and rn tells you what it left of that when you ask.
+- After a mend of what the AI that uses your product found, rn has that place alone tried again.
+- When two mends in a row don't end a problem, rn goes back to its cause and the design in place of a third.
 - When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
 - rn mends a fault only once it knows the cause, so it takes the cause away instead of adding a rule for one case.
 - A refactoring now also puts right what shows only across the whole code or set of documents.
-- rn aims to write code with no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then. It may still follow the comments of your code, and its message then tells you why before you merge.
+- rn aims to write code with no comments or docstrings, except directives to tools, license notices, and a test's Given, When, and Then. It may still follow the comments of your code.
 - The design that rn makes for code puts what changes together in one place.
 - A design that rn makes moves your existing code, still working, into its new form, and leaves only new parts to write.
 - When you ask for a change to a part of a README, a best practice, or a test of the whole product, rn leaves the rest as it stands.

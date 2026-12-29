@@ -34,6 +34,10 @@ def waits(work: WorkPlace, steering: Steering, host: Host) -> dict[str, str]:
         unread = _unread(work, steering, host)
         if unread:
             lacks["inspector"] = f"none has read what changed since: {', '.join(unread)}"
+    if "mended" in steering:
+        lacks.setdefault(
+            "acceptance-tester", "none has tried again what was mended of its findings"
+        )
     return {part: lacks[part] for part in READ_AT if part in lacks}
 
 

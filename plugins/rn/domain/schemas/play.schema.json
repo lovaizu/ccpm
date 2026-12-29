@@ -26,7 +26,7 @@
    }
   },
   "hypotheses": {
-   "description": "Each place where the deliverable may fail its people, those that keep them furthest from their aim first. Empty where there's none, as no one then tests.",
+   "description": "The few places where the deliverable would keep its people from the work's purpose, the gravest first, as each costs them the wait of a run. Empty where there's none, as no one then tests.",
    "type": "array",
    "items": {
     "type": "object",

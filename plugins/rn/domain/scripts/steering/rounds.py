@@ -35,6 +35,7 @@ class Entry(NamedTuple):
 class Stand(NamedTuple):
     waits_on_role: str | None
     has_result: bool
+    mends_that_failed: int = 0
 
 
 def folder_of(work: WorkPlace, task: str) -> str:
@@ -96,16 +97,25 @@ def evaluated(work: WorkPlace, task: str) -> int:
     )
 
 
-def stands(work: WorkPlace, tasks: Iterable[dict[str, Any]]) -> dict[str, Stand]:
-    return {each["id"]: _stand(work, each) for each in tasks}
+def stands(work: WorkPlace, tasks: Iterable[dict[str, Any]], schemas: str) -> dict[str, Stand]:
+    return {each["id"]: _stand(work, each, schemas) for each in tasks}
 
 
-def _stand(work: WorkPlace, task: dict[str, Any]) -> Stand:
+def _stand(work: WorkPlace, task: dict[str, Any], schemas: str) -> Stand:
     root = folder_of(work, task["id"])
     has_result = any(given(each) for each in glob.glob(os.path.join(root, "*")))
     entry = task.get("entry")
     waits_on = None if entry is None else _waits_on(task, os.path.join(root, entry))
-    return Stand(waits_on, has_result)
+    return Stand(waits_on, has_result, _mends_that_failed(entries(root, schemas)))
+
+
+def _mends_that_failed(made: list[Entry]) -> int:
+    failed = 0
+    for each in reversed(made):
+        if each.sort != FIX or not each.results.get("evaluator", {}).get("more"):
+            break
+        failed += 1
+    return failed
 
 
 def _waits_on(task: dict[str, Any], folder: str) -> str | None:

@@ -54,7 +54,15 @@ A try, a check, or the user's word shows what came out, seldom why. A mend made 
 a rule for the case and leaves the cause, so the next case fails too, and the work swells with each
 mend. So weigh each result by whether it went as intended and, if not, why, and settle what's mended,
 and by whom, from that cause. While you don't know the cause, have nothing mended: what you suspect
-is the next hypothesis, to test at its pinpoint as `references/one-way.md` says.
+is the next hypothesis, to test at its pinpoint as `references/trying.md` says.
+
+## What a finding is worth
+
+Whoever looks always finds something, so ask of each finding what the principles ask: without its
+mend, would the people of the work miss its purpose? One that keeps them from it is mended now, and
+tried again at that place alone. One that only tidying would change waits until all of those are
+over, and is mended with the others of its kind, once. One that's neither is left, whoever found it.
+Where two mends didn't end a trouble, a third won't, so take it back to its cause and the design.
 
 ## What you make yourself
 
@@ -64,10 +72,10 @@ that. Where the work rests on it, another tries it, as an evaluator does for wha
 
 ## How a work ends
 
-A work is done only once the acceptance-tester has judged, of the work as it stands, whether its
-people came closer to the purpose, so judge anew after a mend to what those people meet. Where it
-didn't see them come closer, or saw them still short of the purpose somewhere, that's a fact like
-any other: give it by `steering plan`, or by `steering design` where it breaks the design. Where it
+A work is done only once the acceptance-tester has judged whether its people came closer to the
+purpose. It goes the whole way once, and after a mend of what it found, it tries that again and
+nothing else. Where it didn't see them come closer, or saw them still short of the purpose
+somewhere, that's a fact like any other: give it by `steering plan`, or by `steering design` where it breaks the design. Where it
 saw them come closer, its result goes in your request to merge, so that they decide on what was
 seen. Whether to leave the people short of the purpose there, now or for another work, is theirs to
 say, as they'd otherwise take the purpose for reached. Where the product has a user interface, they

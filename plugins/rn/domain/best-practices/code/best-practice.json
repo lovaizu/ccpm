@@ -97,16 +97,6 @@
       ]
      },
      {
-      "id": "N8",
-      "about": "the whole",
-      "what": "Is each piece of knowledge stated once in the code, with nothing left that neither a test nor a reader needs?",
-      "why": "A fact stated twice is changed in one place and left wrong in the other, and an extra part is one more to understand. They are `no duplication` and `fewest elements` of [Beck's design rules](https://martinfowler.com/bliki/BeckDesignRules.html).",
-      "items": [
-       "Once the tests pass, tidy only what the step touched: where the same rule, value, or decision now stands twice, keep it in one place, and where a helper, parameter, or layer serves one caller and says nothing by its name, fold it back.",
-       "Change no behavior while you tidy, and run the tests after each change."
-      ]
-     },
-     {
       "id": "N9",
       "about": "the whole",
       "what": "Is the code free of comments and docstrings, except directives to tools, license notices, and each test's Given, When, and Then?",
@@ -116,18 +106,6 @@
        "Where a piece of code needs words to say what it does, say it by a name: extract it into a function or a constant, such as `wait_out_rate_limit()` in place of `# wait for the rate limit`, as [Extract Function](https://refactoring.com/catalog/extractFunction.html) does.",
        "Where you would write why the code does something, hold it by a test case whose name says it, so that whoever undoes it sees a failure. Where no name and no test can tell it, put it where the product keeps the choices that hold for the whole, or ask where that is.",
        "Last, search the files you wrote for the language's comment and docstring marks, and remove each that the question doesn't allow."
-      ]
-     },
-     {
-      "id": "N10",
-      "about": "the whole",
-      "what": "Can a person follow each function in one reading from the top?",
-      "why": "A person who can sum up a function after one reading changes it without opening what it calls or what calls it. A reader holds only about four chunks in mind at once, as [Nelson Cowan's review of short-term memory](https://doi.org/10.1017/S0140525X01003922) found.",
-      "items": [
-       "So that you meet what the next reader meets, read each function that you wrote or changed once from the top, and write in one sentence what it does.",
-       "So that the reader takes in one task at a time, where the sentence needs `and` to join two tasks that a caller could want apart, such as `reads the file and checks each row`, give each task a function of its own.",
-       "So that the reader holds no more than about four things at once, count at the line that asks the most what they must keep in mind: each condition and loop around it, each earlier value it still rests on, and each value from outside the function. Where that's more, or a line stopped you, return early for each case that ends the function, as [Replace Nested Conditional with Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) does, give an intermediate value a variable of its own, or move a block that does one task into a function.",
-       "Where the project's checks measure cognitive complexity, run them on the files you wrote, mend each function that they flag, and run the tests."
       ]
      }
     ]

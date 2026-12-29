@@ -14,7 +14,7 @@ OF_RN = ("architect", "decomposer", *INSPECTS)
 _FULL_WIDTH_COLON = "\uff1a"
 
 
-def begun(steering: Steering, part: str, **said: str) -> Steering:
+def begun(steering: Steering, part: str, **said: str | int) -> Steering:
     marked = done(steering, part)
     marked["running"] = [*marked.get("running", []), {"part": part, **said}]
     return marked

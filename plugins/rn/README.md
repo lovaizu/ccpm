@@ -135,8 +135,8 @@ You mark the pull request ready for review and merge it.
 
 ## How it works
 
-rn works from the purpose that you agree to, and tries the smallest version that runs before it
-builds on it.
+rn works from the purpose that you agree to. It builds up only what the people it's for can't reach
+that purpose without, and tries the smallest version that runs before it builds on it.
 
 ### "I can't spell out every detail up front, so it builds the wrong thing."
 
@@ -171,20 +171,22 @@ When something new comes up, only what stands on it is made again, and the rest 
 
 ### "Its output misses what this kind of work needs."
 
-rn makes each deliverable, such as a README, by the best practice of its kind. The deliverable stays
-the smallest version that runs, yet meets each condition that its kind needs.
+rn makes each deliverable, such as a README, by the best practice of its kind, which says where such
+work tends to fail its people. rn takes care of each of those places that matters to your purpose,
+and leaves the rest out.
 
 ### "It looks done, but the people it's for can't use it."
 
 Before rn makes or mends a deliverable, an AI goes through its use as things stand, as the people
 it's for would, to find where they're at a loss. After rn makes a deliverable that the work rests
 on, an AI evaluator that isn't told what rn meant goes through its use with only what those people
-have. It runs nothing yet, and writes down each place where the deliverable may fail them. Only
+have. It runs nothing yet, and writes down the few places where the deliverable may keep them from the purpose. Only
 where there's such a place does an evaluator start again, to test each one just where it would show.
 Where several tasks make what one use needs, such as a command and its guide, an evaluator also goes
 through that use after those tasks finish.
 
-rn mends the faults that matter once it knows their cause, and tests them again. At the end of the
+rn mends a fault that keeps those people from the purpose once it knows the cause, and tests that
+place again. What only needs tidying waits, and is tidied once at the end. At the end of the
 work, an AI uses the whole as those people would, and judges whether it brought them closer to your
 purpose. Where the product has a user interface, you then try it yourself, and type `/rn:ty` if it's
 enough, or `/rn:gm` followed by what to change.

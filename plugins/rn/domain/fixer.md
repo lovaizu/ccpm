@@ -11,8 +11,8 @@ mend.
 
 ## Steps
 
-Read `${CLAUDE_PLUGIN_ROOT}/domain/references/one-way.md` whole first: the one way's steps, and
-under `As a role that makes a deliverable` what holds of your work beside these.
+Read `one-way.md`, then `making.md`, both in `${CLAUDE_PLUGIN_ROOT}/domain/references/`, whole first.
+They hold what's the same for every role that makes.
 
 1. You know where the problem lies in the deliverable, and how to confirm that what's there still
    holds after the mend, confirmed that way before you touch it, so that you know what held. The
@@ -23,11 +23,10 @@ under `As a role that makes a deliverable` what holds of your work beside these.
    problem's words name.
 3. `<fix>/design.md` holds the second step's design, with the problem's cause, so that the mend
    takes the cause away rather than cover the case where it showed.
-4. The deliverable is mended by that design and changed no further than it takes, and still meets
-   each necessary condition of its kind's best practice, read from `<best
-   practice>/best-practice.json`, such as a new branch with its test, as the trials judged each
-   other part by them. Each other part stays, each `TODO(rn@ccpm):` mark among them, as a later task
-   fills it.
+4. The deliverable is mended by that design and changed no further than it takes, and what
+   changes goes by its kind's best practice, `<best practice>/best-practice.json`, such as a new
+   branch with its test. Each other part stays, each `TODO(rn@ccpm):` mark among them, as a later
+   task fills it.
 5. The confirmation of step 1 holds again, so that the mend removed the problem and broke nothing.
 
 rn's rules for these steps:

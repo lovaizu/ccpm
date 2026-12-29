@@ -19,7 +19,8 @@ of them. You judge how what the design takes is divided and ordered.
    cause of its fault, so where no one has seen that yet, finding it is a task, one for each guess,
    side by side. Pull anew at each fact, as a result can open a new division, and only then compare
    with the tasks last planned, as a mended plan keeps its old order.
-3. Each user story whose parts more than one task makes is role-played once those parts stand, as
+3. Each user story that the work's purpose rests on and whose parts more than one task makes is
+   role-played once those parts stand, as
    parts that each do right may still fail one another where the user goes from one to the next. The
    stories are those that the product's vision holds, such as in `PRODUCT.md`, and, for a use that
    it holds no story of, such as the reading of a report, one that you write from the purpose and

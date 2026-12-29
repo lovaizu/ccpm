@@ -11,6 +11,9 @@ The user stories that these choices bring about are in [the product vision](PROD
   its parts take the shape that a developer knows from ccpm's other plugins of roles.
 - Every deliverable is made and tried by one way, led by the use that its people make of it, which
   rn holds once, so that no kind of deliverable is made or tried with less.
+- Every part judges by the same [principles](domain/references/principles.md), which `steering`
+  gives each role as it starts, so that what doesn't matter to the Purpose is left out where it
+  would come in, not weighed out once it was made, tried, and waited for.
 - An order that an AI's steps must keep is held by starting them apart, not by a sentence that asks
   for it, as an AI skips such a sentence, so that no step runs before the record that it rests on is
   written.
@@ -118,8 +121,8 @@ The user stories that these choices bring about are in [the product vision](PROD
 - refactorer (prompt, subagent): answers for making a Deliverable easy for a person to read and
   change.
 - inspector (prompt, subagent): answers for the pull request being one that its author would ask
-  others to review, and for each Deliverable in it keeping to its kind's best practice, whoever made
-  it.
+  others to review, and for each Deliverable in it failing no one in what its kind's best practice
+  foresees, whoever made it.
 - acceptance-tester (prompt, subagent): answers for judging whether the work brought the product's
   users closer to the Purpose.
 - role-ended hook (script): answers for taking in the roles' Results.
@@ -129,10 +132,9 @@ The user stories that these choices bring about are in [the product vision](PROD
   for the Trial copies.
 - what rn is (reference file): answers for why rn is divided as it is and what each part gives, for
   the orchestrator to judge by.
-- one way (reference file): answers for how a Deliverable of any kind is made and tried, and what
-  the roles that make, mend, or refactor one share.
-- best practice use (reference files): answers for how each part of a best practice is used to make
-  and to try a Deliverable.
+- principles (reference file): answers for what every part judges each thing by.
+- one way (reference files): answers for how a Deliverable of any kind is made and tried, by which
+  use of its Best practice, and what the roles that make, mend, or refactor one share.
 - best practices (reference files): answers for who uses a Deliverable of each kind, where they're
   at a loss, how it's tried, and what makes it good.
 
@@ -160,6 +162,10 @@ layers.
   trial answers for what its own people get.
 - A user story whose parts more than one Task makes is role-played once they stand, so that what
   shows only where the parts meet is found before the UAT.
+- What an inspection finds is of two kinds: what keeps the people from the Purpose is mended at
+  once, and what only needs tidying once at the end. The whole is looked at once, and after it only
+  what was mended, and a trouble that two mends didn't end goes back to the Design, so that the
+  inspection comes to an end.
 - A fault is mended only once its cause is known, and what's suspected of an unknown cause is the
   next Hypothesis, so that no mend adds a rule for one case and leaves what brought it about.
 - After a fixer's mend, the evaluator tests the same Problem on the Fix, as it would a Hypothesis, so

@@ -12,6 +12,14 @@ rn brings its user there the soonest that it can be reached, at the same quality
 only what's theirs. Everything below serves that, and a part that stops serving it has no reason to
 stay.
 
+## What everyone judges by
+
+[rn's principles](references/principles.md) are the user's five, and stand there alone. `steering
+start` gives them to every role, with the work's purpose, so that each judges what matters where it
+would add something, and not only the orchestrator at the end, when all of it has been made, tried,
+and waited for. They lead what an AI judges. What has one right answer, such as the order, the
+record, and how many times a thing is made or mended again, the scripts hold.
+
 ## How it's divided
 
 One part answers for the whole, and each other part for one thing, as one that does everything loses
@@ -33,10 +41,11 @@ sight of what it isn't doing at the moment.
     falls short of its kind's best practice, whoever made it.
   - acceptance-tester: finds whether the work brought the product's users closer to its purpose,
     by using the product as they would.
-- Weighing the results: takes no finding at face value, and has only the few that matter mended,
-  each at a cause that's known. What the inspector and the acceptance-tester find waits in the
-  steering until it's mended or left with a reason that the user reads, as one passed over in
-  silence would reach them unseen.
+- Weighing the results: takes no finding at face value, and has only what keeps the people from the
+  purpose mended, each at a cause that's known, and what only needs tidying mended once at the end.
+  What the inspector and the acceptance-tester find waits in the steering until it's mended or left.
+  The user reads the reason for one that's left where it keeps the people from the purpose, as they'd
+  otherwise take it for reached, and asks for the others.
 
 Steering the work and weighing the results are the orchestrator's own judgment, as only it holds
 what the user meant.
@@ -49,10 +58,10 @@ What a part knows decides what it can judge.
 |---|---|---|---|
 | The orchestrator's conversation | Every word and every result meet in it. | While it thinks, it hears nothing new, and what matters gets buried as it grows. | What's settled at once, and the talk with the user |
 | A fork, which inherits that conversation | The intent isn't lost, the orchestrator stays free to talk, and its conversation stays short. | It leans the way the conversation leans, takes the same model, costs more usage, and can start no one. | What can't be judged without the intent: steering, weighing, and the architect's design |
-| An independent role, which starts afresh | It has no lean, takes a lighter model, and many run at once. | It doesn't know the background, so it brings trivial findings too, which the weighing makes up for. | Making, trying, and making sure |
+| An independent role, which starts afresh | It has no lean, takes a lighter model, and many run at once. | It doesn't know the background. The principles and the purpose, which its start gives, tell it what matters. | Making, trying, and making sure |
 
-One who made a thing reads in it what they meant, not what it says. So whoever judges it is never
-told what was meant.
+One who made a thing reads in it what they meant, not what it says. So whoever judges it is told
+the purpose, by which they know what matters, and never how the maker meant to reach it.
 
 The evaluator starts once to play the people's use and write where it may fail them, and again, only
 where that play left a hypothesis, to test each at its pinpoint. An AI asked for both at once runs
