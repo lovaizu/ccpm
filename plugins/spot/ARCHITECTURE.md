@@ -112,9 +112,10 @@ lays the cards:
 
 The line that the user reads stays at its place in the window as the file's text changes. For that,
 `features/sheet/readingPlace.ts` alone moves the page, by as much as the change moved the line. A
-change draws the text anew, which leaves the browser nothing to hold the page by. The line is the one
-in the middle of the window, so that the user who comments on a paragraph and reads on under it keeps
-their place as the paragraph grows. A rendered file's elements are each measured to find it, as
+change draws the text anew, which leaves the browser nothing to hold the page by. The line is the
+commented one while it's in the window and the user hasn't scrolled since its card opened, as they
+look at it. Else it's the one in the middle of the window, as what they read on scrolling stands
+there more likely than at an edge. A rendered file's elements are each measured to find it, as
 footnotes show at the file's end wherever their lines are.
 
 A state that only a part's drawing needs, and by whose loss the user loses nothing, such as a

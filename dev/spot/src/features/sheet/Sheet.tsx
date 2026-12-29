@@ -331,6 +331,19 @@ export default function Sheet(props: {
       read.elementOn,
     );
   });
+  const picked = createMemo(
+    () => {
+      const card = open();
+      if (card?.kind === "form") return { card, range: card.range };
+      const thread = openThread();
+      return thread && { card: thread.id, range: thread.lines };
+    },
+    { equals: (one, other) => one?.card === other?.card },
+  );
+  createEffect(picked, (opened) => {
+    const [read, range] = untrack(() => [places(), now(opened?.range)]);
+    if (read !== undefined && range !== undefined) readingPlace.holdPicked(read, range);
+  });
   const pick = (range: LineRange) => openForm(range);
   const { observe, resized } = useResized();
   createEffect(resized, () => {

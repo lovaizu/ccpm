@@ -6,6 +6,7 @@ import { after, answerEach, mountRoute } from "../../mount";
 import { observing, Observer } from "../../resizing";
 
 const LINE_PX = 20;
+const WINDOW_PX = 400;
 let abovePx = 0;
 
 function layOut(this: Element): DOMRect {
@@ -13,6 +14,7 @@ function layOut(this: Element): DOMRect {
   const root = this.getRootNode();
   const host = root instanceof ShadowRoot ? root.host : this;
   const scrolledPx = host.closest("[data-scrolls]")?.scrollTop ?? 0;
+  if (this.hasAttribute("data-scrolls")) return new DOMRect(0, 0, 100, WINDOW_PX);
   if (line === 0) return new DOMRect(0, 0, 100, 2 * LINE_PX);
   const topPx = Number.isNaN(line) ? 0 : abovePx + line * LINE_PX;
   return new DOMRect(0, topPx - scrolledPx, 100, LINE_PX);
@@ -76,6 +78,16 @@ test("Given a file that changed, when what's above the line read grows later, th
   flush();
   await settle();
   expect(scroller.scrollTop).toBe(460);
+});
+
+test("Given a form open on a line in the window, when a change adds lines under it, then the page stays", async () => {
+  const shown = await show("a.txt", "local", [{ lines: WORDS }]);
+  const scroller = scrollTo(shown, 100);
+  const line = shown.querySelector<HTMLElement>('[data-line="10"]');
+  await after(() => line?.querySelector("button")?.click());
+  await change("a.txt", [{ lines: [...WORDS.slice(0, 10), "new", ...WORDS.slice(10)] }]);
+  expect(shown.querySelector("textarea")).not.toBeNull();
+  expect(scroller.scrollTop).toBe(100);
 });
 
 test("Given a diff's lines scrolled down, when a change adds lines above, then the page scrolls by as much as the line read moved", async () => {

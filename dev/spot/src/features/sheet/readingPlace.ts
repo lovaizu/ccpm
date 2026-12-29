@@ -19,6 +19,8 @@ type Held = {
   leftHeightPx: number;
 };
 
+type Window = { scroller: Element; topPx: number; bottomPx: number };
+
 type Shown = { line: number; element: number };
 
 function shownLinesOf(file: DrawnFile, side: LineRange["side"]): Shown[] {
@@ -105,18 +107,23 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
   const onScroll = () => {
     if (held !== undefined && isScrolledByAnother(held)) release();
   };
-  const hold = (file: DrawnFile): void => {
+  const windowOf = (sheet: HTMLElement) => {
+    const scroller = sheet.closest("[data-scrolls]");
+    const header = sheet.querySelector(`[data-line="${FILE_HEADER}"]`);
+    if (!scroller || !header) return undefined;
+    const topPx = header.getBoundingClientRect().bottom;
+    return { scroller, topPx, bottomPx: scroller.getBoundingClientRect().bottom };
+  };
+  const hold = (
+    file: DrawnFile,
+    readIn: (sheet: HTMLElement, shown: Window) => Read | undefined,
+  ) => {
     const sheet = sheetOf();
-    const scroller = sheet?.closest("[data-scrolls]");
-    const header = sheet?.querySelector(`[data-line="${FILE_HEADER}"]`);
-    if (!sheet || !scroller || !header) return;
-    const fromPx =
-      (header.getBoundingClientRect().bottom + scroller.getBoundingClientRect().bottom) / 2;
-    const shown = shownLinesOf(file, side);
-    const read = file.rendered
-      ? nearestBelow(sheet, file, shown, fromPx)
-      : firstFrom(sheet, file, shown, fromPx);
-    if (read === undefined) return;
+    const shown = sheet && windowOf(sheet);
+    const read = shown && readIn(sheet, shown);
+    if (!sheet || !shown || !read) return;
+    release();
+    const { scroller } = shown;
     const range = withSeen({ start: read.line, end: read.line, ...(side && { side }) }, file.lines);
     held = {
       range,
@@ -128,12 +135,24 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
     };
     scroller.addEventListener("scroll", onScroll);
   };
+  const holdMiddle = (file: DrawnFile) =>
+    hold(file, (sheet, { topPx, bottomPx }) => {
+      const nearest = file.rendered ? nearestBelow : firstFrom;
+      return nearest(sheet, file, shownLinesOf(file, side), (topPx + bottomPx) / 2);
+    });
   onSettled(() => release);
   return {
     beforeRedraw(drawn: DrawnFile, next: DrawnFile): void {
       if (held !== undefined && isScrolledByAnother(held)) release();
       if (drawn.rendered !== next.rendered) release();
-      else if (held === undefined) hold(drawn);
+      else if (held === undefined) holdMiddle(drawn);
+    },
+    holdPicked(file: DrawnFile, picked: LineRange): void {
+      hold(file, (sheet, { topPx, bottomPx }) => {
+        const at = file.frameOf(sheet, file.elementOn(picked))?.getBoundingClientRect();
+        if (at === undefined || at.bottom <= topPx || at.top >= bottomPx) return undefined;
+        return { line: picked.end, topPx: at.top };
+      });
     },
     putBack(file: DrawnFile): void {
       if (held === undefined) return;

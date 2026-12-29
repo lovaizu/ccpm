@@ -259,6 +259,44 @@ test("Given a place held, when another view of the file is drawn, then the page 
   expect(page.scroller.scrollTop).toBe(160);
 });
 
+const grownAt8 = [...WORDS.slice(0, 8), "new 1", "new 2", ...WORDS.slice(8)];
+
+test("Given a line picked in the window, when the text under it grows, then the picked line stays", () => {
+  const page = pageOf(WORDS);
+  page.scrollTo(100);
+  page.place.holdPicked(page.file, { start: 8, end: 8 });
+  change(page, page.drawnAs(grownAt8));
+  expect(page.scroller.scrollTop).toBe(100);
+});
+
+test("Given a line picked, when the user scrolls on before the text under it grows, then what they read below stays", () => {
+  const page = pageOf(WORDS);
+  page.scrollTo(100);
+  page.place.holdPicked(page.file, { start: 8, end: 8 });
+  page.scrollTo(120);
+  change(page, page.drawnAs(grownAt8));
+  expect(page.scroller.scrollTop).toBe(160);
+});
+
+test.each([2, 19])(
+  "Given line %p picked, out of the window, when the text in the window's upper half grows, then what shows below it stays",
+  (line) => {
+    const page = pageOf(WORDS);
+    page.scrollTo(100);
+    page.place.holdPicked(page.file, { start: line, end: line });
+    change(page, page.drawnAs(grownAt8));
+    expect(page.scroller.scrollTop).toBe(140);
+  },
+);
+
+test("Given a picked line that isn't drawn, when lines are added above, then the page holds what shows", () => {
+  const page = pageOf(WORDS);
+  page.scrollTo(100);
+  page.place.holdPicked({ ...page.file, frameOf: () => undefined }, { start: 8, end: 8 });
+  change(page, page.drawnAs(added(3)));
+  expect(page.scroller.scrollTop).toBe(160);
+});
+
 test("Given a sheet in no page that scrolls, when the file changes, then nothing moves", () => {
   const page = pageOf(WORDS, { scrolls: false });
   page.scrollTo(100);
