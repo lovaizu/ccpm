@@ -24,21 +24,6 @@
   },
   "tasks": [
     {
-      "id": "001",
-      "name": "プルリクエスト画面でのHTML表示",
-      "for": "プルリクエストの画面を離れずに、変更したHTMLをブラウザーで見るとおりに確かめ、その場でコメントできるようにするため",
-      "task": "In the pull request's view, show a changed HTML file in the frame that the list of all files draws, with its Point, selection, reload, and Translate, a pick's comment carrying the new side and its lines, and the source's diff under Source.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Its files are dev/spot/src/features/sheet/kind.ts, features/diff/DiffView.tsx, routes/index.tsx, features/kinds/html/kind.tsx, their unit tests, and plugins/spot/dist/, which it builds and commits. The other tasks that run beside it write htmlChanges.ts, htmlLines.ts, plugins/spot/server/picker.ts, and plugins/spot/contract/picker.ts, which are not its own, and they don't build dist/.",
-        "Marking what changed is a later task's: leave it marked TODO(rn@ccpm): where the diff's view is made, so that kind.tsx has one place for it."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "004",
       "name": "変更箇所の印の試作と確認",
       "for": "見た目を崩さずに、最初は隠れているスライドでも変わった所がわかることを、実際の画面で確かめるため",
@@ -65,7 +50,8 @@
         "The header's count of changes, going to a change, and telling of those that don't show are a later task's: leave them marked TODO(rn@ccpm):."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "006",
@@ -207,7 +193,7 @@
   },
   "running": [
     {
-      "part": "001",
+      "part": "004",
       "role": "generator"
     }
   ]
