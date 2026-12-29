@@ -59,6 +59,37 @@
       "next": "evaluator",
       "entry": "01-content",
       "closed": "completed"
+    },
+    {
+      "id": "004",
+      "name": "変更箇所の印の試作と確認",
+      "for": "見た目を崩さずに、最初は隠れているスライドでも変わった所がわかることを、実際の画面で確かめるため",
+      "task": "In the pull request's view, hand the frame the changes worked out for the diff so that the changed elements are marked, and try the whole on spot's real page in a browser as its user would, mending what fails.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "The HTML file shown in the pull request's view",
+          "task": "001"
+        },
+        {
+          "what": "The elements to mark, from htmlChanges.ts",
+          "task": "002"
+        },
+        {
+          "what": "The picker drawing the marks it's sent",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "It joins what the other tasks made (the HTML view on a diff, htmlChanges.ts, and the picker's marks), so it tries the joined whole as its people use it and mends what fails in any of those parts. Its next is generator, even in a mend, so that another role judges it.",
+        "Its own files are features/kinds/html/kind.tsx, FileHtml.tsx, their unit tests, and plugins/spot/dist/, which it builds and commits.",
+        "The try takes a changed slide deck in a throwaway repository outside this one, with a change on a slide that doesn't show at first, and also a deck that wasn't written for the try.",
+        "The header's count of changes, going to a change, and telling of those that don't show are a later task's: leave them marked TODO(rn@ccpm):."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

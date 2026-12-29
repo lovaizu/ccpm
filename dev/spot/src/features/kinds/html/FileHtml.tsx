@@ -6,6 +6,7 @@ import {
   type DrawnText,
   type FromPicker,
   fromPickerOf,
+  marksMessage,
   pointMessage,
   reloadMessage,
   restoreMessage,
@@ -14,6 +15,8 @@ import {
   type Translated,
 } from "../../../../../../plugins/spot/contract/picker";
 import { htmlPartsOf } from "../../../../../../plugins/spot/contract/routes";
+
+export type Changed = { marks: readonly string[]; source: string };
 
 function pathAt(address: string, frameAddress: string): string | undefined {
   const used = htmlPartsOf(address);
@@ -25,6 +28,7 @@ export default function FileHtml(props: {
   pointing: boolean;
   translated: boolean;
   translations: readonly Translated[];
+  changed: Changed | undefined;
   language: Language;
   model: TranslationModel;
   htmlAddress: (path: Accessor<string>) => Accessor<string>;
@@ -42,6 +46,10 @@ export default function FileHtml(props: {
   const send = (message: unknown) => frame?.contentWindow?.postMessage(message, "*");
   const tellPointing = (on: boolean) => send(pointMessage(on));
   createEffect(() => props.pointing, tellPointing);
+  const tellChanged = (changed: Changed | undefined) => {
+    if (changed !== undefined) send(marksMessage(changed.marks, changed.source));
+  };
+  createEffect(() => props.changed, tellChanged);
   const startTranslating = (on: boolean) => {
     props.onTranslateAnew();
     send(translateMessage(on));
@@ -111,6 +119,7 @@ export default function FileHtml(props: {
           style={{ "color-scheme": "normal", "background-color": "Canvas" }}
           onLoad={() => {
             tellPointing(props.pointing);
+            tellChanged(props.changed);
             startTranslating(props.translated);
             if (scrollsToRestore !== undefined) send(restoreMessage(scrollsToRestore));
             scrollsToRestore = undefined;

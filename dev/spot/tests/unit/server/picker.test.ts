@@ -727,8 +727,15 @@ test("Given a marked element, when it moves, as a scroll or a new layout moves i
   showPage();
   lay(heading(), 8, 10, 300, 40);
   await mark(["2:3"]);
-  const showing = await showingToldAfter(() => lay(heading(), 8, -5, 200, 40));
-  expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [], drawn: [[8, -5, 200, 40]] });
+  const showing = await showingToldAfter(() => lay(heading(), 8, 5, 200, 40));
+  expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [], drawn: [[8, 5, 200, 40]] });
+});
+
+test("Given a marked element that reaches to or past the window's edges, as a new slide does, when it's marked, then its mark's outline lies inside the window", async () => {
+  showPage();
+  lay(heading(), 0, -40, window.innerWidth, window.innerHeight + 80);
+  await mark(["2:3"]);
+  expect(marksDrawn()).toEqual([[2, 2, window.innerWidth - 4, window.innerHeight - 4]]);
 });
 
 test("Given a marked element hidden, when it comes to show, as on a slide turned to, then its mark is drawn, and the page is told that it shows", async () => {

@@ -15,6 +15,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   const RESTORE_WHILE_LAYING_OUT_MS = 3000;
   const WAIT_FOR_A_SLIDE_TO_TURN_MS = 3000;
   const CLIPPING = /auto|scroll|hidden|clip/;
+  const MARK_OUTLINE_PX = 2;
 
   let pointing = false;
   let lit: Element | undefined;
@@ -166,6 +167,13 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     return elements;
   };
 
+  const withOutlineInWindow = ({ left, top, right, bottom }: Box): Box => ({
+    left: Math.max(left, MARK_OUTLINE_PX),
+    top: Math.max(top, MARK_OUTLINE_PX),
+    right: Math.min(right, innerWidth - MARK_OUTLINE_PX),
+    bottom: Math.min(bottom, innerHeight - MARK_OUTLINE_PX),
+  });
+
   let marked: readonly string[] = [];
   let toldShowing: string | undefined;
   let nextMarking = 0;
@@ -174,7 +182,8 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   const newOverlay = (): HTMLElement => {
     const overlay = document.createElement("spot-mark");
     overlay.style.cssText =
-      "all:initial;position:fixed;z-index:2147483646;pointer-events:none;outline:2px solid #3a734a";
+      "all:initial;position:fixed;z-index:2147483646;pointer-events:none;" +
+      `outline:${MARK_OUTLINE_PX}px solid #3a734a`;
     return overlay;
   };
 
@@ -218,6 +227,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     drawOver(
       showing
         .flatMap(({ elements }) => elements.map(unclippedBoxOf))
+        .map(withOutlineInWindow)
         .filter(({ left, top, right, bottom }) => right > left && bottom > top),
     );
     const marks = showing.map(({ mark }) => mark);

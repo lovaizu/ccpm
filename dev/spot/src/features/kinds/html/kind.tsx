@@ -16,7 +16,8 @@ import type { FileTranslation } from "../../sheet/open";
 import { sidesOfDiff } from "../../sheet/patch";
 import { createRenderedTranslation } from "../../prose/renderedTranslation";
 import { translatesDiff } from "../../prose/translatedSource";
-import FileHtml from "./FileHtml";
+import FileHtml, { type Changed } from "./FileHtml";
+import { htmlChanges } from "./htmlChanges";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import type { DrawnText, Translated } from "../../../../../../plugins/spot/contract/picker";
 import { words } from "./words";
@@ -51,6 +52,7 @@ const NOT_SEEN_IN_FRAME: DiffPlaces = {
 type Source = {
   lines: Accessor<string[]>;
   translation: Accessor<FileTranslation | undefined>;
+  changed?: Accessor<Changed | undefined>;
 };
 
 function createFramedHtml(handed: FramedFile, isShown: Accessor<boolean>) {
@@ -75,7 +77,7 @@ function createFramedHtml(handed: FramedFile, isShown: Accessor<boolean>) {
       </Toggle>
     </Show>
   );
-  const bodyOf = ({ lines, translation }: Source): Body => {
+  const bodyOf = ({ lines, translation, changed }: Source): Body => {
     const translations = (): Translated[] =>
       texts().flatMap(({ text }) => {
         const translated = translation()?.of(text);
@@ -85,6 +87,7 @@ function createFramedHtml(handed: FramedFile, isShown: Accessor<boolean>) {
       <FileHtml
         path={handed.path}
         pointing={pointing()}
+        changed={changed?.()}
         translated={handed.translated()}
         language={handed.language()}
         model={handed.model()}
@@ -125,10 +128,12 @@ export const html: Kind = {
     };
   },
   diff: (handed) => {
+    const newSource = createMemo(() =>
+      handed.rendered() ? sidesOfDiff(handed.diff())?.new || undefined : undefined,
+    );
     const newLines = createMemo(() => {
-      if (!handed.rendered()) return undefined;
-      const text = sidesOfDiff(handed.diff())?.new;
-      return text ? splitLines(text) : undefined;
+      const source = newSource();
+      return source === undefined ? undefined : splitLines(source);
     });
     const isShown = () => newLines() !== undefined;
     const framed = createFramedHtml(handed, isShown);
@@ -139,7 +144,12 @@ export const html: Kind = {
       ...handed,
       translated: () => handed.translated() && !isShown(),
     });
-    const ofNewFile = framed.bodyOf({ lines: () => newLines() ?? [], translation });
+    const changed = createMemo((): Changed | undefined => {
+      const source = newSource();
+      if (source === undefined) return undefined;
+      return { marks: htmlChanges(handed.diff().sides).marks, source };
+    });
+    const ofNewFile = framed.bodyOf({ lines: () => newLines() ?? [], translation, changed });
     const shown: Body = (selected, onPick) =>
       ofNewFile(selected, (range) => onPick({ ...range, side: "new" }));
     return {

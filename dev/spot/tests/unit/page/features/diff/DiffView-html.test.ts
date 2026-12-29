@@ -61,6 +61,19 @@ async function showDiff(
   if (shown.frame() !== null) shown.postsAsTheFrame();
 }
 
+async function tellsChange(path: string, diff: unknown, base = "abc123"): Promise<void> {
+  await after(() => markChanged(path));
+  answerRead({ base, paths: [PATH] }, "/api/pull-request");
+  await after(() => {});
+  answerRead(diff, "/api/diff");
+  await after(() => {});
+}
+
+const headingChanged = (was: string, is: string, old: string[], next: string[]) => ({
+  diff: `${HEADER}@@ -2 +2 @@\n-  <h1>${was}</h1>\n+  <h1>${is}</h1>\n`,
+  sides: { old: text(old), new: text(next) },
+});
+
 const form = () => page?.querySelector("textarea")?.getAttribute("aria-label") ?? null;
 
 const diffRows = () =>
@@ -180,16 +193,7 @@ test("Given a changed HTML file's diff shown, when the server tells a change to 
   await showDiff();
   const next = ["<section>", "  <h1>Fixed</h1>", "</section>"];
   writeFileSync(join(top, PATH), text(next));
-  await after(() => markChanged(PATH));
-  answerRead({ base: "abc123", paths: [PATH] }, "/api/pull-request");
-  answerRead(
-    {
-      diff: `${HEADER}@@ -2 +2 @@\n-  <h1>Deck</h1>\n+  <h1>Fixed</h1>\n`,
-      sides: { old: text(OLD), new: text(next) },
-    },
-    "/api/diff",
-  );
-  await after(() => {});
+  await tellsChange(PATH, headingChanged("Deck", "Fixed", OLD, next));
   expect(shown.frameDocument().querySelector("h1")?.textContent).toBe("Fixed");
 });
 
@@ -203,8 +207,73 @@ const japanese = {
   },
 };
 
+const nextFrames = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+function lay(selector: string, ...box: [number, number, number, number]): void {
+  const element = shown.frameDocument().querySelector<HTMLElement>(selector);
+  if (element === null) throw new Error(`the frame shows no ${selector}`);
+  element.getBoundingClientRect = () => new DOMRect(...box);
+}
+
+const marksDrawn = async () => {
+  await after(() => {});
+  await nextFrames();
+  return [...shown.frameDocument().querySelectorAll<HTMLElement>("spot-mark")].map(
+    ({ style }) => `${style.left} ${style.top} ${style.width} ${style.height}`,
+  );
+};
+
+test("Given a changed HTML file's diff, when the frame shows the file, then the element that the pull request added is marked over it, and no other", async () => {
+  await showDiff();
+  lay("section", 0, 0, 400, 300);
+  lay("h1", 10, 10, 200, 40);
+  lay("p", 10, 60, 200, 20);
+  expect(await marksDrawn()).toEqual(["10px 60px 200px 20px"]);
+});
+
+test("Given an HTML file that the pull request adds, when the frame shows it, then nothing is marked", async () => {
+  await showDiff(ADDED);
+  lay("section", 0, 0, 400, 300);
+  lay("p", 10, 60, 200, 20);
+  expect(await marksDrawn()).toEqual([]);
+});
+
+test("Given a changed HTML file's marks drawn, when the diff is read anew with another base and the file unchanged, then the marks follow the new diff", async () => {
+  await showDiff();
+  lay("h1", 10, 10, 200, 40);
+  lay("p", 10, 60, 200, 20);
+  await marksDrawn();
+  const before = ["<section>", "  <h1>Old</h1>", "  <p>A new slide</p>", "</section>"];
+  await tellsChange("docs/other.md", headingChanged("Old", "Deck", before, NEW), "def456");
+  expect(await marksDrawn()).toEqual(["10px 10px 200px 40px"]);
+});
+
+test("Given the frame loading a newer file than the diff was read from, when the diff of that file arrives, then its changes are marked", async () => {
+  const next = ["<section>", "  <h1>Fixed</h1>", "</section>"];
+  await showDiff(CHANGED, text(next));
+  lay("h1", 10, 10, 200, 40);
+  const before = await marksDrawn();
+  await tellsChange(PATH, headingChanged("Deck", "Fixed", OLD, next));
+  lay("h1", 10, 10, 200, 40);
+  expect([before, await marksDrawn()]).toEqual([[], ["10px 10px 200px 40px"]]);
+});
+
+test("Given a changed HTML file shown in the list of all files, when the frame shows it, then nothing is marked", async () => {
+  writeFileSync(join(top, PATH), text(NEW));
+  setLanguage("en");
+  open();
+  restoreView({ seen: [] });
+  reply("GET /api/html, a deck");
+  page = (await mountRoute(`/?path=${encodeURIComponent(PATH)}`)).shown;
+  shown = frameIn(page);
+  await after(() => {});
+  shown.postsAsTheFrame();
+  lay("p", 10, 60, 200, 20);
+  expect(await marksDrawn()).toEqual([]);
+});
+
 test.todo(
-  "TODO(rn@ccpm): Given a changed HTML file's diff, when the frame shows the file, then what the pull request changed is marked over it, and the header tells of each change that the frame can't show",
+  "TODO(rn@ccpm): Given a changed HTML file's diff, when the frame shows the file, then the header counts its changes, goes to each in turn, and tells of each that the frame can't show",
 );
 
 test("Given the diff of a Japanese HTML file shown, when the user turns translation on, then the frame's texts alone go to be translated, and the translation shows in place", async () => {
