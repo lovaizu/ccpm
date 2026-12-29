@@ -888,6 +888,56 @@ test("Given a marked element scrolled out of a part that fills the window, as a 
   expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
 });
 
+test.each<[string, () => Element | null]>([
+  ["", () => document.documentElement],
+  [" and no doctype", () => null],
+])(
+  "Given a file whose body scrolls in a window that doesn't%s, when the page goes to a mark below, then the body scrolls to it",
+  async (_, scrollingElement) => {
+    const held = "overflow-x: hidden; overflow-y: hidden";
+    Object.defineProperty(document, "scrollingElement", {
+      get: scrollingElement,
+      configurable: true,
+    });
+    document.documentElement.style.cssText = held;
+    document.body.style.cssText = SCROLLING;
+    lay(document.body, 0, 0, window.innerWidth, window.innerHeight);
+    giveRoomToScroll(document.body, 5000);
+    showPage();
+    lay(heading(), 8, 2000, 300, 40);
+    await mark(["2:3"]);
+    const scrolled = spyOn(document.body, "scrollBy").mockClear();
+    await reveal("2:3");
+    document.documentElement.style.cssText = "";
+    document.body.style.cssText = "";
+    Reflect.deleteProperty(document, "scrollingElement");
+    expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
+  },
+);
+
+test("Given a marked slide taller than the part that scrolls to it, when the page goes to its mark, then the part shows the slide from its top, and the window stays", async () => {
+  showInScrollingPart();
+  lay(heading(), 0, 700, 400, 900);
+  await mark(["2:3"]);
+  const scrolled = [
+    spyOn(found("div"), "scrollBy"),
+    spyOn(document.documentElement, "scrollBy").mockClear(),
+  ];
+  await reveal("2:3");
+  expect<unknown>(scrolled.map(({ mock }) => mock.calls)).toEqual([downBy(600), []]);
+});
+
+test("Given a marked cell of a wide table that scrolls sideways, when the page goes to its mark, then the table scrolls sideways to it", async () => {
+  showInScrollingPart();
+  Object.defineProperty(found("div"), "clientWidth", { value: 400 });
+  Object.defineProperty(found("div"), "scrollWidth", { value: 2000 });
+  lay(heading(), 1000, 120, 100, 40);
+  await mark(["2:3"]);
+  const scrolled = spyOn(found("div"), "scrollBy");
+  await reveal("2:3");
+  expect<unknown>(scrolled.mock.calls).toEqual([[{ left: 850, top: 0, behavior: "instant" }]]);
+});
+
 test.each([
   ["a part", "overflow-x: hidden; overflow-y: hidden", ""],
   ["the window", "", "overflow-x: hidden; overflow-y: hidden"],
@@ -958,6 +1008,24 @@ test("Given a marked element that doesn't show and has an id of its own on a sli
   clock.mockRestore();
   expect([first, location.hash]).toEqual(["#price", "#themes"]);
 });
+
+test.each([
+  ["scrolls down alone", "overflow-x: hidden; overflow-y: auto", { left: 0 }],
+  ["doesn't scroll", "overflow-x: hidden; overflow-y: hidden", { left: 0, top: 0 }],
+])(
+  "Given a hidden change with an id, in a part that %s for the user, when the frame goes to the id, then the part stays where the user can't scroll it, as the deck moves its slides there itself",
+  async (_, partStyle, stays) => {
+    showInScrollingPart("display: none", partStyle);
+    heading().id = "themes";
+    await mark(["2:3"]);
+    const put = spyOn(found("div"), "scrollTo");
+    await reveal("2:3");
+    expect<unknown>([location.hash, put.mock.calls]).toEqual([
+      "#themes",
+      [[{ ...stays, behavior: "instant" }]],
+    ]);
+  },
+);
 
 test("Given a slide that's still moving into view, when its marked element shows, then it isn't scrolled to until it rests", async () => {
   const scrolled = await showMarked([900, 2000, 300, 40], SLIDE);

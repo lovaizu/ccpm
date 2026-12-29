@@ -19,7 +19,7 @@ import { sidesOfDiff } from "../../sheet/patch";
 import { createRenderedTranslation } from "../../prose/renderedTranslation";
 import { translatesDiff } from "../../prose/translatedSource";
 import FileHtml, { type Changed, type Sought } from "./FileHtml";
-import { type HtmlChanges, htmlChanges, placeOfMark } from "./htmlChanges";
+import { changesStyles, type HtmlChanges, htmlChanges, placeOfMark } from "./htmlChanges";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import type { DrawnText, Translated } from "../../../../../../plugins/spot/contract/picker";
 import { words } from "./words";
@@ -61,6 +61,7 @@ type Source = {
 
 function ChangesBar(props: {
   changes: HtmlChanges;
+  stylesChanged: boolean;
   source: string;
   sought: Sought | undefined;
   showing: readonly string[] | undefined;
@@ -108,6 +109,9 @@ function ChangesBar(props: {
       </Show>
       <Show when={count() === 0}>
         <span class="whitespace-nowrap text-small text-ink-muted">{say("changes", 0)}</span>
+      </Show>
+      <Show when={props.stylesChanged}>
+        <span class="min-w-0 text-small text-ink-muted">{say("stylesChanged")}</span>
       </Show>
       <span role="status" class="min-w-0 text-small text-ink-muted">
         {hiddenAt()}
@@ -208,6 +212,7 @@ export const html: Kind = {
       translated: () => handed.translated() && !isShown(),
     });
     const changes = createMemo(() => (isShown() ? htmlChanges(handed.diff().sides) : undefined));
+    const stylesChanged = createMemo(() => isShown() && changesStyles(handed.diff().sides));
     const changed = createMemo((): Changed | undefined => {
       const source = newSource();
       const marks = changes()?.marks;
@@ -233,6 +238,7 @@ export const html: Kind = {
               {(each) => (
                 <ChangesBar
                   changes={each()}
+                  stylesChanged={stylesChanged()}
                   source={now().source}
                   sought={sought()}
                   showing={showing()}

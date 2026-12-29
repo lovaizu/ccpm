@@ -9,6 +9,7 @@ const en = {
   changeAt: (at: number, of: number) => `${at} of ${of} on the page`,
   onlyInSource: (count: number) => `${count} only in Source`,
   allOnlyInSource: (count: number) => `${changesOf(count)}, only in Source`,
+  stylesChanged: "Styles changed, so parts with no outline may look different too",
   hiddenNear: (heading: string) => `Hidden now, near “${heading}”`,
   hiddenAtLine: (line: number) => `Hidden now, at line ${line}`,
   pickedChanged:
@@ -24,6 +25,7 @@ const ja: typeof en = {
   changeAt: (at: number, of: number) => `画面の変更${of}件中${at}件目`,
   onlyInSource: (count: number) => `ソースのみ${count}件`,
   allOnlyInSource: (count: number) => `変更${count}件（ソースのみ）`,
+  stylesChanged: "スタイルも変更されたため、枠のない所も見た目が変わっている可能性があります",
   hiddenNear: (heading: string) => `今は非表示: 「${heading}」の近く`,
   hiddenAtLine: (line: number) => `今は非表示: ${line}行目`,
   pickedChanged:

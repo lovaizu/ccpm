@@ -298,6 +298,26 @@ export function htmlChanges(sides: Diff["sides"]): HtmlChanges {
   };
 }
 
+function stylesIn(node: Parent): string[] {
+  return node.childNodes.flatMap((child) => {
+    if (!("tagName" in child)) return [];
+    const valueOf = (name: string) => child.attrs.find((each) => each.name === name)?.value;
+    if (child.tagName === "style") {
+      return [JSON.stringify([valueOf("media"), spaced(wordsShownBy(child), false)])];
+    }
+    if (child.tagName === "link" && /\bstylesheet\b/i.test(valueOf("rel") ?? "")) {
+      return [JSON.stringify([valueOf("media"), valueOf("href")])];
+    }
+    return stylesIn(child);
+  });
+}
+
+export function changesStyles(sides: Diff["sides"]): boolean {
+  if (sides === null) return false;
+  const [old, now] = [stylesIn(readHtml(sides.old)), stylesIn(readHtml(sides.new))];
+  return JSON.stringify(old) !== JSON.stringify(now);
+}
+
 function drawableIn(node: Parent): Element[] {
   return node.childNodes.flatMap((child) => {
     if (!("tagName" in child) || NEVER_DRAWN.has(child.tagName)) return [];

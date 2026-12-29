@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
-import { htmlChanges, placeOfMark } from "../../../../../../src/features/kinds/html/htmlChanges";
+import {
+  changesStyles,
+  htmlChanges,
+  placeOfMark,
+} from "../../../../../../src/features/kinds/html/htmlChanges";
 
 const page = (...body: string[]) =>
   ["<!DOCTYPE html>", "<html>", "<body>", ...body, "</body>", "</html>", ""].join("\n");
@@ -350,4 +354,27 @@ test("Given a file with no heading, when the place of an element is read, then i
 
 test("Given a mark that no element of the source has, when its place is read, then it is the mark's line", () => {
   expect(placeAt("9:1", "<h2>Cats</h2>")).toEqual({ line: 9 });
+});
+
+test.each<[string, string, string, boolean]>([
+  ["a style's rule", "<style>p { color: red }</style>", "<style>p { color: blue }</style>", true],
+  [
+    "the style's indents alone",
+    "<style>p { top: 0 }</style>",
+    "<style>\n  p { top: 0 }\n</style>",
+    false,
+  ],
+  ["a stylesheet added", "", '<link rel="stylesheet" href="a.css">', true],
+  ["an icon added", "", '<link rel="icon" href="a.png">', false],
+  ["a link with no rel added", "", '<link href="a.css">', false],
+  ["the title alone", "<title>a</title>", "<title>b</title>", false],
+])(
+  "Given a pull request that changes %s, when its styles are compared, then they're told as changed only where the look may change",
+  (_, old, now, told) => {
+    expect(changesStyles({ old: headed(old), new: headed(now) })).toBe(told);
+  },
+);
+
+test("Given a file with no sides, when its styles are compared, then they're not told as changed", () => {
+  expect(changesStyles(null)).toBe(false);
 });

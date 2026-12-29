@@ -15,6 +15,7 @@ export type Diffs = {
 };
 
 const FULL_HASH_NEVER_AN_OPTION = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+const DRAWN_BY_THE_BROWSER = /\.html?$/i;
 const BINARY = /^Binary files .* differ$/m;
 
 const BASE = '"base" must be the full hash of the commit that the pull request\'s files give';
@@ -64,16 +65,15 @@ function sidesIn(body: string[]): Sides {
   return sides;
 }
 
-function sidesOf(whole: string): Sides | null {
+function sidesOf(whole: string, path: string): Sides | null {
   const lines = whole.split("\n");
   const hunk = firstHunk(lines);
   if (hunk === -1) return null;
   const header = lines.slice(0, hunk);
   if (header.includes("--- /dev/null") || header.includes("+++ /dev/null")) return null;
   const sides = sidesIn(lines.slice(hunk + 1));
-  return Buffer.byteLength(sides.old) + Buffer.byteLength(sides.new) > MOST_BYTES_DRAWN_FAST
-    ? null
-    : sides;
+  const bytes = Buffer.byteLength(sides.old) + Buffer.byteLength(sides.new);
+  return DRAWN_BY_THE_BROWSER.test(path) || bytes <= MOST_BYTES_DRAWN_FAST ? sides : null;
 }
 
 export function diffsOf(git: Git, github: GitHub): Diffs {
@@ -135,7 +135,7 @@ export function diffsOf(git: Git, github: GitHub): Diffs {
     }
     const sides =
       added.length === 0 && text !== ""
-        ? sidesOf((await git.diff(base, path, "whole file").catch(failed)).toString())
+        ? sidesOf((await git.diff(base, path, "whole file").catch(failed)).toString(), path)
         : null;
     return { diff: withPath(text, path), sides };
   }

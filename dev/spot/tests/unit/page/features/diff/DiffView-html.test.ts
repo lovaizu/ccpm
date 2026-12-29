@@ -272,6 +272,8 @@ test("Given a changed HTML file shown in the list of all files, when the frame s
   expect(await marksDrawn()).toEqual([]);
 });
 
+const STYLES_CHANGED = "Styles changed, so parts with no outline may look different too";
+
 const changesControl = (name = "Changes") => {
   const group = page?.querySelector(`[role="group"][aria-label="${name}"]`) ?? null;
   return group === null
@@ -425,7 +427,7 @@ test("Given a change that only Source shows, when the user presses its words, th
   ]);
 });
 
-test("Given a changed HTML file whose changes all show nowhere on the page, when the frame shows it, then the header counts them in one button to Source", async () => {
+test("Given a changed HTML file whose changes all show nowhere on the page, when the frame shows it, then the header counts them in one button to Source, and says that parts with no outline may look different, as a style changed", async () => {
   const old = ["<style>p { color: red }</style>", "<p>a</p>"];
   const now = ["<style>p { color: blue }</style>", "<p>a</p>"];
   await showDiff(
@@ -435,7 +437,7 @@ test("Given a changed HTML file whose changes all show nowhere on the page, when
     },
     text(now),
   );
-  expect(changesControl()).toEqual(["1 change, only in Source"]);
+  expect(changesControl()).toEqual(["1 change, only in Source", STYLES_CHANGED]);
 });
 
 test("Given a changed HTML file whose readers meet no change, as one indented anew, when the frame shows it, then the header says 0 changes", async () => {
@@ -510,7 +512,10 @@ test("Given the page in Japanese and changes that all show nowhere, when the fra
     text(now),
   );
   await inJapanese();
-  expect(changesControl("変更箇所")).toEqual(["変更1件（ソースのみ）"]);
+  expect(changesControl("変更箇所")).toEqual([
+    "変更1件（ソースのみ）",
+    "スタイルも変更されたため、枠のない所も見た目が変わっている可能性があります",
+  ]);
 });
 
 test("Given the diff of a Japanese HTML file shown, when the user turns translation on, then the frame's texts alone go to be translated, and the translation shows in place", async () => {
