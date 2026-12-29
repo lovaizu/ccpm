@@ -9,7 +9,7 @@
             "solution": "The file stays where the user scrolled it as they open a comment, send it, and get its answer.",
             "target": true,
             "assumptions": [
-              "The jump shows on the real page in Chromium with a long Markdown file, and the step and the place in the file that bring it can be told apart."
+              "With nothing that opening, sending, or answering does scrolling the page, the card still shows where the user looks, so that they can write and read it without scrolling."
             ]
           }
         ]
@@ -23,7 +23,13 @@
   "tasks": [],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
-    "The branch was made from 344-user-comes-closer-to-purpose, not from main, and that branch changes spot's code, so the work builds on it."
+    "The branch was made from 344-user-comes-closer-to-purpose, not from main, and that branch changes spot's code, so the work builds on it.",
+    "Seen on 2026-12-29 on the real page in Chromium, 1280x720, with this repository's Markdown files as rendered: pressing a line at 40% of the window's height and sending moved nothing. The Source view didn't move as a form opened on selected text, on any of its lines.",
+    "Seen the same day: text selected in a long table, with the mouse or by the DOM, opens the form at the table's top, as the selection names no cell and the table is one element, and the form's field scrolls the page there as it takes the focus, by up to 6500 pixels (from 10926 to 4353 in plugins/spot/ARCHITECTURE.md).",
+    "Seen the same day: a selection over several blocks opens the form at its last line, and the page scrolls to the form where that line is below the window, to the very bottom near the file's end.",
+    "Seen the same day: a comment sent on a line at 85% of the window's height scrolls the page by about 134 pixels, as the thread's card, taller than the form, is brought into view as it opens. Near the file's end this reaches the very bottom.",
+    "Seen the same day, in 0.8.0 and in this branch alike: where the worker's change adds lines above the commented line, the open card is made anew, as its key is its line's number, and takes the focus and scrolls the page to itself, wherever the user reads by then.",
+    "Not seen: a jump to the very top of the file, Translate on, the pull request's diff, and any browser but Chromium. The user's own article isn't known. `FileView.tsx` gives 0, the very top, as the place of an element that isn't drawn, so a form or card that takes the focus then would scroll there, which is a hypothesis."
   ],
   "flow": {
     "phases": [
@@ -44,21 +50,19 @@
       "begun": true
     }
   },
-  "untold": true,
-  "redesign": {
-    "facts": [
-      "an aim changed the purpose"
-    ]
-  },
   "facts": [
     "an aim changed the tree"
   ],
+  "redesign": {
+    "asked": [
+      "an aim changed the purpose"
+    ]
+  },
+  "asks": "目的・意図・進め方がこのとおりでよいか答える。",
   "rn": "0.20.0",
   "running": [
     {
-      "part": "reproduce",
-      "name": "ページが飛ぶ場面の再現",
-      "for": "どの操作で、ファイルのどこにいると飛ぶかを確かめ、原因を突き止める"
+      "part": "architect"
     }
   ]
 }
