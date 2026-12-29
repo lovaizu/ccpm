@@ -13,19 +13,23 @@ const NO_LABELS = { footnotes: "", backToReference: () => "" };
 
 export type Element = { lines: LineRange; atFrom1: number };
 
+function linesFrom1ShownIn(leaf: Leaf, text: string): number[] {
+  if (leaf.type === "table") return leaf.children.map((row) => linesFrom1Of(row).start);
+  if (leaf.type === "code" && drawingOf(leaf) === undefined) {
+    const first = codeStartFrom1Of(leaf, text);
+    return leaf.value.split("\n").map((_, index) => first + index);
+  }
+  return [linesFrom1Of(leaf).start];
+}
+
 function elementsIn(leaf: Leaf, text: string): Element[] {
   const block = linesFrom1Of(leaf);
-  if (leaf.type !== "code" || drawingOf(leaf) !== undefined) {
-    return [{ lines: block, atFrom1: block.start }];
-  }
-  const first = codeStartFrom1Of(leaf, text);
-  const count = leaf.value.split("\n").length;
-  return Array.from({ length: count }, (_, index) => {
-    const at = first + index;
+  return linesFrom1ShownIn(leaf, text).map((at, index, all) => {
+    const next = all[index + 1];
     return {
       lines: {
         start: index === 0 ? block.start : at,
-        end: index === count - 1 ? Math.max(block.end, at) : at,
+        end: next === undefined ? Math.max(block.end, at) : next - 1,
       },
       atFrom1: at,
     };
@@ -52,10 +56,16 @@ export function elementLineFrom1Of(
 ): number {
   if (lines === undefined) return FILE_HEADER;
   const line = Math.min(lines.jsonPath === undefined ? lines.end : lines.start, length);
-  return elements === undefined || lines.cell !== undefined ? line : elementHolding(elements, line);
+  return elements === undefined ? line : elementHolding(elements, line);
 }
 
 export function markedOf(lines: LineRange | undefined, atFrom1: number): LineRange | undefined {
   if (lines === undefined) return undefined;
-  return { ...lines, start: Math.min(lines.start, atFrom1), end: atFrom1 };
+  const { cell, ...range } = lines;
+  return {
+    ...range,
+    ...(atFrom1 === lines.start && cell !== undefined && { cell }),
+    start: Math.min(lines.start, atFrom1),
+    end: atFrom1,
+  };
 }

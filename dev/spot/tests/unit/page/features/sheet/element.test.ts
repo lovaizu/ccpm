@@ -82,27 +82,36 @@ test("Given threads in the rendered view, when the elements they lie beside are 
   ]).toEqual([3, 3, 8, 3]);
 });
 
-test("Given a thread on a cell in the rendered view, when the element it lies beside is asked, then it's the cell's own line", () => {
-  expect(
-    elementLineFrom1Of(
-      { start: 4, end: 4, cell: { column: 1, header: "", text: "" } },
-      15,
-      elements,
-    ),
-  ).toBe(4);
+test("Given a thread on a cell whose row is drawn, when the element it lies beside is asked, then it's that row", () => {
+  const cell = { column: 1, header: "Tool", text: "sort" };
+  expect(elementLineFrom1Of({ start: 4, end: 4, cell }, 4, elementsOf(TABLE))).toBe(4);
+});
+
+test("Given a thread on a cell whose table gave way to a paragraph, when the element it lies beside is asked, then it's the one that holds its line now", () => {
+  const cell = { column: 1, header: "Tool", text: "sort" };
+  expect(elementLineFrom1Of({ start: 4, end: 4, cell }, 15, elements)).toBe(3);
 });
 
 test("Given a rendered file that holds no element, when the element of a thread on lines is asked, then it's the header", () => {
   expect(elementLineFrom1Of({ start: 1, end: 1 }, 1, [])).toBe(0);
 });
 
-test("Given a thread open beside its element, when the lines the file marks are asked, then from its first line, or the element where it lies above, to the element, the cell kept", () => {
+test("Given a thread open beside its element, when the lines the file marks are asked, then from its first line, or the element where it lies above, to the element", () => {
+  expect([markedOf({ start: 6, end: 6 }, 7), markedOf(undefined, 0)]).toEqual([
+    { start: 6, end: 7 },
+    undefined,
+  ]);
+});
+
+test("Given a thread open on a cell, when the lines the file marks are asked, then the cell is kept beside its row, and dropped beside another element, where no other cell is its own", () => {
   const cell = { column: 1, header: "", text: "" };
   expect([
-    markedOf({ start: 6, end: 6 }, 7),
+    markedOf({ start: 4, end: 4, cell }, 4),
     markedOf({ start: 4, end: 4, cell }, 3),
-    markedOf(undefined, 0),
-  ]).toEqual([{ start: 6, end: 7 }, { start: 3, end: 3, cell }, undefined]);
+  ]).toEqual([
+    { start: 4, end: 4, cell },
+    { start: 3, end: 3 },
+  ]);
 });
 
 test("Given Markdown with a footnote, when its rendered elements are listed, then the paragraph and the footnotes' own paragraph each show", () => {
@@ -128,4 +137,27 @@ test("Given a thread on a pair of a JSON file that shows before the nested objec
   if (value === undefined) throw new Error("the case's JSON isn't strict JSON");
   const places = placesOf(partsOf(value));
   expect(elementLineFrom1Of({ start: 5, end: 5, jsonPath: "license" }, 6, places)).toBe(5);
+});
+
+const TABLE = ["| Tool | Use |", "| ---- | --- |", "| tidy | Trims |", "| sort | Orders |"].join(
+  "\n",
+);
+
+test("Given a table, when its rendered elements are listed, then each row apart, the header's with the line under it", () => {
+  expect(elementsOf(TABLE)).toEqual([
+    { lines: { start: 1, end: 2 }, atFrom1: 1 },
+    { lines: { start: 3, end: 3 }, atFrom1: 3 },
+    { lines: { start: 4, end: 4 }, atFrom1: 4 },
+  ]);
+});
+
+test("Given a table of a header alone, when its rendered elements are listed, then its one row holds the line under it", () => {
+  expect(elementsOf("| Tool |\n| ---- |")).toEqual([{ lines: { start: 1, end: 2 }, atFrom1: 1 }]);
+});
+
+test("Given a thread on lines of a table, when the element it lies beside is asked, then it's its last line's row, not the table's top", () => {
+  expect([
+    elementLineFrom1Of({ start: 3, end: 3 }, 4, elementsOf(TABLE)),
+    elementLineFrom1Of({ start: 1, end: 4 }, 4, elementsOf(TABLE)),
+  ]).toEqual([3, 4]);
 });

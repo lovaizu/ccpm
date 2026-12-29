@@ -37,22 +37,6 @@
       "entry": "01-content"
     },
     {
-      "id": "002",
-      "name": "表の行ごとに場所を分ける",
-      "for": "長い表の下のほうの文を選んでコメントしても、表の先頭へ戻されないようにするため",
-      "task": "Make each row of a rendered Markdown table an element of its own, so that text selected far down a long table puts the form, and then the thread, beside the selected row and not at the table's top, while the rendered diff still shows its tables and threads right, in dev/spot/src/features/sheet/element.ts and, only where the diff needs it, dev/spot/src/features/kinds/markdown/, with the unit tests of those parts; dev/spot/src/features/feedback/, elements/lane/, elements/stack.ts, their unit tests, and plugins/spot/ are other tasks'.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "features/kinds/markdown/renderedDiff.ts builds the diff's elements from elementsOf, so an element for each row reaches the rendered diff too.",
-        "Task 001 changes features/feedback/, elements/lane/Lane.tsx, and elements/stack.ts at the same time; that the page doesn't scroll to a focused field is its part.",
-        "plugins/spot/dist/ is written by task 003 alone, so try it on a page built in a copy outside the worktree."
-      ],
-      "phase": "construction",
-      "next": "evaluator",
-      "entry": "01-content"
-    },
-    {
       "id": "003",
       "name": "使う版への反映と変更の記録",
       "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
