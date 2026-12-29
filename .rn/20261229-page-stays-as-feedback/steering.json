@@ -37,7 +37,8 @@
     "A field that the user writes in is at most 30% of the window high and scrolls inside itself, and the page goes back at once where the browser scrolled it to the caret, as a paste of 20 lines moved the page by 246 pixels.",
     "The pull request's diff's E2E cases run in a window 1080 pixels high, as they hold each thread beside its line, and a card with no room beside its line now goes up to show whole.",
     "Left as it is: a scroll that the user makes in the fraction of a second in which a file's diagrams are drawn anew after a change is undone once, by up to the 200 pixels tried, as the line that they read stays and they scroll on.",
-    "Of several picked lines, the page holds the place that the whole range gives, as the card stands there. Tried on the real page on 2026-12-29 with five paragraphs picked and two added before the last: the picked text's start, what is above it, and the card stay, and only the last paragraph goes down. With the last picked line held instead, the start and the card went up by 88 pixels."
+    "Of several picked lines, the page holds the place that the whole range gives, as the card stands there. Tried on the real page on 2026-12-29 with five paragraphs picked and two added before the last: the picked text's start, what is above it, and the card stay, and only the last paragraph goes down. With the last picked line held instead, the start and the card went up by 88 pixels.",
+    "The user's, 2026-12-29: readingPlace.ts was mended five times in a row, and each mend brought a new fault. Stop adding to it, go back to the design, look at the five together, and settle which line is held as one rule."
   ],
   "flow": {
     "phases": [
@@ -56,7 +57,7 @@
         "word": "awaited"
       }
     ],
-    "at": "inspection",
+    "at": "architecture",
     "way": {
       "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
       "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
@@ -150,13 +151,6 @@
     ],
     "open": []
   },
-  "running": [
-    {
-      "part": "acceptance-tester",
-      "commit": "c686558c2434e59ed64c7be9bd071f53d52e3c67",
-      "tries": 1
-    }
-  ],
   "inspected": "3b9439bfd1eaacc17d827a9ef17093ee3ef091ee",
   "judged": "bff030d01fec704cbb5ec6e677fc863df720db59",
   "mended": [
@@ -166,5 +160,15 @@
     "この試験の文書には長い表がなく、短い文書でした。いちばん上やいちばん下への飛びは、長い表のある文書と、終わり近くで複数の段落を選んだときに、直す前の版の実ページで再現しています。直したあとは、同じ操作で一度も飛びませんでした。",
     "画面の外の返事へ矢印で移るのは、利用者が自分で選んだ移動で、この作業の前と同じです。元の場所へ戻る手段は新しい機能なので、この作業には入れず、別の課題として提案します。"
   ],
-  "rn": "0.20.0"
+  "rn": "0.20.0",
+  "redesign": {
+    "asked": [
+      "The user, 2026-12-29, of dev/spot/src/features/sheet/readingPlace.ts: it was mended five times in a row and each mend brought a new fault. Stop adding to it, go back to the design, look at the five together, and settle which line is held as ONE rule. The answer must be one rule that covers every case below, with what it gives up said plainly, and it must take code away from readingPlace.ts, Sheet.tsx (the `picked` memo and its effect), and their tests, not add a branch.\n\nThe mends, in order (`git show <commit> -- dev/spot/src/features/sheet`), each with what it was made from and what it broke:\n1. bff030d01: held the line in the middle of the window, not the first below the header, as a fix that lengthened the commented paragraph pushed the lines under it down by its growth (344 to 708 of 720 px). Broke: the reader who still looks at the commented paragraph saw it go up by 146 px (acceptance test, two runs; without the work it stood still).\n2. e2c1b919a: a rendered file's elements are measured one by one, as the search by halves takes tops to go down in the order of lines, which footnotes (drawn at the file's end) and JSON pairs don't. A growth far below scrolled the page by 1036 px on the real page. Two ways to find a line now stand side by side.\n3. c686558c2: held the commented line from the card's opening until the user scrolls, and else the middle one: two rules, with a second entry (`holdPicked`), a memo and an effect in Sheet.tsx. Broke: it held picked.end alone, while a removed line of a diff and a JSON object stand by another line, so the page jumped with no change of the file.\n4. 1d0bc82ee: held the whole picked range. An inspector called it a fault that, with lines added among several picked ones, the held element is the added one.\n5. 3b9439bfd: held one end of the range again. Broke: on the real page with five paragraphs picked and two added before the last, the picked text's start and the open card went up by 88 px, as the card stands where the whole range gives.\n6. ed51c4a9a: back to the whole range, as in 4: the start and the card stay, and only the last paragraph goes down. Not inspected. What the inspector of 4 called a fault is how the card is placed.\n\nWhat they have in common, as I see it, to test and not to take: each mend chose the held line by guessing where the eyes are, and each guess had another reader against it; and what was held was worked out apart from where the card is placed, so the two came apart.\n\nFacts that any rule meets:\n- A change that grows inside the window has to move either what is above it or what is below it. No rule holds both.\n- What can't be told from the page: whether a user who hasn't scrolled since commenting looks at the commented paragraph, at the card, or at the lines under it.\n- A change wholly above the window has to leave everything shown in place, and one wholly below must move nothing. All the rules so far do that, once 2 is in.\n- The user who scrolled on from the comment, whose commented paragraph has left the window, is served by any line that shows.\n- Where the held line itself is rewritten or removed, the lines around it place it (linesSeen.ts).\n- Drawings, images, and a translation come in after the change and grow the file again, so the place is held through them until the user scrolls.\n- The browser's own scroll anchoring isn't to be rested on, as the design says already.\n- Measuring each of 2400 drawn elements took 27 ms in Chromium."
+    ]
+  },
+  "running": [
+    {
+      "part": "architect"
+    }
+  ]
 }
