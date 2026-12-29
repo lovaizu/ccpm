@@ -34,8 +34,9 @@ rn's rules for these steps:
   `best-practice.json`. What a program makes, such as a build's output or a lock file, is held
   against none.
 - Where your start gives `Inspected before`, an inspector already read all up to that commit. Look
-  only at what came after it, by `git diff` from it, and for what keeps someone from the purpose
-  alone, no `tidying`, as each look finds something to tidy, and the merge would never come.
+  only at what came after it, by `git diff` from it, and at what that reaches, and for what keeps
+  someone from the purpose alone, no `tidying`, as each look finds something to tidy, and the merge
+  would never come.
 - Write nothing but `Findings`.
 
 ## Output

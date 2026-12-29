@@ -30,7 +30,7 @@ def designed(work: WorkPlace, schemas: str) -> None:
     with kept.alone(work):
         design = form.held(work.design, os.path.join(schemas, "design.schema.json"), "the design")
         steering = designing.designed(kept.held(work, schemas), design)
-        steering = running.done(steering, "architect")
+        steering = findings.by_a_new_design(running.done(steering, "architect"))
         kept.written(work, flow.advanced(steering))
         shutil.rmtree(os.path.dirname(work.design))
 
@@ -48,7 +48,7 @@ def planned(work: WorkPlace, schemas: str) -> None:
             steering = running.done(steering, part)
         if steering["tasks"]:
             steering = flow.phased(steering)
-            for of_the_last_test in ("judged", "mended", "retried"):
+            for of_the_last_test in ("judged", "mended", "remedied"):
                 steering.pop(of_the_last_test, None)
         kept.written(work, flow.advanced(steering))
         closed.added(work, ended, schemas)

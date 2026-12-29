@@ -23,17 +23,19 @@ that one point, as `trying.md` says.
 
 ## Design it and make it
 
-Before you change a file of the deliverable, write in `design.md`, in the fewest lines that hold it:
+Before you change a file of the deliverable, answer the five questions of `principles.md` in
+`design.md`, in the fewest lines that hold them:
 
-- Its purpose: whose problem it solves, and that the problem still holds in what stands now. Where
-  it doesn't, or the purpose needs no form of the change, don't make it, and tell whoever asked for
-  it so, with what shows it.
-- The other purposes of what it touches, as a change made for the new purpose alone breaks or
-  repeats them.
+- What its people meet now, and what that lacks of the purpose. Where it lacks nothing, or the
+  purpose needs no form of the change, don't make it, and tell whoever asked for it so, with what
+  shows it.
+- What it reaches: the other purposes of what it touches, and whoever meets it beyond the place that
+  it changes.
 - Its form: how the whole of what it touches serves all these purposes, as if made so from the
   start, and so what you change, take out, and leave. A line added on top for the case at hand is no
   form, and a fault is mended at its cause, not where it showed.
-- Its impact: what it reaches beyond the place that it changes.
+- Whether that form brings its people to the purpose, and what new trouble it brings to whom it
+  reaches. Where it brings any, change the form.
 
 It goes in the folder of your Round or Fix, or, where you have none, in a temporary folder outside
 the repository.

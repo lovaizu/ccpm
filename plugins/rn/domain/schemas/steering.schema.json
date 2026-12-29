@@ -69,7 +69,7 @@
    "additionalProperties": false,
    "properties": {
     "purposes": {
-     "description": "Each purpose that the parts in reach serve, the ones that they were made for beside the new one, a line each: the purpose with its why, where it was found, and the part that answers for it. The next design starts from this list.",
+     "description": "Each purpose that the parts in reach serve, the ones that they were made for beside the new one, a line each: the purpose with its why, where it was found, the part that answers for it, what of it lacks now where something does, and what the work changes for whoever relies on it. The next design starts from this list.",
      "type": "array",
      "minItems": 1,
      "items": {
@@ -78,7 +78,7 @@
      }
     },
     "direction": {
-     "description": "How the whole brings all its purposes about, the ones it already serves and the work's, in a few sentences: the idea that every part follows, and what it rules out.",
+     "description": "How the whole brings all its purposes about, the ones it already serves and the work's, in a few sentences: the idea that every part follows, what it rules out, and what it gives up, with who meets that.",
      "type": "string",
      "minLength": 1
     },
@@ -295,6 +295,10 @@
      },
      "tidying": {
       "$ref": "findings.schema.json#/definitions/finding/properties/tidying"
+     },
+     "of_a_mend": {
+      "description": "true where it was found as a role looked again after a mend, so it goes back to the design before it's mended. Absent otherwise, and once a new design has come.",
+      "enum": [true]
      }
     }
    }
@@ -308,9 +312,9 @@
     "minLength": 1
    }
   },
-  "retried": {
-   "description": "How many times in a row the acceptance test found trouble again where a mend was tried, by which `steering weigh` refuses a third mend. Absent where none did.",
-   "type": "integer"
+  "remedied": {
+   "description": "true where a finding has been mended since the last design, so that what a role finds as it looks again comes of a mend. Absent where none has.",
+   "enum": [true]
   },
   "untidied": {
    "description": "What was found that only tidying would change, and stays as it is, and why. The user is told of it only where they ask. Absent where nothing is.",

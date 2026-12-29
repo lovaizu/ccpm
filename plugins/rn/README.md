@@ -13,7 +13,7 @@ rn is below version 1.0, so what it does may still change from one version to th
 ## Non-goals
 
 - rn doesn't put what it makes in front of real people: an AI tries it as those people would, and
-  where it has a user interface, you try it too.
+  where the work changes on purpose how a user interface feels to use, you try it too.
 - rn doesn't make a small change faster than Claude Code alone: for a one-line fix, ask Claude Code.
 - rn doesn't mark its pull request ready or merge it: it proposes the merge, and leaves both to you.
 
@@ -111,7 +111,7 @@ The deliverables are made and tested, in line with the architecture.
 **Left:** 5 tasks (the first invoice, which the rest builds on)
 ```
 
-As the command has no user interface, an AI then plays your accounting team, printing an invoice
+As the work changes no user interface, an AI then plays your accounting team, printing an invoice
 from a statement with the guide alone. Then rn proposes the merge:
 
 ```text
@@ -186,10 +186,12 @@ Where several tasks make what one use needs, such as a command and its guide, an
 through that use after those tasks finish.
 
 rn mends a fault that keeps those people from the purpose once it knows the cause, and tests that
-place again. What only needs tidying waits, and is tidied once at the end. At the end of the
-work, an AI uses the whole as those people would, and judges whether it brought them closer to your
-purpose. Where the product has a user interface, you then try it yourself, and type `/rn:ty` if it's
-enough, or `/rn:gm` followed by what to change.
+place again, with what the mend reaches. Where a mend brings new trouble, rn goes back to the design
+of the whole instead of mending on top. What only needs tidying waits, and is tidied once at the
+end. At the end of the work, an AI uses the whole as those people would, and judges whether it
+brought them closer to your purpose. Where the work changes on purpose how a user interface feels to
+use, you then try it yourself, and type `/rn:ty` if it's enough, or `/rn:gm` followed by what to
+change.
 
 ### "Can rn's work stop and go on later?"
 

@@ -23,7 +23,7 @@ _KEPT_ACROSS_AIMS = (
     "inspected",
     "findings",
 )
-_OF_ONE_TARGET = ("judged", "mended", "retried", "left", "untidied")
+_OF_ONE_TARGET = ("judged", "mended", "remedied", "left", "untidied")
 
 
 def taken_in(steering: Steering | None, aim: dict[str, Any]) -> Steering:

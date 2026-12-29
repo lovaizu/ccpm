@@ -35,7 +35,8 @@ minute, as it may be asking them for something, or be done by another sign than 
 for.
 
 Where your start gives `Mended since`, you already went the whole way, and those places alone were
-mended after it. Try each of them again, with the work, and nothing else.
+mended after it. Try each of them again, with the work, and what those people do there right before
+and after, where a mend brings new trouble, and nothing else.
 
 ## Output
 
@@ -46,5 +47,6 @@ yours is `tidying`.
 
 The orchestrator acts on your message as checked, so claim only what you saw. It says first whether
 those people came closer to `Purpose` with the work than without it, then the case you took and what
-they have each way, then each part of their use that you couldn't try, and why. End it with the path
-that your start names `Work`, alone on its last line.
+they have each way, then what new trouble the work brings them, or that you saw none, then each part
+of their use that you couldn't try, and why. End it with the path that your start names `Work`,
+alone on its last line.

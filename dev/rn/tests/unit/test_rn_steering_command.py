@@ -662,19 +662,18 @@ def test_a_task_weighed_back_to_the_evaluator_is_tried_in_a_new_round(made: Work
 
 
 @pytest.mark.parametrize(
-    ("second", "code"), [(rn_files.MORE, 1), (rn_files.GOOD, 0)], ids=["still-there", "ended"]
+    ("trial", "code"), [(rn_files.MORE, 1), (rn_files.GOOD, 0)], ids=["still-there", "ended"]
 )
-def test_a_third_mend_is_refused_only_where_the_last_two_failed(
-    made: WorkPlace, second: dict[str, Any], code: int
+def test_one_more_mend_is_refused_only_where_the_last_failed(
+    made: WorkPlace, trial: dict[str, Any], code: int
 ) -> None:
-    """Given a command whose first mend left its problem, and whose second did or ended it.
+    """Given a command whose mend left its problem, or ended it.
     When the orchestrator says one more mend.
-    Then it's refused with where to take the cause only where both failed."""
-    at(made, next="orchestrator", entry="03-fix", evaluated=1)
-    for entry, result in (("02-fix", rn_files.MORE), ("03-fix", second)):
-        rn_files.write_json(os.path.join(rounds_of(made), entry, "evaluator.json"), result)
+    Then it's sent back to the design only where the mend failed."""
+    at(made, next="orchestrator", entry="02-fix", evaluated=1)
+    rn_files.write_json(os.path.join(rounds_of(made), "02-fix", "evaluator.json"), trial)
     said = call(made, "weigh", rn_files.COMMAND_ID, "fixer")
-    assert (said[0], "didn't end their problem" in said[2]) == (code, code == 1)
+    assert (said[0], "`steering design`" in said[2]) == (code, code == 1)
 
 
 def test_a_steering_of_another_version_in_this_rns_form_keeps_its_version_until_an_aim(
@@ -2118,23 +2117,29 @@ def test_what_only_needs_tidying_comes_after_the_rest_and_is_left_without_tellin
     assert rn_files.held_steering(made)["untidied"] == ["コメントが残る: 元からあるため"]
 
 
-def test_a_third_mend_of_what_the_acceptance_test_found_goes_back_to_the_design(
-    made: WorkPlace,
+@pytest.mark.parametrize("role", ["inspector", "acceptance-tester"])
+def test_what_a_role_finds_after_a_mend_is_mended_only_by_a_new_design(
+    made: WorkPlace, role: str
 ) -> None:
-    """Given a work whose acceptance-tester found trouble, and found it again after each of two
-    mends.
-    When a third mend is said, then the trouble is left.
-    Then the mend is refused with where to take its cause, and leaving it is taken."""
+    """Given a work whose role found two troubles, both mended, and found another as it looked
+    again.
+    When it's said to be mended, then a new design comes, and it's said again.
+    Then only the first two and the last are taken, and what's due sends it to the design until
+    then, so that no mend is laid on another."""
     steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
-    for finding in ("f1", "f1"):
-        call(made, "start", "acceptance-tester")
-        inspector_ends(made, SLOW, role="acceptance-tester")
-        assert call(made, "weigh", finding, "mended")[0] == 0
-    call(made, "start", "acceptance-tester")
-    inspector_ends(made, SLOW, role="acceptance-tester")
+    call(made, "start", role)
+    inspector_ends(made, SLOW, COMMENTS, role=role)
+    assert call(made, "weigh", "f1", "mended")[0] == 0
+    assert call(made, "weigh", "f2", "mended")[0] == 0
+    call(made, "start", role)
+    inspector_ends(made, SLOW, role=role)
+    assert "design\tf1\tThey wait a minute." in call(made, "due")[1]
     code, _, err = call(made, "weigh", "f1", "mended")
     assert (code, "`steering design`" in err) == (1, True)
-    assert call(made, "weigh", "f1", "left", words="1分待つ: 原因が外にあるため")[0] == 0
+    redesigns(made, "The first print is slow again.")
+    assert architect_ends(made, designing(REDESIGNED))[0] == 0
+    assert "weigh\tf1\tThey wait a minute." in call(made, "due")[1]
+    assert call(made, "weigh", "f1", "mended")[0] == 0
 
 
 def test_new_tasks_call_for_a_new_acceptance_test_and_a_new_target_starts_with_none_left(
@@ -2144,7 +2149,7 @@ def test_new_tasks_call_for_a_new_acceptance_test_and_a_new_target_starts_with_n
     flow ended.
     When a plan gives it a task, and when an aim gives its next target.
     Then the plan takes out the judgment and keeps what's left, and the aim takes out both."""
-    held = {"judged": "abc", "mended": ["Slow."], "retried": 1, "left": ["遅い: 急がないため"]}
+    held = {"judged": "abc", "mended": ["Slow."], "remedied": True, "left": ["遅い: 急がないため"]}
     held["untidied"] = ["名前が2つある: 次に変える時に直すため"]
     steering(made, {**rn_files.steering(at="inspection"), **held})
     assert planned(made, *rn_files.tasks((rn_files.GUIDE_ID,)))[0] == 0

@@ -65,7 +65,7 @@ everything else thoroughly.
   no one has to make again what was patched on.
 - The user asked only what costs much to change later, for O1\
   The user agrees to the purpose and the way, makes the technical choices that much is built on, and
-  tries what has a user interface. rn judges all the rest from the purpose.
+  tries a user interface that the work changes on purpose. rn judges all the rest from the purpose.
 - One glance for the user, for O1\
   Each message shows, in one form, where the work is, what the user does now, and what goes on and
   what for, so that the work never waits on a request that they missed.

@@ -164,18 +164,24 @@ layers.
   shows only where the parts meet is found before the UAT.
 - What an inspection finds is of two kinds: what keeps the people from the Purpose is mended at
   once, and what only needs tidying once at the end. The whole is looked at once, and after it only
-  what was mended, and a trouble that two mends didn't end goes back to the Design, so that the
-  inspection comes to an end.
+  what was mended with what the mend reaches, and a trouble that a mend brought or didn't end goes
+  back to the Design, so that no mend is laid on another and the inspection comes to an end.
 - A fault is mended only once its cause is known, and what's suspected of an unknown cause is the
   next Hypothesis, so that no mend adds a rule for one case and leaves what brought it about.
 - After a fixer's mend, the evaluator tests the same Problem on the Fix, as it would a Hypothesis, so
   that no mend is taken as done unseen, while a mend that changes the form of a Deliverable is a new
   Round of its generator, role-played anew, as the Problem's test alone can't show what a new form
   brings.
+- The Design answers for the whole, before anything is made, what the people meet now, what that
+  lacks of the Purpose, what the change reaches, whether it brings them to the Purpose, and what new
+  trouble it brings. Each making and mend answers the same within its part, the inspection checks
+  the answers on the real thing, and the request to merge tells them, so that no one meets by
+  mending what a look at the whole would have shown.
 - A new request of the user's goes back to the Design before anything is made for it, so that it
   isn't laid on top of what stands.
 - The acceptance-tester's judgment changes the Plan where the users came no closer to the Purpose,
-  and goes with the request to merge where they did, after the user's own try of a user interface,
+  and goes with the request to merge where they did, after the user's own try where the
+  work changes on purpose how a user interface feels to use,
   so that the user merges only what gets its people nearer.
 - Before a refactorer changes a file, `steering` records the worktree as a commit that no branch
   holds, so that the evaluator sees what the refactoring lost, though the work's commits may not hold
