@@ -5,6 +5,7 @@ import {
   toPickerOf,
   type Translated,
 } from "../contract/picker";
+import { splitLines } from "../contract/reads";
 import { blockTextsIn, putTranslations, putWritten } from "./frameText";
 
 (() => {
@@ -12,6 +13,8 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   const PRESSES_HELD_WHILE_POINTING = ["pointerdown", "pointerup", "mousedown", "mouseup"];
   const ACTS_THAT_END_RESTORING = ["wheel", "keydown", "pointerdown", "touchstart"];
   const RESTORE_WHILE_LAYING_OUT_MS = 3000;
+  const WAIT_FOR_A_SLIDE_TO_TURN_MS = 3000;
+  const CLIPPING = /auto|scroll|hidden|clip/;
 
   let pointing = false;
   let lit: Element | undefined;
@@ -105,6 +108,161 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     restoreStep();
   };
 
+  type Box = { left: number; top: number; right: number; bottom: number };
+
+  const clippersOf = (element: Element): Element[] => {
+    const clippers: Element[] = [];
+    let { position } = getComputedStyle(element);
+    for (
+      let holder = element.parentElement;
+      holder && holder !== document.body && holder !== document.documentElement;
+      holder = holder.parentElement
+    ) {
+      if (position === "fixed") break;
+      const style = getComputedStyle(holder);
+      if (position === "absolute" && style.position === "static") continue;
+      position = style.position;
+      if (CLIPPING.test(`${style.overflowX} ${style.overflowY}`)) clippers.push(holder);
+    }
+    return clippers;
+  };
+
+  const unclippedBoxOf = (element: Element): Box =>
+    clippersOf(element).reduce<Box>((box, clipper) => {
+      const by = clipper.getBoundingClientRect();
+      return {
+        left: Math.max(box.left, by.left),
+        top: Math.max(box.top, by.top),
+        right: Math.min(box.right, by.right),
+        bottom: Math.min(box.bottom, by.bottom),
+      };
+    }, element.getBoundingClientRect());
+
+  const shows = (element: Element): boolean => {
+    const { width, height } = element.getBoundingClientRect();
+    return (
+      width > 0 &&
+      height > 0 &&
+      element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    );
+  };
+
+  const isWholeInView = (element: Element): boolean => {
+    const box = element.getBoundingClientRect();
+    const seen = unclippedBoxOf(element);
+    return (
+      seen.left === Math.max(box.left, 0) &&
+      seen.top === Math.max(box.top, 0) &&
+      seen.right === Math.min(box.right, innerWidth) &&
+      seen.bottom === Math.min(box.bottom, innerHeight)
+    );
+  };
+
+  const elementsMarked = (marks: readonly string[]): Map<string, Element[]> => {
+    const elements = new Map(marks.map((mark): [string, Element[]] => [mark, []]));
+    for (const element of document.querySelectorAll(`[${MARK}]`)) {
+      elements.get(String(element.getAttribute(MARK)))?.push(element);
+    }
+    return elements;
+  };
+
+  let marked: readonly string[] = [];
+  let toldShowing: string | undefined;
+  let nextMarking = 0;
+  const overlays: HTMLElement[] = [];
+
+  const newOverlay = (): HTMLElement => {
+    const overlay = document.createElement("spot-mark");
+    overlay.style.cssText =
+      "all:initial;position:fixed;z-index:2147483646;pointer-events:none;outline:2px solid #3a734a";
+    return overlay;
+  };
+
+  const drawOver = (boxes: readonly Box[]) => {
+    for (const spare of overlays.splice(boxes.length)) spare.remove();
+    for (const [index, { left, top, right, bottom }] of boxes.entries()) {
+      const overlay = (overlays[index] ??= newOverlay());
+      Object.assign(overlay.style, {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${right - left}px`,
+        height: `${bottom - top}px`,
+      });
+      if (!overlay.isConnected) document.documentElement.append(overlay);
+    }
+  };
+
+  let sought: { element: Element; until: number; restedAt?: string } | undefined;
+
+  const scrollToMiddle = (element: Element) => {
+    if (!isWholeInView(element)) element.scrollIntoView({ block: "center", inline: "nearest" });
+  };
+
+  const scrollToSoughtOnceItRests = () => {
+    if (sought !== undefined && performance.now() > sought.until) sought = undefined;
+    if (sought === undefined || !shows(sought.element)) return;
+    const { left, top } = sought.element.getBoundingClientRect();
+    const at = `${left} ${top}`;
+    if (at !== sought.restedAt) {
+      sought.restedAt = at;
+      return;
+    }
+    scrollToMiddle(sought.element);
+    sought = undefined;
+  };
+
+  const drawMarks = () => {
+    const showing = [...elementsMarked(marked)]
+      .map(([mark, elements]) => ({ mark, elements: elements.filter(shows) }))
+      .filter(({ elements }) => elements.length > 0);
+    drawOver(
+      showing
+        .flatMap(({ elements }) => elements.map(unclippedBoxOf))
+        .filter(({ left, top, right, bottom }) => right > left && bottom > top),
+    );
+    const marks = showing.map(({ mark }) => mark);
+    if (JSON.stringify(marks) === toldShowing) return;
+    toldShowing = JSON.stringify(marks);
+    window.parent.postMessage({ spot: "showing", marks }, "*");
+  };
+
+  const markEachFrame = () => {
+    drawMarks();
+    scrollToSoughtOnceItRests();
+    if (marked.length > 0) nextMarking = requestAnimationFrame(markEachFrame);
+  };
+
+  const takeMarks = (marks: readonly string[], source: string) => {
+    const isSameSource =
+      JSON.stringify(splitLines(source)) === JSON.stringify(splitLines(String(shown)));
+    marked = isSameSource ? marks : [];
+    toldShowing = undefined;
+    cancelAnimationFrame(nextMarking);
+    markEachFrame();
+  };
+
+  const goToIdAsALinkDoes = (id: string) => {
+    const address = new URL(location.href);
+    address.hash = id;
+    location.replace(address.href);
+  };
+
+  const reveal = (mark: string) => {
+    const elements = elementsMarked(marked).get(mark) ?? [];
+    const element = elements.find(shows) ?? elements[0];
+    if (element === undefined) return;
+    restoring = undefined;
+    sought = undefined;
+    if (shows(element)) {
+      scrollToMiddle(element);
+      return;
+    }
+    const id = element.closest('[id]:not([id=""])')?.id;
+    if (id === undefined) return;
+    sought = { element, until: performance.now() + WAIT_FOR_A_SLIDE_TO_TURN_MS };
+    goToIdAsALinkDoes(id);
+  };
+
   const sentTexts = new Set<string>();
   let translations: Translated[] = [];
 
@@ -143,6 +301,8 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
       translations = message.translations;
       showTranslated();
     }
+    if (message.spot === "marks") takeMarks(message.marks, message.source);
+    if (message.spot === "reveal") reveal(message.mark);
   });
 
   for (const act of ACTS_THAT_END_RESTORING) {
@@ -150,6 +310,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
       act,
       () => {
         restoring = undefined;
+        sought = undefined;
       },
       true,
     );
