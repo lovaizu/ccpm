@@ -1,0 +1,5 @@
+{"at":1798541181647,"kind":"posted","path":"/session","body":{"isBusy":false},"status":204}
+{"at":1798541182401,"kind":"took","id":"1904759e-13c4-4ba8-865d-1efc0d6ab66c","command":"comment","params":{"path":"docs/slides.html","diff":true,"start":20,"end":20,"side":"new","seen":"17\t  <body>\n18\t    <section id=\"1\">\n19\t      <h1>tidy</h1>\n20\t      <p>Clean ends for every text file that you keep.</p>\n21\t    </section>\n22\t    <section id=\"2\">\n23\t      <h2>What it trims</h2>","comment":"Say which files these are."}}
+{"at":1798541182401,"kind":"posted","path":"/results","body":{"id":"1904759e-13c4-4ba8-865d-1efc0d6ab66c","result":{"taken":true}},"status":204}
+{"at":1798541182402,"kind":"started","id":"1904759e-13c4-4ba8-865d-1efc0d6ab66c","thread":"1904759e-13c4-4ba8-865d-1efc0d6ab66c","agent":"unrecorded 1904759e-13c4-4ba8-865d-1efc0d6ab66c","asked":"A comment from spot's page on docs/slides.html, line 20 of the new side of the pull request's diff:\n\nSay which files these are.","work":null}
+{"at":1798541182402,"kind":"posted","path":"/states","body":{"id":"1904759e-13c4-4ba8-865d-1efc0d6ab66c","state":"doing"},"status":204}

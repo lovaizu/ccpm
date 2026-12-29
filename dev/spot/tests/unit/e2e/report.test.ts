@@ -11,6 +11,7 @@ import {
   LAYOUT,
   LANE_WIDTH,
   PR_DIFF,
+  PR_HTML,
   PR_RENDERED,
   QUESTION,
   RETURN,
@@ -33,6 +34,7 @@ const THENS = thensOf(GOLDEN_PATH);
 
 const LATER = [
   ["x-html", HTML_FILE],
+  ["x-pr-html", PR_HTML],
   ["x-json", JSON_FILE],
   ["x-translation", TRANSLATION],
   ["x-cards", CARDS],

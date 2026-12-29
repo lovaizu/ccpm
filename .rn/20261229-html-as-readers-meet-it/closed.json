@@ -104,6 +104,22 @@
       "phase": "construction",
       "next": "generator",
       "closed": "completed"
+    },
+    {
+      "id": "007",
+      "name": "プルリクエスト画面のHTMLの通し試験",
+      "for": "印の表示、コメントする行、ソースへの切り替えが後の変更で壊れたら、開発する人が気づけるようにするため",
+      "task": "Add an E2E case, in Chromium, for a changed HTML file in the pull request's view, covering what works today: the user sees the page and its marks, comments on a marked part, which carries the new side and the right line, and turns to Source.",
+      "kind": "test-implementation",
+      "needs": [],
+      "rests_on": [
+        "Its files are under dev/spot/tests/e2e/ and dev/spot/tests/unit/e2e/. It changes nothing under dev/spot/src/ or plugins/spot/ and builds no plugins/spot/dist/, which another task rebuilds and commits while this one runs.",
+        "The header's control that goes to each change, and its words for the changes that don't show, are made at the same time by another task. A later task adds the step for them to this case, so the case's deck has a change on a slide that doesn't show at first and a change that shows nowhere on the page."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
     }
   ]
 }

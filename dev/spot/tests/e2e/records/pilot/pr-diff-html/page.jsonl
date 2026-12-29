@@ -1,0 +1,12 @@
+{"at":1798541181754,"kind":"did","name":"open the page","passed":true}
+{"at":1798541181897,"kind":"did","name":"switch to PR","passed":true}
+{"at":1798541182044,"kind":"did","name":"open docs/slides.html's diff","passed":true}
+{"at":1798541182126,"kind":"then","name":"the first slide shows with its changed paragraph alone marked","passed":true,"saw":{"marked":"Clean ends for every text file that you keep."}}
+{"at":1798541182165,"kind":"did","name":"press Point","passed":true}
+{"at":1798541182215,"kind":"did","name":"pick the marked paragraph","passed":true}
+{"at":1798541182270,"kind":"did","name":"write the comment on the marked paragraph and send it","passed":true}
+{"at":1798541182474,"kind":"then","name":"the comment carries the paragraph's line on the new side, and shows Doing","passed":true,"saw":{"stand":"Doing","asked":"A comment from spot's page on docs/slides.html, line 20 of the new side of the pull request's diff:\n\nSay which files these are."}}
+{"at":1798541182540,"kind":"did","name":"turn to the last slide","passed":true}
+{"at":1798541182604,"kind":"then","name":"the last slide shows with its changed commands alone marked","passed":true,"saw":{"marked":"pipx install tidy\ntidy notes.txt"}}
+{"at":1798541182665,"kind":"did","name":"show its source","passed":true}
+{"at":1798541182880,"kind":"then","name":"the source's diff shows, with the thread beside the paragraph's line","passed":true,"saw":{"line":20,"offset":1}}

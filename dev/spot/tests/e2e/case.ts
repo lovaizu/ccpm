@@ -13,6 +13,8 @@ export const VIDEO_PULL_REQUEST = join(import.meta.dirname, "..", "..", "video",
 
 const LONG = join(import.meta.dirname, "long.sh");
 
+export const SLIDES_PULL_REQUEST = join(import.meta.dirname, "slides-pull-request.sh");
+
 export const PLACE = { path: "README.md", start: 5, end: 9 } as const;
 
 export type Message = {
@@ -190,6 +192,43 @@ export const PR_RENDERED = {
   project: PULL_REQUEST,
   messages: PR_DIFF.messages,
   steps: PR_DIFF.steps.filter((step) => step.name !== "show its source"),
+} as const satisfies Case;
+
+export const PR_HTML = {
+  slug: "pr-diff-html",
+  title:
+    "Given tidy on a pull request that changes its slides, when the user opens docs/slides.html's diff in PR mode, comments on the marked paragraph, turns to the last slide, and shows the source, then each slide marks its changed part, the comment carries the paragraph's line on the new side, and the thread sits beside that line in the source",
+  project: SLIDES_PULL_REQUEST,
+  messages: [
+    {
+      name: "marked paragraph's comment",
+      command: "comment",
+      params: {
+        path: "docs/slides.html",
+        side: "new",
+        diff: true,
+        comment: "Say which files these are.",
+      },
+      sent: "at once",
+    },
+  ],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "switch to PR" },
+    { kind: "did", name: "open docs/slides.html's diff" },
+    { kind: "then", name: "the first slide shows with its changed paragraph alone marked" },
+    { kind: "did", name: "press Point" },
+    { kind: "did", name: "pick the marked paragraph" },
+    { kind: "did", name: "write the comment on the marked paragraph and send it" },
+    {
+      kind: "then",
+      name: "the comment carries the paragraph's line on the new side, and shows Doing",
+    },
+    { kind: "did", name: "turn to the last slide" },
+    { kind: "then", name: "the last slide shows with its changed commands alone marked" },
+    { kind: "did", name: "show its source" },
+    { kind: "then", name: "the source's diff shows, with the thread beside the paragraph's line" },
+  ],
 } as const satisfies Case;
 
 export const LANE_WIDTH = {
@@ -511,6 +550,7 @@ export const CASES: readonly Case[] = [
   PR_RENDERED,
   LANE_WIDTH,
   HTML_FILE,
+  PR_HTML,
   JSON_FILE,
   TRANSLATION,
   CARDS,
@@ -530,6 +570,7 @@ export type StepName =
   | (typeof GOLDEN_PATH.steps)[number]["name"]
   | (typeof QUESTION.steps)[number]["name"]
   | (typeof PR_DIFF.steps)[number]["name"]
+  | (typeof PR_HTML.steps)[number]["name"]
   | (typeof LANE_WIDTH.steps)[number]["name"]
   | (typeof HTML_FILE.steps)[number]["name"]
   | (typeof JSON_FILE.steps)[number]["name"]

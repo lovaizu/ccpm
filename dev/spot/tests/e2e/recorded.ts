@@ -66,6 +66,7 @@ const RECORDINGS: Readonly<Record<string, Recording>> = {
   question: QUESTION_RECORD,
   "pr-diff": PR_DIFF_RECORD,
   "pr-diff-rendered": PR_DIFF_RECORD,
+  "pr-diff-html": GOLDEN_PATH_RECORD,
   "lane-width": GOLDEN_PATH_RECORD,
   "html-file": GOLDEN_PATH_RECORD,
   "json-file": GOLDEN_PATH_RECORD,
