@@ -33,7 +33,9 @@ type Chunk = { plain: string; full: string; inline: Item[] };
 type Told = { marks: Set<string>; unshown: number; added: Item[]; removed: Item[] };
 
 const NEVER_DRAWN = new Set([
+  "area",
   "base",
+  "datalist",
   "head",
   "link",
   "meta",

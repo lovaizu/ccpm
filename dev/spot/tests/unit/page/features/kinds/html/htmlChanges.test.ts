@@ -156,11 +156,31 @@ test("Given a line break added to a sentence, when the changes are read, then it
   expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 0 });
 });
 
-test("Given a video's source changed, when the changes are read, then the video is marked, as a source has no box to mark", () => {
-  const old = page('<video><source src="a.mp4"></video>');
-  const now = page('<video><source src="b.mp4"></video>');
-  expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 0 });
-});
+test.each([
+  ["a video's source", '<video><source src="a.mp4"></video>'],
+  ["a video's track", '<video><track src="a.vtt"></video>'],
+  ["a list's option", '<select><option value="a">One</option></select>'],
+  ["a list's group", '<select><optgroup label="a"></optgroup></select>'],
+  ["a place to break a word", '<p>one<wbr class="a">two</p>'],
+])(
+  "Given %s changed, when the changes are read, then its holder is marked, as it has no box to mark",
+  (_, body) => {
+    expect(changes(page(body), page(body.replace('"a', '"b')))).toEqual({
+      marks: ["4:1"],
+      unshown: 0,
+    });
+  },
+);
+
+test.each([
+  ["an image map's area", '<map name="m"><area href="a"></map>'],
+  ["a suggestion of a field", '<datalist><option value="a"></datalist>'],
+])(
+  "Given %s changed, when the changes are read, then it is told as one that doesn't show",
+  (_, body) => {
+    expect(changes(page(body), page(body.replace('"a', '"b')))).toEqual({ marks: [], unshown: 1 });
+  },
+);
 
 test("Given words put in bold, when the changes are read, then the bold alone is marked", () => {
   expect(changes(page("<p>one two</p>"), page("<p>one <b>two</b></p>"))).toEqual({
