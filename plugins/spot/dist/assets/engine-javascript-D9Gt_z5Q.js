@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-BGY_v_mt.js";

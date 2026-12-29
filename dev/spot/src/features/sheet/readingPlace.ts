@@ -154,9 +154,13 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
     },
     holdPicked(file: DrawnFile, picked: LineRange): void {
       hold(file, (sheet, { topPx, bottomPx }) => {
-        const at = file.frameOf(sheet, file.elementOn(picked))?.getBoundingClientRect();
-        if (at === undefined || at.bottom <= topPx || at.top >= bottomPx) return undefined;
-        return { range: picked, topPx: at.top };
+        const element = file.elementOn(picked);
+        const range = [picked.end, picked.start]
+          .map((line) => ({ ...picked, start: line, end: line }))
+          .find((edge) => file.elementOn(edge) === element);
+        const at = file.frameOf(sheet, element)?.getBoundingClientRect();
+        if (!range || !at || at.bottom <= topPx || at.top >= bottomPx) return undefined;
+        return { range, topPx: at.top };
       });
     },
     putBack(file: DrawnFile): void {
