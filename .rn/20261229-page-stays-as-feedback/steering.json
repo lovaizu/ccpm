@@ -1,0 +1,64 @@
+{
+  "ost": {
+    "outcome": "spot's users give feedback on a line and go on reading from where they were.",
+    "opportunities": [
+      {
+        "opportunity": "After I give feedback on a line, the page jumps to its very top or bottom, and I lose the place that I was reading.",
+        "solutions": [
+          {
+            "solution": "The file stays where the user scrolled it as they open a comment, send it, and get its answer.",
+            "target": true,
+            "assumptions": [
+              "The jump shows on the real page in Chromium with a long Markdown file, and the step and the place in the file that bring it can be told apart."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "spotで長いMarkdownを読んでいる人が、気になった行にコメントを書いて送り、返事が届いても、読んでいた行が画面の同じ場所にあり、そのまま続きを読めるようにする。",
+    "why": "今はコメントのあとにページがいちばん上やいちばん下へ飛び、読んでいた場所を自分で探し直すことになるから。"
+  },
+  "tasks": [],
+  "decisions": [
+    "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
+    "The branch was made from 344-user-comes-closer-to-purpose, not from main, and that branch changes spot's code, so the work builds on it."
+  ],
+  "flow": {
+    "phases": [
+      {
+        "phase": "inception",
+        "word": "awaited"
+      }
+    ],
+    "at": "inception",
+    "language": "ja",
+    "way": {
+      "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
+      "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
+      "without": [
+        "architecture",
+        "refactoring"
+      ],
+      "begun": true
+    }
+  },
+  "untold": true,
+  "redesign": {
+    "facts": [
+      "an aim changed the purpose"
+    ]
+  },
+  "facts": [
+    "an aim changed the tree"
+  ],
+  "rn": "0.20.0",
+  "running": [
+    {
+      "part": "reproduce",
+      "name": "ページが飛ぶ場面の再現",
+      "for": "どの操作で、ファイルのどこにいると飛ぶかを確かめ、原因を突き止める"
+    }
+  ]
+}
