@@ -4,7 +4,7 @@ import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import { useWords } from "../../i18n/words";
 import type { Feedback } from "../feedback/feedback";
 import { kindOf } from "../kinds/registry";
-import type { DiffParts, DiffPlaces } from "../sheet/kind";
+import type { DiffParts, DiffPlaces, FramedFile } from "../sheet/kind";
 import type { OpenFile } from "../sheet/open";
 import { newLinesOf } from "../sheet/patch";
 import Sheet, { kindBody, type Places, useKindSheet, topIn } from "../sheet/Sheet";
@@ -15,13 +15,22 @@ export default function DiffView(props: {
   file: OpenFile;
   feedback: Feedback;
   diff: Accessor<Diff>;
+  htmlAddress: FramedFile["htmlAddress"];
+  hearChanges: FramedFile["hearChanges"];
 }) {
   const t = useWords();
   const diff = () => props.diff();
   const file = untrack(() => props.file);
   const { parts, sheet } = useKindSheet<DiffParts>(
     file,
-    () => kindOf(props.file.path).diff?.({ ...props.file, diff }) ?? {},
+    () =>
+      kindOf(props.file.path).diff?.({
+        ...props.file,
+        diff,
+        htmlAddress: props.htmlAddress,
+        hearChanges: props.hearChanges,
+      }) ?? {},
+    (own) => own.header?.(),
   );
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
   let drawn: DrawnRows = { rowAt: () => undefined, framesOfNew: () => [] };
