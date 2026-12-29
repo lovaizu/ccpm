@@ -39,7 +39,8 @@
     "What's left: the user's agreement to the purpose, the intent, and the way, asked twice through dog's session on 2026-12-29 and not answered; then the inspection, dog's review once, and the request to merge.",
     "The independent trial of the joined whole on 2026-12-29 met 14 of 15 conditions; the one that fell short, elements with no box of their own that no test held, was mended. Left as it is: a changed source of a picture is outlined by a thin strip under the image.",
     "Left as it is: going to Source and back shows a deck from its first slide again, as the list of all files does.",
-    "Not seen: a real session answering a comment given on the pull request's HTML, a real pull request on GitHub in place of the stand-in for gh, and any browser but Chromium."
+    "Not seen: a real session answering a comment given on the pull request's HTML, a real pull request on GitHub in place of the stand-in for gh, and any browser but Chromium.",
+    "The inspection's three findings on 2026-12-30, all on going to a change, are mended in picker.ts: a change scrolled out of a part that fills the frame is scrolled to; a part that the user can't scroll, such as a carousel moved by a transform, is never scrolled, and a change out of view there counts as hidden, so the page names its place by the nearest heading; and for a hidden change each hidden id around it is tried in turn, from the nearest out, until the change shows. Seen in Chromium before and after on 12 small layouts made for it, after the mend on 4 changes in reveal.js's own demo.html, and by all 14 E2E cases."
   ],
   "flow": {
     "phases": [
@@ -152,10 +153,9 @@
     "open": []
   },
   "rn": "0.20.0",
-  "running": [
-    {
-      "part": "inspector",
-      "commit": "066e00790a9976671332b3dbad04ce489e249127"
-    }
-  ]
+  "inspected": "066e00790a9976671332b3dbad04ce489e249127",
+  "made": [
+    "code"
+  ],
+  "remedied": true
 }

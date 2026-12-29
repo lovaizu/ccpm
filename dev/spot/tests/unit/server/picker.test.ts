@@ -645,6 +645,11 @@ function lay(element: Element, ...box: Box): void {
   element.getBoundingClientRect = () => new DOMRect(...box);
 }
 
+function giveRoomToScroll(element: Element, down: number): void {
+  Object.defineProperty(element, "clientHeight", { value: 200, configurable: true });
+  Object.defineProperty(element, "scrollHeight", { value: 200 + down, configurable: true });
+}
+
 function showPage(inner = '<h1 data-spot-at="2:3">Deck</h1><p data-spot-at="3:3">plain</p>'): void {
   document.body.innerHTML = inner;
 }
@@ -801,6 +806,7 @@ function showInScrollingPart(style = "", partStyle = SCROLLING): void {
   );
   lay(found("div"), 0, 100, 400, 200);
   lay(found("section"), 0, 0, 400, 900);
+  giveRoomToScroll(found("div"), 700);
 }
 
 test("Given a marked element partly scrolled out of a part that scrolls, when it's marked, then the mark covers only what shows of it", async () => {
@@ -844,13 +850,17 @@ async function showMarked(box: Box, inner?: string) {
   showPage(inner);
   lay(heading(), ...box);
   await mark(["2:3"]);
-  return spyOn(heading(), "scrollIntoView");
+  giveRoomToScroll(document.documentElement, 5000);
+  return spyOn(document.documentElement, "scrollBy").mockClear();
 }
+
+const downBy = (top: number) => [[{ left: 0, top, behavior: "instant" }]];
+const FROM_2000_TO_THE_MIDDLE = 2020 - window.innerHeight / 2;
 
 test("Given a marked element outside the window, when the page goes to its mark, then it's scrolled to the middle", async () => {
   const scrolled = await showMarked([8, 2000, 300, 40]);
   await reveal("2:3");
-  expect(scrolled.mock.calls).toEqual([[{ block: "center", inline: "nearest" }]]);
+  expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
 });
 
 test("Given a marked element whole in the window, when the page goes to its mark, then the page stays", async () => {
@@ -863,10 +873,40 @@ test("Given a marked element scrolled out of a part that scrolls, within the win
   showInScrollingPart();
   lay(heading(), 8, 500, 300, 40);
   await mark(["2:3"]);
-  const scrolled = spyOn(heading(), "scrollIntoView");
+  const scrolled = spyOn(found("div"), "scrollBy");
   await reveal("2:3");
-  expect(scrolled.mock.calls).toEqual([[{ block: "center", inline: "nearest" }]]);
+  expect<unknown>(scrolled.mock.calls).toEqual(downBy(320));
 });
+
+test("Given a marked element scrolled out of a part that fills the window, as a deck that scrolls from slide to slide has, when the page goes to its mark, then it's scrolled to", async () => {
+  showInScrollingPart();
+  lay(found("div"), 0, 0, window.innerWidth, window.innerHeight);
+  lay(heading(), 8, 2000, 300, 40);
+  await mark(["2:3"]);
+  const scrolled = spyOn(found("div"), "scrollBy");
+  await reveal("2:3");
+  expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
+});
+
+test.each([
+  ["a part", "overflow-x: hidden; overflow-y: hidden", ""],
+  ["the window", "", "overflow-x: hidden; overflow-y: hidden"],
+])(
+  "Given a marked element on a slide moved out of %s that the user can't scroll, when the page goes to its mark, then nothing scrolls, and the page is told that it doesn't show",
+  async (_, partStyle, bodyStyle) => {
+    document.body.style.cssText = bodyStyle;
+    showInScrollingPart("", partStyle);
+    lay(heading(), window.innerWidth, 120, 300, 40);
+    const showing = await mark(["2:3"]);
+    const scrolled = [
+      spyOn(found("div"), "scrollBy"),
+      spyOn(document.documentElement, "scrollBy").mockClear(),
+    ];
+    await reveal("2:3");
+    document.body.style.cssText = "";
+    expect([showing, ...scrolled.map(({ mock }) => mock.calls)]).toEqual([[[]], [], []]);
+  },
+);
 
 test("Given an element that the page sent no mark for, when the page goes to it, then the page stays", async () => {
   const scrolled = await showMarked([8, 2000, 300, 40]);
@@ -901,10 +941,22 @@ test("Given a marked element that doesn't show, under an element with an id, whe
   const { hash } = location;
   turnSlide();
   await framesDrawn(3);
-  expect([hash, scrolled.mock.calls]).toEqual([
+  expect<unknown[]>([hash, scrolled.mock.calls]).toEqual([
     "#themes",
-    [[{ block: "center", inline: "nearest" }]],
+    downBy(FROM_2000_TO_THE_MIDDLE),
   ]);
+});
+
+test("Given a marked element that doesn't show and has an id of its own on a slide with an id, when its own id brings nothing out within 1 s, then the frame goes to the slide's id", async () => {
+  await showMarked([8, 10, 300, 40], SLIDE.replace("<h1", '<h1 id="price"'));
+  const start = performance.now();
+  const clock = spyOn(performance, "now").mockReturnValue(start);
+  await reveal("2:3");
+  const first = location.hash;
+  clock.mockReturnValue(start + 1001);
+  await framesDrawn();
+  clock.mockRestore();
+  expect([first, location.hash]).toEqual(["#price", "#themes"]);
 });
 
 test("Given a slide that's still moving into view, when its marked element shows, then it isn't scrolled to until it rests", async () => {

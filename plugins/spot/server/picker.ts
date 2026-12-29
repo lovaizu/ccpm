@@ -14,7 +14,10 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   const ACTS_THAT_END_RESTORING = ["wheel", "keydown", "pointerdown", "touchstart"];
   const RESTORE_WHILE_LAYING_OUT_MS = 3000;
   const WAIT_FOR_A_SLIDE_TO_TURN_MS = 3000;
+  const WAIT_BEFORE_THE_NEXT_ID_MS = 1000;
   const CLIPPING = /auto|scroll|hidden|clip/;
+  const HELD_STILL = /hidden|clip/;
+  const SCROLLED_BY_THE_USER = /auto|scroll/;
   const MARK_OUTLINE_PX = 2;
 
   let pointing = false;
@@ -110,52 +113,100 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   };
 
   type Box = { left: number; top: number; right: number; bottom: number };
+  type Span = { start: number; end: number };
+  type View = { element: Element; box: Box; scrollsAcross: boolean; scrollsDown: boolean };
 
-  const clippersOf = (element: Element): Element[] => {
-    const clippers: Element[] = [];
+  const across = ({ left, right }: Box): Span => ({ start: left, end: right });
+  const down = ({ top, bottom }: Box): Span => ({ start: top, end: bottom });
+
+  const clips = (element: Element): boolean => {
+    const { overflowX, overflowY } = getComputedStyle(element);
+    return CLIPPING.test(`${overflowX} ${overflowY}`);
+  };
+
+  const viewOfPart = (element: Element): View => {
+    const { overflowX, overflowY } = getComputedStyle(element);
+    return {
+      element,
+      box: element.getBoundingClientRect(),
+      scrollsAcross:
+        SCROLLED_BY_THE_USER.test(overflowX) && element.scrollWidth > element.clientWidth,
+      scrollsDown:
+        SCROLLED_BY_THE_USER.test(overflowY) && element.scrollHeight > element.clientHeight,
+    };
+  };
+
+  const viewOfWindow = (holdsStill: boolean): View => {
+    const root = document.documentElement;
+    const { overflowX, overflowY } = getComputedStyle(clips(root) ? root : document.body);
+    const element = document.scrollingElement ?? root;
+    return {
+      element,
+      box: { left: 0, top: 0, right: innerWidth, bottom: innerHeight },
+      scrollsAcross:
+        !holdsStill && !HELD_STILL.test(overflowX) && element.scrollWidth > element.clientWidth,
+      scrollsDown:
+        !holdsStill && !HELD_STILL.test(overflowY) && element.scrollHeight > element.clientHeight,
+    };
+  };
+
+  const viewsAround = (element: Element): { parts: View[]; window: View } => {
+    const parts: View[] = [];
     let { position } = getComputedStyle(element);
+    const end = clips(document.documentElement) ? document.documentElement : document.body;
     for (
       let holder = element.parentElement;
-      holder && holder !== document.body && holder !== document.documentElement;
+      holder && holder !== end && position !== "fixed";
       holder = holder.parentElement
     ) {
-      if (position === "fixed") break;
       const style = getComputedStyle(holder);
       if (position === "absolute" && style.position === "static") continue;
       position = style.position;
-      if (CLIPPING.test(`${style.overflowX} ${style.overflowY}`)) clippers.push(holder);
+      if (clips(holder)) parts.push(viewOfPart(holder));
     }
-    return clippers;
+    return { parts, window: viewOfWindow(position === "fixed") };
   };
 
+  const within = (span: Span, by: Span): Span => ({
+    start: Math.max(span.start, by.start),
+    end: Math.min(span.end, by.end),
+  });
+
   const unclippedBoxOf = (element: Element): Box =>
-    clippersOf(element).reduce<Box>((box, clipper) => {
-      const by = clipper.getBoundingClientRect();
-      return {
-        left: Math.max(box.left, by.left),
-        top: Math.max(box.top, by.top),
-        right: Math.min(box.right, by.right),
-        bottom: Math.min(box.bottom, by.bottom),
-      };
+    viewsAround(element).parts.reduce<Box>((box, { box: by }) => {
+      const { start: left, end: right } = within(across(box), across(by));
+      const { start: top, end: bottom } = within(down(box), down(by));
+      return { left, top, right, bottom };
     }, element.getBoundingClientRect());
+
+  const lengthOf = ({ start, end }: Span): number => Math.round(end - start);
+
+  const broughtInto = (view: Span, span: Span, scrolls: boolean): Span | undefined => {
+    const seen = within(span, view);
+    if (lengthOf(seen) > 0) return seen;
+    return scrolls ? view : undefined;
+  };
+
+  const canBeScrolledTo = (element: Element): boolean => {
+    const box = element.getBoundingClientRect();
+    const { parts, window } = viewsAround(element);
+    let x: Span | undefined = across(box);
+    let y: Span | undefined = down(box);
+    for (const view of [...parts, window]) {
+      x = broughtInto(across(view.box), x, view.scrollsAcross);
+      y = broughtInto(down(view.box), y, view.scrollsDown);
+      if (x === undefined || y === undefined) return false;
+    }
+    return true;
+  };
 
   const shows = (element: Element): boolean => {
     const { width, height } = element.getBoundingClientRect();
     return (
       width > 0 &&
       height > 0 &&
-      element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-    );
-  };
-
-  const isWholeInView = (element: Element): boolean => {
-    const box = element.getBoundingClientRect();
-    const seen = unclippedBoxOf(element);
-    return (
-      seen.left === Math.max(box.left, 0) &&
-      seen.top === Math.max(box.top, 0) &&
-      seen.right === Math.min(box.right, innerWidth) &&
-      seen.bottom === Math.min(box.bottom, innerHeight)
+      element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+      canBeScrolledTo(element)
     );
   };
 
@@ -201,22 +252,70 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     }
   };
 
-  let sought: { element: Element; until: number; restedAt?: string } | undefined;
+  let sought:
+    | { element: Element; laterIds: readonly string[]; until: number; restedAt?: string }
+    | undefined;
+
+  const distanceToMiddle = (view: Span, span: Span): number => {
+    const seen = lengthOf(within(span, view));
+    if (seen >= Math.min(lengthOf(span), lengthOf(view))) return 0;
+    if (lengthOf(span) >= lengthOf(view)) return span.start - view.start;
+    return (span.start + span.end - view.start - view.end) / 2;
+  };
 
   const scrollToMiddle = (element: Element) => {
-    if (!isWholeInView(element)) element.scrollIntoView({ block: "center", inline: "nearest" });
+    const { parts, window } = viewsAround(element);
+    let target = element;
+    for (const { element: part, scrollsAcross, scrollsDown } of [...parts, window]) {
+      const view = part === window.element ? window.box : part.getBoundingClientRect();
+      const box = target.getBoundingClientRect();
+      const left = scrollsAcross ? distanceToMiddle(across(view), across(box)) : 0;
+      const top = scrollsDown ? distanceToMiddle(down(view), down(box)) : 0;
+      if (left !== 0 || top !== 0) part.scrollBy({ left, top, behavior: "instant" });
+      const isLarger =
+        lengthOf(across(box)) > lengthOf(across(view)) ||
+        lengthOf(down(box)) > lengthOf(down(view));
+      if (isLarger) target = part;
+    }
+  };
+
+  const goToIdAsALinkDoes = (id: string) => {
+    const address = new URL(location.href);
+    address.hash = id;
+    location.replace(address.href);
+  };
+
+  const goToNextId = (element: Element, [id, ...laterIds]: readonly string[]) => {
+    sought = undefined;
+    if (id === undefined) return;
+    const { parts, window } = viewsAround(element);
+    const heldStill = [...parts, window].map(({ element: part, scrollsAcross, scrollsDown }) => ({
+      part,
+      ...(!scrollsAcross && { left: part.scrollLeft }),
+      ...(!scrollsDown && { top: part.scrollTop }),
+    }));
+    const wait = laterIds.length > 0 ? WAIT_BEFORE_THE_NEXT_ID_MS : WAIT_FOR_A_SLIDE_TO_TURN_MS;
+    sought = { element, laterIds, until: performance.now() + wait };
+    goToIdAsALinkDoes(id);
+    for (const { part, ...at } of heldStill) part.scrollTo({ ...at, behavior: "instant" });
   };
 
   const scrollToSoughtOnceItRests = () => {
-    if (sought !== undefined && performance.now() > sought.until) sought = undefined;
-    if (sought === undefined || !shows(sought.element)) return;
-    const { left, top } = sought.element.getBoundingClientRect();
+    if (sought === undefined) return;
+    const { element, laterIds, until, restedAt } = sought;
+    const isShown = shows(element);
+    if (performance.now() > until) {
+      goToNextId(element, isShown ? [] : laterIds);
+      return;
+    }
+    if (!isShown) return;
+    const { left, top } = element.getBoundingClientRect();
     const at = `${left} ${top}`;
-    if (at !== sought.restedAt) {
+    if (at !== restedAt) {
       sought.restedAt = at;
       return;
     }
-    scrollToMiddle(sought.element);
+    scrollToMiddle(element);
     sought = undefined;
   };
 
@@ -251,10 +350,12 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     markEachFrame();
   };
 
-  const goToIdAsALinkDoes = (id: string) => {
-    const address = new URL(location.href);
-    address.hash = id;
-    location.replace(address.href);
+  const hiddenIdsAround = (element: Element): string[] => {
+    const ids: string[] = [];
+    for (let each: Element | null = element; each; each = each.parentElement) {
+      if (each.id !== "" && !shows(each)) ids.push(each.id);
+    }
+    return ids;
   };
 
   const reveal = (mark: string) => {
@@ -267,10 +368,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
       scrollToMiddle(element);
       return;
     }
-    const id = element.closest('[id]:not([id=""])')?.id;
-    if (id === undefined) return;
-    sought = { element, until: performance.now() + WAIT_FOR_A_SLIDE_TO_TURN_MS };
-    goToIdAsALinkDoes(id);
+    goToNextId(element, hiddenIdsAround(element));
   };
 
   const sentTexts = new Set<string>();

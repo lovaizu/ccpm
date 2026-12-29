@@ -320,11 +320,12 @@ const twoChanged = {
 
 const showTwoChanged = () => showDiff(twoChanged, text(TWO_CHANGED));
 
-function scrollsOf(selector: string): () => number {
+function windowScrolls(): () => number {
   let count = 0;
-  const element = shown.frameDocument().querySelector<HTMLElement>(selector);
-  if (element === null) throw new Error(`the frame shows no ${selector}`);
-  element.scrollIntoView = () => {
+  const root = shown.frameDocument().documentElement;
+  Object.defineProperty(root, "clientHeight", { value: 800 });
+  Object.defineProperty(root, "scrollHeight", { value: 5000 });
+  root.scrollBy = () => {
     count += 1;
   };
   return () => count;
@@ -338,7 +339,7 @@ test("Given a changed HTML file's diff with a part removed, when the frame shows
 test("Given a change below what the frame shows, when the user presses the count, then the frame scrolls to it and the header says which change it is", async () => {
   await showTwoChanged();
   lay("h1", 10, 2000, 200, 40);
-  const scrolled = scrollsOf("h1");
+  const scrolled = windowScrolls();
   await marksDrawn();
   await goToNext();
   expect([scrolled(), changesControl()]).toEqual([1, ["1 of 2 on the page", "1 only in Source"]]);
