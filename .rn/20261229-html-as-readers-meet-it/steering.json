@@ -44,7 +44,7 @@
         "Where it mends the page, it builds and commits plugins/spot/dist/."
       ],
       "phase": "construction",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     }
   ],
@@ -176,7 +176,7 @@
   "running": [
     {
       "part": "009",
-      "role": "generator"
+      "role": "evaluator"
     }
   ]
 }
