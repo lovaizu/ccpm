@@ -103,6 +103,30 @@ test("Given a file scrolled down, when lines are added in the window's lower hal
   expect(page.scroller.scrollTop).toBe(100);
 });
 
+test("Given a rendered file that draws its notes at its end, when what's below the window grows, then the page stays", () => {
+  const isNote = (line: number) => line % 2 === 0;
+  const drawnWith = (page: ReturnType<typeof pageOf>, grownPx: number): DrawnFile => {
+    const drawn = page.drawnAs(WORDS);
+    const at = (line: number) => (isNote(line) ? 400 + grownPx + line * LINE_PX : line * LINE_PX);
+    return {
+      ...drawn,
+      rendered: true,
+      frameOf: (_, element) => {
+        const frame = document.createElement("div");
+        frame.getBoundingClientRect = rectOf(
+          () => at(element) - page.scroller.scrollTop,
+          () => LINE_PX,
+        );
+        return frame;
+      },
+    };
+  };
+  const page = pageOf(WORDS, { rendered: true });
+  page.scrollTo(100);
+  change(page, drawnWith(page, 160), drawnWith(page, 0));
+  expect(page.scroller.scrollTop).toBe(100);
+});
+
 test("Given no line in the window's lower half, when lines are added above, then the last line stays", () => {
   const page = pageOf(WORDS);
   page.scrollTo(1000);

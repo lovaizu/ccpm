@@ -49,6 +49,23 @@ function firstDrawn(
   return undefined;
 }
 
+function nearestBelow(
+  sheet: HTMLElement,
+  file: DrawnFile,
+  shown: Shown[],
+  fromPx: number,
+): Read | undefined {
+  let first: Read | undefined;
+  let last: Read | undefined;
+  for (const { line, element } of shown) {
+    const topPx = file.frameOf(sheet, element)?.getBoundingClientRect().top;
+    if (topPx === undefined) continue;
+    if (topPx >= fromPx && topPx < (first?.topPx ?? Infinity)) first = { line, topPx };
+    if (topPx < fromPx && topPx > (last?.topPx ?? -Infinity)) last = { line, topPx };
+  }
+  return first ?? last;
+}
+
 function firstFrom(
   sheet: HTMLElement,
   file: DrawnFile,
@@ -95,7 +112,10 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
     if (!sheet || !scroller || !header) return;
     const fromPx =
       (header.getBoundingClientRect().bottom + scroller.getBoundingClientRect().bottom) / 2;
-    const read = firstFrom(sheet, file, shownLinesOf(file, side), fromPx);
+    const shown = shownLinesOf(file, side);
+    const read = file.rendered
+      ? nearestBelow(sheet, file, shown, fromPx)
+      : firstFrom(sheet, file, shown, fromPx);
     if (read === undefined) return;
     const range = withSeen({ start: read.line, end: read.line, ...(side && { side }) }, file.lines);
     held = {
