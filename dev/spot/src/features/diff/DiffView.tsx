@@ -8,8 +8,8 @@ import type { DiffParts, DiffPlaces } from "../sheet/kind";
 import type { OpenFile } from "../sheet/open";
 import { newLinesOf } from "../sheet/patch";
 import Sheet, { kindBody, type Places, useKindSheet, topIn } from "../sheet/Sheet";
-import DiffLines from "./DiffLines";
-import { rowFrom1Of, rowsOf, type Row } from "./rows";
+import DiffLines, { type DrawnRows } from "./DiffLines";
+import { rowFrom1Of, rowsOf } from "./rows";
 
 export default function DiffView(props: {
   file: OpenFile;
@@ -24,7 +24,7 @@ export default function DiffView(props: {
     () => kindOf(props.file.path).diff?.({ ...props.file, diff }) ?? {},
   );
   const rows = createMemo(() => rowsOf(diff().diff, diff().sides?.new));
-  let rowAt = (_row: Row): HTMLElement | undefined => undefined;
+  let drawn: DrawnRows = { rowAt: () => undefined, framesOfNew: () => [] };
   const [rowsDrawn, setRowsDrawn] = createSignal(0);
   const rowPlaces = createMemo((): DiffPlaces => {
     const staticRows = rows();
@@ -33,8 +33,9 @@ export default function DiffView(props: {
       frameOf: (_sheet, element) => {
         rowsDrawn();
         const row = staticRows[element - 1];
-        return row === undefined ? undefined : rowAt(row);
+        return row === undefined ? undefined : drawn.rowAt(row);
       },
+      framesIn: () => drawn.framesOfNew(),
       selectedOf: (lines) => lines,
     };
   });
@@ -47,6 +48,7 @@ export default function DiffView(props: {
       rendered: sheet.rendered,
       elementOn: (range) => staticShownAs.elementOn(range),
       frameOf: (sheet, element) => staticShownAs.frameOf(sheet, element),
+      framesIn: (sheet) => staticShownAs.framesIn(sheet),
     };
   };
   return (
@@ -65,8 +67,8 @@ export default function DiffView(props: {
           onCopy={props.file.onCopy}
           selected={selected()}
           onPick={onPick}
-          onRows={(find) => {
-            rowAt = find;
+          onRows={(rows) => {
+            drawn = rows;
             setRowsDrawn((count) => count + 1);
           }}
         />

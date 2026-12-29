@@ -110,13 +110,11 @@ lays the cards:
 | The user reaches for a card past the lane's edge | The page brings the cards there into view. | The user asked to see them. |
 | The cards beside one element change | Their box stays, as its key is its threads', not the element's, whose line changes with the file, and the form's is its own. | A box made anew makes its fields again, which take the focus. |
 
-The line that the user reads stays at its place in the window as the file's text changes. For that,
-`features/sheet/readingPlace.ts` alone moves the page, by as much as the change moved the line. A
-change draws the text anew, which leaves the browser nothing to hold the page by. The line is the
-commented one while it's in the window and the user hasn't scrolled since its card opened, as they
-look at it. Else it's the one in the middle of the window, as what they read on scrolling stands
-there more likely than at an edge. A rendered file's elements are each measured to find it, as
-footnotes show at the file's end wherever their lines are.
+What the user reads stays at its place in the window as the file's text changes out of their sight. For that,
+`features/sheet/readingPlace.ts` alone moves the page, by as much as the text before the window grew
+or shrank, as it holds the first element that starts in the window. A change draws the text anew,
+which leaves the browser nothing to hold the page by. A change inside the window moves what's under
+it, and the page stays, as nothing tells whether the user reads before the change or after it.
 
 A state that only a part's drawing needs, and by whose loss the user loses nothing, such as a
 measured height or a button's wait, lives in that part while it's drawn and has no row here. Each

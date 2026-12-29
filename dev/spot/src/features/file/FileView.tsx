@@ -7,6 +7,7 @@ import { elementLineFrom1Of, markedOf } from "../sheet/element";
 import type { FileHanded, FileParts } from "../sheet/kind";
 import type { OpenFile } from "../sheet/open";
 import Sheet, { kindBody, type Places, useKindSheet, topIn } from "../sheet/Sheet";
+import { framesIn } from "../sheet/textPick";
 import FileLines from "./FileLines";
 
 export default function FileView(props: {
@@ -42,6 +43,7 @@ export default function FileView(props: {
       elementOn: (range: LineRange | undefined) =>
         elementLineFrom1Of(range, staticLines.length, staticElements),
       frameOf,
+      framesIn: (sheet) => framesIn(sheet, false),
     };
   };
   return (

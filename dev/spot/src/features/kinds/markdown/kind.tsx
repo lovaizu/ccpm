@@ -3,6 +3,7 @@ import { proseBlocksOf } from "../../../elements/markdownView/proseBlocks";
 import { elementsOf } from "../../sheet/element";
 import { markdownProse } from "../../prose/fileProse";
 import type { Body, DiffPlaces, Kind } from "../../sheet/kind";
+import { framesIn } from "../../sheet/textPick";
 import { sidesOfDiff } from "../../sheet/patch";
 import { createRenderedTranslation } from "../../prose/renderedTranslation";
 import { translatesDiff } from "../../prose/translatedSource";
@@ -82,6 +83,7 @@ export const markdown: Kind = {
     const onShown = (laid: DiffElement[]): DiffPlaces => ({
       elementOn: (range) => elementFrom1OnDiff(laid, range),
       frameOf: (sheet, element) => shownIn(sheet, laid[element - 1]),
+      framesIn: (sheet) => framesIn(sheet, true).filter(({ lines }) => lines.side === "new"),
       selectedOf: (lines) => markedOnDiff(laid, lines),
     });
     const places = createMemo(() => {

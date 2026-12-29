@@ -10,7 +10,7 @@ const WINDOW_PX = 400;
 let abovePx = 0;
 
 function layOut(this: Element): DOMRect {
-  const line = Number(this.getAttribute("data-line") ?? Number.NaN);
+  const line = Number(this.closest("[data-line]")?.getAttribute("data-line") ?? Number.NaN);
   const root = this.getRootNode();
   const host = root instanceof ShadowRoot ? root.host : this;
   const scrolledPx = host.closest("[data-scrolls]")?.scrollTop ?? 0;
@@ -80,15 +80,19 @@ test("Given a file that changed, when what's above the line read grows later, th
   expect(scroller.scrollTop).toBe(460);
 });
 
-test("Given a form open on a line in the window, when a change adds lines under it, then the page stays", async () => {
-  const shown = await show("a.txt", "local", [{ lines: WORDS }]);
-  const scroller = scrollTo(shown, 100);
-  const line = shown.querySelector<HTMLElement>('[data-line="10"]');
-  await after(() => line?.querySelector("button")?.click());
-  await change("a.txt", [{ lines: [...WORDS.slice(0, 10), "new", ...WORDS.slice(10)] }]);
-  expect(shown.querySelector("textarea")).not.toBeNull();
-  expect(scroller.scrollTop).toBe(100);
-});
+test.each(["with a form open on it", "with no form open"])(
+  "Given a line in the window %s, when a change adds lines under it, then the page stays",
+  async (how) => {
+    const shown = await show("a.txt", "local", [{ lines: WORDS }]);
+    const scroller = scrollTo(shown, 100);
+    const line = shown.querySelector<HTMLElement>('[data-line="10"]');
+    if (how === "with a form open on it") {
+      await after(() => line?.querySelector("button")?.click());
+    }
+    await change("a.txt", [{ lines: [...WORDS.slice(0, 10), "new", ...WORDS.slice(10)] }]);
+    expect(scroller.scrollTop).toBe(100);
+  },
+);
 
 test("Given a diff's lines scrolled down, when a change adds lines above, then the page scrolls by as much as the line read moved", async () => {
   const shown = await show("a.txt", "pr", [{ base: "abc123", paths: ["a.txt"] }, diffOf(WORDS)]);

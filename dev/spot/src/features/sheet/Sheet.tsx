@@ -258,6 +258,7 @@ const UNREAD: Places = {
   rendered: false,
   elementOn: () => FILE_HEADER,
   frameOf: () => undefined,
+  framesIn: () => [],
 };
 
 function createPlaces(
@@ -305,10 +306,7 @@ export default function Sheet(props: {
 }) {
   const threads = () => props.feedback.on(props.file.path, props.onDiff);
   let sheet: HTMLDivElement | undefined;
-  const readingPlace = useReadingPlace(
-    () => sheet,
-    untrack(() => (props.onDiff ? "new" : undefined)),
-  );
+  const readingPlace = useReadingPlace(() => sheet);
   const places = createPlaces(() => props.places(), readingPlace);
   const now = (range: LineRange | undefined) => rangeNow(range, places()?.lines ?? []);
   const elementOn = (range: LineRange | undefined) =>
@@ -330,19 +328,6 @@ export default function Sheet(props: {
       thread && { ...thread, lines: now(thread.lines) },
       read.elementOn,
     );
-  });
-  const picked = createMemo(
-    () => {
-      const card = open();
-      if (card?.kind === "form") return { card, range: card.range };
-      const thread = openThread();
-      return thread && { card: thread.id, range: thread.lines };
-    },
-    { equals: (one, other) => one?.card === other?.card },
-  );
-  createEffect(picked, (opened) => {
-    const [read, range] = untrack(() => [places(), now(opened?.range)]);
-    if (read !== undefined && range !== undefined) readingPlace.holdPicked(read, range);
   });
   const pick = (range: LineRange) => openForm(range);
   const { observe, resized } = useResized();

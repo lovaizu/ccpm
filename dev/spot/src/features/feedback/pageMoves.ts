@@ -18,9 +18,9 @@ export function focusFieldOfNewForm(field: Found): void {
   onSettled(() => field()?.focus({ preventScroll: true }));
 }
 
-function showsIn(scroller: Element, field: Element): boolean {
+function showsIn(scroller: Element, field: Element, scrolledPx = 0): boolean {
   const [shown, at] = [scroller.getBoundingClientRect(), field.getBoundingClientRect()];
-  return at.top >= shown.top && at.bottom <= shown.bottom;
+  return at.top + scrolledPx >= shown.top && at.bottom + scrolledPx <= shown.bottom;
 }
 
 export function useStillPageWhileWriting(field: Found): void {
@@ -28,15 +28,21 @@ export function useStillPageWhileWriting(field: Found): void {
     const written = field();
     const scroller = written?.closest("[data-scrolls]");
     if (!written || !scroller) return;
+    let frame = 0;
     const putBackAfterCaretScroll = () => {
       if (!showsIn(scroller, written)) return;
       const topPx = scroller.scrollTop;
-      requestAnimationFrame(() => {
-        scroller.scrollTop = topPx;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const wasToShowCaret = !showsIn(scroller, written, scroller.scrollTop - topPx);
+        if (wasToShowCaret) scroller.scrollTop = topPx;
       });
     };
     written.addEventListener("beforeinput", putBackAfterCaretScroll);
-    return () => written.removeEventListener("beforeinput", putBackAfterCaretScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      written.removeEventListener("beforeinput", putBackAfterCaretScroll);
+    };
   });
 }
 

@@ -1,7 +1,6 @@
 import "../../browser";
 import { expect, test } from "bun:test";
 import { createRoot, flush } from "solid-js";
-import type { LineRange } from "../../../../../../../plugins/spot/contract/thread";
 import { FILE_HEADER } from "../../../../../src/features/sheet/kind";
 import { type DrawnFile, useReadingPlace } from "../../../../../src/features/sheet/readingPlace";
 
@@ -49,6 +48,8 @@ function pageOf(words: string[], { rendered = false, scrolls = true } = {}) {
       rendered,
       elementOn: (range) => range?.end ?? FILE_HEADER,
       frameOf: (_, element) => frames[element - 1],
+      framesIn: () =>
+        frames.map((element, index) => ({ element, lines: { start: index + 1, end: index + 1 } })),
     };
     heightsPx.set(drawn, abovePx + lines.length * LINE_PX);
     return drawn;
@@ -90,45 +91,41 @@ test("Given a file scrolled down, when lines are added above the line read, then
   expect(page.scroller.scrollTop).toBe(160);
 });
 
-test("Given a file scrolled down, when lines are added in the window's upper half, then what shows below them stays", () => {
-  const page = pageOf(WORDS);
-  page.scrollTo(100);
-  change(page, page.drawnAs([...WORDS.slice(0, 8), "new", ...WORDS.slice(8)]));
-  expect(page.scroller.scrollTop).toBe(120);
-});
+test.each([8, 13])(
+  "Given a file scrolled down, when lines are added in the window, under line %p, then the page stays",
+  (line) => {
+    const page = pageOf(WORDS);
+    page.scrollTo(100);
+    change(page, page.drawnAs([...WORDS.slice(0, line), "new 1", "new 2", ...WORDS.slice(line)]));
+    expect(page.scroller.scrollTop).toBe(100);
+  },
+);
 
-test("Given a file scrolled down, when lines are added in the window's lower half, then what shows above them stays", () => {
+test("Given a file that draws its notes at its end, when what's below the window grows, then the page stays", () => {
   const page = pageOf(WORDS);
-  page.scrollTo(100);
-  change(page, page.drawnAs([...WORDS.slice(0, 13), "new", ...WORDS.slice(13)]));
-  expect(page.scroller.scrollTop).toBe(100);
-});
-
-test("Given a rendered file that draws its notes at its end, when what's below the window grows, then the page stays", () => {
-  const isNote = (line: number) => line % 2 === 0;
-  const drawnWith = (page: ReturnType<typeof pageOf>, grownPx: number): DrawnFile => {
-    const drawn = page.drawnAs(WORDS);
+  const drawnWith = (grownPx: number): DrawnFile => {
+    const isNote = (line: number) => line % 2 === 0;
     const at = (line: number) => (isNote(line) ? 400 + grownPx + line * LINE_PX : line * LINE_PX);
+    const frames = WORDS.map((_, index) => {
+      const element = document.createElement("div");
+      element.getBoundingClientRect = rectOf(
+        () => at(index + 1) - page.scroller.scrollTop,
+        () => LINE_PX,
+      );
+      return { element, lines: { start: index + 1, end: index + 1 } };
+    });
     return {
-      ...drawn,
-      rendered: true,
-      frameOf: (_, element) => {
-        const frame = document.createElement("div");
-        frame.getBoundingClientRect = rectOf(
-          () => at(element) - page.scroller.scrollTop,
-          () => LINE_PX,
-        );
-        return frame;
-      },
+      ...page.drawnAs(WORDS),
+      frameOf: (_, element) => frames[element - 1]?.element,
+      framesIn: () => frames,
     };
   };
-  const page = pageOf(WORDS, { rendered: true });
   page.scrollTo(100);
-  change(page, drawnWith(page, 160), drawnWith(page, 0));
+  change(page, drawnWith(160), drawnWith(0));
   expect(page.scroller.scrollTop).toBe(100);
 });
 
-test("Given no line in the window's lower half, when lines are added above, then the last line stays", () => {
+test("Given no line that starts in the window, when lines are added above, then the one that fills it stays", () => {
   const page = pageOf(WORDS);
   page.scrollTo(1000);
   change(page, page.drawnAs(added(2)));
@@ -143,37 +140,23 @@ test("Given the line read rewritten by the change, when lines are added above, t
   expect(page.scroller.scrollTop).toBe(140);
 });
 
-test.each(["source", "rendered"])(
-  "Given a file's %s view with parts that aren't drawn as the place is read, when the file changes, then a drawn part stays",
-  (view) => {
-    const page = pageOf(WORDS, { rendered: view === "rendered" });
-    page.scrollTo(100);
-    const partlyDrawn: DrawnFile = {
-      ...page.file,
-      frameOf: (sheet, element) =>
-        element > 5 && element < 15 ? undefined : page.file.frameOf(sheet, element),
-    };
-    change(page, page.drawnAs(added(3)), partlyDrawn);
-    expect(page.scroller.scrollTop).toBe(160);
-  },
-);
+test("Given lines that aren't drawn as the place is read, when the file changes, then a drawn line stays", () => {
+  const page = pageOf(WORDS);
+  page.scrollTo(100);
+  const partlyDrawn: DrawnFile = {
+    ...page.file,
+    framesIn: (sheet) =>
+      page.file.framesIn(sheet).filter(({ lines: { start } }) => start <= 5 || start >= 15),
+  };
+  change(page, page.drawnAs(added(3)), partlyDrawn);
+  expect(page.scroller.scrollTop).toBe(160);
+});
 
 test("Given no line drawn at all, when the file changes, then the page stays", () => {
   const page = pageOf(WORDS);
   page.scrollTo(100);
-  change(page, page.drawnAs(added(3)), { ...page.file, frameOf: () => undefined });
+  change(page, page.drawnAs(added(3)), { ...page.file, framesIn: () => [] });
   expect(page.scroller.scrollTop).toBe(100);
-});
-
-test("Given lines that no element shows, when the file changes, then a shown line stays", () => {
-  const page = pageOf(WORDS);
-  page.scrollTo(100);
-  const hidden: DrawnFile = {
-    ...page.file,
-    elementOn: (range) => (range && range.end < 12 ? FILE_HEADER : page.file.elementOn(range)),
-  };
-  change(page, page.drawnAs(added(3)), hidden);
-  expect(page.scroller.scrollTop).toBe(160);
 });
 
 test("Given the line read not drawn yet after a change, when it's drawn, then the page scrolls to hold it", () => {
@@ -257,75 +240,6 @@ test("Given a place held, when another view of the file is drawn, then the page 
   const second = page.drawnAs(added(3));
   change(page, second);
   change(page, { ...page.drawnAs(added(6)), rendered: true }, second);
-  expect(page.scroller.scrollTop).toBe(160);
-});
-
-const grownAt8 = [...WORDS.slice(0, 8), "new 1", "new 2", ...WORDS.slice(8)];
-
-test("Given a line picked in the window, when the text under it grows, then the picked line stays", () => {
-  const page = pageOf(WORDS);
-  page.scrollTo(100);
-  page.place.holdPicked(page.file, { start: 8, end: 8 });
-  change(page, page.drawnAs(grownAt8));
-  expect(page.scroller.scrollTop).toBe(100);
-});
-
-test("Given a line picked, when the user scrolls on before the text under it grows, then what they read below stays", () => {
-  const page = pageOf(WORDS);
-  page.scrollTo(100);
-  page.place.holdPicked(page.file, { start: 8, end: 8 });
-  page.scrollTo(120);
-  change(page, page.drawnAs(grownAt8));
-  expect(page.scroller.scrollTop).toBe(160);
-});
-
-test.each([2, 19])(
-  "Given line %p picked, out of the window, when the text in the window's upper half grows, then what shows below it stays",
-  (line) => {
-    const page = pageOf(WORDS);
-    page.scrollTo(100);
-    page.place.holdPicked(page.file, { start: line, end: line });
-    change(page, page.drawnAs(grownAt8));
-    expect(page.scroller.scrollTop).toBe(140);
-  },
-);
-
-test.each<[string, LineRange, (range: LineRange | undefined) => number]>([
-  [
-    "a line removed in a diff",
-    { start: 14, end: 14, side: "old" },
-    (at) => (at?.side === "old" ? 8 : (at?.end ?? 0)),
-  ],
-  [
-    "a JSON object of many lines",
-    { start: 8, end: 15, jsonPath: "a" },
-    (at) => (at?.jsonPath === undefined ? (at?.end ?? 0) : at.start),
-  ],
-])(
-  "Given %s picked, when the page is drawn at another size, then it stays",
-  (_, range, elementOn) => {
-    const page = pageOf(WORDS);
-    page.scrollTo(100);
-    const file = { ...page.file, elementOn };
-    page.place.holdPicked(file, range);
-    page.putBack(file);
-    expect(page.scroller.scrollTop).toBe(100);
-  },
-);
-
-test("Given several lines picked, when a change adds lines among them, then the page stays, as the picked lines' start does", () => {
-  const page = pageOf(WORDS);
-  page.scrollTo(100);
-  page.place.holdPicked(page.file, { start: 8, end: 12 });
-  change(page, page.drawnAs([...WORDS.slice(0, 11), "new 1", "new 2", ...WORDS.slice(11)]));
-  expect(page.scroller.scrollTop).toBe(100);
-});
-
-test("Given a picked line that isn't drawn, when lines are added above, then the page holds what shows", () => {
-  const page = pageOf(WORDS);
-  page.scrollTo(100);
-  page.place.holdPicked({ ...page.file, frameOf: () => undefined }, { start: 8, end: 8 });
-  change(page, page.drawnAs(added(3)));
   expect(page.scroller.scrollTop).toBe(160);
 });
 
