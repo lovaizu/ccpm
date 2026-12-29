@@ -20,7 +20,103 @@
     "what": "spotで長いMarkdownを読んでいる人が、気になった行にコメントを書いて送り、返事が届いても、読んでいた行が画面の同じ場所にあり、そのまま続きを読めるようにする。",
     "why": "今はコメントのあとにページがいちばん上やいちばん下へ飛び、読んでいた場所を自分で探し直すことになるから。"
   },
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "001",
+      "name": "ページを動かさず、カードを見ている所へ",
+      "for": "コメントを開いて送り、返事が届いても、読んでいた場所から続きを読めるようにするため",
+      "task": "Make the file stay where the user scrolled it as they open a comment form or thread, send, and get the answer, on a file, a diff, or no file: a field takes the focus without scrolling, an opened card no longer scrolls the page, a form or thread that wouldn't show whole beside its element is laid within the part of the lane that shows, and a card's box is keyed by its threads, not by a line's number, in dev/spot/src/features/feedback/, dev/spot/src/elements/lane/Lane.tsx, and dev/spot/src/elements/stack.ts, with the unit tests of those parts; dev/spot/src/features/sheet/element.ts, dev/spot/src/features/kinds/markdown/, their unit tests, and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Task 002 makes each row of a rendered table an element in features/sheet/element.ts at the same time; this task leaves element.ts and Sheet.tsx as they are.",
+        "plugins/spot/dist/ is written by task 003 alone, ARCHITECTURE.md by task 005, and dev/spot/tests/e2e/ by task 004."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "002",
+      "name": "表の行ごとに場所を分ける",
+      "for": "長い表の下のほうの文を選んでコメントしても、表の先頭へ戻されないようにするため",
+      "task": "Make each row of a rendered Markdown table an element of its own, so that text selected far down a long table puts the form, and then the thread, beside the selected row and not at the table's top, while the rendered diff still shows its tables and threads right, in dev/spot/src/features/sheet/element.ts and, only where the diff needs it, dev/spot/src/features/kinds/markdown/, with the unit tests of those parts; dev/spot/src/features/feedback/, elements/lane/, elements/stack.ts, their unit tests, and plugins/spot/ are other tasks'.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "features/kinds/markdown/renderedDiff.ts builds the diff's elements from elementsOf, so an element for each row reaches the rendered diff too.",
+        "Task 001 changes features/feedback/, elements/lane/Lane.tsx, and elements/stack.ts at the same time; that the page doesn't scroll to a focused field is its part.",
+        "plugins/spot/dist/ is written by task 003 alone, so try it on a page built in a copy outside the worktree."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "003",
+      "name": "使う版への反映と変更の記録",
+      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
+      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and add a line under Unreleased's Fixed in plugins/spot/CHANGELOG.md that names, as spot's users meet it, that the page no longer jumps away from what they read as they comment.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "The code that keeps the page still and lays the card within the window",
+          "task": "001"
+        },
+        {
+          "what": "The code that puts a selection in a table beside its row",
+          "task": "002"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "004",
+      "name": "実ページで動かないことのテスト",
+      "for": "この先の変更で、また読んでいた場所が飛ぶようにならないようにするため",
+      "task": "Add one E2E case in dev/spot/tests/e2e/, with the records and the unit tests under dev/spot/tests/unit/e2e/ that the report then takes, which holds on the real page in Chromium that the file doesn't scroll from the opening of a comment form to its answer, on a line near the window's bottom and on text selected far down a long rendered table, and that each opened field is in the window; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
+      "kind": "test-implementation",
+      "needs": [
+        {
+          "what": "The code that keeps the page still and lays the card within the window, without which the case can't pass",
+          "task": "001"
+        },
+        {
+          "what": "The code that puts a selection in a table beside its row, without which the case can't pass",
+          "task": "002"
+        }
+      ],
+      "rests_on": [
+        "Task 003 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "006",
+      "name": "読みながら返事を受ける一連を確認",
+      "for": "コメントしてから返事を読むまで、どこでも読んでいた場所を失わないようにするため",
+      "task": "As a user, I want to read each answer beside what it's about, when it suits me, and see which feedback is done, so that an answer doesn't take me away from what I'm reading. Its parts are spot's page: dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, dev/spot/src/features/sheet/element.ts, and the built page in plugins/spot/dist/.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "The code that keeps the page still and lays the card within the window",
+          "task": "001"
+        },
+        {
+          "what": "The code that puts a selection in a table beside its row",
+          "task": "002"
+        },
+        {
+          "what": "The built page that holds both",
+          "task": "003"
+        }
+      ],
+      "phase": "construction",
+      "next": "evaluator"
+    }
+  ],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The branch was made from 344-user-comes-closer-to-purpose, not from main, and that branch changes spot's code, so the work builds on it.",
@@ -49,7 +145,7 @@
         "word": "awaited"
       }
     ],
-    "at": "architecture",
+    "at": "construction",
     "way": {
       "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
       "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
@@ -61,11 +157,6 @@
     },
     "language": "ja"
   },
-  "asked": [
-    "an aim changed the tree",
-    "an aim changed the purpose",
-    "the architect settled the design, in the steering's `design`"
-  ],
   "design": {
     "purposes": [
       "The file stays where the user scrolled it as they open a comment, send it, and get its answer, so that they go on reading (issue #348) - pageMoves.ts.",
@@ -122,13 +213,20 @@
     ],
     "open": []
   },
+  "rn": "0.20.0",
+  "end": "コメントしてもページが動かない直しと、実物のページでの確認を待っています",
+  "planned": {
+    "completed": 0,
+    "decisions": 9
+  },
   "running": [
     {
-      "part": "decomposer"
+      "part": "001",
+      "role": "generator"
+    },
+    {
+      "part": "002",
+      "role": "generator"
     }
-  ],
-  "facts": [
-    "an aim changed the flow's phases"
-  ],
-  "rn": "0.20.0"
+  ]
 }
