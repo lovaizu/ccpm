@@ -18,6 +18,28 @@ export function focusFieldOfNewForm(field: Found): void {
   onSettled(() => field()?.focus({ preventScroll: true }));
 }
 
+function showsIn(scroller: Element, field: Element): boolean {
+  const [shown, at] = [scroller.getBoundingClientRect(), field.getBoundingClientRect()];
+  return at.top >= shown.top && at.bottom <= shown.bottom;
+}
+
+export function useStillPageWhileWriting(field: Found): void {
+  onSettled(() => {
+    const written = field();
+    const scroller = written?.closest("[data-scrolls]");
+    if (!written || !scroller) return;
+    const putBackAfterCaretScroll = () => {
+      if (!showsIn(scroller, written)) return;
+      const topPx = scroller.scrollTop;
+      requestAnimationFrame(() => {
+        scroller.scrollTop = topPx;
+      });
+    };
+    written.addEventListener("beforeinput", putBackAfterCaretScroll);
+    return () => written.removeEventListener("beforeinput", putBackAfterCaretScroll);
+  });
+}
+
 export function useNewestInOpenCard(list: Found, drawn: Accessor<string[]>): void {
   createEffect(drawn, (now) => {
     if (now.length === 0) return;

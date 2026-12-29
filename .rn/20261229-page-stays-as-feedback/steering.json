@@ -20,29 +20,7 @@
     "what": "spotで長いMarkdownを読んでいる人が、気になった行にコメントを書いて送り、返事が届いても、読んでいた行が画面の同じ場所にあり、そのまま続きを読めるようにする。",
     "why": "今はコメントのあとにページがいちばん上やいちばん下へ飛び、読んでいた場所を自分で探し直すことになるから。"
   },
-  "tasks": [
-    {
-      "id": "006",
-      "name": "読みながら返事を受ける一連を確認",
-      "for": "コメントしてから返事を読むまで、どこでも読んでいた場所を失わないようにするため",
-      "task": "As a user, I want to read each answer beside what it's about, when it suits me, and see which feedback is done, so that an answer doesn't take me away from what I'm reading. Its parts are spot's page: dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, dev/spot/src/features/sheet/element.ts and readingPlace.ts, and the built page in plugins/spot/dist/.",
-      "kind": "code",
-      "needs": [
-        {
-          "what": "The code that keeps a growing card within the window",
-          "task": "011"
-        },
-        {
-          "what": "The built page that holds it",
-          "task": "013"
-        }
-      ],
-      "phase": "construction",
-      "evaluated": 1,
-      "next": "evaluator",
-      "entry": "02-content"
-    }
-  ],
+  "tasks": [],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
     "The branch was made from 344-user-comes-closer-to-purpose, not from main, and that branch changes spot's code, so the work builds on it.",
@@ -54,7 +32,11 @@
     "Not seen: Translate on, the pull request's diff, and any browser but Chromium. The user's own article isn't known.",
     "The user's, 2026-12-29: the purpose, the intent, and the way are agreed as proposed.",
     "The user's word, 2026-12-29: as the page jumped to the very top, the comment stood, as far as they recall, on the lower side.",
-    "Seen on 2026-12-29 in 0.8.0: a comment on a cell of the last table, whose table the worker then replaced with a paragraph, sent the page from 13442 to 0. No row is drawn at the cell's line any more, so `FileView.tsx` takes 0 as its place, and the card, made anew at the top, takes the focus. It fits the user's word, but whether it's what they met isn't known. Task 002 puts such a comment beside the element that holds its line now."
+    "Seen on 2026-12-29 in 0.8.0: a comment on a cell of the last table, whose table the worker then replaced with a paragraph, sent the page from 13442 to 0. No row is drawn at the cell's line any more, so `FileView.tsx` takes 0 as its place, and the card, made anew at the top, takes the focus. It fits the user's word, but whether it's what they met isn't known. Task 002 puts such a comment beside the element that holds its line now.",
+    "The line held as the file changes is the one in the middle of the window, not the first below the file's header as the design first said, as seen on 2026-12-29: a fix that lengthened the commented paragraph pushed the paragraph two below it from 344 to 708 of a 720 pixel window. With the middle line held, it stayed at 232 in the same case.",
+    "A field that the user writes in is at most 30% of the window high and scrolls inside itself, and the page goes back at once where the browser scrolled it to the caret, as a paste of 20 lines moved the page by 246 pixels.",
+    "The pull request's diff's E2E cases run in a window 1080 pixels high, as they hold each thread beside its line, and a card with no room beside its line now goes up to show whole.",
+    "Left as it is: a scroll that the user makes in the fraction of a second in which a file's diagrams are drawn anew after a change is undone once, by up to the 200 pixels tried, as the line that they read stays and they scroll on."
   ],
   "flow": {
     "phases": [
@@ -73,7 +55,7 @@
         "word": "awaited"
       }
     ],
-    "at": "construction",
+    "at": "inspection",
     "way": {
       "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
       "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
@@ -167,11 +149,5 @@
     ],
     "open": []
   },
-  "rn": "0.20.0",
-  "running": [
-    {
-      "part": "006",
-      "role": "evaluator"
-    }
-  ]
+  "rn": "0.20.0"
 }

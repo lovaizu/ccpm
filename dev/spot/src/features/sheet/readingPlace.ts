@@ -93,7 +93,8 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
     const scroller = sheet?.closest("[data-scrolls]");
     const header = sheet?.querySelector(`[data-line="${FILE_HEADER}"]`);
     if (!sheet || !scroller || !header) return;
-    const fromPx = header.getBoundingClientRect().bottom;
+    const fromPx =
+      (header.getBoundingClientRect().bottom + scroller.getBoundingClientRect().bottom) / 2;
     const read = firstFrom(sheet, file, shownLinesOf(file, side), fromPx);
     if (read === undefined) return;
     const range = withSeen({ start: read.line, end: read.line, ...(side && { side }) }, file.lines);

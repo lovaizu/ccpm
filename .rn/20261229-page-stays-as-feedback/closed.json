@@ -205,6 +205,27 @@
       "phase": "construction",
       "next": "generator",
       "closed": "completed"
+    },
+    {
+      "id": "006",
+      "name": "読みながら返事を受ける一連を確認",
+      "for": "コメントしてから返事を読むまで、どこでも読んでいた場所を失わないようにするため",
+      "task": "As a user, I want to read each answer beside what it's about, when it suits me, and see which feedback is done, so that an answer doesn't take me away from what I'm reading. Its parts are spot's page: dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, dev/spot/src/features/sheet/element.ts and readingPlace.ts, and the built page in plugins/spot/dist/.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "The code that keeps a growing card within the window",
+          "task": "011"
+        },
+        {
+          "what": "The built page that holds it",
+          "task": "013"
+        }
+      ],
+      "phase": "construction",
+      "evaluated": 2,
+      "next": "fixer",
+      "closed": "completed"
     }
   ]
 }

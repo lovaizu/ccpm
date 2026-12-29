@@ -104,6 +104,7 @@ lays the cards:
 | Case | What moves | Why |
 |---|---|---|
 | A form is made, with its field | The field takes the focus, and the page stays. | The user types at once, and keeps their place in the file. |
+| The user writes in a card's field | The page goes back where the browser scrolled it to the caret, before that shows, as the card itself goes up as it grows. | The user keeps their place in the file, also as they paste a long text. |
 | What an open card draws changes, as when a reply arrives | The card's own list goes to its newest message, and the page stays. | The user keeps their place in the file. |
 | A card or a form opens, or an open one grows | The lane lays the card, or the form, within the part of it that shows, and the page stays. | The user sees what they opened, and keeps their place in the file. |
 | The user reaches for a card past the lane's edge | The page brings the cards there into view. | The user asked to see them. |
@@ -111,7 +112,9 @@ lays the cards:
 
 The line that the user reads stays at its place in the window as the file's text changes. For that,
 `features/sheet/readingPlace.ts` alone moves the page, by as much as the change moved the line. A
-change draws the text anew, which leaves the browser nothing to hold the page by.
+change draws the text anew, which leaves the browser nothing to hold the page by. The line is the one
+in the middle of the window, so that the user who comments on a paragraph and reads on under it keeps
+their place as the paragraph grows.
 
 A state that only a part's drawing needs, and by whose loss the user loses nothing, such as a
 measured height or a button's wait, lives in that part while it's drawn and has no row here. Each

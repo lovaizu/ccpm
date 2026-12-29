@@ -5,6 +5,7 @@ import { FILE_HEADER } from "../../../../../src/features/sheet/kind";
 import { type DrawnFile, useReadingPlace } from "../../../../../src/features/sheet/readingPlace";
 
 const HEADER_PX = 40;
+const WINDOW_PX = 200;
 const LINE_PX = 20;
 
 function rectOf(top: () => number, heightPx: () => number) {
@@ -14,6 +15,10 @@ function rectOf(top: () => number, heightPx: () => number) {
 function pageOf(words: string[], { rendered = false, scrolls = true } = {}) {
   const scroller = document.createElement("div");
   if (scrolls) scroller.dataset.scrolls = "";
+  scroller.getBoundingClientRect = rectOf(
+    () => 0,
+    () => WINDOW_PX,
+  );
   const sheet = scroller.appendChild(document.createElement("div"));
   const header = sheet.appendChild(document.createElement("div"));
   header.dataset.line = `${FILE_HEADER}`;
@@ -84,14 +89,21 @@ test("Given a file scrolled down, when lines are added above the line read, then
   expect(page.scroller.scrollTop).toBe(160);
 });
 
-test("Given a line that the header cuts, when lines are added below it and above the next, then the next one stays", () => {
+test("Given a file scrolled down, when lines are added in the window's upper half, then what shows below them stays", () => {
   const page = pageOf(WORDS);
-  page.scrollTo(110);
+  page.scrollTo(100);
   change(page, page.drawnAs([...WORDS.slice(0, 8), "new", ...WORDS.slice(8)]));
-  expect(page.scroller.scrollTop).toBe(130);
+  expect(page.scroller.scrollTop).toBe(120);
 });
 
-test("Given no line that starts below the header, when lines are added above, then the last line stays", () => {
+test("Given a file scrolled down, when lines are added in the window's lower half, then what shows above them stays", () => {
+  const page = pageOf(WORDS);
+  page.scrollTo(100);
+  change(page, page.drawnAs([...WORDS.slice(0, 13), "new", ...WORDS.slice(13)]));
+  expect(page.scroller.scrollTop).toBe(100);
+});
+
+test("Given no line in the window's lower half, when lines are added above, then the last line stays", () => {
   const page = pageOf(WORDS);
   page.scrollTo(1000);
   change(page, page.drawnAs(added(2)));

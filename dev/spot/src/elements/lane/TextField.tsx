@@ -16,7 +16,7 @@ export default function TextField(props: {
       aria-label={props.label}
       aria-describedby={props.describedBy}
       placeholder={props.label}
-      class="w-full rounded-control font-sans focus-visible:outline-none"
+      class="max-h-[30vh] w-full overflow-y-auto rounded-control font-sans focus-visible:outline-none"
       autoResize
       value={props.value}
       onValueChange={(value) => props.onValueChange(value)}
