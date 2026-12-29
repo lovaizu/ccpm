@@ -109,6 +109,10 @@ lays the cards:
 | The user reaches for a card past the lane's edge | The page brings the cards there into view. | The user asked to see them. |
 | The cards beside one element change | Their box stays, as its key is its threads', not the element's, whose line changes with the file, and the form's is its own. | A box made anew makes its fields again, which take the focus. |
 
+The line that the user reads stays at its place in the window as the file's text changes. For that,
+`features/sheet/readingPlace.ts` alone moves the page, by as much as the change moved the line. A
+change draws the text anew, which leaves the browser nothing to hold the page by.
+
 A state that only a part's drawing needs, and by whose loss the user loses nothing, such as a
 measured height or a button's wait, lives in that part while it's drawn and has no row here. Each
 other state has its row here, with why it's held.

@@ -27,41 +27,82 @@
       "for": "この先の変更で、また読んでいた場所が飛ぶようにならないようにするため",
       "task": "Add one E2E case in dev/spot/tests/e2e/, with the records and the unit tests under dev/spot/tests/unit/e2e/ that the report then takes, which holds on the real page in Chromium that the file doesn't scroll from the opening of a comment form to its answer, on a line near the window's bottom and on text selected far down a long rendered table, and that each opened field is in the window; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
       "kind": "test-implementation",
-      "needs": [
-        {
-          "what": "The code that keeps the page still and lays the card within the window, without which the case can't pass",
-          "task": "001"
-        },
-        {
-          "what": "The code that puts a selection in a table beside its row, without which the case can't pass",
-          "task": "002"
-        }
-      ],
+      "needs": [],
       "rests_on": [
-        "Task 003 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
+        "Task 007 changes dev/spot/src/features/sheet/ and routes/index.tsx at the same time, so build the page to run the case on in a copy outside the worktree, from the committed sources.",
+        "What holds as a worker's change adds lines above the line being read, where the page does scroll, is added to the case by task 008; here the replayed work changes nothing above that line."
       ],
       "phase": "construction",
       "next": "generator",
       "entry": "01-content"
     },
     {
+      "id": "007",
+      "name": "書き換わっても読んでいる行を同じ場所に",
+      "for": "返事の途中でファイルが書き換わっても、読んでいた行からそのまま続きを読めるようにするため",
+      "task": "Keep the line that the user reads at its place in the window as the file's text changes, such as by a worker's change above it, and as its drawings, images, and translation come in after that, in the rendered file, the Source view, and the diffs, until anything else scrolls the page, by a new dev/spot/src/features/sheet/readingPlace.ts that Sheet.tsx calls, sharing with dev/spot/src/routes/index.tsx through features/sheet/linesSeen.ts the making of the numbered lines around a range, with the unit tests of those parts; dev/spot/tests/e2e/ and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Seen on the real page before this task, in Chromium, 1280x720, plugins/spot/ARCHITECTURE.md rendered, scrolled to 9922: 40 short paragraphs added at the file's top move the line being read from 174 to 1942 pixels from the window's top, one line moves it to 226, and right after each change the file is about 376 pixels shorter until its drawings are drawn again. In the Source view 80 lines added leave the scroll at 3473, so other lines stand there.",
+        "Why, as read in the code and not tried apart: the rendered file is drawn anew as a whole at each change, and the Source view's lines keep their nodes by their number and take other text.",
+        "plugins/spot/dist/ is written by task 010 alone, ARCHITECTURE.md by task 009, and dev/spot/tests/e2e/ by task 004, made at the same time, and then by task 008."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "010",
+      "name": "直しを使う版へ反映",
+      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
+      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and bring the line under Unreleased's Fixed in plugins/spot/CHANGELOG.md about the page staying as you comment to say, as spot's users meet it, that what they're reading also stays in place as the file changes above it.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "The code that keeps the line being read at its place as the file changes",
+          "task": "007"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "008",
+      "name": "書き換わっても動かないことのテスト",
+      "for": "この先の変更で、ファイルが書き換わるたびに読んでいた場所がずれるようにならないようにするため",
+      "task": "Extend the E2E case in dev/spot/tests/e2e/ that holds the file in place while the user comments, with its records and its unit tests under dev/spot/tests/unit/e2e/, to hold on the real page in Chromium that, as a worker's change adds lines above what the user reads, the line that they read stays at its place in the window, in the rendered file and in the Source view; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
+      "kind": "test-implementation",
+      "needs": [
+        {
+          "what": "The E2E case that this one extends, in the same files",
+          "task": "004"
+        },
+        {
+          "what": "The code that keeps the line being read at its place, without which the case can't pass",
+          "task": "007"
+        }
+      ],
+      "rests_on": [
+        "Task 010 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
       "id": "006",
       "name": "読みながら返事を受ける一連を確認",
       "for": "コメントしてから返事を読むまで、どこでも読んでいた場所を失わないようにするため",
-      "task": "As a user, I want to read each answer beside what it's about, when it suits me, and see which feedback is done, so that an answer doesn't take me away from what I'm reading. Its parts are spot's page: dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, dev/spot/src/features/sheet/element.ts, and the built page in plugins/spot/dist/.",
+      "task": "As a user, I want to read each answer beside what it's about, when it suits me, and see which feedback is done, so that an answer doesn't take me away from what I'm reading. Its parts are spot's page: dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, dev/spot/src/features/sheet/element.ts and readingPlace.ts, and the built page in plugins/spot/dist/.",
       "kind": "code",
       "needs": [
         {
-          "what": "The code that keeps the page still and lays the card within the window",
-          "task": "001"
+          "what": "The code that keeps the line being read at its place as the file changes",
+          "task": "007"
         },
         {
-          "what": "The code that puts a selection in a table beside its row",
-          "task": "002"
-        },
-        {
-          "what": "The built page that holds both",
-          "task": "003"
+          "what": "The built page that holds it",
+          "task": "010"
         }
       ],
       "phase": "construction",
@@ -98,7 +139,7 @@
         "word": "awaited"
       }
     ],
-    "at": "architecture",
+    "at": "construction",
     "way": {
       "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
       "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
@@ -110,14 +151,15 @@
     },
     "language": "ja"
   },
-  "end": "コメントしてもページが動かない直しと、実物のページでの確認を待っています",
+  "end": "ファイルが書き換わっても読んでいる行が動かない直しを待っています",
   "planned": {
-    "completed": 0,
-    "decisions": 9
+    "completed": 4,
+    "decisions": 11
   },
   "design": {
     "purposes": [
       "The file stays where the user scrolled it as they open a comment, send it, and get its answer, so that they go on reading (issue #348) - pageMoves.ts.",
+      "The line that the user was reading stays at its place in the window as the file's text changes by itself, such as by a worker's change above it, and as its drawings and translation come in after that (the agreed purpose; seen not to hold on 2026-12-29) - readingPlace.ts.",
       "The user types at once in a form that they open, and sees the card that they open (pageMoves' table in plugins/spot/ARCHITECTURE.md) - pageMoves.ts for the focus, the lane for showing the card in the window.",
       "The user who presses an arrow at the lane's edge is brought to the cards there, as they asked to see them (the same table) - pageMoves.ts.",
       "The newest message shows in an open card as a reply arrives, while the page stays (the same table, #206) - pageMoves.ts, by the card's own list.",
@@ -126,7 +168,7 @@
       "Threads beside one another don't overlap, and an open one pushes the others apart rather than leaving its place (stack.ts) - the lane.",
       "An open thread's words and buttons hold still while its comment is worked on, but for the words that Claude Code adds (record 20261224-spot-threads-hold-still) - ThreadChat.tsx, which this work leaves so."
     ],
-    "direction": "The file belongs to the user's scrolling: a card comes to where the user looks, and the page never goes to a card, but for the arrows at the lane's edge and links to a heading, by which the user asks to be taken elsewhere. So a focus never scrolls, a card that opens doesn't scroll, and a card or form that wouldn't show whole beside its element is laid within the window instead. What happens by itself, such as an answer or a changed file, neither moves the file nor takes the focus. This rules out scrolling the page and then putting it back, and a case for each way of picking lines.",
+    "direction": "The file belongs to the user's scrolling: what they read stays where it is in the window, a card comes to where they look, and the page never goes to a card, but for the arrows at the lane's edge and links to a heading, by which the user asks to be taken elsewhere. So a focus never scrolls, a card that opens doesn't scroll, and a card or form that wouldn't show whole beside its element is laid within the window instead. Where the file itself grows or shrinks above what they read, the page scrolls by just that much, as the line holds its place and not the number of pixels from the file's top. This holds the same in every browser and in every view that the sheet draws in lines or elements, so nothing rests on a browser's own scroll anchoring. It rules out scrolling the page to a card and then putting it back, a case for each way of picking lines or each kind of file, and keeping each drawn node alive through a change so that a browser could anchor to it.",
     "parts": [
       {
         "part": "dev/spot/src/features/feedback/pageMoves.ts",
@@ -141,16 +183,24 @@
         "answers_for": "Which drawn element a range of lines stands beside. To it comes that each row of a rendered table is an element of its own, so that text selected in a long table no longer puts the form, and then the thread, at the table's top."
       },
       {
+        "part": "dev/spot/src/features/sheet/readingPlace.ts (new), called by Sheet.tsx",
+        "answers_for": "Which line the user reads, and that it stays at its place in the window as the file's text changes. It knows the file only by what Sheet.tsx has already: the lines, which element holds a line, and that element's top. It moves the page for this reason alone, and nothing else in the sheet does."
+      },
+      {
+        "part": "dev/spot/src/features/sheet/linesSeen.ts",
+        "answers_for": "Where a line stands now that the file's lines moved, for a thread and for the line being read alike. To it comes making the numbered lines around a range, which routes/index.tsx makes by itself today, so that the two callers share it."
+      },
+      {
         "part": "dev/spot/src/features/feedback/ThreadChat.tsx, CommentForm.tsx, and MessageForm.tsx",
         "answers_for": "Drawing a thread and its fields. They only call pageMoves.ts, so ThreadChat.tsx no longer asks for a scroll as it opens."
       },
       {
-        "part": "dev/spot/tests/unit/page/features/feedback/, features/sheet/element.test.ts, and the tests of elements/stack.ts",
-        "answers_for": "What can be told without a layout: where a card is laid from given heights and a given window, that a box's key holds as its lines move, the row that a selection stands beside, and that opening asks for no scroll. The test that an opened card scrolls the page goes."
+        "part": "dev/spot/tests/unit/page/features/feedback/, features/sheet/element.test.ts, the tests of elements/stack.ts, and a test of readingPlace.ts",
+        "answers_for": "What can be told without a layout: where a card is laid from given heights and a given window, that a box's key holds as its lines move, the row that a selection stands beside, and that opening asks for no scroll. The test that an opened card scrolls the page goes. For the line being read: from given tops before and after a change, how far the page scrolls, and that the user's own scroll ends it."
       },
       {
         "part": "dev/spot/tests/e2e/, one case more",
-        "answers_for": "That the file stays on the real page in Chromium, as the unit tests' DOM lays nothing out: from the opening of a form to its answer, on a line near the window's bottom and on text selected far down a long table, with the opened field in the window."
+        "answers_for": "That what the user reads stays in its place in the window on the real page in Chromium, as the unit tests' DOM lays nothing out: from the opening of a form to its answer, on a line near the window's bottom and on text selected far down a long table, with the opened field in the window, and as a worker's change adds lines above what they read."
       },
       {
         "part": "plugins/spot/ARCHITECTURE.md, plugins/spot/CHANGELOG.md, and plugins/spot/dist/",
@@ -164,26 +214,28 @@
       "The part of the lane that shows is what ThreadLane.tsx measures already for its arrows, between the header and the window's bottom. A card taller than it shows its top.",
       "A box's key belongs to its threads, never to a line's number: it stays while any of the threads that it held is still there, wherever their lines go. The form's key stays its own. pageMoves.ts holds no key once this stands, unless it needs one.",
       "The focus goes to a field without scrolling, whoever asks for it, and the card is laid from the same opening, so the field shows by the time the user types, as a browser scrolls to a field out of sight at the first key.",
-      "A comment on the whole file goes the same way: its form shows where the user looks, and its thread stands at the file's top once closed."
+      "A comment on the whole file goes the same way: its form shows where the user looks, and its thread stands at the file's top once closed.",
+      "The line being read is the first one that shows whole below the file's header, and its place is its element's distance from the window's top. One rule for every change: what changes above it moves nothing that shows, and what changes below it moves only what's below. It's taken from the page as it was drawn before the new text, as nothing of that is left after.",
+      "Where that line stands in the new text is what linesSeen.ts says, by the lines around it, so a line that was itself changed or taken away is found by its neighbors, as a thread's place is.",
+      "The place is held from a change until the page is scrolled by anything else, be it the user, an arrow, or a link to a heading, and the page is put right again at each change of the sheet's size by then, as drawings, images, and a translation come in later than the text. Sheet.tsx sees those changes of size already. While nothing changes, nothing is held, and opening another file or another view of it holds nothing over.",
+      "The scroll is set from the measured difference between where the line is and where it was, so it adds nothing where a browser's own anchoring has already moved the page.",
+      "A laid card needs nothing more: it follows its element, so it holds its place in the window with the text. The lane's own changes of height are no change of the file, and move nothing."
     ],
     "lasting": [
-      "Parts, the table of what `features/feedback/pageMoves.ts` moves: a form's field takes the focus and the page stays; the row of a card that opens says that the lane lays the card within the window and the page stays, as the user keeps their place in the file; and the row of the cards beside one element says that their box's key is its threads', not the element's, as an element's line changes with the file."
+      "Parts, the table of what `features/feedback/pageMoves.ts` moves: a form's field takes the focus and the page stays; the row of a card that opens says that the lane lays the card within the window and the page stays, as the user keeps their place in the file; and the row of the cards beside one element says that their box's key is its threads', not the element's, as an element's line changes with the file.",
+      "Parts, beside the table of `features/feedback/pageMoves.ts`, which speaks of what moves around a card: `features/sheet/readingPlace.ts` alone moves the page as a file's text changes, so that the line that the user reads stays at its place in the window. A file's text is drawn anew at a change, so a browser has nothing left to anchor to."
     ],
     "open": []
   },
   "rn": "0.20.0",
-  "redesign": {
-    "asked": [
-      "The design's assumption that Chromium's own scroll anchoring keeps the read line in place doesn't hold. Seen on 2026-12-29 on the real page built from tasks 001 and 002, in Chromium, 1280x720, plugins/spot/ARCHITECTURE.md:\n- Rendered: the user stands at 9922, and the worker's change adds 40 short paragraphs at the file's top. The page stays at 9922, and the line that they were reading goes from 174 to 1942 pixels from the window's top, so they read on in another place. One line added at the top moved it from 174 to 226. Before this work the page followed the open card in the same case, by the focus that is now gone.\n- Rendered: right after each change the file is about 376 pixels shorter for a moment, as its drawings are drawn anew, and then grows back.\n- Source: the same 40 paragraphs, which are 80 lines, leave the page where it was, at 3473, so other lines stand there.\nWhy, as read in the code and not tried apart: the rendered file is drawn anew as a whole at each change of its text, so no node that the browser could hold on to is left, and the Source view's lines keep their nodes by their number and take other text.\nThe user agreed that the line that they were reading is at the same place in the window after the answer has come, and a worker's change to the file is part of an answer. Changes below what they read move nothing. All the jumps seen before, to the very top, the very bottom, the table's top, and by a card's height, are gone in each case tried."
-    ]
-  },
   "running": [
     {
       "part": "004",
       "role": "generator"
     },
     {
-      "part": "architect"
+      "part": "007",
+      "role": "generator"
     }
   ]
 }

@@ -63,6 +63,17 @@
       "phase": "construction",
       "next": "generator",
       "closed": "completed"
+    },
+    {
+      "id": "009",
+      "name": "読んでいる行を保つ仕組みの説明",
+      "for": "次にspotを直す人が、ファイルが書き換わっても読んでいる行が動かない決まりを保てるようにするため",
+      "task": "Say in plugins/spot/ARCHITECTURE.md, under Parts beside the table of what features/feedback/pageMoves.ts moves, that features/sheet/readingPlace.ts alone moves the page as a file's text changes, so that the line that the user reads stays at its place in the window, as a file's text is drawn anew at a change and a browser has nothing left to anchor to; its code is made at the same time.",
+      "kind": "architecture",
+      "needs": [],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
     }
   ]
 }
