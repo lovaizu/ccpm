@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { htmlChanges } from "../../../../../../src/features/kinds/html/htmlChanges";
+import { htmlChanges, placeOfMark } from "../../../../../../src/features/kinds/html/htmlChanges";
 
 const page = (...body: string[]) =>
   ["<!DOCTYPE html>", "<html>", "<body>", ...body, "</body>", "</html>", ""].join("\n");
@@ -269,4 +269,53 @@ test("Given a comment added beside one kept, when the changes are read, then the
   const old = page("<!-- a --><p>x</p>");
   const now = page("<!-- a --><!-- b --><p>x</p>");
   expect(changes(old, now)).toEqual({ marks: [], unshown: 1 });
+});
+
+const placeAt = (mark: string, ...body: string[]) => placeOfMark(page(...body), mark);
+
+test("Given a slide that holds a heading, when the place of the slide is read, then it is that heading, not the one before", () => {
+  expect(
+    placeAt("5:1", "<section><h2>Cats</h2></section>", "<section><h2>Dogs</h2></section>"),
+  ).toEqual({ heading: "Dogs" });
+});
+
+test("Given a heading changed, when its place is read, then it is its own words", () => {
+  expect(placeAt("5:1", "<h2>Cats</h2>", "<h2>Dogs</h2>")).toEqual({ heading: "Dogs" });
+});
+
+test("Given a paragraph under the second of two headings, when its place is read, then it is that heading", () => {
+  expect(placeAt("6:1", "<h2>Cats</h2>", "<h2>Dogs</h2>", "<p>Bark</p>")).toEqual({
+    heading: "Dogs",
+  });
+});
+
+test("Given a paragraph above the heading of its slide, when its place is read, then it is its slide's heading, not the slide before's", () => {
+  const slides = ["<section><h2>Cats</h2></section>", "<section>", "<p>Bark</p>", "<h2>Dogs</h2>"];
+  expect(placeAt("6:1", ...slides, "</section>")).toEqual({ heading: "Dogs" });
+});
+
+test("Given a slide with no heading, when the place of a paragraph in it is read, then it is the heading before it", () => {
+  const slides = ["<section><h2>Cats</h2></section>", "<section><p>Bark</p></section>"];
+  expect(placeAt("5:10", ...slides)).toEqual({ heading: "Cats" });
+});
+
+test("Given a heading of several elements over two lines, when a place under it is read, then its words are given on one line", () => {
+  expect(placeAt("6:1", "<h2>Big<br><em>old</em><!-- x -->", "  dogs</h2>", "<p>Bark</p>")).toEqual(
+    {
+      heading: "Big old dogs",
+    },
+  );
+});
+
+test("Given a heading with no words and one in a template, when the place of a paragraph after them is read, then it is its line", () => {
+  const body = ['<h1><img src="a.png"></h1>', "<template><h2>Cats</h2></template>", "<p>a</p>"];
+  expect(placeAt("6:1", ...body)).toEqual({ line: 6 });
+});
+
+test("Given a file with no heading, when the place of an element is read, then it is the line of its start tag", () => {
+  expect(placeAt("5:1", "<p>a</p>", "<p>b</p>")).toEqual({ line: 5 });
+});
+
+test("Given a mark that no element of the source has, when its place is read, then it is the mark's line", () => {
+  expect(placeAt("9:1", "<h2>Cats</h2>")).toEqual({ line: 9 });
 });

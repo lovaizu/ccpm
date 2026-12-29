@@ -4,7 +4,11 @@ import { contentOf, markOf, readHtml } from "./htmlLines";
 
 export type HtmlChanges = { marks: string[]; unshown: number };
 
+export type Place = { heading: string } | { line: number };
+
 type Parent = DefaultTreeAdapterMap["parentNode"];
+
+type Element = Extract<Parent["childNodes"][number], { tagName: string }>;
 
 type Item = {
   tag: string;
@@ -39,6 +43,7 @@ const NEVER_DRAWN = new Set([
   "template",
   "title",
 ]);
+const HEADING = /^h[1-6]$/;
 const KEEPS_SPACES = new Set(["listing", "plaintext", "pre", "textarea", "xmp"]);
 const HTML_SPACES = /[\t\n\f\r ]+/g;
 const WORDS = new Intl.Segmenter(undefined, { granularity: "word" });
@@ -108,11 +113,7 @@ function readInto(read: Read, node: Parent, numbers: Map<string, number>): Item 
   return itemOf(read, numbers);
 }
 
-function elementOf(
-  element: Extract<Parent["childNodes"][number], { tagName: string }>,
-  keptAbove: boolean,
-  numbers: Map<string, number>,
-): Item {
+function elementOf(element: Element, keptAbove: boolean, numbers: Map<string, number>): Item {
   const attributes = element.attrs.map(({ name, value }) => [name, value]).sort();
   const item = readInto(
     {
@@ -292,4 +293,43 @@ export function htmlChanges(sides: Diff["sides"]): HtmlChanges {
     marks: inFileOrder(told.marks),
     unshown: told.unshown + countGone(told.removed, told.added),
   };
+}
+
+function drawableIn(node: Parent): Element[] {
+  return node.childNodes.flatMap((child) => {
+    if (!("tagName" in child) || NEVER_DRAWN.has(child.tagName)) return [];
+    return [child, ...drawableIn(child)];
+  });
+}
+
+function wordsShownBy(node: Parent): string {
+  return node.childNodes
+    .map((child) => {
+      if ("value" in child) return child.value;
+      if (!("tagName" in child) || NEVER_DRAWN.has(child.tagName)) return "";
+      return child.tagName === "br" ? " " : wordsShownBy(child);
+    })
+    .join("");
+}
+
+function nearestHeading(element: Element): string | undefined {
+  for (let holder: Parent | null = element; holder;) {
+    const inOrder = [...(holder === element ? [element] : []), ...drawableIn(holder)];
+    const at = inOrder.indexOf(element);
+    const headings = inOrder.flatMap((each, index) => {
+      if (!HEADING.test(each.tagName)) return [];
+      const words = spaced(wordsShownBy(each), false);
+      return words === "" ? [] : [{ words, index }];
+    });
+    const nearest = headings.findLast(({ index }) => index <= at) ?? headings[0];
+    if (nearest) return nearest.words;
+    holder = "parentNode" in holder ? holder.parentNode : null;
+  }
+  return undefined;
+}
+
+export function placeOfMark(source: string, mark: string): Place {
+  const element = drawableIn(readHtml(source)).find((each) => markOf(each) === mark);
+  const heading = element && nearestHeading(element);
+  return heading === undefined ? { line: Number(mark.split(":")[0]) } : { heading };
 }

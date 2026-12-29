@@ -10,6 +10,7 @@ import {
   pointMessage,
   reloadMessage,
   restoreMessage,
+  revealMessage,
   translateMessage,
   translationsMessage,
   type Translated,
@@ -17,6 +18,8 @@ import {
 import { htmlPartsOf } from "../../../../../../plugins/spot/contract/routes";
 
 export type Changed = { marks: readonly string[]; source: string };
+
+export type Sought = { mark: string };
 
 function pathAt(address: string, frameAddress: string): string | undefined {
   const used = htmlPartsOf(address);
@@ -29,6 +32,7 @@ export default function FileHtml(props: {
   translated: boolean;
   translations: readonly Translated[];
   changed: Changed | undefined;
+  sought: Sought | undefined;
   language: Language;
   model: TranslationModel;
   htmlAddress: (path: Accessor<string>) => Accessor<string>;
@@ -39,6 +43,7 @@ export default function FileHtml(props: {
   onPick: (nearestFirstMarks: string[], shownSource: string) => void;
   onSelect: (selected: Extract<FromPicker, { kind: "selected" }>) => void;
   onStop: () => void;
+  onShowing: (marks: string[] | undefined) => void;
 }) {
   const useAddress = untrack(() => props.htmlAddress);
   const address = useAddress(() => props.path);
@@ -50,6 +55,12 @@ export default function FileHtml(props: {
     if (changed !== undefined) send(marksMessage(changed.marks, changed.source));
   };
   createEffect(() => props.changed, tellChanged);
+  createEffect(
+    () => props.sought,
+    (sought) => {
+      if (sought !== undefined) send(revealMessage(sought.mark));
+    },
+  );
   const startTranslating = (on: boolean) => {
     props.onTranslateAnew();
     send(translateMessage(on));
@@ -89,6 +100,7 @@ export default function FileHtml(props: {
       props.onSelect(message);
     }
     if (message?.kind === "picked" || message?.kind === "stopped") props.onStop();
+    if (message?.kind === "showing") props.onShowing(message.marks);
     if (message?.kind === "used") addUsed(message.addresses, frame.src);
     if (message?.kind === "texts" && props.translated) props.onTexts(message.texts);
     if (message?.kind === "place" && isReloading) {
@@ -118,6 +130,7 @@ export default function FileHtml(props: {
           class="block w-full flex-1 border-0"
           style={{ "color-scheme": "normal", "background-color": "Canvas" }}
           onLoad={() => {
+            props.onShowing(undefined);
             tellPointing(props.pointing);
             tellChanged(props.changed);
             startTranslating(props.translated);

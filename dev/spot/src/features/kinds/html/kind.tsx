@@ -1,5 +1,7 @@
 import { toast } from "@ui-sdk/solid/toast";
 import { type Accessor, createMemo, createSignal, onSettled, Show } from "solid-js";
+import Button from "../../../elements/Button";
+import { ArrowDown } from "../../../elements/Icons";
 import Toggle from "../../../elements/Toggle";
 import { useWordsOf } from "../../../i18n/words";
 import { splitLines } from "../../../../../../plugins/spot/contract/reads";
@@ -16,8 +18,8 @@ import type { FileTranslation } from "../../sheet/open";
 import { sidesOfDiff } from "../../sheet/patch";
 import { createRenderedTranslation } from "../../prose/renderedTranslation";
 import { translatesDiff } from "../../prose/translatedSource";
-import FileHtml, { type Changed } from "./FileHtml";
-import { htmlChanges } from "./htmlChanges";
+import FileHtml, { type Changed, type Sought } from "./FileHtml";
+import { type HtmlChanges, htmlChanges, placeOfMark } from "./htmlChanges";
 import { partOf, spanOf, type Part } from "./htmlLines";
 import type { DrawnText, Translated } from "../../../../../../plugins/spot/contract/picker";
 import { words } from "./words";
@@ -53,7 +55,66 @@ type Source = {
   lines: Accessor<string[]>;
   translation: Accessor<FileTranslation | undefined>;
   changed?: Accessor<Changed | undefined>;
+  sought?: Accessor<Sought | undefined>;
+  onShowing?: (marks: string[] | undefined) => void;
 };
+
+function ChangesBar(props: {
+  changes: HtmlChanges;
+  source: string;
+  sought: Sought | undefined;
+  showing: readonly string[] | undefined;
+  translation: FileTranslation | undefined;
+  onSought: (sought: Sought) => void;
+  onSource: () => void;
+}) {
+  const say = useWordsOf(words);
+  const marks = () => props.changes.marks;
+  const count = () => marks().length + props.changes.unshown;
+  const at = () => marks().indexOf(props.sought?.mark ?? "");
+  const goToNext = () => {
+    const mark = marks()[(at() + 1) % marks().length];
+    if (mark !== undefined) props.onSought({ mark });
+  };
+  const hiddenAt = () => {
+    const mark = marks()[at()];
+    if (mark === undefined || props.showing?.includes(mark) !== false) return "";
+    const place = placeOfMark(props.source, mark);
+    if ("line" in place) return say("hiddenAtLine", place.line);
+    return say("hiddenNear", props.translation?.of(place.heading) ?? place.heading);
+  };
+  return (
+    <div
+      role="group"
+      aria-label={say("changesGroup")}
+      class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-rule px-4 py-1"
+    >
+      <Show when={marks().length > 0}>
+        <Button small onClick={goToNext}>
+          <span class="flex items-center gap-1 whitespace-nowrap">
+            {at() < 0 ? say("changes", count()) : say("changeAt", at() + 1, marks().length)}
+            <ArrowDown />
+          </span>
+        </Button>
+      </Show>
+      <Show when={props.changes.unshown > 0}>
+        <Button small onClick={() => props.onSource()}>
+          <span class="whitespace-nowrap">
+            {marks().length > 0
+              ? say("onlyInSource", props.changes.unshown)
+              : say("allOnlyInSource", props.changes.unshown)}
+          </span>
+        </Button>
+      </Show>
+      <Show when={count() === 0}>
+        <span class="whitespace-nowrap text-small text-ink-muted">{say("changes", 0)}</span>
+      </Show>
+      <span role="status" class="min-w-0 text-small text-ink-muted">
+        {hiddenAt()}
+      </span>
+    </div>
+  );
+}
 
 function createFramedHtml(handed: FramedFile, isShown: Accessor<boolean>) {
   const say = useWordsOf(words);
@@ -77,7 +138,7 @@ function createFramedHtml(handed: FramedFile, isShown: Accessor<boolean>) {
       </Toggle>
     </Show>
   );
-  const bodyOf = ({ lines, translation, changed }: Source): Body => {
+  const bodyOf = ({ lines, translation, changed, sought, onShowing }: Source): Body => {
     const translations = (): Translated[] =>
       texts().flatMap(({ text }) => {
         const translated = translation()?.of(text);
@@ -88,6 +149,8 @@ function createFramedHtml(handed: FramedFile, isShown: Accessor<boolean>) {
         path={handed.path}
         pointing={pointing()}
         changed={changed?.()}
+        sought={sought?.()}
+        onShowing={(marks) => onShowing?.(marks)}
         translated={handed.translated()}
         language={handed.language()}
         model={handed.model()}
@@ -144,14 +207,46 @@ export const html: Kind = {
       ...handed,
       translated: () => handed.translated() && !isShown(),
     });
+    const changes = createMemo(() => (isShown() ? htmlChanges(handed.diff().sides) : undefined));
     const changed = createMemo((): Changed | undefined => {
       const source = newSource();
-      if (source === undefined) return undefined;
-      return { marks: htmlChanges(handed.diff().sides).marks, source };
+      const marks = changes()?.marks;
+      return source === undefined || marks === undefined ? undefined : { marks, source };
     });
-    const ofNewFile = framed.bodyOf({ lines: () => newLines() ?? [], translation, changed });
-    const shown: Body = (selected, onPick) =>
-      ofNewFile(selected, (range) => onPick({ ...range, side: "new" }));
+    const [sought, setSought] = createSignal<Sought | undefined>(() => {
+      newSource();
+      return undefined;
+    });
+    const [showing, setShowing] = createSignal<readonly string[] | undefined>(undefined);
+    const ofNewFile = framed.bodyOf({
+      lines: () => newLines() ?? [],
+      translation,
+      changed,
+      sought,
+      onShowing: setShowing,
+    });
+    const shown: Body = (selected, onPick) => (
+      <>
+        <Show when={handed.diff().sides !== null && changed()}>
+          {(now) => (
+            <Show when={changes()}>
+              {(each) => (
+                <ChangesBar
+                  changes={each()}
+                  source={now().source}
+                  sought={sought()}
+                  showing={showing()}
+                  translation={translation()}
+                  onSought={setSought}
+                  onSource={() => handed.onRendered(false)}
+                />
+              )}
+            </Show>
+          )}
+        </Show>
+        {ofNewFile(selected, (range) => onPick({ ...range, side: "new" }))}
+      </>
+    );
     return {
       renders: () => true,
       translates: source.translates,

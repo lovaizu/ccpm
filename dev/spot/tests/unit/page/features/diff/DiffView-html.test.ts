@@ -272,9 +272,245 @@ test("Given a changed HTML file shown in the list of all files, when the frame s
   expect(await marksDrawn()).toEqual([]);
 });
 
-test.todo(
-  "TODO(rn@ccpm): Given a changed HTML file's diff, when the frame shows the file, then the header counts its changes, goes to each in turn, and tells of each that the frame can't show",
-);
+const changesControl = (name = "Changes") => {
+  const group = page?.querySelector(`[role="group"][aria-label="${name}"]`) ?? null;
+  return group === null
+    ? null
+    : [...group.children].map((each) => each.textContent).filter((words) => words !== "");
+};
+
+const press = (start: RegExp) =>
+  after(() =>
+    [...(page?.querySelectorAll<HTMLElement>('[role="group"] button') ?? [])]
+      .find((each) => start.test(each.textContent))
+      ?.click(),
+  );
+
+async function goToNext(): Promise<void> {
+  await press(/(changes?|on the page)$/);
+  await nextFrames();
+  await after(() => {});
+}
+
+const TWO_SLIDES = [
+  "<section>",
+  "  <h1>Deck</h1>",
+  "</section>",
+  "<section>",
+  "  <h2>Cats</h2>",
+  "  <p>Cats sleep</p>",
+  "  <p>Gone soon</p>",
+  "</section>",
+];
+
+const TWO_CHANGED = [
+  "<section>",
+  "  <h1>Talk</h1>",
+  "</section>",
+  "<section>",
+  "  <h2>Cats</h2>",
+  "  <p>Cats nap</p>",
+  "</section>",
+];
+
+const twoChanged = {
+  diff: `${HEADER}@@ -1,8 +1,7 @@\n <section>\n-  <h1>Deck</h1>\n+  <h1>Talk</h1>\n </section>\n <section>\n   <h2>Cats</h2>\n-  <p>Cats sleep</p>\n-  <p>Gone soon</p>\n+  <p>Cats nap</p>\n </section>\n`,
+  sides: { old: text(TWO_SLIDES), new: text(TWO_CHANGED) },
+};
+
+const showTwoChanged = () => showDiff(twoChanged, text(TWO_CHANGED));
+
+function scrollsOf(selector: string): () => number {
+  let count = 0;
+  const element = shown.frameDocument().querySelector<HTMLElement>(selector);
+  if (element === null) throw new Error(`the frame shows no ${selector}`);
+  element.scrollIntoView = () => {
+    count += 1;
+  };
+  return () => count;
+}
+
+test("Given a changed HTML file's diff with a part removed, when the frame shows the file, then a bar below the header counts every change and those that only Source shows", async () => {
+  await showTwoChanged();
+  expect(changesControl()).toEqual(["3 changes", "1 only in Source"]);
+});
+
+test("Given a change below what the frame shows, when the user presses the count, then the frame scrolls to it and the header says which change it is", async () => {
+  await showTwoChanged();
+  lay("h1", 10, 2000, 200, 40);
+  const scrolled = scrollsOf("h1");
+  await marksDrawn();
+  await goToNext();
+  expect([scrolled(), changesControl()]).toEqual([1, ["1 of 2 on the page", "1 only in Source"]]);
+});
+
+test("Given the last change on the page gone to, when the user presses the count again, then it goes back to the first", async () => {
+  await showTwoChanged();
+  lay("h1", 10, 10, 200, 40);
+  lay("p", 10, 60, 200, 20);
+  await marksDrawn();
+  const gone: unknown[] = [];
+  for (let time = 0; time < 3; time += 1) {
+    await goToNext();
+    gone.push(changesControl()?.[0]);
+  }
+  expect(gone).toEqual(["1 of 2 on the page", "2 of 2 on the page", "1 of 2 on the page"]);
+});
+
+test("Given a change that the frame doesn't draw, when the user goes to it, then the header says it's hidden, near the heading of its place", async () => {
+  await showTwoChanged();
+  lay("h1", 10, 10, 200, 40);
+  await marksDrawn();
+  await goToNext();
+  await goToNext();
+  expect(changesControl()).toEqual([
+    "2 of 2 on the page",
+    "1 only in Source",
+    "Hidden now, near “Cats”",
+  ]);
+});
+
+test("Given a change that the frame doesn't draw, in a file with no heading, when the user goes to it, then the header says its line", async () => {
+  const old = ["<section>", "<p>a</p>", "</section>"];
+  const now = ["<section>", "<p>b</p>", "</section>"];
+  await showDiff(
+    {
+      diff: `${HEADER}@@ -2 +2 @@\n-<p>a</p>\n+<p>b</p>\n`,
+      sides: { old: text(old), new: text(now) },
+    },
+    text(now),
+  );
+  await after(() => shown.fromFrame({ spot: "showing", marks: [] }));
+  await goToNext();
+  expect(changesControl()).toEqual(["1 of 1 on the page", "Hidden now, at line 2"]);
+});
+
+test("Given the header saying that the change gone to is hidden, when the frame draws it, then the words leave", async () => {
+  await showTwoChanged();
+  await marksDrawn();
+  await goToNext();
+  lay("h1", 10, 10, 200, 40);
+  await marksDrawn();
+  expect(changesControl()).toEqual(["1 of 2 on the page", "1 only in Source"]);
+});
+
+test("Given a change gone to, when the server tells a change to the file, then the header counts the new changes with none gone to", async () => {
+  await showTwoChanged();
+  await marksDrawn();
+  await goToNext();
+  const next = ["<section>", "  <h1>Fixed</h1>", "</section>"];
+  writeFileSync(join(top, PATH), text(next));
+  await tellsChange(PATH, headingChanged("Deck", "Fixed", OLD, next));
+  expect(changesControl()).toEqual(["1 change"]);
+});
+
+test("Given a change gone to, when the user turns to Source and back, then the header counts the changes with none gone to", async () => {
+  await showTwoChanged();
+  await marksDrawn();
+  await goToNext();
+  await after(() => choose(page, "Source"));
+  reply("GET /api/html, a deck");
+  await after(() => choose(page, "Rendered"));
+  expect(changesControl()).toEqual(["3 changes", "1 only in Source"]);
+});
+
+test("Given a change that only Source shows, when the user presses its words, then the source's diff shows", async () => {
+  await showTwoChanged();
+  await press(/only in Source$/);
+  expect([view(), shown.frame(), diffRows().includes("  <p>Gone soon</p>")]).toEqual([
+    "Source",
+    null,
+    true,
+  ]);
+});
+
+test("Given a changed HTML file whose changes all show nowhere on the page, when the frame shows it, then the header counts them in one button to Source", async () => {
+  const old = ["<style>p { color: red }</style>", "<p>a</p>"];
+  const now = ["<style>p { color: blue }</style>", "<p>a</p>"];
+  await showDiff(
+    {
+      diff: `${HEADER}@@ -1 +1 @@\n-${old[0]}\n+${now[0]}\n`,
+      sides: { old: text(old), new: text(now) },
+    },
+    text(now),
+  );
+  expect(changesControl()).toEqual(["1 change, only in Source"]);
+});
+
+test("Given a changed HTML file whose readers meet no change, as one indented anew, when the frame shows it, then the header says 0 changes", async () => {
+  await showDiff({ ...CHANGED, sides: { old: text(OLD), new: text(OLD) } }, text(OLD));
+  expect(changesControl()).toEqual(["0 changes"]);
+});
+
+test("Given an HTML file that the pull request adds, when the frame shows it, then the header counts no changes", async () => {
+  await showDiff(ADDED);
+  expect(changesControl()).toBeNull();
+});
+
+test("Given a heading translated on the page, when the user goes to a hidden change under it, then the header names the heading as translated", async () => {
+  const old = ["<h2>ねこ</h2>", "<p>寝る</p>"];
+  const now = ["<h2>ねこ</h2>", "<p>よく寝る</p>"];
+  await showDiff(
+    {
+      diff: `${HEADER}@@ -2 +2 @@\n-${old[1]}\n+${now[1]}\n`,
+      sides: { old: text(old), new: text(now) },
+    },
+    text(now),
+  );
+  replyToTranslation(1);
+  await after(() => shown.translate()?.click());
+  await answerPassage(-1, [
+    { id: 0, text: "Cats" },
+    { id: 1, text: "Sleeps a lot" },
+  ]);
+  await after(() => shown.fromFrame({ spot: "showing", marks: [] }));
+  await goToNext();
+  expect(changesControl()?.at(-1)).toBe("Hidden now, near “Cats”");
+});
+
+const inJapanese = () => after(() => setLanguage("ja"));
+
+test("Given the page in Japanese, when the user goes to a hidden change, then the header's words are Japanese", async () => {
+  await showTwoChanged();
+  await inJapanese();
+  const counted = changesControl("変更箇所");
+  await after(() => shown.fromFrame({ spot: "showing", marks: [] }));
+  await press(/^変更/);
+  expect([counted, changesControl("変更箇所")]).toEqual([
+    ["変更3件", "ソースのみ1件"],
+    ["画面の変更2件中1件目", "ソースのみ1件", "今は非表示: 「Talk」の近く"],
+  ]);
+});
+
+test("Given the page in Japanese and a file with no heading, when the user goes to a hidden change, then the header says its line in Japanese", async () => {
+  const old = ["<p>a</p>"];
+  const now = ["<p>b</p>"];
+  await showDiff(
+    {
+      diff: `${HEADER}@@ -1 +1 @@\n-<p>a</p>\n+<p>b</p>\n`,
+      sides: { old: text(old), new: text(now) },
+    },
+    text(now),
+  );
+  await inJapanese();
+  await after(() => shown.fromFrame({ spot: "showing", marks: [] }));
+  await press(/^変更/);
+  expect(changesControl("変更箇所")?.at(-1)).toBe("今は非表示: 1行目");
+});
+
+test("Given the page in Japanese and changes that all show nowhere, when the frame shows the file, then the button to Source counts them in Japanese", async () => {
+  const old = ["<style>p { color: red }</style>"];
+  const now = ["<style>p { color: blue }</style>"];
+  await showDiff(
+    {
+      diff: `${HEADER}@@ -1 +1 @@\n-${old[0]}\n+${now[0]}\n`,
+      sides: { old: text(old), new: text(now) },
+    },
+    text(now),
+  );
+  await inJapanese();
+  expect(changesControl("変更箇所")).toEqual(["変更1件（ソースのみ）"]);
+});
 
 test("Given the diff of a Japanese HTML file shown, when the user turns translation on, then the frame's texts alone go to be translated, and the translation shows in place", async () => {
   await showDiff(japanese, text(JAPANESE));
