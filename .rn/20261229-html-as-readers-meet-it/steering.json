@@ -25,7 +25,13 @@
   "tasks": [],
   "decisions": [
     "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
-    "The user's: they talk in dog's session, so each question, report, and hand-over goes there by SendMessage, one decision at a time, and an answer marked there as the user's is their word."
+    "The user's: they talk in dog's session, so each question, report, and hand-over goes there by SendMessage, one decision at a time, and an answer marked there as the user's is their word.",
+    "The user's, asked \"How does the user learn of a change that the page as it is now can't show, such as a removed slide or a changed style? (a) The page's header says how many such changes there are, and leads to the diff of the source's lines. (b) The page also has a switch that shows the file as it was before the pull request, so that the user compares the two by eye. It shows a removed slide and a change of look as readers met them, but takes a new way for the server to give the old file with its old images and styles, and the user flips between the two to find the difference.\": (a). Not put to the user, as issue #342's own words settle it: 'The diff of the source's lines stays at hand, for a change that doesn't show on the page.' The header says how many such changes there are and leads to Source. A switch to the file as it was before isn't made. The user is told so in one line.",
+    "Seen on 2026-12-29 on spot's real page in Chromium, 1280x800, in the list of all files, by a script put into the frame, on reveal.js's own demo.html from 75c0be8^ to 2f76a34 and on tidy's slides.html: overlay marks found every changed element (23 and 3), left the layout as it was, and came and went with the slides as they turned.",
+    "A mark is an outline with no fill, as a tint over the element changed its colors: a yellow box looked yellow-green in the same try. An outline left them as they were.",
+    "Seen in the same try: scrolling to an element on a hidden slide didn't bring it out in either deck. Going to the id of its nearest ancestor that has one, as a link to #id does, brought it out in both decks where there was one (tidy's sections, reveal.js's 'themes'). reveal.js's slides with no id, such as 'Lightbox', aren't reached so, and there the page names the change's place by the nearest heading.",
+    "Seen in the same try: marking each innermost changed element drew eight boxes on the one new slide 'Lightbox', so a new element is marked once, at its outermost.",
+    "Not seen yet: the pull request's view itself, Translate on, a pick on the diff, a change that the page can't show as told in the header, and any browser but Chromium."
   ],
   "flow": {
     "phases": [
@@ -45,24 +51,102 @@
       "begun": true
     }
   },
-  "redesign": {
-    "asked": [
-      "an aim changed the purpose"
-    ]
+  "design": {
+    "purposes": [
+      "The user sees a changed HTML file as a browser shows it without leaving the pull request's view, so that they judge it as its readers meet it (issue #342) - kinds/html, by the frame that it already draws for a file.",
+      "The user can tell what the pull request changed in the HTML file, without hunting for it, also on a slide that doesn't show at first (issue #342, the purpose) - htmlChanges.ts for what changed, the picker for showing it in the frame.",
+      "A change that shows nowhere on the page, such as a removed part or one in a style or a script, doesn't pass unnoticed (issue #342's third point, the tree's assumption) - the header's words of kinds/html, which lead to Source.",
+      "The diff of the source's lines stays at hand (issue #342) - DiffView with DiffLines, under the view switch's Source, as on Markdown.",
+      "A comment lands on the lines that the user meant, in the version that they saw, and opens no form where the file changed since (ARCHITECTURE.md, Concept model; record 20261206-html-takes-feedback-as-seen) - htmlLines.ts.",
+      "A comment given on the diff stays a thread of the diff, with the side of its lines, as the contract asks (plugins/spot/contract/thread.ts) - kinds/html/kind.tsx, which adds the side.",
+      "The shown HTML works as in a browser, its links, keys, and slide controls included, and looks as its own styles say, so nothing of spot's changes its layout or takes its clicks unless Point is on (the same record, DESIGN.md) - the picker.",
+      "An HTML file's scripts, which aren't spot's code, reach neither spot nor the repository outside the file's folder (ARCHITECTURE.md, 'An HTML file is reviewed as it looks') - the server's handlers, unchanged.",
+      "After a fix the page reloads and keeps the place that the user was looking at (record 20261206) - FileHtml.tsx with the picker.",
+      "The user reads the file in the page's language by Translate, in the frame and in the source's diff alike (PRODUCT.md, O1) - kinds/html with features/prose.",
+      "A developer adds or changes a file kind without breaking another (ARCHITECTURE.md, Components) - the registry and sheet/kind.ts.",
+      "A removed file, or one too large for its two sides to be read, still shows its diff (server/domain/diff.ts gives no sides then) - DiffView's lines."
+    ],
+    "direction": "There is one shown HTML page, and both views use it: the pull request's view draws the same frame, with the same Point, selection, reload, and Translate, as the list of all files, and adds one thing, what the pull request changed. The frame shows the file as it is now, whole and at work, never a page mixed from the old and the new, as a mixed page is one that no reader meets. So what changed lies over the page as marks that take no room and no clicks, and what can't be marked, as it's gone or was never drawn, is told in words beside the page, which lead to Source. The page knows both sides of the diff, so it works out what changed; the picker knows only the frame, so it draws the marks it's given and says which of them show. An element counts as changed where it's new or where its own tag or its own text changed, never because of what lies inside it, so that one changed word doesn't mark a whole slide or the body. Where the two pull apart, the page looking as its readers meet it comes before the marks. This rules out a second way of drawing HTML for the diff, a new route or another version of the file from the server, putting removed content into the page, code for one slide framework, and any mark that changes the file's own elements or styles.",
+    "parts": [
+      {
+        "part": "dev/spot/src/features/kinds/html/htmlChanges.ts (new)",
+        "answers_for": "What the pull request changed in an HTML file, from the diff and its two sides alone: the elements to mark, and the changes that no element on the page can show. It draws nothing and knows nothing of the frame, so unit tests cover it."
+      },
+      {
+        "part": "dev/spot/src/features/kinds/html/kind.tsx",
+        "answers_for": "What an HTML file hands the sheet, for a file and for a diff. What it makes for a file today, Point, Esc, the texts to translate, and a pick's form, is made once and used by both. For a diff it adds the changes, the side of a pick's lines, and the header's control that goes to the next change and tells of those that don't show. Split a module off it where one file no longer reads as one rule."
+      },
+      {
+        "part": "dev/spot/src/features/kinds/html/FileHtml.tsx",
+        "answers_for": "The frame and all messages with the picker in it. To it comes handing on the marks, at each load and each time they change, and what the picker says of them."
+      },
+      {
+        "part": "dev/spot/src/features/kinds/html/htmlLines.ts",
+        "answers_for": "The source lines of a picked or selected part. Unchanged but for sharing its reading of elements by their start tags with htmlChanges.ts, so that a mark is counted in one place."
+      },
+      {
+        "part": "dev/spot/src/features/kinds/html/words.ts",
+        "answers_for": "The words of the HTML view in English and Japanese, those of the changes among them."
+      },
+      {
+        "part": "plugins/spot/server/picker.ts",
+        "answers_for": "What happens inside the frame. To it comes drawing the marks over the elements it's told, keeping them there as the file scrolls, lays out anew, or turns a slide, saying which show now, and bringing one into view."
+      },
+      {
+        "part": "plugins/spot/contract/picker.ts",
+        "answers_for": "The form of each message between the page and the picker, the new ones among them."
+      },
+      {
+        "part": "dev/spot/src/features/sheet/kind.ts",
+        "answers_for": "What the sheet and a kind hand each other. A diff's kind now gets what a file's gets for a frame, `htmlAddress` and `hearChanges`, and may give a header of its own, so `header` goes from FileParts to Parts."
+      },
+      {
+        "part": "dev/spot/src/features/diff/DiffView.tsx and dev/spot/src/routes/index.tsx",
+        "answers_for": "Handing a diff's kind those two, and showing its header as FileView does. They learn nothing of HTML."
+      },
+      {
+        "part": "dev/spot/src/features/kinds/markdown/, json/, code/, text/, and features/sheet/Sheet.tsx",
+        "answers_for": "What they answer for today, unchanged. A maker who finds a need to change one of them hands that back."
+      },
+      {
+        "part": "dev/spot/tests/unit/ for the parts above, and one case more in dev/spot/tests/e2e/",
+        "answers_for": "The unit tests: what counts as changed, the messages, the picker, and that a pick on a diff carries its side and lines. The E2E case, in Chromium: from the pull request's view the user sees the page and its marks, goes to a change that didn't show, comments on it with the right line, and turns to Source."
+      },
+      {
+        "part": "plugins/spot/README.md, CHANGELOG.md, ARCHITECTURE.md, dev/spot/DESIGN.md, and plugins/spot/dist/",
+        "answers_for": "The README's line on the pull request says that an HTML file shows there as a browser shows it, with what changed marked. The changelog has it under Unreleased. DESIGN.md says how a mark looks and why. ARCHITECTURE.md takes `lasting` alone. dist/ is the built page that users run."
+      }
+    ],
+    "between": [
+      "An element is named by its mark, `line:column` of its start tag from 1, as `data-spot-at` holds it already and htmlLines.ts reads it from parse5. No second way to name an element is made.",
+      "htmlChanges.ts gives the elements to mark, in the file's order, each with its mark, and, apart from them, the changes with no element on the new page: a removed element, and a change in the head, a style, a script, a template, or a comment. A change is told once, in one of the two. Where a new element holds new ones, the outermost alone is marked.",
+      "Where one line holds many elements, the line's change alone doesn't mark them all: the two sides are compared element by element there.",
+      "A file that the pull request adds has no marks and no count, as all of it is new.",
+      "The page sends the picker the marks together with the new side's source that they were counted in. The picker draws them only where the file that it shows has the same lines, compared by contract/reads.ts's `splitLines`, and draws none until then, as the frame and the diff are read apart and one may be newer for a moment. FileHtml.tsx sends them again at each load.",
+      "The picker answers with the marks that show now, again each time that changes, such as when a slide turns. An element shows where it's drawn with a size and isn't hidden, whether or not it's scrolled out of the window.",
+      "To go to a change, the page sends its mark, and the picker scrolls it into view, by the browser's own way. Where the element isn't drawn, the picker may only do what works for any file, and the page then says in words where the change is, by the nearest heading in the source or else by its line, so that the user turns the slide themselves.",
+      "A mark on the page is an overlay of the picker's own, as Point's light is: it takes no clicks, doesn't change the file's elements, styles, or layout, and lies under Point's light. It takes the look of an added block, `tip` in DESIGN.md, as pink marks only what the user acts on. As the frame has none of the page's tokens, the color stands in picker.ts, as the light's does.",
+      "In the diff, a pick is read against `splitLines` of the new side, not `newLinesOf`, which keeps a carriage return, and its range carries `side: \"new\"`. For a file it carries no side, as today.",
+      "The HTML view shows on a diff where `rendered` is on and both sides are read with the new one not empty. Otherwise the source's diff shows, as Markdown does, and the view switch stays.",
+      "The threads of a shown HTML diff lie beside the file's header, as those of a shown HTML file do, as the page can't see the frame's layout: its places give FILE_HEADER for each range and no frames. In Source they lie beside their lines.",
+      "Translate changes nothing in what counts as changed: the marks name elements, which the picker keeps as it puts a translation in. On Source, the translated diff is the one that `translatesDiff` gives today.",
+      "One word for the user's side of it: the header's control counts `changes`, both those marked and those that don't show, and leads to Source for the latter."
+    ],
+    "lasting": [
+      "Components, the picker: it answers for picking, translating, and showing what the pull request changed inside an HTML file's frame, which the page can't reach.",
+      "Flows, 'An HTML file is reviewed as it looks': the pull request's view shows the same page as the list of all files, the file as it is now, with what changed marked over it, as a page mixed from the old and the new is one that no reader meets. What the page can't show is told beside it, and Source has it."
+    ],
+    "open": []
   },
-  "facts": [
-    "an aim changed the tree"
-  ],
   "rn": "0.20.0",
+  "asked": [
+    "an aim changed the tree",
+    "an aim changed the purpose",
+    "the architect settled the design, in the steering's `design`"
+  ],
   "running": [
     {
-      "part": "first",
-      "name": "HTMLの変更箇所に印を付ける試作",
-      "for": "見た目を崩さずに変更箇所がわかるかを確かめるため",
-      "phase": "construction"
-    },
-    {
-      "part": "architect"
+      "part": "decomposer"
     }
   ]
 }
