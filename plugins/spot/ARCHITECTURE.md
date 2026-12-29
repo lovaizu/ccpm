@@ -105,7 +105,7 @@ lays the cards:
 |---|---|---|
 | A form is made, with its field | The field takes the focus, and the page stays. | The user types at once, and keeps their place in the file. |
 | What an open card draws changes, as when a reply arrives | The card's own list goes to its newest message, and the page stays. | The user keeps their place in the file. |
-| A card or a form opens | The lane lays the card, or the form, within the part of it that shows, and the page stays. | The user sees what they opened, and keeps their place in the file. |
+| A card or a form opens, or an open one grows | The lane lays the card, or the form, within the part of it that shows, and the page stays. | The user sees what they opened, and keeps their place in the file. |
 | The user reaches for a card past the lane's edge | The page brings the cards there into view. | The user asked to see them. |
 | The cards beside one element change | Their box stays, as its key is its threads', not the element's, whose line changes with the file, and the form's is its own. | A box made anew makes its fields again, which take the focus. |
 

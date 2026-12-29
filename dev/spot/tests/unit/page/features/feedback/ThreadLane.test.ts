@@ -27,6 +27,7 @@ afterEach(() => {
 const rectOf = HTMLElement.prototype.getBoundingClientRect;
 const offsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
 const WINDOW_BOTTOM_PX = 600;
+const FOLDED_PX = 42;
 let cardPx = 200;
 let windowTopPx = 0;
 beforeEach(() => {
@@ -45,6 +46,50 @@ beforeEach(() => {
 afterEach(() => {
   HTMLElement.prototype.getBoundingClientRect = rectOf;
   if (offsetHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", offsetHeight);
+});
+
+let growTo: (heightPx: number) => void = () => {};
+const resizeObserver = globalThis.ResizeObserver;
+beforeEach(() => {
+  const boxes = new Set<Element>();
+  let tell: (heightPx: number) => void = () => {};
+  globalThis.ResizeObserver = class implements ResizeObserver {
+    constructor(callback: ResizeObserverCallback) {
+      tell = (heightPx) => {
+        const entries = [...boxes].map((target) => {
+          const isOpen = target.querySelector('[aria-expanded="true"]') !== null;
+          const size = [{ blockSize: isOpen ? heightPx : FOLDED_PX, inlineSize: 0 }];
+          return {
+            target,
+            borderBoxSize: size,
+            contentBoxSize: size,
+            devicePixelContentBoxSize: size,
+            contentRect: new DOMRect(),
+          };
+        });
+        callback(entries, this);
+      };
+    }
+    observe(box: Element): void {
+      boxes.add(box);
+    }
+    unobserve(box: Element): void {
+      boxes.delete(box);
+    }
+    disconnect(): void {
+      boxes.clear();
+    }
+  };
+  growTo = (heightPx) => {
+    tell(cardPx);
+    flush();
+    cardPx = heightPx;
+    tell(cardPx);
+    flush();
+  };
+});
+afterEach(() => {
+  globalThis.ResizeObserver = resizeObserver;
 });
 
 let openThread: (id: string | undefined) => void = () => {};
@@ -130,14 +175,39 @@ test("Given a card laid off its element, when the user folds it, then it goes ba
   expect(topsOf(lane)).toEqual(["100px", "900px"]);
 });
 
-test("Given a card laid off its element, when an answer makes it taller, then it stays where it was laid", async () => {
+test("Given an open card at the bottom of what shows, when it grows, then it goes up by what it lacks", async () => {
   const lane = await show();
   await opened("t2");
-  cardPx = 500;
-  put(answered(OTHER, "Because."));
-  flush();
-  await settle();
-  expect(topsOf(lane)).toEqual(["100px", `${WINDOW_BOTTOM_PX - CARD_GAP_PX - 200}px`]);
+  growTo(300);
+  expect(topsOf(lane)[1]).toBe(`${WINDOW_BOTTOM_PX - CARD_GAP_PX - 300}px`);
+});
+
+test("Given an open card with room below it, when it grows within that room, then it stays", async () => {
+  const lane = await show();
+  await opened("t1");
+  growTo(300);
+  expect(topsOf(lane)[0]).toBe("100px");
+});
+
+test("Given an open card, when it grows past the height of what shows, then its top shows", async () => {
+  const lane = await show();
+  await opened("t2");
+  growTo(900);
+  expect(topsOf(lane)[1]).toBe(`${CARD_GAP_PX}px`);
+});
+
+test("Given an open card that went up as it grew, when it shrinks, then it stays", async () => {
+  const lane = await show();
+  await opened("t2");
+  growTo(300);
+  growTo(200);
+  expect(topsOf(lane)[1]).toBe(`${WINDOW_BOTTOM_PX - CARD_GAP_PX - 300}px`);
+});
+
+test("Given an open card that the user scrolled below what shows, when it grows, then it stays", async () => {
+  const lane = await show("t2");
+  growTo(300);
+  expect(topsOf(lane)[1]).toBe("900px");
 });
 
 test("Given a thread open as the lane is first drawn, when it shows, then its card lies beside its element", async () => {

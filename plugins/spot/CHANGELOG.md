@@ -11,7 +11,7 @@
 
 ### Fixed
 
-- The page stays where you scrolled it as you open a comment, send it, and get its answer, and the card shows where you're looking.
+- The page stays where you scrolled it as you open a comment, send it, and get its answer, and the card shows where you're looking, also as it grows with what you write or a long answer.
 - The line that you're reading stays in place as Claude Code adds or removes lines before it.
 - A comment on text that you selected in a long table opens beside its row, no longer at the table's top.
 - While `gh` is slow to name your pull request, the context used no longer waits for it.

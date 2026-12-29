@@ -172,7 +172,7 @@ export default function ThreadLane(props: {
   });
   let isDrawn = false;
   let reached: string | undefined;
-  const lay = (of: unknown) => {
+  const openCard = () => {
     const card = cards().find((each) => each.key === anchor());
     const shown = measure();
     const opened = card && boxes.get(card.key)?.firstElementChild;
@@ -181,7 +181,21 @@ export default function ThreadLane(props: {
       shown,
       groups().filter((group) => group.key !== card.key),
     );
-    setShifted({ of, shiftPx: shiftToShow(card.topPx, opened.offsetHeight, room) });
+    return { topPx: card.topPx, heightPx: opened.offsetHeight, shown, room };
+  };
+  const lay = (of: unknown) => {
+    const card = openCard();
+    if (card === undefined) return;
+    setShifted({ of, shiftPx: shiftToShow(card.topPx, card.heightPx, card.room) });
+  };
+  const raiseAsGrown = (key: string, byPx: number) => {
+    const card = key === anchor() ? openCard() : undefined;
+    if (card === undefined) return;
+    const wasPx = laid()?.shiftPx ?? 0;
+    const topPx = card.topPx + wasPx;
+    const wasInView = topPx + card.heightPx - byPx <= card.shown.bottomPx;
+    const lackPx = shiftToShow(topPx, card.heightPx, card.room);
+    if (wasInView && lackPx < 0) setShifted({ of: opening(), shiftPx: wasPx + lackPx });
   };
   createEffect(opening, (now) => {
     const [wasDrawn, byArrow] = [isDrawn, now === reached];
@@ -244,7 +258,7 @@ export default function ThreadLane(props: {
       <Show when={cards().length > 0}>
         <div class={SIDE_ROOM}>
           <Folds open={props.open} onOpen={(id) => props.onOpen(id)}>
-            <Lane cards={cards()} anchor={anchor()} laid={laid()}>
+            <Lane cards={cards()} anchor={anchor()} laid={laid()} onGrown={raiseAsGrown}>
               {(card) => (
                 <Show
                   when={card().kind === "threads"}

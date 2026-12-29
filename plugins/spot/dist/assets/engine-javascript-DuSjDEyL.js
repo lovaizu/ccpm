@@ -1,0 +1,1 @@
+export{n as createJavaScriptRegexEngine}from"./index-VBHmAxJ6.js";

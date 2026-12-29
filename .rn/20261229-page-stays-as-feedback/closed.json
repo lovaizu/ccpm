@@ -123,6 +123,49 @@
       "phase": "construction",
       "next": "generator",
       "closed": "completed"
+    },
+    {
+      "id": "011",
+      "name": "伸びるカードを画面内に保つ",
+      "for": "窓の下のほうの行でも、読んでいた場所を動かさずに、長いコメントを書き、返事を読み、選択肢に答えられるようにするため",
+      "task": "Keep an open comment form or thread within the part of the lane that shows as it grows, by the user's typing, a message, a card of choices, or an image: where its bottom was in that part before it grew, it goes up by just what it lacks before the page is painted, never goes down as it shrinks, shows its top where it's taller than that part, and stands still where it has room or where the user scrolled it out of sight, so that the file never scrolls for it, in dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, and dev/spot/src/elements/stack.ts, with the unit tests of those parts; dev/spot/tests/e2e/ and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Seen on the real page of 26161073e, Chromium, 1280x720, on a comment on line 29 of the E2E guide near the window's bottom: from the 4th line of a comment the keys' hint and buttons are below the window, and at the 8th the browser scrolls the page to follow the caret, moving line 29 from 668 to 662, then 642; the thread's card ends at 695 as it's sent, 727 after the first message, and 985 with a card of choices or a long answer, with Send answer out of sight.",
+        "What held there and is to stay: a folded thread opened by its row near the bottom shows whole, and the line being read holds its pixel through changes of the file.",
+        "plugins/spot/dist/ is written by task 013 alone, ARCHITECTURE.md by task 012, and dev/spot/tests/e2e/ by task 008, made at the same time, and then by task 014."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "name": "カードが伸びるときの説明",
+      "for": "次にspotを直す人が、伸びるカードを画面内に保つ決まりを守れるようにするため",
+      "task": "In plugins/spot/ARCHITECTURE.md, make the row of the table of what moves around a card that speaks of a card or a form opening say also that the lane keeps an open one within the part of it that shows as it grows, as the user reads and writes without leaving their place in the file; its code is made at the same time.",
+      "kind": "architecture",
+      "needs": [],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "name": "伸びるカードの直しを使う版へ",
+      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
+      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and bring the line under Unreleased's Fixed in plugins/spot/CHANGELOG.md that says the card shows where you're looking to say also, as spot's users meet it, that it stays in the window as it grows.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "The code that keeps a growing card within the window",
+          "task": "011"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
     }
   ]
 }

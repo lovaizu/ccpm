@@ -27,22 +27,36 @@
       "for": "この先の変更で、ファイルが書き換わるたびに読んでいた場所がずれるようにならないようにするため",
       "task": "Extend the E2E case in dev/spot/tests/e2e/ that holds the file in place while the user comments, with its records and its unit tests under dev/spot/tests/unit/e2e/, to hold on the real page in Chromium that, as a worker's change adds lines above what the user reads, the line that they read stays at its place in the window, in the rendered file and in the Source view; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
       "kind": "test-implementation",
-      "needs": [
-        {
-          "what": "The E2E case that this one extends, in the same files",
-          "task": "004"
-        },
-        {
-          "what": "The code that keeps the line being read at its place, without which the case can't pass",
-          "task": "007"
-        }
-      ],
+      "needs": [],
       "rests_on": [
-        "Task 010 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
+        "Task 011 changes dev/spot/src/features/feedback/, elements/lane/, and elements/stack.ts at the same time, so build the page to run the case on in a copy outside the worktree, from the committed sources.",
+        "What holds as an open card grows near the window's bottom, by a comment of many lines or by an answer, is added to the case by task 014."
       ],
       "phase": "construction",
       "next": "generator",
       "entry": "01-content"
+    },
+    {
+      "id": "014",
+      "name": "伸びるカードのテスト",
+      "for": "この先の変更で、長いコメントや返事のせいで読んでいた場所が飛ぶようにならないようにするため",
+      "task": "Extend the E2E case in dev/spot/tests/e2e/ that holds what the user reads in its place, with its records and its unit tests under dev/spot/tests/unit/e2e/, to hold on the real page in Chromium that, on a line near the window's bottom, as a comment of many lines is written and as an answer makes the thread's card taller, the card is whole in the window and the file doesn't scroll; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
+      "kind": "test-implementation",
+      "needs": [
+        {
+          "what": "The E2E case as it holds the worker's change, in the same files",
+          "task": "008"
+        },
+        {
+          "what": "The code that keeps a growing card within the window, without which the case can't pass",
+          "task": "011"
+        }
+      ],
+      "rests_on": [
+        "Task 013 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
+      ],
+      "phase": "construction",
+      "next": "generator"
     },
     {
       "id": "006",
@@ -52,17 +66,17 @@
       "kind": "code",
       "needs": [
         {
-          "what": "The code that keeps the line being read at its place as the file changes",
-          "task": "007"
+          "what": "The code that keeps a growing card within the window",
+          "task": "011"
         },
         {
           "what": "The built page that holds it",
-          "task": "010"
+          "task": "013"
         }
       ],
       "phase": "construction",
-      "next": "evaluator",
-      "entry": "01-content"
+      "evaluated": 1,
+      "next": "evaluator"
     }
   ],
   "decisions": [
@@ -107,9 +121,9 @@
     },
     "language": "ja"
   },
-  "end": "ファイルが書き換わっても読んでいる行が動かない直しを待っています",
+  "end": "長いコメントや返事でカードが伸びても読んでいる場所が動かない直しを待っています",
   "planned": {
-    "completed": 4,
+    "completed": 8,
     "decisions": 11
   },
   "design": {
@@ -117,14 +131,15 @@
       "The file stays where the user scrolled it as they open a comment, send it, and get its answer, so that they go on reading (issue #348) - pageMoves.ts.",
       "The line that the user was reading stays at its place in the window as the file's text changes by itself, such as by a worker's change above it, and as its drawings and translation come in after that (the agreed purpose; seen not to hold on 2026-12-29) - readingPlace.ts.",
       "The user types at once in a form that they open, and sees the card that they open (pageMoves' table in plugins/spot/ARCHITECTURE.md) - pageMoves.ts for the focus, the lane for showing the card in the window.",
+      "The user reads the newest answer, answers a card of choices, and writes a comment of many lines, all without leaving the line that they read (seen not to hold near the window's bottom on 2026-12-29) - the lane.",
       "The user who presses an arrow at the lane's edge is brought to the cards there, as they asked to see them (the same table) - pageMoves.ts.",
       "The newest message shows in an open card as a reply arrives, while the page stays (the same table, #206) - pageMoves.ts, by the card's own list.",
       "What the user writes in a card, and the focus there, isn't disturbed as the cards beside one element change (the same table) - the key of the card's box.",
       "The user sees which place each thread is about, also after its lines moved (PRODUCT.md, 'Each answer beside its place'; linesSeen.ts) - element.ts for the place, the lane for the card beside it.",
       "Threads beside one another don't overlap, and an open one pushes the others apart rather than leaving its place (stack.ts) - the lane.",
-      "An open thread's words and buttons hold still while its comment is worked on, but for the words that Claude Code adds (record 20261224-spot-threads-hold-still) - ThreadChat.tsx, which this work leaves so."
+      "An open thread's words and buttons hold still while its comment is worked on, but for the words that Claude Code adds and the room that they take (record 20261224-spot-threads-hold-still) - the lane, which moves an open card only where it would else grow out of the window."
     ],
-    "direction": "The file belongs to the user's scrolling: what they read stays where it is in the window, a card comes to where they look, and the page never goes to a card, but for the arrows at the lane's edge and links to a heading, by which the user asks to be taken elsewhere. So a focus never scrolls, a card that opens doesn't scroll, and a card or form that wouldn't show whole beside its element is laid within the window instead. Where the file itself grows or shrinks above what they read, the page scrolls by just that much, as the line holds its place and not the number of pixels from the file's top. This holds the same in every browser and in every view that the sheet draws in lines or elements, so nothing rests on a browser's own scroll anchoring. It rules out scrolling the page to a card and then putting it back, a case for each way of picking lines or each kind of file, and keeping each drawn node alive through a change so that a browser could anchor to it.",
+    "direction": "The file belongs to the user's scrolling: what they read stays where it is in the window, a card comes to where they look, and the page never goes to a card, but for the arrows at the lane's edge and links to a heading, by which the user asks to be taken elsewhere. So a focus never scrolls, a card that opens doesn't scroll, and a card or form that wouldn't show whole beside its element, as it opens or as it grows, is laid within the window instead. Where holding still and showing whole pull apart for an open card, it moves by just what it takes to show whole, and otherwise stands still. Where the file itself grows or shrinks above what they read, the page scrolls by just that much, as the line holds its place and not the number of pixels from the file's top. This holds the same in every browser and in every view that the sheet draws in lines or elements, so nothing rests on a browser's own scroll anchoring. It rules out scrolling the page to a card and then putting it back, a case for each way of picking lines or each kind of file, and keeping each drawn node alive through a change so that a browser could anchor to it.",
     "parts": [
       {
         "part": "dev/spot/src/features/feedback/pageMoves.ts",
@@ -132,7 +147,7 @@
       },
       {
         "part": "dev/spot/src/features/feedback/ThreadLane.tsx and cards.ts, with dev/spot/src/elements/lane/Lane.tsx and elements/stack.ts",
-        "answers_for": "Where each card stands in the lane. To it comes laying a form or thread that the user opens within the part of the lane that shows, as near its element as that allows, and a key by which a card's box stays the same as its lines move in the file."
+        "answers_for": "Where each card stands in the lane. To it comes laying a form or thread that the user opens within the part of the lane that shows, as near its element as that allows, and keeping it there as it grows, and a key by which a card's box stays the same as its lines move in the file."
       },
       {
         "part": "dev/spot/src/features/sheet/element.ts",
@@ -152,11 +167,11 @@
       },
       {
         "part": "dev/spot/tests/unit/page/features/feedback/, features/sheet/element.test.ts, the tests of elements/stack.ts, and a test of readingPlace.ts",
-        "answers_for": "What can be told without a layout: where a card is laid from given heights and a given window, that a box's key holds as its lines move, the row that a selection stands beside, and that opening asks for no scroll. The test that an opened card scrolls the page goes. For the line being read: from given tops before and after a change, how far the page scrolls, and that the user's own scroll ends it."
+        "answers_for": "What can be told without a layout: where a card is laid from given heights and a given window, that a box's key holds as its lines move, the row that a selection stands beside, and that opening asks for no scroll. The test that an opened card scrolls the page goes. For the line being read: from given tops before and after a change, how far the page scrolls, and that the user's own scroll ends it. For a card that grows: from given heights and a given window, that it goes up by just what it lacks, and stays where it has room or where the user scrolled it out of the window."
       },
       {
         "part": "dev/spot/tests/e2e/, one case more",
-        "answers_for": "That what the user reads stays in its place in the window on the real page in Chromium, as the unit tests' DOM lays nothing out: from the opening of a form to its answer, on a line near the window's bottom and on text selected far down a long table, with the opened field in the window, and as a worker's change adds lines above what they read."
+        "answers_for": "That what the user reads stays in its place in the window on the real page in Chromium, as the unit tests' DOM lays nothing out: from the opening of a form to its answer, on a line near the window's bottom and on text selected far down a long table, with the opened field in the window, and as a worker's change adds lines above what they read. Near the window's bottom, a comment of many lines and an answer that makes the card taller belong to it too, each with the card whole in the window."
       },
       {
         "part": "plugins/spot/ARCHITECTURE.md, plugins/spot/CHANGELOG.md, and plugins/spot/dist/",
@@ -164,7 +179,11 @@
       }
     ],
     "between": [
-      "A card is laid within the window once, as the user opens it: a form as it's made, a thread's card as its form is sent or as its row is pressed. What's kept is its distance from its element, so it scrolls with the file, follows its element as lines move, and goes back beside its element once another card opens or it closes. It isn't laid again as an answer makes it taller, so it holds still while it's read.",
+      "A card is laid within the window as the user opens it: a form as it's made, a thread's card as its form is sent or as its row is pressed. What's kept is its distance from its element, so it scrolls with the file, follows its element as lines move, and goes back beside its element once another card opens or it closes.",
+      "An open card, a form or a thread, that grows past the bottom of the part of the lane that shows goes up by just what it lacks, by the same measure as at its opening, whatever made it grow, be it the user's typing, a message, a card of choices, or an image. It never goes down again as it shrinks, so that its words don't swing while the user reads.",
+      "It goes up only where its bottom was in that part before it grew. That one condition tells a card that the user looks at from one that they scrolled away from, so nothing else has to be kept of the user's scroll, and a card never comes after them.",
+      "It goes up in the same frame as it grows, before the page is painted, so a caret in a growing field never leaves the window and the browser has nothing to scroll to.",
+      "ThreadLane.tsx's `lay` stays the one place that sets the distance, for an opening and for a growth. The heights of the cards are what Lane.tsx observes already, so no second observer of them is needed.",
       "The lane alone holds that distance, as state of its drawing. element.ts and Sheet.tsx go on giving only an element and its top.",
       "The top at which a card is laid is also the one that orders it among the cards, as cards ordered by their elements' tops would all be pushed below a card laid far from its element.",
       "The part of the lane that shows is what ThreadLane.tsx measures already for its arrows, between the header and the window's bottom. A card taller than it shows its top.",
@@ -179,7 +198,8 @@
     ],
     "lasting": [
       "Parts, the table of what `features/feedback/pageMoves.ts` moves: a form's field takes the focus and the page stays; the row of a card that opens says that the lane lays the card within the window and the page stays, as the user keeps their place in the file; and the row of the cards beside one element says that their box's key is its threads', not the element's, as an element's line changes with the file.",
-      "Parts, beside the table of `features/feedback/pageMoves.ts`, which speaks of what moves around a card: `features/sheet/readingPlace.ts` alone moves the page as a file's text changes, so that the line that the user reads stays at its place in the window. A file's text is drawn anew at a change, so a browser has nothing left to anchor to."
+      "Parts, beside the table of `features/feedback/pageMoves.ts`, which speaks of what moves around a card: `features/sheet/readingPlace.ts` alone moves the page as a file's text changes, so that the line that the user reads stays at its place in the window. A file's text is drawn anew at a change, so a browser has nothing left to anchor to.",
+      "Parts, the table of what moves around a card: the row of a card or a form that opens says that the lane also keeps an open one within the part of it that shows as it grows, as the user reads and writes without leaving their place in the file."
     ],
     "open": []
   },
@@ -188,10 +208,6 @@
     {
       "part": "008",
       "role": "generator"
-    },
-    {
-      "part": "006",
-      "role": "evaluator"
     }
   ]
 }
