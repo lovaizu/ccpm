@@ -25,18 +25,69 @@
   "tasks": [
     {
       "id": "006",
-      "name": "見えない変更の案内と仕上げ",
-      "for": "削除や見た目に出ない変更も見落とさず、順にたどって確かめられる状態で使えるようにするため",
-      "task": "Once the marks have been tried, make the header's control that goes to each change and tells of those that don't show with a way to Source, the E2E case, and the documents and built page for users.",
+      "name": "変更箇所を順にたどる操作",
+      "for": "最初の画面に変更がなくても変更箇所へ移れて、削除や見た目に出ない変更も見落とさないようにするため",
+      "task": "In the pull request's view of an HTML file, make the header's one control that tells the number of changes and goes to the next one, and the words for the changes that don't show, which lead to Source. Where the change gone to isn't drawn, say in words where it is, by the nearest heading in the source or else by its line. Try it on spot's real page in a browser as its user would.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are dev/spot/src/features/kinds/html/kind.tsx, FileHtml.tsx, words.ts, htmlChanges.ts only to give what says where a change is, their unit tests under dev/spot/tests/unit/, and plugins/spot/dist/, which it builds and commits. It writes features/sheet/kind.ts, features/diff/DiffView.tsx, or routes/index.tsx only where leading to Source takes it.",
+        "Other tasks write dev/spot/tests/e2e/, dev/spot/tests/unit/e2e/, plugins/spot/README.md, CHANGELOG.md, and dev/spot/DESIGN.md at the same time, so it changes none of them. A later task adds the E2E step that goes to a change and tries the joined whole.",
+        "The try takes a changed slide deck in a throwaway repository outside this one, with a change on a slide that doesn't show at first, a removed part, and a change in a style, and also a deck that wasn't written for the try."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "007",
+      "name": "プルリクエスト画面のHTMLの通し試験",
+      "for": "印の表示、コメントする行、ソースへの切り替えが後の変更で壊れたら、開発する人が気づけるようにするため",
+      "task": "Add an E2E case, in Chromium, for a changed HTML file in the pull request's view, covering what works today: the user sees the page and its marks, comments on a marked part, which carries the new side and the right line, and turns to Source.",
+      "kind": "test-implementation",
+      "needs": [],
+      "rests_on": [
+        "Its files are under dev/spot/tests/e2e/ and dev/spot/tests/unit/e2e/. It changes nothing under dev/spot/src/ or plugins/spot/ and builds no plugins/spot/dist/, which another task rebuilds and commits while this one runs.",
+        "The header's control that goes to each change, and its words for the changes that don't show, are made at the same time by another task. A later task adds the step for them to this case, so the case's deck has a change on a slide that doesn't show at first and a change that shows nowhere on the page."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "entry": "01-content"
+    },
+    {
+      "id": "008",
+      "name": "利用者向けの説明の更新",
+      "for": "利用者がプルリクエストの画面でHTMLを見た目どおりに確かめられると知り、開発する人が印の見た目の理由を知るため",
+      "task": "Say in plugins/spot/README.md's line on the pull request that an HTML file shows there as a browser shows it, with what changed marked, put that change under Unreleased in plugins/spot/CHANGELOG.md, and say in dev/spot/DESIGN.md how a mark looks and why.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Its files are plugins/spot/README.md, plugins/spot/CHANGELOG.md, and dev/spot/DESIGN.md. The header's control that goes to each change and tells of those that don't show, with a way to Source, is made at the same time by another task, as the design's decisions describe it."
+      ],
+      "phase": "construction",
+      "next": "generator"
+    },
+    {
+      "id": "009",
+      "name": "全体の通し確認と仕上げ",
+      "for": "隠れたスライドや見えない変更まで、順にたどって確かめてコメントできる状態で使えるようにするため",
+      "task": "Add to the E2E case of the HTML file in the pull request's view the steps where the user goes to a change that didn't show, comments on it with the right line, and reads of the changes that don't show and turns to Source from there, and try the whole on spot's real page in a browser as its user would, mending what fails.",
       "kind": "code",
       "needs": [
         {
-          "what": "What the try of the marks on the real page shows",
-          "task": "004"
+          "what": "The header's control that goes to each change and tells of those that don't show",
+          "task": "006"
+        },
+        {
+          "what": "The E2E case of the HTML file in the pull request's view",
+          "task": "007"
         }
       ],
+      "rests_on": [
+        "It joins what the other tasks made, so it tries the joined whole as its people use it and mends what fails in any of those parts. Its next is generator, even in a mend, so that another role judges it.",
+        "Where it mends the page, it builds and commits plugins/spot/dist/."
+      ],
       "phase": "construction",
-      "coarse": true,
       "next": "generator"
     }
   ],
@@ -48,7 +99,10 @@
     "A mark is an outline with no fill, as a tint over the element changed its colors: a yellow box looked yellow-green in the same try. An outline left them as they were.",
     "Seen in the same try: scrolling to an element on a hidden slide didn't bring it out in either deck. Going to the id of its nearest ancestor that has one, as a link to #id does, brought it out in both decks where there was one (tidy's sections, reveal.js's 'themes'). reveal.js's slides with no id, such as 'Lightbox', aren't reached so, and there the page names the change's place by the nearest heading.",
     "Seen in the same try: marking each innermost changed element drew eight boxes on the one new slide 'Lightbox', so a new element is marked once, at its outermost.",
-    "Not seen yet: the pull request's view itself, Translate on, a pick on the diff, a change that the page can't show as told in the header, and any browser but Chromium."
+    "Seen on 2026-12-29 on the built page in the pull request's view, in Chromium, 1280x800, with a stand-in for gh, on tidy's slides.html and reveal.js's demo.html from 75c0be8^ to 2f76a34: the marks came with their slides, hidden ones too, a pick opened the form on the new side's lines, Source and back worked, and the marks followed an edit of the file and Translate.",
+    "Seen in the same try: demo.html opens on a slide with no change, and nothing on screen tells where the changes are, so the header's control is what makes a real deck's changes found. A reveal.js slide inside a stack isn't reached by the stack's id, so where the picker can't show a change, the page names its place by the nearest heading.",
+    "The header's control stays small: one control that tells the number of changes and goes to the next one, and words for those that don't show, which lead to Source. It holds no list of changes.",
+    "Not seen yet: a change that the page can't show as told in the header, a real session answering a comment given there, and any browser but Chromium."
   ],
   "flow": {
     "phases": [
@@ -67,6 +121,11 @@
       ],
       "begun": true
     }
+  },
+  "end": "変更箇所を順にたどる操作と、その後の通し確認を待っています",
+  "planned": {
+    "completed": 5,
+    "decisions": 11
   },
   "design": {
     "purposes": [
@@ -156,12 +215,18 @@
     "open": []
   },
   "rn": "0.20.0",
-  "end": "印の試作を実際の画面で確かめた結果を待っています",
-  "planned": {
-    "completed": 0,
-    "decisions": 8
-  },
-  "facts": [
-    "task 004 is completed, and what waited on it can be divided"
+  "running": [
+    {
+      "part": "006",
+      "role": "generator"
+    },
+    {
+      "part": "007",
+      "role": "generator"
+    },
+    {
+      "part": "008",
+      "role": "orchestrator"
+    }
   ]
 }
