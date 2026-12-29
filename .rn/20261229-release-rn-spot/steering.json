@@ -1,0 +1,88 @@
+{
+  "ost": {
+    "outcome": "Users of rn and spot get the changes merged since each plugin's last release as an update, and learn from its release notes what changed.",
+    "opportunities": [
+      {
+        "opportunity": "Changes to rn and spot are on main, but no update brings them to the plugins' users.",
+        "solutions": [
+          {
+            "solution": "rn 0.21.0 and spot 0.9.0 are ready to tag once the pull request merges, each with its release notes in its CHANGELOG.",
+            "target": true,
+            "assumptions": [
+              "Each plugin.json holds its new version, and no other place holds one that disagrees.",
+              "Each CHANGELOG's Unreleased section became the version's section and tells each change that users notice since the last release."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "rnとspotの利用者が、プラグインを更新すると、前回のリリース以降にmainへ入った変更を使え、何が変わったかをリリースノートで読める。",
+    "why": "変更はmainに入っているが、版が上がるまで利用者には届かないため。"
+  },
+  "tasks": [],
+  "decisions": [
+    "The user's: release now, in one pull request, what main holds since rn 0.20.0 and spot 0.8.0, as #343 went, without waiting for #342.",
+    "The user's: only the user marks the pull request ready and merges it. After the merge, this session makes both tags and GitHub Releases, then tells dog.",
+    "The user's: each question, report, and hand-over goes to dog's session by SendMessage, in Japanese, and dog reviews the pull request once when it's finished and CI passes.",
+    "rn rises to 0.21.0 and spot to 0.9.0, as each changes what its users see before 1.0, which raised the middle part in each earlier release.",
+    "The pull request only raises the versions and dates the CHANGELOGs; an entry changes only where it misstates what was merged or is missing.",
+    "The orchestrator made the whole by itself, as it is one edit of four files, so the plan holds no task."
+  ],
+  "flow": {
+    "phases": [
+      {
+        "phase": "inception",
+        "word": "given"
+      },
+      {
+        "phase": "architecture"
+      },
+      {
+        "phase": "construction"
+      },
+      {
+        "phase": "inspection",
+        "word": "given"
+      }
+    ],
+    "language": "ja"
+  },
+  "end": "仕上がりの検査を待っています",
+  "planned": {
+    "completed": 0,
+    "decisions": 6
+  },
+  "design": {
+    "purposes": [
+      "Users get an update only when the version rises, as Claude Code compares it (.claude/rules/plugin-development.md, The version): each plugin's plugin.json.",
+      "Users decide from the notes whether to update, what to try, and what they must do (.claude/rules/plugin-development.md, The CHANGELOG): each plugin's CHANGELOG.md.",
+      "Readers learn of a release from the repository's Releases page, and dependencies resolve against tags (.claude/rules/plugin-development.md, Tags and GitHub Releases): the tags and the GitHub Releases, made after the merge.",
+      "New: users of rn and spot get what main holds since rn 0.20.0 and spot 0.8.0 (the work's purpose): the same three parts, for these two plugins."
+    ],
+    "direction": "The release goes by the structure that the repository's Release rules give: each plugin is versioned by itself, its version stands once in plugin.json, and its notes stand once in its CHANGELOG, from which the GitHub Release takes them. The pull request changes nothing that behaves, so anything else found waits for work of its own.",
+    "parts": [
+      {
+        "part": "plugins/rn/.claude-plugin/plugin.json and plugins/spot/.claude-plugin/plugin.json",
+        "answers_for": "The version that brings the update: rn 0.21.0 and spot 0.9.0."
+      },
+      {
+        "part": "plugins/rn/CHANGELOG.md and plugins/spot/CHANGELOG.md",
+        "answers_for": "What users notice in the version: the Unreleased section becomes the version's, and an entry changes only where it misstates or misses a merged change."
+      },
+      {
+        "part": "The tags rn--v0.21.0 and spot--v0.9.0 and their GitHub Releases",
+        "answers_for": "Making the release known, once the user has merged; outside the pull request."
+      }
+    ],
+    "between": [
+      "Each CHANGELOG's top heading is `## [<version>] - 2026-12-29`, with the version that its plugin.json holds.",
+      "Each GitHub Release is titled `<plugin> <version>` and takes that CHANGELOG section as its notes."
+    ],
+    "lasting": [],
+    "open": []
+  },
+  "rn": "0.20.0",
+  "asks": "https://github.com/lovaizu/ccpm/pull/354 をマージするかどうかを決めてください。マージをお勧めします。マージする場合は、Ready for reviewにしてからマージしてください。\n\n**目的にどこまで届くか**\n\n- マージすると、利用者はプラグインの更新でrn 0.21.0とspot 0.9.0を受け取れます。今のrn 0.20.0とspot 0.8.0から更新する試用で、どちらも新しい版になり、起動しました。\n- rn 0.21.0は、日本語で最初の提案を出すところまで動きました。spot 0.9.0では、コメントへの返信の間も読んでいる場所が動かず、0.8.0で書いたスレッドもそのまま読めました。\n- 何が変わったかは、各プラグインのCHANGELOGの、0.21.0と0.9.0の項目で読めます。\n- 届いていない点: GitHubのReleasesページに載るのは、マージ後にrnがタグとリリースを作ってからです。\n\n**品質と弱い点**\n\n- 変更は、版の番号とCHANGELOGの見出しだけです。プラグインの動作は変えていません。\n- rn 0.21.0で1つの作業を最後まで進める試用は、していません。\n- spotで書きかけのコメントは、別のファイルを開いて戻ると入力欄が閉じていて、同じ行をもう一度押すと戻ります。リリースノートには「残る」とだけあるので、消えたと思う人がいるかもしれません。\n- rnのCHANGELOGには、1項目1文という決まりに合わない、2文の項目がいくつかあります。意味は伝わるので、そのままにしました。\n\n選択肢:\n1. マージする（お勧め）: 続けてrnがタグとGitHubのリリースを作り、利用者に更新が届きます。\n2. 直してからマージする: 直す点を教えてください。その分、更新が届くのは遅れます。"
+}
