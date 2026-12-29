@@ -40,7 +40,9 @@
     "One rule for the line held, settled in the design on 2026-12-29 at the user's word: the first element that starts in the window, wherever the comment, the card, or the last scroll is. A change above the window moves nothing that shows, and a change inside it doesn't scroll the page. The rules that guessed at the reader's eyes, the middle line and then the commented one, each failed another reader.",
     "Seen on the built page on 2026-12-29 with that rule: 12 paragraphs added at the top left the read line at the same pixel, also after the user had scrolled on and in a file with footnotes; a growth far below moved nothing; a commented paragraph that grew stayed, and the paragraph two under it went from 299 to 551 of 720 pixels; with five paragraphs picked and two added before the last, their start and the card stayed.",
     "Given up by that rule, and to be said in the request to merge: lines under a change inside the window move by its growth, maybe out of it, as they did before this work; and where the change is in a paragraph that starts above the window, its shown lines go up by the growth.",
-    "After a paste, the page goes back only where the browser scrolled it to show the caret, as it at first also undid a scroll that the user made in the same frame. That is taken to be why the E2E case `stays` failed once in this round; a unit test shows the undoing, and the case passed four times in a row after."
+    "After a paste, the page goes back only where the browser scrolled it to show the caret, as it at first also undid a scroll that the user made in the same frame. That is taken to be why the E2E case `stays` failed once in this round; a unit test shows the undoing, and the case passed four times in a row after.",
+    "The user's, 2026-12-29: 「不具合なので直ってたら良いです」. They did not try the page themselves, and agreed to leave their trial out and go on to the request to merge.",
+    "Seen by the one who passes on the user's words, on the real page, 2026-12-29, before the work (73dfbe4e7) and with it (f5de1727e): where a comment stands on a table's last row and the table turns into a paragraph, the page went from 20238 to 0 before, and with the work it stayed off the top, with the new paragraph and the card in the window; where four paragraphs near the end are selected and commented on, the page went from 6553 to 6632 before, and with the work it didn't move."
   ],
   "flow": {
     "phases": [
@@ -56,10 +58,9 @@
       },
       {
         "phase": "inspection",
-        "word": "awaited"
+        "word": "given"
       }
     ],
-    "at": "inspection",
     "way": {
       "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
       "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
@@ -171,5 +172,5 @@
     "画面の外の返事へ矢印で移るのは、利用者が自分で選んだ移動で、この作業の前と同じです。元の場所へ戻る手段は新しい機能なので、この作業には入れず、別の課題として提案します。"
   ],
   "rn": "0.20.0",
-  "asks": "直した版のspotを、普段読んでいる長いMarkdownで試して、読んでいた場所を失わずに読めるかを教えてください。マージのお願いは、その答えを聞いてからします。\n\n1. サンドボックスの中で、試したいリポジトリのフォルダーに移り、次を実行します。\n   `claude --plugin-dir /home/agent/.herdr/worktrees/ccpm/348-page-stays-as-feedback/plugins/spot`\n2. `/spot:up` を実行し、答えに出るとおりにページを開きます。\n3. 画面の下のほうの行にコメントを送り、そのまま読み進めて返事を待ちます。直しを頼むコメントでは、ファイルが実際に書き換わります。\n\n期待する動き: フォームを開いても、送っても、返事が届いても、読んでいた行が画面の同じ場所にある。\n\nまだ足りないところが2つあります。どちらもこの作業の前からある動きで、ここで止めるのがおすすめです。試して気になったら、続けて取り組みます。\n- 画面の中の文章が伸びると、それより下の行はその分だけ下へずれます。上と下の両方を止めることはできません。\n- 画面の外にある返事を矢印で見に行くと、カードを閉じても元の場所へは戻りません。戻る機能を足すなら、別の課題にするのがよいと考えます。"
+  "asks": "マージしてよいかを決めてください。マージをおすすめします。よければ、https://github.com/lovaizu/ccpm/pull/352 をready for reviewにして、マージしてください。\n\n**利用者にとって変わること**\n- コメントのフォームを開いても、送っても、返事が届いても、ページがいちばん上やいちばん下へ飛ばなくなります。\n- 画面より上の文章が書き換わっても、読んでいた行は画面の同じ場所に残ります。\n- 長いコメントや返事でカードが伸びても、カードのほうが画面に収まるように動き、ページは動きません。\n\n**実ページで確かめたこと**\n- 表の最後の行にコメントし、その表が文章に置き換わる場面: 直す前はページの位置が20238から0へ飛びました。直した後はいちばん上へ飛ばず、新しい文章とカードが画面に残りました。\n- 終わり近くで4段落を選んでコメントする場面: 直す前は6553から6632へ動きました。直した後は動きませんでした。\n- 実際のClaude Codeで、コメントした段落に5文足してもらう場面: 途中の版では段落が上へ押し出されました。直した後は、3回ともコメントした行が同じ位置に残りました。\n\n**目的にどこまで届いたか**\nページが飛んで読んでいた場所を失う不具合は、再現できた場面ではすべてなくなりました。ただし、画面の中の文章が伸びると、それより下の行はその分だけ下へずれます。この動きは作業の前と同じです。画面の上端で途中から見えている段落が伸びたときは、その段落の見えている部分が上へずれます。\n\n**弱いところ**\n- 確かめたのはChromiumだけです。翻訳をオンにした表示は、実ページでは試していません。\n- 最初に飛んだときの文書が分からないので、それと同じ場面かどうかは確かめられていません。\n- マージ先はmainではなく、#351のブランチです。mainに入り、#348を閉じられるのは、#351がマージされたあとです。"
 }
