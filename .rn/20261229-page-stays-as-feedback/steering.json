@@ -29,17 +29,27 @@
     "Seen the same day: a selection over several blocks opens the form at its last line, and the page scrolls to the form where that line is below the window, to the very bottom near the file's end.",
     "Seen the same day: a comment sent on a line at 85% of the window's height scrolls the page by about 134 pixels, as the thread's card, taller than the form, is brought into view as it opens. Near the file's end this reaches the very bottom.",
     "Seen the same day, in 0.8.0 and in this branch alike: where the worker's change adds lines above the commented line, the open card is made anew, as its key is its line's number, and takes the focus and scrolls the page to itself, wherever the user reads by then.",
-    "Not seen: a jump to the very top of the file, Translate on, the pull request's diff, and any browser but Chromium. The user's own article isn't known. `FileView.tsx` gives 0, the very top, as the place of an element that isn't drawn, so a form or card that takes the focus then would scroll there, which is a hypothesis."
+    "Not seen: a jump to the very top of the file, Translate on, the pull request's diff, and any browser but Chromium. The user's own article isn't known. `FileView.tsx` gives 0, the very top, as the place of an element that isn't drawn, so a form or card that takes the focus then would scroll there, which is a hypothesis.",
+    "The user's, 2026-12-29: the purpose, the intent, and the way are agreed as proposed."
   ],
   "flow": {
     "phases": [
       {
         "phase": "inception",
+        "word": "given"
+      },
+      {
+        "phase": "architecture"
+      },
+      {
+        "phase": "construction"
+      },
+      {
+        "phase": "inspection",
         "word": "awaited"
       }
     ],
-    "at": "inception",
-    "language": "ja",
+    "at": "architecture",
     "way": {
       "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
       "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
@@ -48,10 +58,14 @@
         "refactoring"
       ],
       "begun": true
-    }
+    },
+    "language": "ja"
   },
-  "asks": "目的・意図・進め方がこのとおりでよいか答える。",
-  "rn": "0.20.0",
+  "asked": [
+    "an aim changed the tree",
+    "an aim changed the purpose",
+    "the architect settled the design, in the steering's `design`"
+  ],
   "design": {
     "purposes": [
       "The file stays where the user scrolled it as they open a comment, send it, and get its answer, so that they go on reading (issue #348) - pageMoves.ts.",
@@ -108,14 +122,13 @@
     ],
     "open": []
   },
-  "asked": [
-    "an aim changed the tree",
-    "an aim changed the purpose",
-    "the architect settled the design, in the steering's `design`"
-  ],
   "running": [
     {
       "part": "decomposer"
     }
-  ]
+  ],
+  "facts": [
+    "an aim changed the flow's phases"
+  ],
+  "rn": "0.20.0"
 }
