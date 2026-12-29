@@ -42,7 +42,8 @@
     "Not seen: a real session answering a comment given on the pull request's HTML, a real pull request on GitHub in place of the stand-in for gh, and any browser but Chromium.",
     "The inspection's three findings on 2026-12-30, all on going to a change, are mended in picker.ts: a change scrolled out of a part that fills the frame is scrolled to; a part that the user can't scroll, such as a carousel moved by a transform, is never scrolled, and a change out of view there counts as hidden, so the page names its place by the nearest heading; and for a hidden change each hidden id around it is tried in turn, from the nearest out, until the change shows. Seen in Chromium before and after on 12 small layouts made for it, after the mend on 4 changes in reveal.js's own demo.html, and by all 14 E2E cases.",
     "The acceptance test on 2026-12-30 used three real pull requests of public decks (vitahoang/playCONNECT-PM-Assignment 1, moorage/codex-hero-maven-course 3 and 8), with the work and without: the users came closer to the purpose. Its two findings are mended. An HTML file's two sides now come whatever their size, as the list of all files shows the page without a limit; on the 3 MB deck the page and its changes showed in under 1 s, and Source in under 0.5 s. Where a style changed, the bar says that parts with no outline may look different too.",
-    "Left as it is, for the merge's request: which parts a changed style made look different isn't marked, as finding them takes the page as it was before, drawn beside the new one. A diff whose own text passes 1 MiB, as where an image written inside the file is replaced, is refused with its size, as before."
+    "Left as it is, for the merge's request: which parts a changed style made look different isn't marked, as finding them takes the page as it was before, drawn beside the new one. A diff whose own text passes 1 MiB, as where an image written inside the file is replaced, is refused with its size, as before.",
+    "The acceptance test isn't run whole again after its two mends: each was seen mended on the same real decks where it was found, the second inspection of 2026-12-30 found nothing, and the user wants that test as one last pass. dog's review is asked for on 2026-12-30."
   ],
   "flow": {
     "phases": [
@@ -155,7 +156,7 @@
     "open": []
   },
   "rn": "0.20.0",
-  "inspected": "066e00790a9976671332b3dbad04ce489e249127",
+  "inspected": "414b2e5b4a58d5b2b67f77cd112f9e549a960235",
   "made": [
     "code"
   ],
@@ -164,11 +165,5 @@
   "mended": [
     "A spot user who opens a slide deck of more than about 1 MiB from the pull request's view sees the source lines with Preview shown as selected, and no message says why. The case was a real 3,081,593-byte index.html with 19 slides (moorage/codex-hero-maven-course, pull request 8). No frame was drawn, no change was outlined, and the screen matched the one without the work apart from the toggle. The same file renders under Local, so the user still has to leave the pull request's view, open it from all files, and hunt for the changes. The server drops both sides of the diff once their sum passes MOST_BYTES_DRAWN_FAST, so a file of about half that size already falls here. (plugins/spot/server/domain/diff.ts:74, plugins/spot/server/domain/limits.ts:1, dev/spot/src/features/kinds/html/kind.tsx:230, Step: open PR, then the changed HTML file, with Preview selected)",
     "A spot user takes slides that look clearly different as unchanged, because a change of looks made in CSS gets no outline and is not among the changes on screen. The case was moorage/codex-hero-maven-course, pull request 3: the body text of slides 3, 4, 5 and 8 became much larger, which shows at once beside the old deck. In spot those slides had no outline, the four on-screen changes were all elsewhere, and the rest was counted as 'source only', which leads to CSS lines and says that the page doesn't show them. Removed elements that readers would miss are counted the same way: in vitahoang/playCONNECT-PM-Assignment, pull request 1, the accent bar under each slide's heading is gone, and no slide tells so. (dev/spot/src/features/kinds/html/htmlChanges.ts, dev/spot/src/features/kinds/html/words.ts:25, Step: turn through the slides of the preview in the pull request's view)"
-  ],
-  "running": [
-    {
-      "part": "inspector",
-      "commit": "414b2e5b4a58d5b2b67f77cd112f9e549a960235"
-    }
   ]
 }
