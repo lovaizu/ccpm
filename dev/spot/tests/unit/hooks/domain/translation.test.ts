@@ -150,7 +150,7 @@ const SOURCE_DOCUMENT = `<document>
 </document>
 `;
 
-test("Given a passage of a code file, when the model is asked, then each line goes as the file holds it with its number, and the pieces of prose are asked for: the prose alone, as a model that copies the rest of its line breaks it; how to split it beside the reply's form in words, which the request needs where the provider takes no schema, as Haiku plans first where the task ends with it; the example with slots, as real words could slip into a translation; and each line not as JSON, whose escapes Haiku copies into the prose", () => {
+test("Given a code passage, when the model is asked, then its numbered lines go raw, as Haiku copies JSON's escapes, and its prose is asked for, the shape in words for providers with no schema, off the task's end, where Haiku would plan first", () => {
   expect<unknown>(passageRequest({ ...SOURCE, model: "sonnet", blocks: [RUN] })).toEqual({
     model: "sonnet",
     effort: "low",
@@ -347,7 +347,15 @@ const OF_EACH_FORM = (["ja", "en"] as const).flatMap((language) =>
   (["markdown", "html", "source"] as const).map((form) => ({ language, form, whole: WHOLE })),
 );
 
-test("Given what the mod asks a model for a passage, which blocks the page sends, or what a reply must hold to be kept, when any of them changes, then WAY_OF_PASSAGES is raised with it, so that the translations that a browser kept go again", () => {
+test("Given a passage of a code file, when the model's guide is made, then its example holds slots, as real words could slip into a translation", () => {
+  expect(guideOf({ form: "source", language: "ja" })).toContain(`<block id="1">
+1→  "note": "<prose>",
+2→  "port": 8080,
+3→say("<prose>"); // <other "prose">
+</block>`);
+});
+
+test("Given the requests for a passage of each form, when any changes, then WAY_OF_PASSAGES is raised with it, so that the translations that a browser kept are made again", () => {
   const asked = OF_EACH_FORM.map((each) =>
     passageRequest({ ...each, model: "sonnet", blocks: [FIRST], names: NAMES }),
   );

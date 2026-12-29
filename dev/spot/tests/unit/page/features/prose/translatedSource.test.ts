@@ -73,7 +73,7 @@ const fileOf = (path: string, lines: string[]) => () =>
 const diffOf = (path: string, diff: Diff) => () =>
   translatesDiff({ ...handed(path), diff: () => diff });
 
-test("Given an English code file with Japanese comments for a page in English, when its lines are read in the page's language, then each run goes with its first line's number, the English one too, and its lines read as written until the translation comes, then from it, each on its number", async () => {
+test("Given a code file with a Japanese comment on a page in English, when read, then every run is asked, the English one too, by its first line's number, and lines read as written until translated", async () => {
   const lines = ["const limit = 3;", "run(limit);", "", "// 上限まで回します。", "loop(limit);"];
   expect(
     await readTracked(fileOf("src/loop.ts", lines), () =>

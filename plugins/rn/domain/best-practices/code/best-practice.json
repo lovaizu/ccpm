@@ -98,13 +98,13 @@
      {
       "id": "N9",
       "about": "the whole",
-      "what": "Is the code free of comments and docstrings, except directives to tools, license notices, and each test's Given, When, and Then?",
+      "what": "Is the code that the request adds or changes free of comments and docstrings, except directives to tools, license notices, and each test's Given, When, and Then?",
       "why": "This departs from [Google's review guide](https://google.github.io/eng-practices/review/reviewer/looking-for.html), which holds comments that say why as useful: a comment is a second statement that nothing runs or checks, so it goes out of date as the code changes and misleads whoever trusts it.",
       "items": [
        "Comments in the code around yours are no reason to write or keep one in what you change, as each exception lets the next in. Only a rule that the repository has written down is.",
        "Where a piece of code needs words to say what it does, say it by a name: extract it into a function or a constant, such as `wait_out_rate_limit()` in place of `# wait for the rate limit`, as [Extract Function](https://refactoring.com/catalog/extractFunction.html) does.",
        "Where you would write why the code does something, hold it by a test case whose name says it, so that whoever undoes it sees a failure. Where no name and no test can tell it, put it where the product keeps the choices that hold for the whole, or ask where that is.",
-       "Last, search the files you wrote for the language's comment and docstring marks, and remove each that the question doesn't allow."
+       "Last, search the code that you added or changed for the language's comment and docstring marks, and remove each that the question doesn't allow."
       ]
      }
     ]

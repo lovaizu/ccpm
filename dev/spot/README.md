@@ -29,6 +29,9 @@ bun packages/build.ts
 The page's packages install from `dev/checks/typescript/`, as its lock holds this folder as one of
 its workspaces.
 
+To try spot in Claude Code as you change it, run `dev/spot/scripts/try.sh` from the top of the
+worktree, which starts a new session with spot loaded from `plugins/spot`.
+
 To run spot's tests, see [its unit tests](tests/README.md) and [its E2E tests](tests/e2e/README.md).
 For which checks and tests run before each push and in CI, see [how ccpm's checks
 run](../README.md#how-it-works).

@@ -10,6 +10,11 @@ const KINDS = readdirSync(new URL("../../spot/src/features/kinds/", import.meta.
 })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
+const MODULES_ABOVE_THE_MOD_LAYERS = readdirSync(
+  new URL("../../../plugins/spot/hooks/", import.meta.url),
+)
+  .filter((name) => name.endsWith(".ts"))
+  .map((name) => name.slice(0, -".ts".length));
 const VIEWS = ["file", "diff"];
 const ASSERTING_NOTHING = [
   ...["contract", "server", "hooks"].map((part) => `${PLUGIN}/${part}/**`),
@@ -141,16 +146,21 @@ const SERVER_LAYERS = {
   ],
 };
 
+function aboveTheModLayers(message: string): Refusal {
+  const refused = moduleRefusal(MODULES_ABOVE_THE_MOD_LAYERS, message);
+  return { ...refused, group: [...refused.group, "!**/contract/**"] };
+}
+
 const MOD_LAYERS = {
   domain: [
     NOT_IN_MOD,
     valuesOnly(refusal(["infra"], "hooks/domain/ takes of hooks/infra/ its types alone")),
-    moduleRefusal(["register", "lifecycle"], "hooks/domain/ imports nothing above it"),
+    aboveTheModLayers("hooks/domain/ imports nothing above it"),
   ],
   infra: [
     NOT_IN_MOD,
     refusal(["domain"], "hooks/infra/ imports nothing above it"),
-    moduleRefusal(["register", "lifecycle"], "hooks/infra/ imports nothing above it"),
+    aboveTheModLayers("hooks/infra/ imports nothing above it"),
   ],
 };
 

@@ -411,7 +411,7 @@ test("Given an exchange whose state is no state, when its thread is read as a th
   expect(v.is(Thread, withExchange({ state: "running" }))).toBe(false);
 });
 
-test("Given a thread that spot 0.3.0 kept, its comment answered and its reply interrupted, when it is read as kept, then it is a thread whose comment is done with its answer as its message under its own id, and whose reply is done and stopped, each answer under its comment's id, so that the view still names what the user had seen", () => {
+test("Given a thread that spot 0.3.0 kept, answered then interrupted, when read, then the answer is a done message under its comment's id, so that it stays seen, and the reply is done and stopped", () => {
   const kept = {
     id: "t1",
     path: "a.md",

@@ -3,7 +3,7 @@ import { diffDrawnFrom } from "../../../../../src/features/prose/translatedDiff"
 
 const HEADER = "diff --git a/src/a.ts b/src/a.ts\n--- a/src/a.ts\n+++ b/src/a.ts\n";
 
-test("Given the diff of a file that changes a line between two others, with each side's file translated, when the diff is drawn from them, then each removed line reads as its old side's line and each other as its new side's, at the same numbers, and each side's file as its translation", () => {
+test("Given a diff that changes one line, each side's file translated, when drawn from them, then removed lines read as the old side's and the others as the new's, at the same numbers, as do the sides' files", () => {
   const diff = {
     diff: `${HEADER}@@ -1,3 +1,3 @@ title\n // 一行目\n-// 古い行\n+// 新しい行\n run();\n`,
     sides: {

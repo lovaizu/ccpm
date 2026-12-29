@@ -180,10 +180,10 @@ and leaves the rest out.
 Before rn makes or mends a deliverable, an AI goes through its use as things stand, as the people
 it's for would, to find where they're at a loss. After rn makes a deliverable that the work rests
 on, an AI evaluator that isn't told what rn meant goes through its use with only what those people
-have. It runs nothing yet, and writes down the few places where the deliverable may keep them from the purpose. Only
-where there's such a place does an evaluator start again, to test each one just where it would show.
-Where several tasks make what one use needs, such as a command and its guide, an evaluator also goes
-through that use after those tasks finish.
+have. It runs nothing yet, and writes down the few places where the deliverable may keep them from
+the purpose. Only where there's such a place does an evaluator start again, to test each one just
+where it would show. Where several tasks make what one use needs, such as a command and its guide,
+an evaluator also goes through that use after those tasks finish.
 
 rn mends a fault that keeps those people from the purpose once it knows the cause, and tests that
 place again, with what the mend reaches. Where a mend brings new trouble, rn goes back to the design

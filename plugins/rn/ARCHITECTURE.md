@@ -184,8 +184,8 @@ layers.
   work changes on purpose how a user interface feels to use,
   so that the user merges only what gets its people nearer.
 - Before a refactorer changes a file, `steering` records the worktree as a commit that no branch
-  holds, so that the evaluator sees what the refactoring lost, though the work's commits may not hold
-  it.
+  holds, with the branch's own commit beneath it, so that the evaluator sees what the refactoring
+  lost. Another computer has the branch's commit alone, which lacks what wasn't committed then.
 
 #### The user settles and judges the work
 

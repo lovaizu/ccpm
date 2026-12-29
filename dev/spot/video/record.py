@@ -199,8 +199,6 @@ OVERLAY = """
   cursor.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l16 10-7
     1.5L9.5 21z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
   document.body.append(cursor);
-  // The cursor glides to where the next press lands, as the pointer's own events stop at the
-  // frame of an HTML file.
   window.videoCursor = (x, y) => {
     cursor.style.left = `${x - 3}px`;
     cursor.style.top = `${y - 2}px`;
@@ -215,7 +213,6 @@ OVERLAY = """
     document.body.append(ripple);
     setTimeout(() => ripple.remove(), 600);
   };
-  // What arrives or changes glows once around its box, in place of a sound.
   window.videoGlow = (x, y, width, height) => {
     const glow = document.createElement("div");
     glow.className = "video-glow";

@@ -79,7 +79,7 @@ function pickText(selector: string, text: string): Promise<void> {
   return after(() => part?.click());
 }
 
-test("Given a JSON file of a pair, a nested object, an array of objects of one shape, an array of strings, and a long string, when the page shows it, then it reads as a document: a pair, a heading with its pair, a table, a list, and a paragraph, with the switch to its source", async () => {
+test("Given a JSON file of nested and listed values, when shown, then it reads as a document of pairs, headings, a table, a list, and a paragraph, with the switch to its source", async () => {
   await show(DOCUMENT);
   expect(shown()).toEqual({
     headings: ["server", "users", "tags", "note"],
@@ -97,7 +97,7 @@ test("Given a JSON file of a pair, a nested object, an array of objects of one s
 
 const DEEP = ['{"a": {"b": {"c": {"d": {"e": {"f": {', '  "g": 1', "}}}}}}}"];
 
-test("Given a JSON file of objects nested six deep, when the page shows it, then its top name is a heading one level below the pane's heading of the file, each deeper name a heading one level more through the sixth, and the deeper names bold labels with no heading level", async () => {
+test("Given JSON objects nested six deep, when shown, then names are headings from one level below the file's heading through h6, and deeper names are bold labels with no heading level", async () => {
   await show(DEEP);
   const paneLevel = Number(page?.querySelector('[data-line="0"] h2')?.tagName.slice(1));
   expect([

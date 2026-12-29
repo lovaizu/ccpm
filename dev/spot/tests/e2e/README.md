@@ -45,10 +45,10 @@ The other cases stand for what else the user does on the page, one for each.
   replies.json that writes and then takes long enough for the server to start again.
 - The draft's case writes half a comment, opens another file, and comes back, and then sends it
   while `.spot/` can't be written, as what the user writes must stay until the server keeps it.
-- The layout's case opens the main screens of [screens.ts](screens.ts). It holds a rendered file to
-  a width of 20 full-width characters, about where studies of Japanese find that reading stops
-  getting faster.
-  It finds each part, header, and card by the role and name that the user meets, and one that isn't
+- The layout's case opens the main screens of [screens.ts](screens.ts). It fails where their parts,
+  headers, or cards overlap or lie out of place, and holds a rendered file to a width of 20
+  full-width characters, about where studies of Japanese find that reading stops getting faster. It
+  finds each part, header, and card by the role and name that the user meets, and one that isn't
   there is a fault.
 
 The cases on a file that isn't Markdown, on the translation, the return, and the layout run on the

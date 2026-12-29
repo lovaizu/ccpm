@@ -535,7 +535,7 @@ async function firstPassageSent(file: FileProse) {
   return { told, translation };
 }
 
-test("Given a passage whose reply gives a heading, a title, and a line of a paragraph back untranslated, beside a cell in Japanese that holds a link and names in English, when they alone are asked for again, and that reply gives the heading back too, nothing for the title, and the paragraph's other line back, then each translation that came stays, and the rest is kept as written with no notice", async () => {
+test("Given a reply leaving a heading, a title, and a line in English beside a Japanese cell naming English things, when asked again, then the cell isn't, what came stays, and the rest is kept as written with no notice", async () => {
   const heading = "Do you read long reports in the thread?";
   const lines = ["The page shows both.", "It waits for the user."] as const;
   const title = "The Design of Everyday Things";
@@ -767,7 +767,7 @@ test("Given a line whose translation didn't fit it, when its run is asked for ag
   expect([read, await sent()]).toEqual([[MIDDLE_AS_WRITTEN, [UNPLACED]], [["sonnet", [3], []]]]);
 });
 
-test("Given a passage of two runs of a code file, when its reply ends whole with a piece of one alone, beside the number of a line of the other, a blank for a line of code, and a part of a short comment as it was, then a page opened anew shows the piece in the line that holds its prose, and the other run as written, and asks for nothing", async () => {
+test("Given two code runs, when the reply numbers one's piece in the other, blanks a code line, and repeats part of a comment, then a page opened anew shows the piece by its prose, the rest as written, and asks nothing", async () => {
   const page = await openPage();
   page.translationOfFile(CODE);
   await sent();

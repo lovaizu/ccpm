@@ -53,7 +53,7 @@ function promptOf(params: CommentParams): unknown {
   return "prompt" in work ? work.prompt : undefined;
 }
 
-test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and that they're of the pull request's diff, so that Claude Code counts them in that version and takes the fix to the pull request", () => {
+test("Given a comment on removed lines of the pull request's diff, when its prompt is made, then it names the file, the lines on the old side, and the pull request's diff", () => {
   expect(
     promptOf({ path: "a.ts", diff: true, start: 3, end: 4, side: "old", comment: "Why?" }),
   ).toBe(
@@ -184,7 +184,7 @@ function talkOf(...threads: Thread[]) {
   return talkOfThreads(threads);
 }
 
-test("Given a resolved thread on selected lines and an open one on no file, when the main loop is told the review, then each thread names its place, whether it's resolved, and the selected text, then its talk in the order said, the threads in the order they opened", () => {
+test("Given a resolved thread on selected lines and an open one on no file, when the main loop is told the review, then each, in the order opened, shows its place, whether resolved, any selected text, and its talk in order", () => {
   expect(reviewTold(talkOf(COMMAS, QUESTION))).toBe(
     `What was said on spot's page in this working tree, each thread in the order it opened, its talk in the order said:
 

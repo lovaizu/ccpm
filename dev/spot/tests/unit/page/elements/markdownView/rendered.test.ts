@@ -230,13 +230,17 @@ const unplaced: import("mdast").Root = {
   ],
 };
 
-test("Given a syntax tree with no positions, a task item outside a list whose first block isn't a paragraph, and a row outside a table, when it's rendered, then the box gets a paragraph of its own, the row shows nothing, as HTML holds no row outside a table, and the raw HTML is no leaf", () => {
-  const { tree, marks, shownLeaves: shown } = renderedOf(unplaced, "", LABELS);
+test("Given an unpositioned task item outside a list, starting with code, and a row outside a table, when rendered, then the box gets its own paragraph and the row shows nothing", () => {
+  const { tree, marks } = renderedOf(unplaced, "", LABELS);
   expect([
     elementsOf(tree, marks).map(({ tag }) => tag),
     [...marks.values()].filter((mark) => mark.kind === "cell"),
-    shown.map((leaf) => leaf.type),
-  ]).toEqual([["li", "p", "input", "pre", "b", "p"], [], ["code", "paragraph"]]);
+  ]).toEqual([["li", "p", "input", "pre", "b", "p"], []]);
+});
+
+test("Given raw HTML with no position, when it's rendered, then it is no leaf", () => {
+  const { shownLeaves: shown } = renderedOf(unplaced, "", LABELS);
+  expect(shown.map((leaf) => leaf.type)).toEqual(["code", "paragraph"]);
 });
 
 function changedTreeOf(): import("mdast").Root {

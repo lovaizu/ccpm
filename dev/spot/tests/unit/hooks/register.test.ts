@@ -81,7 +81,7 @@ const PASSAGE = {
 const PASSAGE_ID = "5b0c3f0e-6d1a-4f43-9a51-2f0f6f3c8e21";
 const HEADING_PART = { id: PASSAGE_ID, part: [{ id: 0, text: "メモ" }] };
 
-test("Given a passage to translate, when the picked model writes its reply, then each block reaches the page once the one before it did, before the reply ends, and the answer after them, through the session's own model client, which counts toward the session's cost", async () => {
+test("Given a passage, when the picked model writes through the session's client, for its cost, then each block is posted after the one before it, before the reply ends, and the result last", async () => {
   const engine = await started();
   await up(engine);
   const posted = () => [postedTo(engine, "/parts"), postedTo(engine, "/results")];

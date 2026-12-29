@@ -235,7 +235,7 @@ function selectAndClick(
   return toldAfter(() => target?.dispatchEvent(click));
 }
 
-test("Given Point off, when a click ends a selection of a few words in a paragraph, then the page is told the marks of the elements that hold them, nearest first, as both the first and the last, with the words, the source the frame shows, and the point where the click let go, and the file's own handler hears the click", async () => {
+test("Given Point off, when a click ends a selection in a paragraph, then the page is told the words, the source shown, the point let go, and their elements' marks, nearest first, as both first and last", async () => {
   showSlide();
   expect(await selectAndClick(textOf("p"), 4, textOf("p"), 7)).toEqual([
     {
@@ -247,6 +247,11 @@ test("Given Point off, when a click ends a selection of a few words in a paragra
       ...LET_GO,
     },
   ]);
+});
+
+test("Given Point off, when a click ends a selection in a paragraph, then the file's own handler hears the press and the click", async () => {
+  showSlide();
+  await selectAndClick(textOf("p"), 4, textOf("p"), 7);
   expect(heard).toEqual(["pointerdown", "click"]);
 });
 

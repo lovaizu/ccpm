@@ -233,9 +233,24 @@ async function asksToEdit(spot: Joined) {
 
 const lineOf = ({ path, start, end }: typeof ON_README) => ({ path, lines: { start, end } });
 
-test("Given the server started by /spot:up, when the page sends a comment and its worker writes a message and reports, then the worker starts by the model that the user picked on the page, the thread goes through Doing with the message to Done, and the main loop was told the comment, the message, and the note", async () => {
+test("Given a model picked on the page, when the page sends a comment, then its worker starts by that model, with the comment's prompt", async () => {
   const spot = await joined();
   await spot.pickModel("sonnet");
+  await commented(spot, COMMENT, ON_README);
+  expect(spot.engine.argsOf("agent.spawn")).toEqual([
+    [
+      {
+        subagentType: "spot:worker",
+        prompt: COMMENT_PROMPT,
+        description: "spot's comment on README.md",
+        model: "sonnet",
+      },
+    ],
+  ]);
+});
+
+test("Given a comment sent from the page, when its worker writes a message and reports, then the thread goes through Doing with the message to Done, and the main loop is told the comment, the message, and the report", async () => {
+  const spot = await joined();
   await commented(spot, COMMENT, ON_README);
   const atStart = await spot.threads();
   await writes(spot, WORKER, "Got it: Say hello.");
@@ -251,23 +266,7 @@ test("Given the server started by /spot:up, when the page sends a comment and it
     },
   ];
   const messages = [{ id: aString, text: "Got it: Say hello." }];
-  expect<unknown>([
-    spot.engine.argsOf("agent.spawn"),
-    atStart,
-    atMessage,
-    atEnd,
-    toldMainLoop(spot.engine),
-  ]).toEqual([
-    [
-      [
-        {
-          subagentType: "spot:worker",
-          prompt: COMMENT_PROMPT,
-          description: "spot's comment on README.md",
-          model: "sonnet",
-        },
-      ],
-    ],
+  expect<unknown>([atStart, atMessage, atEnd, toldMainLoop(spot.engine)]).toEqual([
     thread({ state: "doing" }),
     thread({ state: "doing", messages }),
     thread({ state: "done", messages }),
@@ -324,7 +323,7 @@ test("Given a work under way and one that waits on the same file, when the page 
   ]);
 });
 
-test("Given a work under way with a permission card open and a comment that waits on the same file, when the page resolves the first one's thread and its worker writes once more and ends as stopped, then the permission hook gives what the hooks beneath gave, the tool answers that the message is in the thread, the terminal says nothing, and the second starts", async () => {
+test("Given a running work with an open permission card and one waiting on its file, when the page resolves the first and its worker writes and stops, then the card's hook passes on, the write is taken, no toast shows, and the second starts", async () => {
   const spot = await joined();
   await commented(spot, COMMENT, ON_README);
   await spot.give("comment", NEXT, ON_README_TOO);

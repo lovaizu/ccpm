@@ -1177,13 +1177,15 @@ def test_the_evaluator_of_a_refactoring_reads_what_stood_before_it(made: WorkPla
     """Given a task of the refactoring and a file not yet committed, which its refactorer changes
     before a stop cuts it off, and which is then started again.
     When the refactoring's evaluator is started.
-    Then what it gets names a commit that holds the file as it stood before the refactorer."""
+    Then what it gets names a commit that holds the file as it stood before the refactorer, and
+    the branch's own commit then for a computer without that one."""
     path = os.path.join(made.worktree, "invoice.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write("before\n")
     task = {**rn_files.REFACTORING, "next": "refactorer"}
     steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
     folder = os.path.join(rounds_of(made), "01-refactor")
+    pushed = rn_files.git(made.worktree, "rev-parse", "HEAD").strip()
     starts(made, "refactorer", folder)
     with open(path, "w", encoding="utf-8") as f:
         f.write("after\n")
@@ -1196,6 +1198,24 @@ def test_the_evaluator_of_a_refactoring_reads_what_stood_before_it(made: WorkPla
     )
     commit = said["Before the refactoring"].split()[2]
     assert rn_files.git(made.worktree, "show", f"{commit}:invoice.md").strip() == "before"
+    assert f"it isn't here, read {pushed} in its place" in said["Before the refactoring"]
+
+
+def test_an_older_record_of_what_stood_before_a_refactoring_is_still_read(made: WorkPlace) -> None:
+    """Given a refactoring whose record, by an older rn, holds the commit of what stood alone.
+    When its evaluator is started.
+    Then what it gets names that commit, and no other in its place."""
+    task = {**rn_files.REFACTORING, "next": "refactorer"}
+    steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
+    folder = os.path.join(rounds_of(made), "01-refactor")
+    starts(made, "refactorer", folder)
+    with open(os.path.join(folder, "stood"), "w", encoding="utf-8") as f:
+        f.write("abc123\n")
+    task = {**task, "next": "evaluator", "entry": "01-refactor"}
+    steering(made, rn_files.flowing([task], rn_files.standing_at("refactoring")))
+    given = starts(made, "evaluator", folder)
+    assert "`git show abc123:<path>`" in given
+    assert "in its place" not in given
 
 
 def test_a_refactorer_is_not_started_where_what_stands_cannot_be_recorded(
@@ -2177,6 +2197,23 @@ def test_what_no_one_wrote_for_the_product_calls_for_no_new_inspection(made: Wor
     committed(made, {**written, f"{FOLDER}/note.md": "A note.\n"})
     git(made.worktree, "merge", "-q", "--no-edit", "other")
     assert call(made, "due") == (0, "start\tacceptance-tester\n", "")
+
+
+def test_a_conflict_resolved_in_a_merge_calls_for_a_new_inspection(made: WorkPlace) -> None:
+    """Given a work whose inspector has ended, and a file that main and the branch each changed.
+    When main is merged, with the conflict resolved by hand.
+    Then the inspector is due again."""
+    committed(made, {"price.py": "PRICE = 1\n"})
+    git(made.worktree, "checkout", "-q", "-b", "other")
+    committed(made, {"price.py": "PRICE = 2\n"})
+    git(made.worktree, "checkout", "-q", "-")
+    committed(made, {"price.py": "PRICE = 3\n"})
+    steering(made, rn_files.flowing([], rn_files.standing_at("inspection")))
+    call(made, "start", "inspector")
+    inspector_ends(made)
+    git(made.worktree, "merge", "-q", "--no-commit", "-s", "ours", "other")
+    committed(made, {"price.py": "PRICE = 4\n"})
+    assert call(made, "due") == (0, INSPECT, "")
 
 
 def test_a_rewritten_branch_is_inspected_whole_again(made: WorkPlace) -> None:

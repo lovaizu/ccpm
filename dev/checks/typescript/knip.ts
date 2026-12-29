@@ -5,7 +5,7 @@ const SERVER = "../../../plugins/spot/server/main.ts";
 const PICKER = "../../../plugins/spot/server/picker.ts";
 const COMMAND_LINE_TOOLS = ["jscpd", "oxfmt"];
 const CLAUDE_CODE_TYPES = "claude-code";
-const IMPORTED_BY_PLUGIN_FILES = [
+const IMPORTED_WHERE_KNIP_FOLLOWS_NO_IMPORT = [
   "../../../plugins/spot/hooks/commands.ts",
   "../../../plugins/spot/hooks/permissions.ts",
   "../../../plugins/spot/hooks/session.ts",
@@ -20,7 +20,7 @@ const IMPORTED_BY_PLUGIN_FILES = [
 export default {
   workspaces: {
     ".": {
-      entry: [MOD, SERVER, PICKER, ...IMPORTED_BY_PLUGIN_FILES],
+      entry: [MOD, SERVER, PICKER, ...IMPORTED_WHERE_KNIP_FOLLOWS_NO_IMPORT],
       project: [
         "../../../plugins/**/*.ts",
         "!../../../plugins/*/dist/**",

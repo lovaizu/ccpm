@@ -153,12 +153,13 @@
      {
       "id": "N12",
       "about": "the whole",
-      "what": "Does a name or a test tell the reason for each piece of code, and each state it keeps, that a reader would otherwise straighten or take out?",
+      "what": "Does a name or a test tell the reason for each piece of code, and each state it keeps, that a reader would otherwise straighten or take out, with no comment or docstring left, except directives to tools, license notices, and each test's Given, When, and Then?",
       "why": "Whoever doesn't know why a roundabout line or a kept value is there takes it out and brings back the fault it was for, or leaves it for good out of fear. [Chesterton's fence](https://abseil.io/resources/swe-book/html/ch03.html), as Software Engineering at Google applies it to code, asks for the reason before the change. The reason stands in a name or a test and not in a comment, as a comment stays silent when the code beside it changes.",
       "items": [
        "So that you find what a reader would straighten, read the files that change most as one who knows the language but not the purpose, and mark each piece of code that looks wrong, roundabout, or more than it needs, such as a wait before a retry, and each value kept after a call returns that could be read or worked out again.",
        "So that only a reason that holds is told, look for the reason of each in the commit that brought it, such as by `git log -L 40,42:sync.py`, in the tests, and in the choices for the whole code.",
        "So that whoever undoes it learns of it, write a test that fails without it, whose name says the case it's for, or move it into a function or a constant whose name says the reason, such as `wait_out_rate_limit()`.",
+       "So that nothing is left that goes out of date unseen, take out each comment and docstring that the question doesn't allow, once a name or a test tells the reason that it gives, where it gives one that holds.",
        "Where nothing tells a reason, take a kept value out as N8 does an element that nothing needs, once the tests and a run without it show no difference, and leave any other piece as it is, and ask the person who owns the code why it's there."
       ]
      }

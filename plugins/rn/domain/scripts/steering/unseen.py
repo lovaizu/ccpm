@@ -49,9 +49,11 @@ def _unread(work: WorkPlace, steering: Steering, host: Host) -> list[str]:
 
 
 def _since(work: WorkPlace, commit: str, host: Host) -> list[str]:
-    of_the_branch_itself = ["--first-parent", "--no-merges", "--format=", "--name-only", "-z"]
+    of_the_branch_itself = ["--first-parent", "--format=", "--name-only", "-z"]
+    of_a_merge_what_neither_side_held = "--cc"
     record = f":(exclude,top){os.path.relpath(work.folder, work.worktree)}"
-    argv = ["git", "log", *of_the_branch_itself, f"{commit}..HEAD", "--", ":/", record, *_LOCKS]
+    argv = ["git", "log", *of_the_branch_itself, of_a_merge_what_neither_side_held]
+    argv += [f"{commit}..HEAD", "--", ":/", record, *_LOCKS]
     changed = sorted({each for each in host(argv, work.worktree).out.split("\0") if each})
     if not changed:
         return []

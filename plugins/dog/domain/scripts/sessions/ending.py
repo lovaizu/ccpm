@@ -10,7 +10,7 @@ from sessions.turn import Shown
 _STOP = "/rn:dn"
 _LIMIT_SECONDS = 600.0
 _LOOK_SECONDS = 5.0
-_LOOK_FOR_TURN_SECONDS = 0.25
+_BELOW_SHORTEST_TURN_SECONDS = 0.25
 
 
 def leave_whole_on_github(session: Place, clock: Clock) -> None:
@@ -31,7 +31,7 @@ def leave_whole_on_github(session: Place, clock: Clock) -> None:
                 f"{session.piece.named} isn't stopped, as {missing} after ten minutes: have the"
                 " user see to it there, then stop it again."
             )
-        clock.pause_seconds(_LOOK_SECONDS if began else _LOOK_FOR_TURN_SECONDS)
+        clock.pause_seconds(_LOOK_SECONDS if began else _BELOW_SHORTEST_TURN_SECONDS)
 
 
 def _out_of_turn(session: Place, clock: Clock, deadline_epoch_seconds: float) -> Shown | None:

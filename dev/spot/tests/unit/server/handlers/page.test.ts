@@ -300,7 +300,7 @@ test("Given an image's path that isn't URL-encoded, when the page asks for it, t
   });
 });
 
-test("Given an HTML file's address, when the HTML file's sandbox asks for a file beside it with no token and Origin null, then it gets it sandboxed, an origin of no site, so that it can read neither the page's token nor spot's API, while its modules and fonts still load", async () => {
+test("Given an HTML file's sandbox, when it asks for a file beside it, then it gets it with CORS open, for modules and fonts, and sandboxed, so that it can't read the page's token or spot's API", async () => {
   const ask = handler();
   const { address } = htmlAddressOf(await (await ask("/api/html?path=docs%2Fdeck.html")).json());
   const response = await ask(address.replace(/deck\.html$/, "deck.css"), {

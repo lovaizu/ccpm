@@ -39,7 +39,7 @@ test("Given a model that no worker runs on, when modelAnswerOf reads the server'
   });
 });
 
-test("Given each translation model, when its passages after the first are sized, then Sonnet's are long and Haiku's short, as each passage reads the whole file from the API's cache, which costs little by Haiku and more by Sonnet, while short ones side by side end sooner", () => {
+test("Given each translation model, when later passages are sized, then Sonnet's are long and Haiku's short, as each rereads the file from the cache, cheap by Haiku alone, and short ones end sooner", () => {
   expect([MODEL_TRAITS.sonnet.passagesAfterFirst, MODEL_TRAITS.haiku.passagesAfterFirst]).toEqual([
     "long",
     "short",
