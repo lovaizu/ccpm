@@ -1,0 +1,68 @@
+{
+  "ost": {
+    "outcome": "spot's users judge a changed HTML file by what its readers will meet, from the pull request's view.",
+    "opportunities": [
+      {
+        "opportunity": "When I open an HTML file from my pull request's changes, I see only its source, so I can't judge how it looks or what changed for its readers.",
+        "solutions": [
+          {
+            "solution": "The user opens a changed HTML file in the pull request's view and sees it as a browser shows it, tells what the pull request changed in it, comments on what they see, and turns to the diff of the source's lines when they need it.",
+            "target": true,
+            "assumptions": [
+              "What changed can be told on the page as drawn, also on a slide that doesn't show at first, without spoiling how the page looks.",
+              "What was removed, and a change that shows nowhere by itself, such as one in a style or a script, doesn't pass unnoticed.",
+              "A comment given on the drawn page lands on the lines that the user meant, on the pull request's side of the diff."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "プルリクエストの変更一覧からスライドなどのHTMLファイルを開いた人が、ソースの差分ではなくブラウザーで見るとおりの画面を見て、どこが変わったかがわかり、気になった所をその場でコメントできるようにする。",
+    "why": "今はソースの行の差分しか出ず、読む人にどう見えるかを確かめるには、プルリクエストの画面を離れて全ファイルの一覧から開き直し、変わった所も自分で探すことになるから。"
+  },
+  "tasks": [],
+  "decisions": [
+    "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
+    "The user's: they talk in dog's session, so each question, report, and hand-over goes there by SendMessage, one decision at a time, and an answer marked there as the user's is their word."
+  ],
+  "flow": {
+    "phases": [
+      {
+        "phase": "inception",
+        "word": "awaited"
+      }
+    ],
+    "at": "inception",
+    "language": "ja",
+    "way": {
+      "what": "まず、変更のあるHTMLのスライドを実際のspotの画面に出し、変わった所に印を付ける試作で、見た目を崩さずに変更箇所がわかるかを確かめる。確かめられたら、削除された所や見た目に出ない変更の伝え方、コメント、ソースの差分への切り替えまでを作り、実際の画面で確かめる。",
+      "why": "HTMLの表示とコメントの仕組みは既にあるが、変わった所を表示中の画面で伝えられるかはまだわからず、最初は隠れているスライドの変更などで後から無理だとわかると、作ったものの多くが無駄になるから。",
+      "without": [
+        "refactoring"
+      ],
+      "begun": true
+    }
+  },
+  "redesign": {
+    "asked": [
+      "an aim changed the purpose"
+    ]
+  },
+  "facts": [
+    "an aim changed the tree"
+  ],
+  "rn": "0.20.0",
+  "running": [
+    {
+      "part": "first",
+      "name": "HTMLの変更箇所に印を付ける試作",
+      "for": "見た目を崩さずに変更箇所がわかるかを確かめるため",
+      "phase": "construction"
+    },
+    {
+      "part": "architect"
+    }
+  ]
+}
