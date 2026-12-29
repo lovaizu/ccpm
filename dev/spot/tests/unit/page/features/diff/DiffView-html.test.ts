@@ -203,6 +203,10 @@ const japanese = {
   },
 };
 
+test.todo(
+  "TODO(rn@ccpm): Given a changed HTML file's diff, when the frame shows the file, then what the pull request changed is marked over it, and the header tells of each change that the frame can't show",
+);
+
 test("Given the diff of a Japanese HTML file shown, when the user turns translation on, then the frame's texts alone go to be translated, and the translation shows in place", async () => {
   await showDiff(japanese, text(JAPANESE));
   replyToTranslation(1);

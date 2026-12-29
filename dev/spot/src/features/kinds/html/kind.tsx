@@ -140,8 +140,6 @@ export const html: Kind = {
       translated: () => handed.translated() && !isShown(),
     });
     const ofNewFile = framed.bodyOf({ lines: () => newLines() ?? [], translation });
-    // TODO(rn@ccpm): mark over the frame what the pull request changed, from the diff and its two
-    // sides, and tell in the header of the changes that the frame can't show.
     const shown: Body = (selected, onPick) =>
       ofNewFile(selected, (range) => onPick({ ...range, side: "new" }));
     return {
