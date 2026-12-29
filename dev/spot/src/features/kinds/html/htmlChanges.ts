@@ -43,6 +43,7 @@ const NEVER_DRAWN = new Set([
   "template",
   "title",
 ]);
+const NEVER_BOXED = new Set(["br", "optgroup", "option", "source", "track", "wbr"]);
 const HEADING = /^h[1-6]$/;
 const KEEPS_SPACES = new Set(["listing", "plaintext", "pre", "textarea", "xmp"]);
 const HTML_SPACES = /[\t\n\f\r ]+/g;
@@ -105,7 +106,7 @@ function itemOf(read: Read, numbers: Map<string, number>): Item {
 
 function readInto(read: Read, node: Parent, numbers: Map<string, number>): Item {
   for (const child of node.childNodes) {
-    if ("tagName" in child) read.content.push(elementOf(child, read.keepsSpaces, numbers));
+    if ("tagName" in child) read.content.push(elementOf(child, read, numbers));
     else if ("value" in child) read.content.push(child.value);
     else if ("data" in child) read.comments.push(child.data.trim());
     else read.opening = JSON.stringify([child.name, child.publicId, child.systemId]);
@@ -113,15 +114,15 @@ function readInto(read: Read, node: Parent, numbers: Map<string, number>): Item 
   return itemOf(read, numbers);
 }
 
-function elementOf(element: Element, keptAbove: boolean, numbers: Map<string, number>): Item {
+function elementOf(element: Element, holder: Read, numbers: Map<string, number>): Item {
   const attributes = element.attrs.map(({ name, value }) => [name, value]).sort();
   const item = readInto(
     {
       tag: element.tagName,
-      mark: markOf(element),
+      mark: NEVER_BOXED.has(element.tagName) ? holder.mark : markOf(element),
       id: element.attrs.find(({ name }) => name === "id")?.value,
       opening: JSON.stringify([element.tagName, attributes]),
-      keepsSpaces: keptAbove || KEEPS_SPACES.has(element.tagName),
+      keepsSpaces: holder.keepsSpaces || KEEPS_SPACES.has(element.tagName),
       content: [],
       comments: [],
     },

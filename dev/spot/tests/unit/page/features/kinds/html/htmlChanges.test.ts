@@ -150,6 +150,18 @@ test("Given a line break removed while a new slide holds another, when the chang
   expect(changes(old, now)).toEqual({ marks: ["5:1"], unshown: 1 });
 });
 
+test("Given a line break added to a sentence, when the changes are read, then its paragraph is marked, as a break has no box to mark", () => {
+  const old = page("<p>One", "two</p>");
+  const now = page("<p>One<br>", "two</p>");
+  expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 0 });
+});
+
+test("Given a video's source changed, when the changes are read, then the video is marked, as a source has no box to mark", () => {
+  const old = page('<video><source src="a.mp4"></video>');
+  const now = page('<video><source src="b.mp4"></video>');
+  expect(changes(old, now)).toEqual({ marks: ["4:1"], unshown: 0 });
+});
+
 test("Given words put in bold, when the changes are read, then the bold alone is marked", () => {
   expect(changes(page("<p>one two</p>"), page("<p>one <b>two</b></p>"))).toEqual({
     marks: ["4:8"],

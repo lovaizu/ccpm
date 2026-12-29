@@ -3,12 +3,14 @@ import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { PR_HTML } from "./case";
 import { exchangeOf, expect, expectBeside, expectStand, send, test } from "./harness";
-import { openFile } from "./screens";
+import { openFile, WINDOW_WITH_ROOM_BESIDE_EACH_LINE } from "./screens";
 
-const [COMMENT] = PR_HTML.messages;
+const [COMMENT, SECOND] = PR_HTML.messages;
 const PATH = COMMENT.params.path;
 const PARAGRAPH = "Clean ends for every text file that you keep.";
 const COMMANDS = "pipx install tidy";
+const LAST_COMMAND = "tidy notes.txt";
+const STYLE = "a { color:";
 
 async function expectMarkedAlone(page: Page, part: Locator) {
   const marks = page.frameLocator("iframe").locator("spot-mark");
@@ -19,12 +21,28 @@ async function expectMarkedAlone(page: Page, part: Locator) {
   return { marked: await part.innerText() };
 }
 
+test.use({ viewport: WINDOW_WITH_ROOM_BESIDE_EACH_LINE });
+
 test(PR_HTML.title, async ({ page, spot }) => {
   const lines = readFileSync(join(spot.project, PATH), "utf-8").split("\n");
-  const line = lines.findIndex((each) => each.includes(PARAGRAPH)) + 1;
+  const lineOf = (text: string) => lines.findIndex((each) => each.includes(text)) + 1;
+  const line = lineOf(PARAGRAPH);
+  const [start, end] = [lineOf(COMMANDS), lineOf(LAST_COMMAND)];
   const frame = page.frameLocator("iframe");
   const named = `line ${line} of the new side`;
+  const commandsNamed = `lines ${start}-${end} of the new side`;
   const thread = page.getByRole("region", { name: `Thread on ${named}` });
+  const secondThread = page.getByRole("region", { name: `Thread on ${commandsNamed}` });
+  const changes = page.getByRole("group", { name: "Changes" });
+  const onlyInSource = changes.getByRole("button", { name: "1 only in Source" });
+  const addedLine = (text: string) =>
+    page.locator('[data-content] > [data-line-type="change-addition"]', { hasText: text });
+  const beside = async (name: string, at: number) => {
+    const number = page.locator(
+      `[data-gutter] > [data-column-number="${at}"]:not([data-line-type="change-deletion"])`,
+    );
+    return expectBeside(page.getByRole("button", { name: new RegExp(`^${name}`) }), number);
+  };
 
   await spot.did("open the page", async () => {
     await page.goto(spot.url);
@@ -48,28 +66,40 @@ test(PR_HTML.title, async ({ page, spot }) => {
       return { stand, asked };
     },
   );
-  await spot.did("turn to the last slide", async () => {
-    await frame.locator("h1").click();
-    await page.keyboard.press("ArrowRight");
-    await expect(frame.getByRole("heading", { name: "What it trims" })).toBeVisible();
-    await page.keyboard.press("ArrowRight");
-  });
-  await spot.then("the last slide shows with its changed commands alone marked", () =>
-    expectMarkedAlone(page, frame.locator("pre", { hasText: COMMANDS })),
+  await spot.did("go to the first change from the header", () =>
+    changes.getByRole("button", { name: "3 changes" }).click(),
   );
-  await spot.did("show its source", () => page.getByRole("radio", { name: "Source" }).click());
+  await spot.did("go to the next change from the header", () =>
+    changes.getByRole("button", { name: "1 of 2 on the page" }).click(),
+  );
+  await spot.then("the last slide shows with its changed commands alone marked", async () => {
+    await expect(changes.getByRole("button", { name: "2 of 2 on the page" })).toBeVisible();
+    return expectMarkedAlone(page, frame.locator("pre", { hasText: COMMANDS }));
+  });
+  await spot.did("press Point again", () => page.getByRole("button", { name: "Point" }).click());
+  await spot.did("pick the marked commands", () => frame.getByText(COMMANDS).click());
+  await spot.did("write the comment on the marked commands and send it", () =>
+    send(page.getByRole("textbox", { name: `Comment on ${commandsNamed}` }), SECOND.params.comment),
+  );
   await spot.then(
-    "the source's diff shows, with the thread beside the paragraph's line",
+    "the second comment carries the commands' lines on the new side, and waits",
+    async () => ({
+      stand: await expectStand(exchangeOf(secondThread, 0), "Waiting"),
+      named: commandsNamed,
+    }),
+  );
+  await spot.then("the header tells of one change that shows only in Source", async () => {
+    await expect(onlyInSource).toBeVisible();
+    return { told: await onlyInSource.innerText() };
+  });
+  await spot.did("turn to Source from the header", () => onlyInSource.click());
+  await spot.then(
+    "the source's diff shows the changed style, with each thread beside its lines",
     async () => {
       await expect(page.locator("iframe")).toHaveCount(0);
-      await expect(
-        page.locator('[data-content] > [data-line-type="change-addition"]', { hasText: PARAGRAPH }),
-      ).toBeVisible();
-      const number = page.locator(
-        `[data-gutter] > [data-column-number="${line}"][data-line-type="change-addition"]`,
-      );
-      const row = page.getByRole("button", { name: new RegExp(`^${named}`) });
-      return { line, offset: await expectBeside(row, number) };
+      await expect(addedLine(STYLE)).toBeVisible();
+      await expect(addedLine(PARAGRAPH)).toBeVisible();
+      return { offsets: [await beside(named, line), await beside(commandsNamed, end)] };
     },
   );
 });

@@ -16,6 +16,7 @@ import {
   test,
   type Spot,
 } from "./harness";
+import { WINDOW_WITH_ROOM_BESIDE_EACH_LINE } from "./screens";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
 
@@ -123,8 +124,6 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
     },
   );
 }
-
-const WINDOW_WITH_ROOM_BESIDE_EACH_LINE = { width: 1280, height: 1080 };
 
 test.use({ viewport: WINDOW_WITH_ROOM_BESIDE_EACH_LINE });
 

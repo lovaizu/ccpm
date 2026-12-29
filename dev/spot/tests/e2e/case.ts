@@ -197,7 +197,7 @@ export const PR_RENDERED = {
 export const PR_HTML = {
   slug: "pr-diff-html",
   title:
-    "Given tidy on a pull request that changes its slides, when the user opens docs/slides.html's diff in PR mode, comments on the marked paragraph, turns to the last slide, and shows the source, then each slide marks its changed part, the comment carries the paragraph's line on the new side, and the thread sits beside that line in the source",
+    "Given tidy on a pull request that changes its slides, when the user opens docs/slides.html's diff in PR mode, comments on the marked paragraph, goes from the header to the change on a slide that doesn't show, comments on it, and turns to Source for the change that the page can't show, then each slide marks its changed part, each comment carries its lines on the new side, and each thread sits beside its lines in the source",
   project: SLIDES_PULL_REQUEST,
   messages: [
     {
@@ -208,6 +208,17 @@ export const PR_HTML = {
         side: "new",
         diff: true,
         comment: "Say which files these are.",
+      },
+      sent: "at once",
+    },
+    {
+      name: "gone-to commands' comment",
+      command: "comment",
+      params: {
+        path: "docs/slides.html",
+        side: "new",
+        diff: true,
+        comment: "Do readers need pipx first?",
       },
       sent: "at once",
     },
@@ -224,10 +235,22 @@ export const PR_HTML = {
       kind: "then",
       name: "the comment carries the paragraph's line on the new side, and shows Doing",
     },
-    { kind: "did", name: "turn to the last slide" },
+    { kind: "did", name: "go to the first change from the header" },
+    { kind: "did", name: "go to the next change from the header" },
     { kind: "then", name: "the last slide shows with its changed commands alone marked" },
-    { kind: "did", name: "show its source" },
-    { kind: "then", name: "the source's diff shows, with the thread beside the paragraph's line" },
+    { kind: "did", name: "press Point again" },
+    { kind: "did", name: "pick the marked commands" },
+    { kind: "did", name: "write the comment on the marked commands and send it" },
+    {
+      kind: "then",
+      name: "the second comment carries the commands' lines on the new side, and waits",
+    },
+    { kind: "then", name: "the header tells of one change that shows only in Source" },
+    { kind: "did", name: "turn to Source from the header" },
+    {
+      kind: "then",
+      name: "the source's diff shows the changed style, with each thread beside its lines",
+    },
   ],
 } as const satisfies Case;
 
