@@ -1,6 +1,7 @@
 import "../../browser";
 import { expect, test } from "bun:test";
 import { createRoot, flush } from "solid-js";
+import type { LineRange } from "../../../../../../../plugins/spot/contract/thread";
 import { FILE_HEADER } from "../../../../../src/features/sheet/kind";
 import { type DrawnFile, useReadingPlace } from "../../../../../src/features/sheet/readingPlace";
 
@@ -286,6 +287,29 @@ test.each([2, 19])(
     page.place.holdPicked(page.file, { start: line, end: line });
     change(page, page.drawnAs(grownAt8));
     expect(page.scroller.scrollTop).toBe(140);
+  },
+);
+
+test.each<[string, LineRange, (range: LineRange | undefined) => number]>([
+  [
+    "a line removed in a diff",
+    { start: 14, end: 14, side: "old" },
+    (at) => (at?.side === "old" ? 8 : (at?.end ?? 0)),
+  ],
+  [
+    "a JSON object of many lines",
+    { start: 8, end: 15, jsonPath: "a" },
+    (at) => (at?.jsonPath === undefined ? (at?.end ?? 0) : at.start),
+  ],
+])(
+  "Given %s picked, when the page is drawn at another size, then it stays",
+  (_, range, elementOn) => {
+    const page = pageOf(WORDS);
+    page.scrollTo(100);
+    const file = { ...page.file, elementOn };
+    page.place.holdPicked(file, range);
+    page.putBack(file);
+    expect(page.scroller.scrollTop).toBe(100);
   },
 );
 

@@ -21,6 +21,8 @@ type Held = {
 
 type Window = { scroller: Element; topPx: number; bottomPx: number };
 
+type Place = { range: LineRange; topPx: number };
+
 type Shown = { line: number; element: number };
 
 function shownLinesOf(file: DrawnFile, side: LineRange["side"]): Shown[] {
@@ -116,7 +118,7 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
   };
   const hold = (
     file: DrawnFile,
-    readIn: (sheet: HTMLElement, shown: Window) => Read | undefined,
+    readIn: (sheet: HTMLElement, shown: Window) => Place | undefined,
   ) => {
     const sheet = sheetOf();
     const shown = sheet && windowOf(sheet);
@@ -124,7 +126,7 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
     if (!sheet || !shown || !read) return;
     release();
     const { scroller } = shown;
-    const range = withSeen({ start: read.line, end: read.line, ...(side && { side }) }, file.lines);
+    const range = withSeen(read.range, file.lines);
     held = {
       range,
       topPx: read.topPx,
@@ -138,7 +140,10 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
   const holdMiddle = (file: DrawnFile) =>
     hold(file, (sheet, { topPx, bottomPx }) => {
       const nearest = file.rendered ? nearestBelow : firstFrom;
-      return nearest(sheet, file, shownLinesOf(file, side), (topPx + bottomPx) / 2);
+      const read = nearest(sheet, file, shownLinesOf(file, side), (topPx + bottomPx) / 2);
+      if (read === undefined) return undefined;
+      const { line } = read;
+      return { range: { start: line, end: line, ...(side && { side }) }, topPx: read.topPx };
     });
   onSettled(() => release);
   return {
@@ -151,7 +156,7 @@ export function useReadingPlace(sheetOf: () => HTMLElement | undefined, side?: "
       hold(file, (sheet, { topPx, bottomPx }) => {
         const at = file.frameOf(sheet, file.elementOn(picked))?.getBoundingClientRect();
         if (at === undefined || at.bottom <= topPx || at.top >= bottomPx) return undefined;
-        return { line: picked.end, topPx: at.top };
+        return { range: picked, topPx: at.top };
       });
     },
     putBack(file: DrawnFile): void {

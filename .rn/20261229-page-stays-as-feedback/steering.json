@@ -149,7 +149,7 @@
     ],
     "open": []
   },
-  "inspected": "8ccc8f69e989465600ea3ec59bd5536024efc647",
+  "inspected": "c686558c2434e59ed64c7be9bd071f53d52e3c67",
   "judged": "bff030d01fec704cbb5ec6e677fc863df720db59",
   "mended": [
     "A reader whose eyes are on the commented paragraph or above it loses their line when the fix lengthens the text there, which is worse than without the work. The reader commented on a paragraph whose first line was about 250 px from the top, didn't scroll, and asked for five more sentences at its end. With the work, the answer's arrival pushed the paragraph up about 146 px and the heading above it out of view. Without the work, the paragraph stayed exactly where it was. The first run showed the same: the lines above the commented item moved up about 170 px with the work and stayed without it. (Preview of a Markdown file: comment on a paragraph, stay there, and the fix adds text to the end of that paragraph or item)"
@@ -158,5 +158,12 @@
     "この試験の文書には長い表がなく、短い文書でした。いちばん上やいちばん下への飛びは、長い表のある文書と、終わり近くで複数の段落を選んだときに、直す前の版の実ページで再現しています。直したあとは、同じ操作で一度も飛びませんでした。",
     "画面の外の返事へ矢印で移るのは、利用者が自分で選んだ移動で、この作業の前と同じです。元の場所へ戻る手段は新しい機能なので、この作業には入れず、別の課題として提案します。"
   ],
-  "rn": "0.20.0"
+  "rn": "0.20.0",
+  "running": [
+    {
+      "part": "acceptance-tester",
+      "commit": "c686558c2434e59ed64c7be9bd071f53d52e3c67",
+      "tries": 1
+    }
+  ]
 }
