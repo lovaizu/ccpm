@@ -47,6 +47,9 @@ afterEach(async () => {
   await delivered();
   window.dispatchEvent(new WheelEvent("wheel"));
   document.documentElement.scrollTop = 0;
+  document.documentElement.style.cssText = "";
+  document.body.style.cssText = "";
+  Reflect.deleteProperty(document, "scrollingElement");
   for (const type of ["click", "pointerdown", "keydown"]) document.removeEventListener(type, hear);
   window.removeEventListener("message", tell);
   fromPage({ spot: "point", on: false });
@@ -936,31 +939,29 @@ test("Given a marked element taller than a part that scrolls, below the window, 
   ]);
 });
 
-test.each([
-  ["", document.documentElement],
-  [", in a file that names no scrolling element, as one without a doctype does here", null],
-])(
-  "Given a marked element scrolled out of a body that scrolls under a root that holds the window still%s, when the page goes to its mark, then the body scrolls to it",
-  async (_, scrollingElement) => {
-    Object.defineProperty(document, "scrollingElement", {
-      value: scrollingElement,
-      configurable: true,
-    });
-    document.documentElement.style.cssText = "overflow-x: hidden; overflow-y: hidden";
-    document.body.style.cssText = SCROLLING;
-    showPage();
-    lay(document.body, 0, 0, window.innerWidth, window.innerHeight);
-    giveRoomToScroll(document.body, 5000);
-    lay(heading(), 8, 2000, 300, 40);
-    await mark(["2:3"]);
-    const scrolled = spyOn(document.body, "scrollBy").mockClear();
-    await reveal("2:3");
-    document.documentElement.style.cssText = "";
-    document.body.style.cssText = "";
-    Reflect.deleteProperty(document, "scrollingElement");
-    expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
-  },
-);
+function showInScrollingBody(inner?: string): void {
+  document.documentElement.style.cssText = "overflow-x: hidden; overflow-y: hidden";
+  document.body.style.cssText = SCROLLING;
+  showPage(inner);
+  lay(document.body, 0, 0, window.innerWidth, window.innerHeight);
+  giveRoomToScroll(document.body, 5000);
+}
+
+test("Given a marked element scrolled out of a body that scrolls under a root that holds the window still, when the page goes to its mark, then the body scrolls to it, and the window stays", async () => {
+  showInScrollingBody();
+  giveRoomToScroll(document.documentElement, 5000);
+  lay(heading(), 8, 2000, 300, 40);
+  await mark(["2:3"]);
+  const scrolled = [
+    spyOn(document.body, "scrollBy").mockClear(),
+    spyOn(document.documentElement, "scrollBy").mockClear(),
+  ];
+  await reveal("2:3");
+  expect<unknown>(scrolled.map(({ mock }) => mock.calls)).toEqual([
+    downBy(FROM_2000_TO_THE_MIDDLE),
+    [],
+  ]);
+});
 
 test("Given an element that the page sent no mark for, when the page goes to it, then the page stays", async () => {
   const scrolled = await showMarked([8, 2000, 300, 40]);
@@ -1020,6 +1021,19 @@ test("Given a marked element that doesn't show, on a slide in a part that the us
   const kept = spyOn(found("div"), "scrollTo");
   await reveal("2:3");
   expect<unknown>(kept.mock.calls).toEqual([[{ left: 0, top: 40, behavior: "instant" }]]);
+});
+
+test("Given a marked element that doesn't show, on a slide in a file that names no scrolling element, under a root that holds the window still, when the frame goes to the slide's id, then the window is kept where it was", async () => {
+  Object.defineProperty(document, "scrollingElement", { value: null, configurable: true });
+  showInScrollingBody(SLIDE);
+  await mark(["2:3"]);
+  document.documentElement.scrollTop = 40;
+  const kept = spyOn(document.documentElement, "scrollTo").mockClear();
+  await reveal("2:3");
+  expect<unknown[]>([location.hash, kept.mock.calls]).toEqual([
+    "#themes",
+    [[{ left: 0, top: 40, behavior: "instant" }]],
+  ]);
 });
 
 test("Given a slide that's still moving into view, when its marked element shows, then it isn't scrolled to until it rests", async () => {
