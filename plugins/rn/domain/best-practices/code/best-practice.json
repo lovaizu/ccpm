@@ -13,8 +13,7 @@
       "items": [
        "To know what the caller expects, read whatever there says it, such as an issue, the calls in the code, and the tests, and ask where nothing says it or two places disagree.",
        "List each thing that the caller expects as a case with its Given, When, and Then, taking the variations that they treat apart: for a bound, one at it and one just past it; for a collection, none, one, and several where the result differs; for a check of something from outside, no problem, a problem, and could not check; for a result that rests on what came before, one for each order of events that the use brings, such as two sessions that each save a setting.",
-       "Write each case's test under a name that says the behavior, with its Given, When, and Then where the language's tests keep them, such as a docstring in pytest or the test's name in bun. Where the name needs `and`, split the test.",
-       "Where what the caller wants is numbered, such as a user story `US3`, name the number in the case, so that a reader finds what each test serves."
+       "Write each case's test under a name that says the behavior, with its Given, When, and Then where the language's tests keep them, such as a docstring in pytest or the test's name in bun. Where the name needs `and`, split the test."
       ]
      },
      {

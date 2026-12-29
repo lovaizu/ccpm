@@ -252,7 +252,7 @@ test.each([
   ["a removed line", "three(); // An old line three", "Comment on line 3 of the old side"],
   ["an added line", "two(); // A new line two", "Comment on line 2 of the new side"],
 ])(
-  "US5. Given a code file's diff translated, when the user picks %s of the translation, then the comment form opens on its line in its side's file, as on the diff as written",
+  "Given a code file's diff translated, when the user picks %s of the translation, then the comment form opens on its line in its side's file, as on the diff as written",
   async (_, line, place) => {
     await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines(place)], 2);
     await after(() => toggle()?.click());
@@ -272,7 +272,7 @@ test.each([
   },
 );
 
-test("US5. Given the caret in a field beside the diff, when the user presses an added line's number, then the comment form opens on that line", async () => {
+test("Given the caret in a field beside the diff, when the user presses an added line's number, then the comment form opens on that line", async () => {
   await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines("caret")]);
   const lane = document.createElement("div");
   lane.append(document.createElement("textarea"));
@@ -286,7 +286,7 @@ test("US5. Given the caret in a field beside the diff, when the user presses an 
   expect(commentForm()).toBe("Comment on line 2 of the new side");
 });
 
-test("US1. Given text selected on an added line of the diff, when the user releases on it, then the comment form opens on that line with the selected text", async () => {
+test("Given text selected on an added line of the diff, when the user releases on it, then the comment form opens on that line with the selected text", async () => {
   await show("src/a.ts", [{ base: "abc123", paths: ["src/a.ts"] }, diffOfLines("selected")]);
   const added = shownRows().find((each) => each.textContent.startsWith("two(); // 新しい"));
   const words = document.createTreeWalker(added ?? document.body, NodeFilter.SHOW_TEXT).nextNode();
@@ -325,7 +325,7 @@ test.each([
     then: "no lines around it, as no fix moves the old side's",
   },
 ])(
-  "US5. Given $given, when the user picks it, then the comment form opens with $then",
+  "Given $given, when the user picks it, then the comment form opens with $then",
   async ({ sides, line, range }) => {
     await show("src/a.ts", [
       { base: "abc123", paths: ["src/a.ts"] },

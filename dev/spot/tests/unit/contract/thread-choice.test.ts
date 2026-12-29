@@ -92,7 +92,7 @@ test("Given a question alone, not in a list, when questionsIn reads it, then it 
   });
 });
 
-test("US3. Given a card with every field that the thread tool's schema asks for, when questionsIn reads it, then it keeps those fields and no other", () => {
+test("Given a card with every field that the thread tool's schema asks for, when questionsIn reads it, then it keeps those fields and no other", () => {
   const card = SAID_SCHEMA.properties.questions.items;
   const kept = questionsIn([COLOR])[0];
   expect([

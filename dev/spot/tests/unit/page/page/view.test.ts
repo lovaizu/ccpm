@@ -63,7 +63,7 @@ test("Given a file open in Local, when the user chooses PR and then Local, then 
   ]);
 });
 
-test("US10. Given the server kept PR, when the address names no mode, then the address names PR in place of the one in history, and the server is told nothing", async () => {
+test("Given the server kept PR, when the address names no mode, then the address names PR in place of the one in history, and the server is told nothing", async () => {
   const { sent, history } = await viewAt("/?path=a.md", { seen: [], picked: "a.md", mode: "pr" });
   const named = history.get();
   history.back();
@@ -83,7 +83,7 @@ test("Given a file open with a card, when the user closes it, then the address n
   expect([history.get(), sent.at(-1)]).toEqual(["/", { seen: [] }]);
 });
 
-test("US10. Given a file kept with a card, when the address names that file, then its card is open and the server is told nothing", async () => {
+test("Given a file kept with a card, when the address names that file, then its card is open and the server is told nothing", async () => {
   const kept: View = { seen: [], picked: "a.md", open: { kind: "form" } };
   const { view, sent } = await viewAt("/?path=a.md", kept);
   expect([view.card(), sent]).toEqual([{ kind: "form" }, []]);
@@ -118,7 +118,7 @@ test("Given Translate on, when the user turns to PR, then Translate is off", asy
   expect(view.translated()).toBe(false);
 });
 
-test("US10. Given the rendered view, when the user turns to the source, then the server keeps that", async () => {
+test("Given the rendered view, when the user turns to the source, then the server keeps that", async () => {
   const { view, sent, act } = await viewAt("/");
   const first = view.rendered();
   await act(({ setRendered }) => setRendered(false));
@@ -196,7 +196,7 @@ test("Given a change that the server lacks, when the user sees an answer and the
   expect(sent.at(-1)).toEqual({ seen: ["a"] });
 });
 
-test("US10. Given answers seen, when the user sees only those again, then the server is told nothing", async () => {
+test("Given answers seen, when the user sees only those again, then the server is told nothing", async () => {
   const { sent, act } = await viewAt("/", { seen: ["a"] });
   await act(({ see }) => see(["a"]));
   expect(sent).toEqual([]);
@@ -245,7 +245,7 @@ test("Given a heading waiting, when the user opens a link to a file with no head
   expect(view.headingOn("guide.md")).toBeUndefined();
 });
 
-test("US10. Given a view that the server gave with its fields in another order, when the page opens on it, then the server is told nothing", async () => {
+test("Given a view that the server gave with its fields in another order, when the page opens on it, then the server is told nothing", async () => {
   const { sent } = await viewAt("/?path=a.md", { picked: "a.md", rendered: false, seen: [] });
   expect(sent).toEqual([]);
 });

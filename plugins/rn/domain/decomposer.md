@@ -54,7 +54,7 @@ rn's rules for these steps:
 - A story's role-play is a task that makes nothing. It's of the phase `construction`, starts with
   `next` `evaluator`, needs each task that makes a part of the story, and takes the kind that the
   parts share, or `general` where they're of several kinds. Its words give the story, as `As a
-  <role>, I want <want>, so that <why>.`, with its number where it has one, and name where its parts
+  <role>, I want <want>, so that <why>.`, and name where its parts
   lie, and nothing of how it's tried, as the evaluator plays it in its mind before it runs anything.
 - A task that leaves a part of its deliverable to a later one says so in its words, for its maker to
   mark it `TODO(rn@ccpm):`.

@@ -265,14 +265,14 @@ test("Given a diff that is text, when onDiffIn reads it, then it refuses, naming
 const DIFF_AND_SIDE =
   'a comment on lines of the pull request\'s diff must have "diff" true and the "side" of its lines, and a comment on lines of a file neither';
 
-test("US5. Given lines on a side of the diff with no diff, when onDiffIn reads them, then it refuses, naming both together", () => {
+test("Given lines on a side of the diff with no diff, when onDiffIn reads them, then it refuses, naming both together", () => {
   expect(thrown(() => onDiffIn({}, { start: 1, end: 2, side: "new" }))).toEqual({
     type: WrongMessage,
     message: DIFF_AND_SIDE,
   });
 });
 
-test("US5. Given the diff and lines on no side, when onDiffIn reads them, then it refuses, naming both together", () => {
+test("Given the diff and lines on no side, when onDiffIn reads them, then it refuses, naming both together", () => {
   expect(thrown(() => onDiffIn({ diff: true }, { start: 1, end: 2 }))).toEqual({
     type: WrongMessage,
     message: DIFF_AND_SIDE,
@@ -365,11 +365,11 @@ test("Given a thread on the pull request's diff of a whole file, when it is read
   expect(v.is(Thread, { id: "t1", path: "a", diff: true, exchanges: [] })).toBe(true);
 });
 
-test("US5. Given a thread on lines of a side of the diff with no diff, when it is read as a thread, then it is no thread", () => {
+test("Given a thread on lines of a side of the diff with no diff, when it is read as a thread, then it is no thread", () => {
   expect(v.is(Thread, { ...THREAD, lines: { start: 1, end: 2, side: "new" } })).toBe(false);
 });
 
-test("US5. Given a thread on the pull request's diff whose lines lie on no side, when it is read as a thread, then it is no thread", () => {
+test("Given a thread on the pull request's diff whose lines lie on no side, when it is read as a thread, then it is no thread", () => {
   expect(v.is(Thread, { ...THREAD, diff: true })).toBe(false);
 });
 

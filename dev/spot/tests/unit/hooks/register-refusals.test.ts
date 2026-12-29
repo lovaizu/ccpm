@@ -132,7 +132,7 @@ test.each([
   },
 );
 
-test("US3. Given a comment on no file and a server that refuses its state, when it starts, then the terminal says the work is on no file", async () => {
+test("Given a comment on no file and a server that refuses its state, when it starts, then the terminal says the work is on no file", async () => {
   const engine = await started();
   await up(engine);
   chooseModel(engine);

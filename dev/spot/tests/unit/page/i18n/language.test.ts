@@ -14,7 +14,7 @@ import {
 import { createComponent, render } from "@solidjs/web";
 import { type Language, LANGUAGES } from "../../../../../../plugins/spot/contract/languages";
 
-test("US7. Given a browser in English, when its language is asked, then it is English", () => {
+test("Given a browser in English, when its language is asked, then it is English", () => {
   expect(browsersLanguage()).toBe("en");
 });
 

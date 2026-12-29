@@ -24,7 +24,7 @@ rule:
           - kind: concatenated_string
       not:
         any:
-          - regex: '(?s)^"""(US\d+(, US\d+)*\. )?Given\b.*\n\s*When\b.*\n\s*Then\b'
+          - regex: '(?s)^"""Given\b.*\n\s*When\b.*\n\s*Then\b'
             nthChild: 1
             inside:
               kind: block

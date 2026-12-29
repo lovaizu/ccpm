@@ -46,7 +46,7 @@ function marked(): string[] {
   ].map((number) => number.getAttribute("aria-label") ?? "");
 }
 
-test("US1. Given a file shown, when the user picks a line, then the comment form opens with its field holding the focus", async () => {
+test("Given a file shown, when the user picks a line, then the comment form opens with its field holding the focus", async () => {
   await show(["a", "b"]);
   await pick(2);
   expect([form() !== null, document.activeElement === form()]).toEqual([true, true]);

@@ -35,14 +35,13 @@
      {
       "id": "N3",
       "about": "Objectives and key results",
-      "what": "Does each user story say in one sentence under the objective that it serves, `US<n>. As a <role>, I want <want>, so that <why>.`, in the role's words, with a number of its own, a why that says more than the want, and no condition, exception, or means of the product, and do the stories together cover each promise that the product makes its users?",
-      "why": "The developers see what to build, why each role wants it, and what lies outside the product, and name a story by its number wherever they serve it. A [user story](https://www.mountaingoatsoftware.com/agile/user-stories) leaves the solution open and says the benefit in its `so that`.",
+      "what": "Does each user story say in one sentence under the objective that it serves, `As a <role>, I want <want>, so that <why>.`, in the role's words, a why that says more than the want, and no condition, exception, or means of the product, and do the stories together cover each promise that the product makes its users?",
+      "why": "The developers see what to build, why each role wants it, and what lies outside the product. A [user story](https://www.mountaingoatsoftware.com/agile/user-stories) leaves the solution open and says the benefit in its `so that`.",
       "items": [
        "To find what each role is after, take each objective and each promise that the product makes its users, and ask what value the role takes away on its own from a use of the product, such as a deliverable, or a pause and a pick-up. Write it as a story in the role's words.",
        "So that no one has to guess what a story is for, take its why from what's on record, such as a decision of whoever conceived the product, and ask what the want gets the role there. Where nothing records it, judge it from the objective, then the request or issue at hand, then what the product does, and write what says more than the want: `so that my order is paid` only says `I want to pay for my order` again. Where these point to different wants, ask which the role means, with your recommendation.",
        "So that each story is a want and not a step toward one, leave out a want that brings no value on its own, such as answering a question, unless the role wants that means itself, such as working within the tool they already use.",
        "So that each story shows what it's a shot at, set it under the one objective that it serves, a need of those who develop or operate the product under the objective that it protects.",
-       "So that a number always means one story, keep the number of each story that the repository already holds, wherever it's written, and give a new one the next number above every one ever given, which the file's history, such as `git log -p`, shows. A dropped story's number stays unused.",
        "So that the stories give the whole scope, name for each promise the story that carries it, and add one only where none does."
       ]
      },

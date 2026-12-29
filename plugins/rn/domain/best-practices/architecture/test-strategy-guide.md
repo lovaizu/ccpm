@@ -42,7 +42,7 @@ guide links them and copies nothing:
   analysis, and code coverage. Last comes an E2E run of the whole product as its user would use it,
   which is the user acceptance test (UAT), once the product's unit tests pass. The Test strategy
   picks the E2E run, and leaves how each prompt is tried to the writing of the prompt. It picks no
-  integration testing, property-based testing, or traceability.
+  integration testing or property-based testing.
   The E2E run shows how the AI judges each new fact of a real request, and how the parts work
   together. A test that plays a prompt's part checks only
   what its writer copied of the prompt, so its cases pass while the prompt and the scripts drift
@@ -56,7 +56,7 @@ guide links them and copies nothing:
   Each check runs at one of three times, which the Test strategy's row names.
   - During the work, each check of the parts and of the architecture that decides whether a change
     holds, such as lint, unit testing, code coverage, and, for a product that holds no prompt,
-    property-based testing, integration testing, and traceability. It runs on each change, and the work waits on it.
+    property-based testing, and integration testing. It runs on each change, and the work waits on it.
   - At stages, each test that runs the product whole, such as a scenario test of a product that
     holds no prompt. It starts from one pilot run, so that a fault of the setup shows before
     many runs pay for it, since a run takes minutes and a person decides from its results.
@@ -93,7 +93,6 @@ cross.
 | Security testing | Quality | When some data or operation must be open only to those authorized, such as with several users or with public access. | Security, as ISO/IEC 25010 defines it: whether the product defends against attack, and gives each user or system only the access that its authorization allows. | Each attack and each access beyond authorization that its cases name is refused. | ISO/IEC 25010, SWEBOK, CTAL-TTA, CT-AI, Fintan |
 | Privacy testing | Quality | When the product handles personal data. | Whether the product uses personal data only as it allows. | No personal data reaches a use that the product doesn't allow. | SWEBOK |
 | Contract testing | Quality | When the tests use a double of an outside thing that the product doesn't control, such as its host. | Whether the double gives what the real thing gives. The steps of each recorded run run again on each new version of the real thing. | For each recorded step, the real thing gives the same result as the double. | Added, from [ContractTest](https://martinfowler.com/bliki/ContractTest.html) by Martin Fowler |
-| Traceability | Quality | Always, but where the product holds a prompt, as the rule of Prompts says. | Whether each user story has a test, and each test names an existing user story, by its number such as `US3`, or case one level up, which a script checks by name. Whether each test checks what its user story says, which a review checks by reading. | The script finds 0 faults, and the review finds 0 tests that miss what their user story says. | CTFL |
 
 ## Product
 
