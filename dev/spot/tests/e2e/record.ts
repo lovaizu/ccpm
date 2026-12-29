@@ -14,6 +14,7 @@ import type { Recording, Step, Work } from "./recorded";
 const WAIT_MS = 30 * 60_000;
 const POLL_MS = 500;
 const NOTE_MS = 5_000;
+const REVIEW_OF_EARLIER_THREADS = /^What was said on spot's page[\s\S]*<\/review>\n\n/;
 
 type Seen = { at: number; thread: Thread; files: Map<string, string> };
 
@@ -405,7 +406,8 @@ function ownSteps(steps: Step[], isOwn: (path: string, after: number) => boolean
 
 function commentIn(rows: Row[], steps: Step[]): { agent: string; asked: string } {
   const agent = writerOf(rows, steps);
-  return { agent, asked: promptsTo(rows, agent)[0] ?? "" };
+  const given = promptsTo(rows, agent)[0] ?? "";
+  return { agent, asked: given.replace(REVIEW_OF_EARLIER_THREADS, "") };
 }
 
 function replyIn(
@@ -533,7 +535,7 @@ if (import.meta.main) {
   const repository = join(import.meta.dirname, "..", "..", "..", "..");
   const recording: Recording = {
     ...run,
-    how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${run.claudeCode} in one session, on tidy as ${relative(repository, played.project)} makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case ${played.slug} of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: when it was sent, from the first message, and how long it showed Waiting before Doing; the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation.`,
+    how: `Recorded by dev/spot/tests/e2e/record.ts from claude -p ${run.claudeCode} in one session, on tidy as ${relative(repository, played.project)} makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case ${played.slug} of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: when it was sent, from the first message, and how long it showed Waiting before Doing; the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it, but for the review of the earlier threads that the mod puts before a comment, as the double of the mod matches a comment by its own words; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation.`,
   };
   writeFileSync(out, `${JSON.stringify(recording, null, 1)}\n`);
 }

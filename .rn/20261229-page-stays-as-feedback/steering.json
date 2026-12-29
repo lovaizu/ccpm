@@ -22,21 +22,6 @@
   },
   "tasks": [
     {
-      "id": "004",
-      "name": "実ページで動かないことのテスト",
-      "for": "この先の変更で、また読んでいた場所が飛ぶようにならないようにするため",
-      "task": "Add one E2E case in dev/spot/tests/e2e/, with the records and the unit tests under dev/spot/tests/unit/e2e/ that the report then takes, which holds on the real page in Chromium that the file doesn't scroll from the opening of a comment form to its answer, on a line near the window's bottom and on text selected far down a long rendered table, and that each opened field is in the window; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
-      "kind": "test-implementation",
-      "needs": [],
-      "rests_on": [
-        "Task 007 changes dev/spot/src/features/sheet/ and routes/index.tsx at the same time, so build the page to run the case on in a copy outside the worktree, from the committed sources.",
-        "What holds as a worker's change adds lines above the line being read, where the page does scroll, is added to the case by task 008; here the replayed work changes nothing above that line."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "007",
       "name": "書き換わっても読んでいる行を同じ場所に",
       "for": "返事の途中でファイルが書き換わっても、読んでいた行からそのまま続きを読めるようにするため",
@@ -229,10 +214,6 @@
   },
   "rn": "0.20.0",
   "running": [
-    {
-      "part": "004",
-      "role": "generator"
-    },
     {
       "part": "007",
       "role": "generator"

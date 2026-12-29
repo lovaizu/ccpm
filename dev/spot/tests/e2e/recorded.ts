@@ -3,6 +3,7 @@ import goldenPath from "./recorded/golden-path/claude-code-2.1.345.json" with { 
 import prDiff from "./recorded/pr-diff/claude-code-2.1.345.json" with { type: "json" };
 import question from "./recorded/question/claude-code-2.1.345.json" with { type: "json" };
 import replies from "../../video/replies.json" with { type: "json" };
+import stays from "./recorded/stays/claude-code-2.1.358.json" with { type: "json" };
 import * as v from "valibot";
 import { parsed } from "../../../../plugins/spot/contract/message";
 
@@ -50,6 +51,7 @@ function recordingIn(json: unknown, slug: string): Recording {
 const GOLDEN_PATH_RECORD = recordingIn(goldenPath, "golden-path");
 const PR_DIFF_RECORD = recordingIn(prDiff, "pr-diff");
 const QUESTION_RECORD = recordingIn(question, "question");
+const STAYS_RECORD = recordingIn(stays, "stays");
 const REPLIES_RECORD = recordingIn(
   { ...replies, answers: replies.translated.answers },
   "video's replies",
@@ -68,6 +70,7 @@ const RECORDINGS: Readonly<Record<string, Recording>> = {
   "html-file": GOLDEN_PATH_RECORD,
   "json-file": GOLDEN_PATH_RECORD,
   draft: GOLDEN_PATH_RECORD,
+  stays: STAYS_RECORD,
   return: REPLIES_RECORD,
   translation: REPLIES_RECORD,
   cards: REPLIES_RECORD,

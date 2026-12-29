@@ -136,6 +136,10 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
   );
 }
 
+const WINDOW_WITH_ROOM_BESIDE_EACH_LINE = { width: 1280, height: 1080 };
+
+test.use({ viewport: WINDOW_WITH_ROOM_BESIDE_EACH_LINE });
+
 test(PR_DIFF.title, ({ page, spot }) => reviewIn(UNIFIED, page, spot));
 
 test(PR_RENDERED.title, ({ page, spot }) => reviewIn(RENDERED, page, spot));

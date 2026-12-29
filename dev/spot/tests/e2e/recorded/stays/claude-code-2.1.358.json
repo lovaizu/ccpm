@@ -1,0 +1,83 @@
+{
+ "claudeCode": "2.1.358",
+ "model": "claude-opus-5-6",
+ "works": [
+  {
+   "name": "low line's comment",
+   "agent": "aa8456fa6d7b4d66c",
+   "asked": "A comment from spot's page on docs/guide.md, line 29:\n\nWhat does this look like in Vim?",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 5586,
+     "post": "/messages",
+     "body": {
+      "text": "I'll check how tidy is called, then give you the Vim line here."
+     }
+    },
+    {
+     "after": 9818,
+     "post": "/messages",
+     "body": {
+      "text": "Put these two lines in your vimrc, and Vim runs tidy on each text or Markdown file you save, then reloads it:\n\n```vim\nset autoread\nautocmd BufWritePost *.txt,*.md silent !tidy %:p:S\n```\n\nThe first line is there because tidy changes the file on disk, behind Vim's back. I haven't run this in Vim, as it isn't installed here, so try it on one file first."
+     }
+    },
+    {
+     "after": 10929,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: what running tidy on save looks like in Vim, on docs/guide.md:29\nChanged: nothing\nOpen: nothing",
+   "sent": 0,
+   "waited": 275
+  },
+  {
+   "name": "far row's comment",
+   "agent": "abfbb04666189729d",
+   "asked": "A comment from spot's page on docs/guide.md, line 96:\n\nThe text that the user selected on them:\n\n<selected>\nTrailing spaces in .rs files are trimmed\n</selected>\n\nAre the blank lines at the end of these files trimmed too?",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1313,
+     "post": "/messages",
+     "body": {
+      "text": "I'll check what tidy does with blank lines at the end of .rs files, and answer here."
+     }
+    },
+    {
+     "after": 6547,
+     "post": "/messages",
+     "body": {
+      "text": "Yes, tidy removes all blank lines at the end of .rs files, including ones that hold only spaces, and leaves one line break after the last line of text. It treats every kind of file the same way, and a trial run on a small .rs file confirmed it."
+     }
+    },
+    {
+     "after": 7607,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: whether blank lines at the end of .rs files are trimmed too on docs/guide.md:96\nChanged: nothing\nOpen: nothing",
+   "sent": 11619,
+   "waited": 142
+  }
+ ],
+ "how": "Recorded by dev/spot/tests/e2e/record.ts from claude -p 2.1.358 in one session, on tidy as dev/spot/tests/e2e/long.sh makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case stays of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: when it was sent, from the first message, and how long it showed Waiting before Doing; the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it, but for the review of the earlier threads that the mod puts before a comment, as the double of the mod matches a comment by its own words; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation."
+}

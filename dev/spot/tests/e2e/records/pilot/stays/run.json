@@ -1,0 +1,18 @@
+{
+ "case": "Given a long guide with a long table, rendered, when the user comments on a line near the window's bottom, and then on text selected far down the table, then each comment's field is in the window, and the file doesn't scroll from the form's opening to the answer",
+ "spot": "0.8.0",
+ "bun": "1.4.5",
+ "playwright": "1.66.0",
+ "chromium": "160.0.8195.19",
+ "claudeCode": "2.1.358",
+ "model": "claude-opus-5-6",
+ "project": "/tmp/rn-20261229-page-stays-as-feedback-5809204081134711/004/spot-e2e-oMyJ4I/tidy",
+ "start": {
+  "head": "12e79dfd2ec8e2b36dda87e08ac9af0734732d26",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

@@ -11,6 +11,8 @@ export const KINDS = join(import.meta.dirname, "kinds.sh");
 
 export const VIDEO_PULL_REQUEST = join(import.meta.dirname, "..", "..", "video", "pull-request.sh");
 
+const LONG = join(import.meta.dirname, "long.sh");
+
 export const PLACE = { path: "README.md", start: 5, end: 9 } as const;
 
 export type Message = {
@@ -22,6 +24,7 @@ export type Message = {
     end?: number;
     side?: "old" | "new";
     diff?: true;
+    text?: string;
     comment: string | ((card: Question[]) => string);
   };
   to?: string;
@@ -382,6 +385,57 @@ export const DRAFT = {
   ],
 } as const satisfies Case;
 
+export const GUIDE = "docs/guide.md";
+export const LOW_LINE = 29;
+export const FAR_ROW = 96;
+export const FAR_ROW_TEXT = "Trailing spaces in .rs files are trimmed";
+
+export const STAYS = {
+  slug: "stays",
+  title:
+    "Given a long guide with a long table, rendered, when the user comments on a line near the window's bottom, and then on text selected far down the table, then each comment's field is in the window, and the file doesn't scroll from the form's opening to the answer",
+  project: LONG,
+  messages: [
+    {
+      name: "low line's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: LOW_LINE,
+        end: LOW_LINE,
+        comment: "What does this look like in Vim?",
+      },
+      sent: "at once",
+    },
+    {
+      name: "far row's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: FAR_ROW,
+        end: FAR_ROW,
+        text: FAR_ROW_TEXT,
+        comment: "Are the blank lines at the end of these files trimmed too?",
+      },
+      sent: "once done",
+    },
+  ],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open docs/guide.md" },
+    { kind: "did", name: "scroll line 29 to near the window's bottom" },
+    { kind: "did", name: "press line 29" },
+    { kind: "then", name: "the field of the form on line 29 is in the window" },
+    { kind: "did", name: "write the comment on line 29 and send it" },
+    { kind: "then", name: "line 29 is where it was from its form's opening to its answer" },
+    { kind: "did", name: "scroll the table's row on line 96 to near the window's bottom" },
+    { kind: "did", name: "select the row's text" },
+    { kind: "then", name: "the field of the form on line 96 is in the window" },
+    { kind: "did", name: "write the comment on line 96 and send it" },
+    { kind: "then", name: "line 96 is where it was from its form's opening to its answer" },
+  ],
+} as const satisfies Case;
+
 export const SCREEN_NAMES = [
   "no file open",
   "README.md rendered",
@@ -424,6 +478,7 @@ export const CASES: readonly Case[] = [
   RETURN,
   LAYOUT,
   DRAFT,
+  STAYS,
 ];
 
 export function caseOf(title: string): Case {
@@ -443,4 +498,5 @@ export type StepName =
   | (typeof CARDS.steps)[number]["name"]
   | (typeof RETURN.steps)[number]["name"]
   | (typeof LAYOUT.steps)[number]["name"]
-  | (typeof DRAFT.steps)[number]["name"];
+  | (typeof DRAFT.steps)[number]["name"]
+  | (typeof STAYS.steps)[number]["name"];

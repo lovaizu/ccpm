@@ -14,6 +14,7 @@ import {
   PR_RENDERED,
   QUESTION,
   RETURN,
+  STAYS,
   TRANSLATION,
   type Case,
 } from "../../e2e/case";
@@ -38,6 +39,7 @@ const LATER = [
   ["x-return", RETURN],
   ["x-layout", LAYOUT],
   ["x-draft", DRAFT],
+  ["x-stays", STAYS],
 ] as const;
 
 function run(records: string, name: string, played: Case = GOLDEN_PATH): string {

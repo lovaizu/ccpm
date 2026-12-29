@@ -26,6 +26,8 @@ unified diff. The rendered diff takes the same path in the diff as rendered. The
 for the page's parts that draw each view of the diff and lay the threads beside its lines and
 blocks, which the unit tests leave out, so that an update of @pierre/diffs that breaks them fails
 one. They send the same messages, so the rendered diff replays the pull request's diff's record.
+Their window is taller than the other cases', as a card that has no room beside its line goes up
+to show whole.
 The user sends the second comment at once, so that it waits while the first comment's worker works
 on the same file. The second comment names the Python version that tidy needs, as tidy's files
 state none, so that the worker makes the fix that the case checks for, where it would rightly ask
@@ -45,6 +47,11 @@ The other cases stand for what else the user does on the page, one for each.
   replies.json that writes and then takes long enough for the server to start again.
 - The draft's case writes half a comment, opens another file, and comes back, and then sends it
   while `.spot/` can't be written, as what the user writes must stay until the server keeps it.
+- The case where the file stays comments on a long guide of [long.sh](long.sh), first on a
+  paragraph near the window's bottom, and then on text selected in a row far down a long table, as
+  issue #348 reports that the page jumped as feedback was given. It watches the commented line's
+  place in the window at each frame, from before the form opens to the answer, on the real page, as
+  the unit tests' DOM lays nothing out. Its works change no file.
 - The layout's case opens the main screens of [screens.ts](screens.ts). It holds a rendered file to
   a width of 20 full-width characters, about where studies of Japanese find that reading stops
   getting faster.
@@ -120,10 +127,11 @@ The double of gh stands in for GitHub's `gh` command in the cases on a pull requ
 request on GitHub comes from the demo project. It answers by the record that the unit tests' double
 of gh, [gh.ts](../unit/server/gh.ts), replays.
 
-The works of the golden path, the question, and the pull request's diff come from a record of each
-in [recorded/](recorded/), whose `how` says how [record.ts](record.ts) got them. The session that
-records them reads none of the settings, plugins, or CLAUDE.md of the user who records it, so that
-the workers follow no instruction that a user of spot doesn't share. The cards and the translation
+The works of the golden path, the question, the pull request's diff, and the case where the file
+stays come from a record of each in [recorded/](recorded/), whose `how` says how
+[record.ts](record.ts) got them. The session that records them reads none of the settings, plugins,
+or CLAUDE.md of the user who records it, so that the workers follow no instruction that a user of
+spot doesn't share. The cards and the translation
 take the video's [replies.json](../../video/replies.json), whose `how` says how
 [replies.ts](../../video/replies.ts) got it.
 
