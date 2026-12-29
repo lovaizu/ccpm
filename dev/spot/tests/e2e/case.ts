@@ -396,7 +396,7 @@ export const READ_TEXT = "Does tidy follow links? It trims the file that a link 
 export const STAYS = {
   slug: "stays",
   title:
-    "Given a long guide with a long table, when the user comments on a line near the window's bottom and on text selected far down the table, and then asks, rendered and as source, for a section above what they read on, then each form's field is in the window, the file doesn't scroll from a form's opening to the answer, and the line read stays as the lines are added above it",
+    "Given a long guide with a long table, when the user comments on a line near the window's bottom and on text selected far down the table, and then asks, rendered and as source, for a section above what they read on, then each form's field is in the window, also as the comment and the answer grow, the file doesn't scroll from a form's opening to the answer, and the line read stays as the lines are added above it",
   project: LONG,
   messages: [
     {
@@ -453,8 +453,11 @@ export const STAYS = {
     { kind: "did", name: "scroll line 29 to near the window's bottom" },
     { kind: "did", name: "press line 29" },
     { kind: "then", name: "the field of the form on line 29 is in the window" },
+    { kind: "did", name: "write nine lines in the form on line 29" },
+    { kind: "then", name: "the field of the form on line 29 is in the window with its nine lines" },
     { kind: "did", name: "write the comment on line 29 and send it" },
     { kind: "then", name: "line 29 is where it was from its form's opening to its answer" },
+    { kind: "then", name: "the thread on line 29 is in the window with its answer" },
     { kind: "did", name: "scroll the table's row on line 96 to near the window's bottom" },
     { kind: "did", name: "select the row's text" },
     { kind: "then", name: "the field of the form on line 96 is in the window" },

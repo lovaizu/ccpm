@@ -1,21 +1,24 @@
-{"at":1798526920591,"kind":"did","name":"open the page","passed":true}
-{"at":1798526920764,"kind":"did","name":"open docs/guide.md","passed":true}
-{"at":1798526920792,"kind":"did","name":"scroll line 29 to near the window's bottom","passed":true,"saw":{"top":668,"window":720}}
-{"at":1798526920838,"kind":"did","name":"press line 29","passed":true}
-{"at":1798526920854,"kind":"then","name":"the field of the form on line 29 is in the window","passed":true,"saw":{"x":951.296875,"y":559,"width":279.703125,"height":80}}
-{"at":1798526920871,"kind":"did","name":"write the comment on line 29 and send it","passed":true}
-{"at":1798526930495,"kind":"then","name":"line 29 is where it was from its form's opening to its answer","passed":true,"saw":{"from":668,"tops":[668]}}
-{"at":1798526930519,"kind":"did","name":"scroll the table's row on line 96 to near the window's bottom","passed":true,"saw":{"top":655,"window":720}}
-{"at":1798526930639,"kind":"did","name":"select the row's text","passed":true}
-{"at":1798526930653,"kind":"then","name":"the field of the form on line 96 is in the window","passed":true,"saw":{"x":951.296875,"y":559,"width":279.703125,"height":80}}
-{"at":1798526930670,"kind":"did","name":"write the comment on line 96 and send it","passed":true}
-{"at":1798526938726,"kind":"then","name":"line 96 is where it was from its form's opening to its answer","passed":true,"saw":{"from":655,"tops":[655]}}
-{"at":1798526938774,"kind":"did","name":"press line 3","passed":true}
-{"at":1798526938805,"kind":"did","name":"write the comment on line 3 and send it","passed":true}
-{"at":1798526938844,"kind":"did","name":"scroll down to read the answer about links","passed":true,"saw":{"top":370,"line":124}}
-{"at":1798526953454,"kind":"then","name":"the line read stays as lines are added above it, rendered","passed":true,"saw":{"from":{"top":370,"line":124},"to":130,"tops":[370]}}
-{"at":1798526953518,"kind":"did","name":"show the guide's source","passed":true}
-{"at":1798526953588,"kind":"did","name":"press line 1","passed":true}
-{"at":1798526953614,"kind":"did","name":"write the comment on line 1 and send it","passed":true}
-{"at":1798526953654,"kind":"did","name":"scroll down the source to read the answer about links","passed":true,"saw":{"top":372,"line":130}}
-{"at":1798526972517,"kind":"then","name":"the line read stays as lines are added above it, as source","passed":true,"saw":{"from":{"top":372,"line":130},"to":148,"tops":[372]}}
+{"at":1798527028682,"kind":"did","name":"open the page","passed":true}
+{"at":1798527028891,"kind":"did","name":"open docs/guide.md","passed":true}
+{"at":1798527028929,"kind":"did","name":"scroll line 29 to near the window's bottom","passed":true,"saw":{"top":668,"window":720}}
+{"at":1798527028996,"kind":"did","name":"press line 29","passed":true}
+{"at":1798527029047,"kind":"then","name":"the field of the form on line 29 is in the window","passed":true,"saw":{"x":951.296875,"y":559,"width":279.703125,"height":80}}
+{"at":1798527029543,"kind":"did","name":"write nine lines in the form on line 29","passed":true}
+{"at":1798527029580,"kind":"then","name":"the field of the form on line 29 is in the window with its nine lines","passed":true,"saw":{"x":951.296875,"y":441,"width":279.703125,"height":198}}
+{"at":1798527029615,"kind":"did","name":"write the comment on line 29 and send it","passed":true}
+{"at":1798527039256,"kind":"then","name":"line 29 is where it was from its form's opening to its answer","passed":true,"saw":{"from":668,"tops":[668]}}
+{"at":1798527039281,"kind":"then","name":"the thread on line 29 is in the window with its answer","passed":true,"saw":{"x":951.296875,"y":176,"width":279.703125,"height":519}}
+{"at":1798527039297,"kind":"did","name":"scroll the table's row on line 96 to near the window's bottom","passed":true,"saw":{"top":655,"window":720}}
+{"at":1798527039400,"kind":"did","name":"select the row's text","passed":true}
+{"at":1798527039414,"kind":"then","name":"the field of the form on line 96 is in the window","passed":true,"saw":{"x":951.296875,"y":559,"width":279.703125,"height":80}}
+{"at":1798527039433,"kind":"did","name":"write the comment on line 96 and send it","passed":true}
+{"at":1798527048024,"kind":"then","name":"line 96 is where it was from its form's opening to its answer","passed":true,"saw":{"from":655,"tops":[655]}}
+{"at":1798527048068,"kind":"did","name":"press line 3","passed":true}
+{"at":1798527048084,"kind":"did","name":"write the comment on line 3 and send it","passed":true}
+{"at":1798527048110,"kind":"did","name":"scroll down to read the answer about links","passed":true,"saw":{"top":370,"line":124}}
+{"at":1798527062751,"kind":"then","name":"the line read stays as lines are added above it, rendered","passed":true,"saw":{"from":{"top":370,"line":124},"to":130,"tops":[370]}}
+{"at":1798527062811,"kind":"did","name":"show the guide's source","passed":true}
+{"at":1798527062881,"kind":"did","name":"press line 1","passed":true}
+{"at":1798527062898,"kind":"did","name":"write the comment on line 1 and send it","passed":true}
+{"at":1798527062925,"kind":"did","name":"scroll down the source to read the answer about links","passed":true,"saw":{"top":372,"line":130}}
+{"at":1798527081828,"kind":"then","name":"the line read stays as lines are added above it, as source","passed":true,"saw":{"from":{"top":372,"line":130},"to":148,"tops":[372]}}

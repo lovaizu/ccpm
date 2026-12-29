@@ -73,7 +73,22 @@ type Commented = {
   comment: string;
   open: () => Promise<void>;
   steps: Record<"scroll" | "open" | "field" | "send" | "stays", StepName>;
+  asItGrows?: Record<"write" | "written" | "answered", StepName>;
 };
+
+const NINE_LINES = Array.from({ length: 9 }, (_, index) => `Line ${index + 1}`);
+
+async function writeLines(field: Locator, lines: readonly string[]): Promise<void> {
+  for (const [index, line] of lines.entries()) {
+    if (index > 0) await field.press("Shift+Enter");
+    await field.pressSequentially(line);
+  }
+}
+
+async function expectWholeInWindow(part: Locator) {
+  await expect(part).toBeInViewport({ ratio: 1 });
+  return part.boundingBox();
+}
 
 async function commentsOn(page: Page, spot: Spot, on: Commented): Promise<void> {
   const element = drawnAt(page, on.line).first();
@@ -86,10 +101,11 @@ async function commentsOn(page: Page, spot: Spot, on: Commented): Promise<void> 
     return { top: from, window: page.viewportSize()?.height };
   });
   await spot.did(on.steps.open, on.open);
-  await spot.then(on.steps.field, async () => {
-    await expect(field).toBeInViewport({ ratio: 1 });
-    return field.boundingBox();
-  });
+  await spot.then(on.steps.field, () => expectWholeInWindow(field));
+  if (on.asItGrows !== undefined) {
+    await spot.did(on.asItGrows.write, () => writeLines(field, NINE_LINES));
+    await spot.then(on.asItGrows.written, () => expectWholeInWindow(field));
+  }
   await spot.did(on.steps.send, () => send(field, on.comment));
   await spot.then(on.steps.stays, async () => {
     await expectDone(thread, spot.workOf(on.name));
@@ -97,6 +113,9 @@ async function commentsOn(page: Page, spot: Spot, on: Commented): Promise<void> 
     expect(tops).toEqual([from]);
     return { from, tops };
   });
+  if (on.asItGrows !== undefined) {
+    await spot.then(on.asItGrows.answered, () => expectWholeInWindow(thread));
+  }
 }
 
 type Changed = {
@@ -168,6 +187,11 @@ test(STAYS.title, async ({ page, spot }) => {
       field: "the field of the form on line 29 is in the window",
       send: "write the comment on line 29 and send it",
       stays: "line 29 is where it was from its form's opening to its answer",
+    },
+    asItGrows: {
+      write: "write nine lines in the form on line 29",
+      written: "the field of the form on line 29 is in the window with its nine lines",
+      answered: "the thread on line 29 is in the window with its answer",
     },
   });
   await commentsOn(page, spot, {

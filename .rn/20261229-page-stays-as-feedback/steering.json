@@ -22,28 +22,6 @@
   },
   "tasks": [
     {
-      "id": "014",
-      "name": "伸びるカードのテスト",
-      "for": "この先の変更で、長いコメントや返事のせいで読んでいた場所が飛ぶようにならないようにするため",
-      "task": "Extend the E2E case in dev/spot/tests/e2e/ that holds what the user reads in its place, with its records and its unit tests under dev/spot/tests/unit/e2e/, to hold on the real page in Chromium that, on a line near the window's bottom, as a comment of many lines is written and as an answer makes the thread's card taller, the card is whole in the window and the file doesn't scroll; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
-      "kind": "test-implementation",
-      "needs": [
-        {
-          "what": "The E2E case as it holds the worker's change, in the same files",
-          "task": "008"
-        },
-        {
-          "what": "The code that keeps a growing card within the window, without which the case can't pass",
-          "task": "011"
-        }
-      ],
-      "rests_on": [
-        "Task 013 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
-      ],
-      "phase": "construction",
-      "next": "generator"
-    },
-    {
       "id": "006",
       "name": "読みながら返事を受ける一連を確認",
       "for": "コメントしてから返事を読むまで、どこでも読んでいた場所を失わないようにするため",
@@ -194,10 +172,6 @@
     {
       "part": "006",
       "role": "evaluator"
-    },
-    {
-      "part": "014",
-      "role": "orchestrator"
     }
   ]
 }
