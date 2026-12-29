@@ -6,6 +6,7 @@ import {
   addedLineOf,
   exchangeOf,
   expect,
+  expectBeside,
   expectDoing,
   expectDone,
   expectNoReload,
@@ -15,6 +16,7 @@ import {
   test,
   type Spot,
 } from "./harness";
+import { WINDOW_WITH_ROOM_BESIDE_EACH_LINE } from "./screens";
 
 const [ON_REMOVED, ON_ADDED] = PR_DIFF.messages;
 
@@ -51,19 +53,6 @@ const RENDERED: View = {
     element.getByRole("button", { name: `Line ${start}`, exact: true }),
   addedOf: (page, line) => page.locator("ins", { hasText: line }),
 };
-
-async function offsetOf(row: Locator, line: Locator): Promise<number> {
-  const [card, number] = [await row.boundingBox(), await line.boundingBox()];
-  if (card === null || number === null) throw new Error("the thread or its line isn't shown");
-  return card.y - number.y;
-}
-
-async function expectBeside(row: Locator, line: Locator): Promise<number> {
-  const height = (await line.boundingBox())?.height ?? 0;
-  expect(height).toBeGreaterThan(0);
-  await expect.poll(async () => Math.abs(await offsetOf(row, line))).toBeLessThan(height);
-  return offsetOf(row, line);
-}
 
 type Shown = { element: Locator; field: Locator; thread: Locator; row: Locator };
 
@@ -135,8 +124,6 @@ async function reviewIn(view: View, page: Page, spot: Spot): Promise<void> {
     },
   );
 }
-
-const WINDOW_WITH_ROOM_BESIDE_EACH_LINE = { width: 1280, height: 1080 };
 
 test.use({ viewport: WINDOW_WITH_ROOM_BESIDE_EACH_LINE });
 

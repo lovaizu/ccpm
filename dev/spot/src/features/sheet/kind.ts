@@ -8,13 +8,14 @@ import type { Frame } from "./textPick";
 
 export const FILE_HEADER = 0;
 
-export type FileHanded = OpenFile & {
-  lines: Accessor<string[]>;
+export type FramedFile = OpenFile & {
   htmlAddress: (path: Accessor<string>) => Accessor<string>;
   hearChanges: (take: (path: string | undefined) => void) => () => void;
 };
 
-type DiffHanded = OpenFile & { diff: Accessor<Diff> };
+export type FileHanded = FramedFile & { lines: Accessor<string[]> };
+
+type DiffHanded = FramedFile & { diff: Accessor<Diff> };
 
 type SheetLook = "written" | "rendered" | "filled";
 
@@ -29,11 +30,11 @@ export type Parts = {
   isTranslating?: Accessor<boolean>;
   look?: Accessor<SheetLook>;
   body?: Accessor<Body | undefined>;
+  header?: () => JSX.Element;
 };
 
 export type FileParts = Parts & {
   shown?: Accessor<string[] | undefined>;
-  header?: () => JSX.Element;
   elements?: Accessor<SheetElement[] | undefined>;
 };
 

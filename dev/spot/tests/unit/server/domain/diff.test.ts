@@ -226,6 +226,27 @@ test("Given a changed file whose two sides hold 1 MiB and a byte together, when 
   ]).toEqual([1024 * 1024 + 1, { diff: bigDiffOf(top, long, "four"), sides: null }]);
 });
 
+test("Given a changed HTML file with a line of 1 MiB beside the change, as a deck with an image inside has, when its diff is asked, then it gives the diff with both sides", async () => {
+  const image = "a".repeat(1024 * 1024);
+  const [old, now] = [`${image}\none\n`, `${image}\ntwo\n`];
+  const { top, base } = newBase({ "deck.html": old });
+  writeFileSync(join(top, "deck.html"), now);
+  const sides = { old, new: now };
+  expect(await run(top, { base, path: "deck.html" })).toMatchObject({ sides });
+});
+
+test("Given an added HTML file of more than 1 MiB, when its diff is asked, then it gives the diff", async () => {
+  const { top, base } = newBase({});
+  const image = "a".repeat(1024 * 1024);
+  writeFileSync(join(top, "deck.html"), `${image}\n`);
+  git(top, "add", "deck.html");
+  const added: unknown = expect.stringContaining(`+${image}\n`);
+  expect<unknown>(await run(top, { base, path: "deck.html" })).toEqual({
+    diff: added,
+    sides: null,
+  });
+});
+
 test("Given a binary file changed since the base, when its diff is asked, then it is refused, naming a binary file", async () => {
   const { top, base } = newBase({ "a.bin": "one\0" });
   writeFileSync(join(top, "a.bin"), "two\0");

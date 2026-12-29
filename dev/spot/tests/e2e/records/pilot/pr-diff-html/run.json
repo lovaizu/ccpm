@@ -1,0 +1,19 @@
+{
+ "case": "Given tidy on a pull request that changes its slides, when the user opens docs/slides.html's diff in PR mode, comments on the marked paragraph, goes from the header to the change on a slide that doesn't show, comments on it, and turns to Source for the change that the page can't show, then each slide marks its changed part, each comment carries its lines on the new side, and each thread sits beside its lines in the source",
+ "spot": "0.8.0",
+ "bun": "1.4.5",
+ "playwright": "1.66.0",
+ "chromium": "160.0.8195.19",
+ "claudeCode": "2.1.345",
+ "model": "claude-opus-5-5",
+ "gh": "2.108.0",
+ "project": "/tmp/spot-e2e-gGfPT5/tidy",
+ "start": {
+  "head": "dbf99dd0ecc58115c1317ba3ddf569fcb75cf8e0",
+  "isClean": true,
+  "isWorkKept": false
+ },
+ "end": {
+  "status": "passed"
+ }
+}

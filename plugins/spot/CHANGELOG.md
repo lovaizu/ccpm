@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- In your pull request's view, a changed HTML file shows as your browser shows it, with an outline around what changed and a button that brings you to the next change. **Source** still has the diff of the lines.
+
 ## [0.9.0] - 2026-12-29
 
 ### Changed

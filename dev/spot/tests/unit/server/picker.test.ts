@@ -42,6 +42,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  fromPage({ spot: "marks", marks: [], source: SHOWN });
+  location.hash = "";
   await delivered();
   window.dispatchEvent(new WheelEvent("wheel"));
   document.documentElement.scrollTop = 0;
@@ -635,4 +637,448 @@ test("Given a text translated, when the file's script changes its words in place
     [{ spot: "texts", texts: [{ text: "changed" }] }],
     "changed",
   ]);
+});
+
+type Box = [left: number, top: number, width: number, height: number];
+
+function lay(element: Element, ...box: Box): void {
+  element.getBoundingClientRect = () => new DOMRect(...box);
+}
+
+function giveRoomToScroll(element: Element, down: number): void {
+  Object.defineProperty(element, "clientHeight", { value: 200, configurable: true });
+  Object.defineProperty(element, "scrollHeight", { value: 200 + down, configurable: true });
+}
+
+function showPage(inner = '<h1 data-spot-at="2:3">Deck</h1><p data-spot-at="3:3">plain</p>'): void {
+  document.body.innerHTML = inner;
+}
+
+const found = (selector: string) => htmlElement(document.querySelector(selector));
+const heading = () => found("h1");
+
+const marksDrawn = () =>
+  [...document.querySelectorAll("spot-mark")].map((mark) => {
+    const { left, top, width, height } = htmlElement(mark).style;
+    return [left, top, width, height].map((length) => Number.parseFloat(length));
+  });
+
+const Showing = v.object({ spot: v.literal("showing"), marks: v.array(v.string()) });
+
+async function framesDrawn(count = 2): Promise<void> {
+  for (let frame = 0; frame < count; frame += 1) await nextFrame();
+}
+
+async function showingToldAfter(act: () => void): Promise<string[][]> {
+  window.addEventListener("message", tell);
+  told = [];
+  act();
+  await framesDrawn();
+  await delivered();
+  window.removeEventListener("message", tell);
+  return told.filter((data) => v.is(Showing, data)).map((data) => v.parse(Showing, data).marks);
+}
+
+const mark = (marks: string[], source = SHOWN) =>
+  showingToldAfter(() => fromPage({ spot: "marks", marks, source }));
+
+test("Given elements to mark, when the page sends their marks with the source shown, then a mark lies over each, and the page is told that they show", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  lay(plain(), 8, 60, 300, 20);
+  const showing = await mark(["2:3", "3:3"]);
+  expect({ showing, drawn: marksDrawn() }).toEqual({
+    showing: [["2:3", "3:3"]],
+    drawn: [
+      [8, 10, 300, 40],
+      [8, 60, 300, 20],
+    ],
+  });
+});
+
+test("Given a mark drawn, when it's looked at, then it takes no room and no clicks, and lies under Point's light", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  await mark(["2:3"]);
+  const { position, pointerEvents, zIndex } = found("spot-mark").style;
+  fromPage({ spot: "point", on: true });
+  heading().dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+  expect([position, pointerEvents, Number(zIndex) < Number(light().style.zIndex)]).toEqual([
+    "fixed",
+    "none",
+    true,
+  ]);
+});
+
+test("Given a source whose lines differ from those shown, when the page sends marks, then none is drawn, and the page is told that none shows", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  const showing = await mark(["2:3"], `<!-- newer -->\n${SHOWN}`);
+  expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [[]], drawn: [] });
+});
+
+test("Given a source whose lines end with a carriage return where those shown don't, when the page sends marks, then they're drawn", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  expect(await mark(["2:3"], SHOWN.replaceAll("\n", "\r\n"))).toEqual([["2:3"]]);
+});
+
+test("Given a mark that no element of the frame has, when the page sends it, then the page is told that none shows", async () => {
+  showPage();
+  expect(await mark(["9:9"])).toEqual([[]]);
+});
+
+test("Given a marked element, when it moves, as a scroll or a new layout moves it, then its mark moves with it, and the page is told nothing", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  await mark(["2:3"]);
+  const showing = await showingToldAfter(() => lay(heading(), 8, 5, 200, 40));
+  expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [], drawn: [[8, 5, 200, 40]] });
+});
+
+test("Given a marked element that reaches to or past the window's edges, as a new slide does, when it's marked, then its mark's outline lies inside the window", async () => {
+  showPage();
+  lay(heading(), 0, -40, window.innerWidth, window.innerHeight + 80);
+  await mark(["2:3"]);
+  expect(marksDrawn()).toEqual([[2, 2, window.innerWidth - 4, window.innerHeight - 4]]);
+});
+
+test("Given a marked element hidden, when it comes to show, as on a slide turned to, then its mark is drawn, and the page is told that it shows", async () => {
+  showPage('<h1 data-spot-at="2:3" style="display: none">Deck</h1>');
+  lay(heading(), 8, 10, 300, 40);
+  await mark(["2:3"]);
+  const showing = await showingToldAfter(() => {
+    heading().style.display = "block";
+  });
+  expect({ showing, drawn: marksDrawn() }).toEqual({
+    showing: [["2:3"]],
+    drawn: [[8, 10, 300, 40]],
+  });
+});
+
+test("Given a marked element shown, when it's hidden, as a slide turned from is, then its mark goes, and the page is told that none shows", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  await mark(["2:3"]);
+  const showing = await showingToldAfter(() => {
+    heading().style.display = "none";
+  });
+  expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [[]], drawn: [] });
+});
+
+test.each<[string, string, Box]>([
+  ["isn't visible", "visibility: hidden", [8, 10, 300, 40]],
+  ["is transparent", "opacity: 0", [8, 10, 300, 40]],
+  ["is drawn with no width", "", [8, 10, 0, 40]],
+  ["is drawn with no height", "", [8, 10, 300, 0]],
+])(
+  "Given a marked element that %s, when the page sends its mark, then none is drawn, and the page is told that none shows",
+  async (_, style, box) => {
+    showPage(`<h1 data-spot-at="2:3" style="${style}">Deck</h1>`);
+    lay(heading(), ...box);
+    const showing = await mark(["2:3"]);
+    expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [[]], drawn: [] });
+  },
+);
+
+test("Given marks drawn, when the page sends no marks, then each goes, and the page is told that none shows", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  await mark(["2:3"]);
+  const showing = await mark([]);
+  expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [[]], drawn: [] });
+});
+
+test("Given a mark drawn, when the file's script takes it out of the document, then it's put back", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  await mark(["2:3"]);
+  found("spot-mark").remove();
+  await framesDrawn();
+  expect(marksDrawn()).toEqual([[8, 10, 300, 40]]);
+});
+
+const SCROLLING = "overflow-x: auto; overflow-y: auto";
+
+function showInScrollingPart(style = "", partStyle = SCROLLING): void {
+  showPage(
+    `<div style="${partStyle}"><section><h1 data-spot-at="2:3" style="${style}">Deck</h1></section></div>`,
+  );
+  lay(found("div"), 0, 100, 400, 200);
+  lay(found("section"), 0, 0, 400, 900);
+  giveRoomToScroll(found("div"), 700);
+}
+
+test("Given a marked element partly scrolled out of a part that scrolls, when it's marked, then the mark covers only what shows of it", async () => {
+  showInScrollingPart();
+  lay(heading(), 8, 80, 300, 40);
+  await mark(["2:3"]);
+  expect(marksDrawn()).toEqual([[8, 100, 300, 20]]);
+});
+
+test("Given a marked element wholly scrolled out of a part that scrolls, when it's marked, then no mark is drawn, and the page is told that it shows", async () => {
+  showInScrollingPart();
+  lay(heading(), 8, 500, 300, 40);
+  const showing = await mark(["2:3"]);
+  expect({ showing, drawn: marksDrawn() }).toEqual({ showing: [["2:3"]], drawn: [] });
+});
+
+test.each([
+  ["fixed to the window", "position: fixed", SCROLLING],
+  [
+    "placed past a part that doesn't hold it",
+    "position: absolute",
+    `position: static; ${SCROLLING}`,
+  ],
+])(
+  "Given a marked element %s outside a part that scrolls, when it's marked, then the mark covers it whole",
+  async (_, style, partStyle) => {
+    showInScrollingPart(style, partStyle);
+    found("section").style.position = "static";
+    lay(heading(), 8, 500, 300, 40);
+    await mark(["2:3"]);
+    expect(marksDrawn()).toEqual([[8, 500, 300, 40]]);
+  },
+);
+
+async function reveal(revealed: string): Promise<void> {
+  fromPage({ spot: "reveal", mark: revealed });
+  await framesDrawn();
+}
+
+async function showMarked(box: Box, inner?: string) {
+  showPage(inner);
+  lay(heading(), ...box);
+  await mark(["2:3"]);
+  giveRoomToScroll(document.documentElement, 5000);
+  return spyOn(document.documentElement, "scrollBy").mockClear();
+}
+
+const downBy = (top: number) => [[{ left: 0, top, behavior: "instant" }]];
+const FROM_2000_TO_THE_MIDDLE = 2020 - window.innerHeight / 2;
+
+const outlinesDrawn = () =>
+  [...document.querySelectorAll("spot-mark")].map((each) => htmlElement(each).style.outlineWidth);
+
+test("Given two marks in the window, when the page goes to one and then the other, then the one gone to alone has the thicker outline, as neither moves the page", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  lay(plain(), 8, 60, 300, 20);
+  await mark(["2:3", "3:3"]);
+  const drawn = [outlinesDrawn()];
+  for (const each of ["2:3", "3:3"]) {
+    await reveal(each);
+    drawn.push(outlinesDrawn());
+  }
+  expect(drawn).toEqual([
+    ["2px", "2px"],
+    ["4px", "2px"],
+    ["2px", "4px"],
+  ]);
+});
+
+test("Given a marked element outside the window, when the page goes to its mark, then it's scrolled to the middle", async () => {
+  const scrolled = await showMarked([8, 2000, 300, 40]);
+  await reveal("2:3");
+  expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
+});
+
+test("Given a marked element whole in the window, when the page goes to its mark, then the page stays", async () => {
+  const scrolled = await showMarked([8, 10, 300, 40]);
+  await reveal("2:3");
+  expect(scrolled.mock.calls).toEqual([]);
+});
+
+test("Given a marked element scrolled out of a part that scrolls, within the window, when the page goes to its mark, then it's scrolled to", async () => {
+  showInScrollingPart();
+  lay(heading(), 8, 500, 300, 40);
+  await mark(["2:3"]);
+  const scrolled = spyOn(found("div"), "scrollBy");
+  await reveal("2:3");
+  expect<unknown>(scrolled.mock.calls).toEqual(downBy(320));
+});
+
+test("Given a marked element scrolled out of a part that fills the window, as a deck that scrolls from slide to slide has, when the page goes to its mark, then it's scrolled to", async () => {
+  showInScrollingPart();
+  lay(found("div"), 0, 0, window.innerWidth, window.innerHeight);
+  lay(heading(), 8, 2000, 300, 40);
+  await mark(["2:3"]);
+  const scrolled = spyOn(found("div"), "scrollBy");
+  await reveal("2:3");
+  expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
+});
+
+test.each<[string, () => Element | null]>([
+  ["", () => document.documentElement],
+  [" and no doctype", () => null],
+])(
+  "Given a file whose body scrolls in a window that doesn't%s, when the page goes to a mark below, then the body scrolls to it",
+  async (_, scrollingElement) => {
+    const held = "overflow-x: hidden; overflow-y: hidden";
+    Object.defineProperty(document, "scrollingElement", {
+      get: scrollingElement,
+      configurable: true,
+    });
+    document.documentElement.style.cssText = held;
+    document.body.style.cssText = SCROLLING;
+    lay(document.body, 0, 0, window.innerWidth, window.innerHeight);
+    giveRoomToScroll(document.body, 5000);
+    showPage();
+    lay(heading(), 8, 2000, 300, 40);
+    await mark(["2:3"]);
+    const scrolled = spyOn(document.body, "scrollBy").mockClear();
+    await reveal("2:3");
+    document.documentElement.style.cssText = "";
+    document.body.style.cssText = "";
+    Reflect.deleteProperty(document, "scrollingElement");
+    expect<unknown>(scrolled.mock.calls).toEqual(downBy(FROM_2000_TO_THE_MIDDLE));
+  },
+);
+
+test("Given a marked slide taller than the part that scrolls to it, when the page goes to its mark, then the part shows the slide from its top, and the window stays", async () => {
+  showInScrollingPart();
+  lay(heading(), 0, 700, 400, 900);
+  await mark(["2:3"]);
+  const scrolled = [
+    spyOn(found("div"), "scrollBy"),
+    spyOn(document.documentElement, "scrollBy").mockClear(),
+  ];
+  await reveal("2:3");
+  expect<unknown>(scrolled.map(({ mock }) => mock.calls)).toEqual([downBy(600), []]);
+});
+
+test("Given a marked cell of a wide table that scrolls sideways, when the page goes to its mark, then the table scrolls sideways to it", async () => {
+  showInScrollingPart();
+  Object.defineProperty(found("div"), "clientWidth", { value: 400 });
+  Object.defineProperty(found("div"), "scrollWidth", { value: 2000 });
+  lay(heading(), 1000, 120, 100, 40);
+  await mark(["2:3"]);
+  const scrolled = spyOn(found("div"), "scrollBy");
+  await reveal("2:3");
+  expect<unknown>(scrolled.mock.calls).toEqual([[{ left: 850, top: 0, behavior: "instant" }]]);
+});
+
+test.each([
+  ["a part", "overflow-x: hidden; overflow-y: hidden", ""],
+  ["the window", "", "overflow-x: hidden; overflow-y: hidden"],
+])(
+  "Given a marked element on a slide moved out of %s that the user can't scroll, when the page goes to its mark, then nothing scrolls, and the page is told that it doesn't show",
+  async (_, partStyle, bodyStyle) => {
+    document.body.style.cssText = bodyStyle;
+    showInScrollingPart("", partStyle);
+    lay(heading(), window.innerWidth, 120, 300, 40);
+    const showing = await mark(["2:3"]);
+    const scrolled = [
+      spyOn(found("div"), "scrollBy"),
+      spyOn(document.documentElement, "scrollBy").mockClear(),
+    ];
+    await reveal("2:3");
+    document.body.style.cssText = "";
+    expect([showing, ...scrolled.map(({ mock }) => mock.calls)]).toEqual([[[]], [], []]);
+  },
+);
+
+test("Given an element that the page sent no mark for, when the page goes to it, then the page stays", async () => {
+  const scrolled = await showMarked([8, 2000, 300, 40]);
+  await mark(["3:3"]);
+  await reveal("2:3");
+  expect(scrolled.mock.calls).toEqual([]);
+});
+
+test("Given a file still scrolling back, when the page goes to a mark, then it scrolls back no further", async () => {
+  let room = 10;
+  showPage();
+  const part = partScrolling(() => room);
+  lay(heading(), 8, 2000, 300, 40);
+  await mark(["2:3"]);
+  fromPage({ spot: "restore", scrolls: [{ at: [1, 2], left: 0, top: 200 }] });
+  await reveal("2:3");
+  room = 500;
+  await framesDrawn();
+  expect(part.scrollTop).toBe(10);
+});
+
+const SLIDE =
+  '<section id="themes"><h1 data-spot-at="2:3" style="display: none">Deck</h1></section>';
+
+function turnSlide(): void {
+  heading().style.display = "block";
+}
+
+test("Given a marked element that doesn't show, under an element with an id, when the page goes to its mark, then the frame goes to that id, as a link does, and scrolls to the element once it shows and rests", async () => {
+  const scrolled = await showMarked([8, 2000, 300, 40], SLIDE);
+  await reveal("2:3");
+  const { hash } = location;
+  turnSlide();
+  await framesDrawn(3);
+  expect<unknown[]>([hash, scrolled.mock.calls]).toEqual([
+    "#themes",
+    downBy(FROM_2000_TO_THE_MIDDLE),
+  ]);
+});
+
+test("Given a marked element that doesn't show and has an id of its own on a slide with an id, when its own id brings nothing out within 1 s, then the frame goes to the slide's id", async () => {
+  await showMarked([8, 10, 300, 40], SLIDE.replace("<h1", '<h1 id="price"'));
+  const start = performance.now();
+  const clock = spyOn(performance, "now").mockReturnValue(start);
+  await reveal("2:3");
+  const first = location.hash;
+  clock.mockReturnValue(start + 1001);
+  await framesDrawn();
+  clock.mockRestore();
+  expect([first, location.hash]).toEqual(["#price", "#themes"]);
+});
+
+test.each([
+  ["scrolls down alone", "overflow-x: hidden; overflow-y: auto", { left: 0 }],
+  ["doesn't scroll", "overflow-x: hidden; overflow-y: hidden", { left: 0, top: 0 }],
+])(
+  "Given a hidden change with an id, in a part that %s for the user, when the frame goes to the id, then the part stays where the user can't scroll it, as the deck moves its slides there itself",
+  async (_, partStyle, stays) => {
+    showInScrollingPart("display: none", partStyle);
+    heading().id = "themes";
+    await mark(["2:3"]);
+    const put = spyOn(found("div"), "scrollTo");
+    await reveal("2:3");
+    expect<unknown>([location.hash, put.mock.calls]).toEqual([
+      "#themes",
+      [[{ ...stays, behavior: "instant" }]],
+    ]);
+  },
+);
+
+test("Given a slide that's still moving into view, when its marked element shows, then it isn't scrolled to until it rests", async () => {
+  const scrolled = await showMarked([900, 2000, 300, 40], SLIDE);
+  await reveal("2:3");
+  let left = 900;
+  heading().getBoundingClientRect = () => new DOMRect((left -= 10), 2000, 300, 40);
+  turnSlide();
+  await framesDrawn(4);
+  expect(scrolled.mock.calls).toEqual([]);
+});
+
+test.each([
+  ["the user turns the wheel", () => window.dispatchEvent(new WheelEvent("wheel")), 0],
+  ["3 s pass", () => {}, 3001],
+])(
+  "Given the frame waiting for a marked element to show, when %s before it does, then it isn't scrolled to",
+  async (_, act, later) => {
+    const scrolled = await showMarked([8, 2000, 300, 40], SLIDE);
+    const start = performance.now();
+    const clock = spyOn(performance, "now").mockReturnValue(start);
+    await reveal("2:3");
+    act();
+    clock.mockReturnValue(start + later);
+    turnSlide();
+    await framesDrawn(3);
+    clock.mockRestore();
+    expect(scrolled.mock.calls).toEqual([]);
+  },
+);
+
+test("Given a marked element that doesn't show, with no id around it, when the page goes to its mark, then the address stays", async () => {
+  await showMarked([8, 10, 300, 40], '<h1 data-spot-at="2:3" style="display: none">Deck</h1>');
+  location.hash = "#/3";
+  await reveal("2:3");
+  expect(location.hash).toBe("#/3");
 });

@@ -19,6 +19,7 @@ import {
   PLACE,
   PLUGIN,
   PULL_REQUEST,
+  SLIDES_PULL_REQUEST,
   VIDEO_PULL_REQUEST,
   type StepName,
 } from "./case";
@@ -250,6 +251,19 @@ export async function expectDone(exchange: Locator, work: Work) {
   return { stand, messages: await expectMessages(exchange, work) };
 }
 
+async function offsetOf(row: Locator, line: Locator): Promise<number> {
+  const [card, number] = [await row.boundingBox(), await line.boundingBox()];
+  if (card === null || number === null) throw new Error("the thread or its line isn't shown");
+  return card.y - number.y;
+}
+
+export async function expectBeside(row: Locator, line: Locator): Promise<number> {
+  const height = (await line.boundingBox())?.height ?? 0;
+  expect(height).toBeGreaterThan(0);
+  await expect.poll(async () => Math.abs(await offsetOf(row, line))).toBeLessThan(height);
+  return offsetOf(row, line);
+}
+
 export function addedLineOf(work: Work, path: string, before: readonly string[]): string {
   const fixed = work.steps.findLast((step) => "files" in step);
   const text = fixed !== undefined && "files" in fixed ? (fixed.files[path] ?? "") : "";
@@ -282,7 +296,9 @@ export const test = base.extend<{ spot: Spot }>({
     let server: ChildProcess | undefined;
     const played = caseOf(info.title);
     const recording = recordingOf(played.slug);
-    const hasGh = [PULL_REQUEST, VIDEO_PULL_REQUEST, KINDS].includes(played.project);
+    const hasGh = [PULL_REQUEST, SLIDES_PULL_REQUEST, VIDEO_PULL_REQUEST, KINDS].includes(
+      played.project,
+    );
     try {
       spawnSync("sh", [played.project, project], { stdio: "ignore" });
       if (hasGh) putGh(bin);

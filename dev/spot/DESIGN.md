@@ -48,6 +48,10 @@ names.
   compact type, as a card in the lane has no room for a document's. An HTML file takes neither the
   sheet nor the line numbers: it fills the pane in a frame, on the browser's own light canvas
   unless it asks for a dark one, as its own styles say how it looks.
+- **What a pull request changed in an HTML file takes an outline and nothing else,** in the green of
+  an added block, as a tint over the element would change the colors that the developer judges. The
+  outline takes no room and no clicks, so the file looks and works as its readers meet it. The change
+  that the developer went to takes a thicker one, as many can show at once.
 - **A link in a document takes an underline, not the pink,** as a page full of links would spend
   the pink that marks what the developer acts on.
 - **The page starts in the system's light or dark,** as the terminal beside it does. The dark page

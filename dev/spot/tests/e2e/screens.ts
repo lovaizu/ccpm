@@ -6,6 +6,8 @@ const [REMOVED_COMMENT] = PR_DIFF.messages;
 const [ASKED] = QUESTION.messages;
 const [README_COMMENT] = GOLDEN_PATH.messages;
 
+export const WINDOW_WITH_ROOM_BESIDE_EACH_LINE = { width: 1280, height: 1080 };
+
 export type Screen = {
   name: ScreenName;
   open: (page: Page) => Promise<void>;

@@ -13,6 +13,7 @@ const PR_DIFF_PILOT = join(PILOTS, "pr-diff");
 const PR_RENDERED_PILOT = join(PILOTS, "pr-diff-rendered");
 const LANE_WIDTH_PILOT = join(PILOTS, "lane-width");
 const HTML_FILE_PILOT = join(PILOTS, "html-file");
+const PR_HTML_PILOT = join(PILOTS, "pr-diff-html");
 const TRANSLATION_PILOT = join(PILOTS, "translation");
 const CARDS_PILOT = join(PILOTS, "cards");
 
@@ -244,6 +245,10 @@ test("Given a comment on other lines, which no recorded worker took, started and
 
 test("Given the HTML file's pilot's records, when the checks read them, then they find no fault", () => {
   expect(faultsOf(HTML_FILE_PILOT)).toEqual([]);
+});
+
+test("Given the HTML file's diff's pilot's records, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(PR_HTML_PILOT)).toEqual([]);
 });
 
 test("Given the JSON file's pilot's records, when the checks read them, then they find no fault", () => {

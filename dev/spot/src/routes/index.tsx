@@ -94,7 +94,15 @@ function Diff(props: { page: Page; path: string; feedback: Feedback }) {
   const [page, path] = untrack(() => [props.page, props.path] as const);
   const diff = page.reads.diff(() => path);
   const file = openFileOf(page, path, () => newLinesOf(diff()));
-  return <DiffView file={file} feedback={props.feedback} diff={diff} />;
+  return (
+    <DiffView
+      file={file}
+      feedback={props.feedback}
+      diff={diff}
+      htmlAddress={page.reads.htmlAddress}
+      hearChanges={page.changes.hear}
+    />
+  );
 }
 
 export default function FilePage() {

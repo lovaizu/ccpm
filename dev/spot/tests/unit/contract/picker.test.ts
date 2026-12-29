@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
 import {
   fromPickerOf,
+  marksMessage,
   pointMessage,
   reloadMessage,
   restoreMessage,
+  revealMessage,
   toPickerOf,
   translateMessage,
   translationsMessage,
@@ -234,10 +236,43 @@ test("Given each message of the page's makers, when the picker reads it, then it
     restoreMessage([{ at: [0, 1], left: 0, top: 40 }]),
     translateMessage(false),
     translationsMessage([{ text: "A", translation: "B" }]),
+    marksMessage(["2:3"], "<h1>Deck</h1>"),
+    revealMessage("2:3"),
   ];
   expect<unknown[]>(messages.map(toPickerOf)).toEqual(messages);
 });
 
 test("Given a message of the file's own script, when the picker reads it, then it hears nothing", () => {
   expect(toPickerOf({ spot: "slide", at: 1 })).toBeUndefined();
+});
+
+test("Given elements to mark, when the page tells the picker, then the message holds their marks and the source that they were counted in", () => {
+  expect(marksMessage(["2:3", "3:3"], "<h1>Deck</h1>")).toEqual({
+    spot: "marks",
+    marks: ["2:3", "3:3"],
+    source: "<h1>Deck</h1>",
+  });
+});
+
+test("Given a change to go to, when the page tells the picker, then the message says reveal, with its mark", () => {
+  expect(revealMessage("2:3")).toEqual({ spot: "reveal", mark: "2:3" });
+});
+
+test("Given the marks that show in the frame, when the page hears the picker, then it hears them", () => {
+  expect(fromPickerOf({ spot: "showing", marks: ["2:3"] })).toEqual({
+    kind: "showing",
+    marks: ["2:3"],
+  });
+});
+
+test("Given marks that show which hold other than text, when the page hears it, then it hears nothing", () => {
+  expect(fromPickerOf({ spot: "showing", marks: [1] })).toBeUndefined();
+});
+
+test.each([
+  ["marks that hold other than text", { spot: "marks", marks: [1], source: "" }],
+  ["no source that they were counted in", { spot: "marks", marks: ["2:3"] }],
+  ["a mark to go to that isn't text", { spot: "reveal", mark: 1 }],
+])("Given a message with %s, when the picker reads it, then it hears nothing", (_, wrong) => {
+  expect(toPickerOf(wrong)).toBeUndefined();
 });

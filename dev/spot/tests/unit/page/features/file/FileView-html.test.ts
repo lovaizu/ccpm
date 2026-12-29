@@ -1,17 +1,14 @@
 import { keptView, markChanged, open, restorePreferences, setLanguage } from "../../rig";
-import { answerRead, asked, browserSettings, fetchSettings, notices, reply } from "../../browser";
+import { answerRead, asked, notices, reply } from "../../browser";
 import { beforeEach, expect, test } from "bun:test";
-import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import * as v from "valibot";
-import { markedHtml, pickerFor } from "../../../../../../../plugins/spot/server/domain/marks";
-import { displayAsInBrowser } from "../../../displays";
 import { newFolder } from "../../../folders";
-import { after, choose as chooseIn, mountRoute, toggleNamed } from "../../mount";
+import { FOLDER, frameIn, framesInBrowser } from "../../framed";
+import { after, choose as chooseIn, mountRoute } from "../../mount";
 import { answerPassage, partComes, passagesAsked, replyToTranslation } from "../../translating";
-
-const FOLDER = "/html/zyf-nyuFHdv3X25H_IVRB0/";
 
 const DECK = [
   "<section>",
@@ -22,45 +19,27 @@ const DECK = [
 
 const SEEN = DECK.map((line, index) => `${index + 1}\t${line}`).join("\n");
 
-displayAsInBrowser();
-
 let top: string;
 beforeEach(() => {
   top = newFolder();
   mkdirSync(join(top, "docs"));
   writeFileSync(join(top, "docs", "deck.html"), `${DECK.join("\n")}\n`);
 });
-
-Object.assign(browserSettings, {
-  enableIframePageLoading: true,
-  enableJavaScriptEvaluation: true,
-  suppressInsecureJavaScriptEnvironmentWarning: true,
-});
-Object.assign(fetchSettings, {
-  interceptor: {
-    async beforeAsyncRequest({ request }: { request: Request }) {
-      const path = decodeURIComponent(new URL(request.url).pathname.split("/").slice(3).join("/"));
-      const source = readFileSync(join(top, path), "utf-8");
-      return new Response(markedHtml(source, pickerFor(source)), {
-        headers: { "content-type": "text/html;charset=utf-8" },
-      });
-    },
-  },
-});
+framesInBrowser(() => top);
 
 let page: HTMLElement | undefined;
 
-const frame = () => page?.querySelector("iframe") ?? null;
-function frameDocument(): Document {
-  const shown = frame()?.contentDocument;
-  if (shown === null || shown === undefined) throw new Error("the page shows no frame's document");
-  return shown;
-}
+let shown: ReturnType<typeof frameIn>;
 
-const point = () => toggleNamed(page, "Point");
-const translate = () => toggleNamed(page, "Translate");
-const isPointing = () => point()?.getAttribute("aria-pressed") === "true";
+const frame = () => shown.frame();
+const frameDocument = () => shown.frameDocument();
+const point = () => shown.point();
+const translate = () => shown.translate();
+const isPointing = () => shown.isPointing();
 const form = () => page?.querySelector("textarea")?.getAttribute("aria-label") ?? null;
+const clickInFrame = (selector: string) => shown.clickInFrame(selector);
+const postsAsTheFrame = () => shown.postsAsTheFrame();
+const fromFrame = (data: unknown) => shown.fromFrame(data);
 
 function replyAddress(): void {
   reply("GET /api/html, a deck");
@@ -70,22 +49,10 @@ async function showDeck(lines: string[] = DECK): Promise<void> {
   open();
   replyAddress();
   page = (await mountRoute("/?path=docs%2Fdeck.html")).shown;
+  shown = frameIn(page);
   answerRead({ lines }, "/api/file");
   await after(() => {});
   postsAsTheFrame();
-}
-
-function postsAsTheFrame(): void {
-  const parent = v.parse(v.instance(Window), frame()?.contentWindow?.parent);
-  parent.postMessage = (data: unknown) => {
-    setTimeout(() =>
-      parent.dispatchEvent(new MessageEvent("message", { data, source: frame()?.contentWindow })),
-    );
-  };
-}
-
-function fromFrame(data: unknown): void {
-  frame()?.contentWindow?.parent.postMessage(data, "*");
 }
 
 async function changeBeside(text: string, path: string): Promise<void> {
@@ -105,10 +72,6 @@ const shownTitle = () => frameDocument().querySelector("h1")?.textContent;
 
 function choose(name: "Source" | "Rendered"): void {
   chooseIn(page, name);
-}
-
-function clickInFrame(selector: string): void {
-  frameDocument().querySelector<HTMLElement>(selector)?.click();
 }
 
 test("Given an HTML file picked, when the page shows it, then a frame at the address the server gave shows the file as it looks, below a header with Point off and the view on Rendered", async () => {

@@ -155,7 +155,11 @@ You review each file as its readers see it.
   of it with **Point**, as with a browser's element picker.
 - **A JSON file** opens as a document of headings, tables, and paragraphs.
 - **Your branch's pull request** opens from **PR** in the page's header, with the diff of each file,
-  and you comment on it as on a file.
+  and you comment on it as on a file. A changed HTML file shows there as your browser shows it, with
+  an outline around what changed. One button under the header brings you to the next change, or gives
+  the heading of the slide to turn to. **Source** has the diff of the lines, for a change that the
+  page doesn't show, such as a deleted slide. Where a style changed, the page says that parts with no
+  outline may look different too.
 - **A file or a diff in the other language**, English or Japanese, shows its prose in the page's
   language once you press **Translate**. Your own Claude Code translates it, at a cost to your
   session, so no other service gets the text.

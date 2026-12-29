@@ -83,8 +83,8 @@ The user stories that these choices bring about are in [the product vision](PROD
 
 - page (Solid web app): answers for what the user reads and sends, and for the place that each Pick
   names.
-- picker (script): answers for picking and translating inside an HTML file's frame, which the page
-  can't reach.
+- picker (script): answers for picking, translating, and showing what the pull request changed inside
+  an HTML file's frame, which the page can't reach.
 - server (Bun server): answers for keeping what was said and set on the page, for what a browser
   reads of the repository and its pull request, and for telling the page of each change.
 - commands (skills): answers for letting the user or Claude start and stop spot.
@@ -210,6 +210,9 @@ sequenceDiagram
 - An HTML file runs its scripts, those from other sites too, so that the user reviews it at work. As
   they aren't spot's code, the server sends the file sandboxed, with no origin of its own, and gives
   it only the files of its own folder and below, as a browser long kept a local HTML file to them.
+- The pull request's view shows the HTML file as it is now, as the list of all files does, with what
+  changed marked over it, as no reader meets a page mixed from the old and the new. The page tells
+  beside the file of a change that the file can't show, and Source has it.
 
 ```mermaid
 sequenceDiagram

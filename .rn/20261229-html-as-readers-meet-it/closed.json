@@ -1,0 +1,168 @@
+{
+  "tasks": [
+    {
+      "id": "005",
+      "name": "アーキテクチャ方針の更新",
+      "for": "後で開発する人が、プルリクエストの画面でHTMLをどう見せるかとその理由を知ることができるようにするため",
+      "task": "Bring plugins/spot/ARCHITECTURE.md up to what the design's `lasting` says, on the picker's part in Components and on the flow 'An HTML file is reviewed as it looks'.",
+      "kind": "architecture",
+      "needs": [],
+      "rests_on": [
+        "Its only file is plugins/spot/ARCHITECTURE.md, and its figures where one of them shows what `lasting` changes. The code is made by other tasks at the same time."
+      ],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "name": "画面上の印の仕組み",
+      "for": "ページの見た目や操作を崩さずに、変わった所が目に入り、そこへ移れるようにするため",
+      "task": "Make the picker draw, over the elements that the page names, marks that take no room and no clicks and stay on them as the file scrolls, lays out anew, or turns a slide, say which of them show, and bring one into view, with those messages and unit tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are plugins/spot/server/picker.ts, plugins/spot/contract/picker.ts, and their unit tests. It builds no plugins/spot/dist/ and changes nothing under dev/spot/src/, as later tasks use these messages on the page."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "name": "変更箇所の割り出し",
+      "for": "HTMLのどこが変わったかを、探さずに知ることができるようにするため",
+      "task": "Make dev/spot/src/features/kinds/html/htmlChanges.ts, which works out from a diff and its two sides the elements of an HTML file to mark and the changes that no element on the new page can show, with unit tests.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are htmlChanges.ts (new), htmlLines.ts, only to share its reading of elements by their start tags, and their unit tests. It builds no plugins/spot/dist/ and changes no kind.tsx or FileHtml.tsx, as a later task hands its result on to the frame."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "name": "プルリクエスト画面でのHTML表示",
+      "for": "プルリクエストの画面を離れずに、変更したHTMLをブラウザーで見るとおりに確かめ、その場でコメントできるようにするため",
+      "task": "In the pull request's view, show a changed HTML file in the frame that the list of all files draws, with its Point, selection, reload, and Translate, a pick's comment carrying the new side and its lines, and the source's diff under Source.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are dev/spot/src/features/sheet/kind.ts, features/diff/DiffView.tsx, routes/index.tsx, features/kinds/html/kind.tsx, their unit tests, and plugins/spot/dist/, which it builds and commits. The other tasks that run beside it write htmlChanges.ts, htmlLines.ts, plugins/spot/server/picker.ts, and plugins/spot/contract/picker.ts, which are not its own, and they don't build dist/.",
+        "Marking what changed is a later task's: leave it marked TODO(rn@ccpm): where the diff's view is made, so that kind.tsx has one place for it."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "name": "変更箇所の印の試作と確認",
+      "for": "見た目を崩さずに、最初は隠れているスライドでも変わった所がわかることを、実際の画面で確かめるため",
+      "task": "In the pull request's view, hand the frame the changes worked out for the diff so that the changed elements are marked, and try the whole on spot's real page in a browser as its user would, mending what fails.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "The HTML file shown in the pull request's view",
+          "task": "001"
+        },
+        {
+          "what": "The elements to mark, from htmlChanges.ts",
+          "task": "002"
+        },
+        {
+          "what": "The picker drawing the marks it's sent",
+          "task": "003"
+        }
+      ],
+      "rests_on": [
+        "It joins what the other tasks made (the HTML view on a diff, htmlChanges.ts, and the picker's marks), so it tries the joined whole as its people use it and mends what fails in any of those parts. Its next is generator, even in a mend, so that another role judges it.",
+        "Its own files are features/kinds/html/kind.tsx, FileHtml.tsx, their unit tests, and plugins/spot/dist/, which it builds and commits.",
+        "The try takes a changed slide deck in a throwaway repository outside this one, with a change on a slide that doesn't show at first, and also a deck that wasn't written for the try.",
+        "The header's count of changes, going to a change, and telling of those that don't show are a later task's: leave them marked TODO(rn@ccpm):."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "name": "利用者向けの説明の更新",
+      "for": "利用者がプルリクエストの画面でHTMLを見た目どおりに確かめられると知り、開発する人が印の見た目の理由を知るため",
+      "task": "Say in plugins/spot/README.md's line on the pull request that an HTML file shows there as a browser shows it, with what changed marked, put that change under Unreleased in plugins/spot/CHANGELOG.md, and say in dev/spot/DESIGN.md how a mark looks and why.",
+      "kind": "general",
+      "needs": [],
+      "rests_on": [
+        "Its files are plugins/spot/README.md, plugins/spot/CHANGELOG.md, and dev/spot/DESIGN.md. The header's control that goes to each change and tells of those that don't show, with a way to Source, is made at the same time by another task, as the design's decisions describe it."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "name": "プルリクエスト画面のHTMLの通し試験",
+      "for": "印の表示、コメントする行、ソースへの切り替えが後の変更で壊れたら、開発する人が気づけるようにするため",
+      "task": "Add an E2E case, in Chromium, for a changed HTML file in the pull request's view, covering what works today: the user sees the page and its marks, comments on a marked part, which carries the new side and the right line, and turns to Source.",
+      "kind": "test-implementation",
+      "needs": [],
+      "rests_on": [
+        "Its files are under dev/spot/tests/e2e/ and dev/spot/tests/unit/e2e/. It changes nothing under dev/spot/src/ or plugins/spot/ and builds no plugins/spot/dist/, which another task rebuilds and commits while this one runs.",
+        "The header's control that goes to each change, and its words for the changes that don't show, are made at the same time by another task. A later task adds the step for them to this case, so the case's deck has a change on a slide that doesn't show at first and a change that shows nowhere on the page."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "name": "変更箇所を順にたどる操作",
+      "for": "最初の画面に変更がなくても変更箇所へ移れて、削除や見た目に出ない変更も見落とさないようにするため",
+      "task": "In the pull request's view of an HTML file, make the header's one control that tells the number of changes and goes to the next one, and the words for the changes that don't show, which lead to Source. Where the change gone to isn't drawn, say in words where it is, by the nearest heading in the source or else by its line. Try it on spot's real page in a browser as its user would.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Its files are dev/spot/src/features/kinds/html/kind.tsx, FileHtml.tsx, words.ts, htmlChanges.ts only to give what says where a change is, their unit tests under dev/spot/tests/unit/, and plugins/spot/dist/, which it builds and commits. It writes features/sheet/kind.ts, features/diff/DiffView.tsx, or routes/index.tsx only where leading to Source takes it.",
+        "Other tasks write dev/spot/tests/e2e/, dev/spot/tests/unit/e2e/, plugins/spot/README.md, CHANGELOG.md, and dev/spot/DESIGN.md at the same time, so it changes none of them. A later task adds the E2E step that goes to a change and tries the joined whole.",
+        "The try takes a changed slide deck in a throwaway repository outside this one, with a change on a slide that doesn't show at first, a removed part, and a change in a style, and also a deck that wasn't written for the try."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "name": "全体の通し確認と仕上げ",
+      "for": "隠れたスライドや見えない変更まで、順にたどって確かめてコメントできる状態で使えるようにするため",
+      "task": "Add to the E2E case of the HTML file in the pull request's view the steps where the user goes to a change that didn't show, comments on it with the right line, and reads of the changes that don't show and turns to Source from there, and try the whole on spot's real page in a browser as its user would, mending what fails.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "The header's control that goes to each change and tells of those that don't show",
+          "task": "006"
+        },
+        {
+          "what": "The E2E case of the HTML file in the pull request's view",
+          "task": "007"
+        }
+      ],
+      "rests_on": [
+        "It joins what the other tasks made, so it tries the joined whole as its people use it and mends what fails in any of those parts. Its next is generator, even in a mend, so that another role judges it.",
+        "Where it mends the page, it builds and commits plugins/spot/dist/."
+      ],
+      "phase": "construction",
+      "next": "orchestrator",
+      "entry": "01-content",
+      "evaluated": 1,
+      "closed": "completed"
+    }
+  ]
+}

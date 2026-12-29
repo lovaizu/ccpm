@@ -33,6 +33,14 @@ on the same file. The second comment names the Python version that tidy needs, a
 state none, so that the worker makes the fix that the case checks for, where it would rightly ask
 the user which version first.
 
+The HTML file's diff reviews a slide deck in the pull request's view, on the project of
+[slides-pull-request.sh](slides-pull-request.sh), and walks through each of its changes: on the first
+slide, on a slide that doesn't show at first, which the user goes to from the header, and in a style
+that shows nowhere, for which the user turns to Source from the header. The style's change adds a
+line before the parts that the user comments on, so a comment that took the old side's line number
+would name another line and fail the case. The second comment waits behind the first, as no record
+holds a work for either. Its window is as tall as the pull request's diff's.
+
 The other cases stand for what else the user does on the page, one for each.
 
 - The HTML file's case points at a part of a slide and stops the work, and the JSON file's case

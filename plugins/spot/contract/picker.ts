@@ -29,6 +29,17 @@ export function translationsMessage(translations: readonly Translated[]): {
   return { spot: "translations", translations };
 }
 
+export function marksMessage(
+  marks: readonly string[],
+  source: string,
+): { spot: "marks"; marks: readonly string[]; source: string } {
+  return { spot: "marks", marks, source };
+}
+
+export function revealMessage(mark: string): { spot: "reveal"; mark: string } {
+  return { spot: "reveal", mark };
+}
+
 const Strings = v.array(v.string());
 const Coordinate = v.pipe(v.number(), v.finite());
 
@@ -73,6 +84,10 @@ const FromPicker = v.union([
     v.transform(({ texts }) => ({ kind: "texts" as const, texts })),
   ),
   v.pipe(
+    v.object({ spot: v.literal("showing"), marks: Strings }),
+    v.transform(({ marks }) => ({ kind: "showing" as const, marks })),
+  ),
+  v.pipe(
     v.object({ spot: v.literal("used"), addresses: Strings }),
     v.transform(({ addresses }) => ({ kind: "used" as const, addresses })),
   ),
@@ -110,6 +125,8 @@ const FromPage = v.variant("spot", [
     spot: v.literal("translations"),
     translations: v.array(v.object({ text: v.string(), translation: v.string() })),
   }),
+  v.object({ spot: v.literal("marks"), marks: Strings, source: v.string() }),
+  v.object({ spot: v.literal("reveal"), mark: v.string() }),
 ]);
 
 export type ToPicker = v.InferOutput<typeof FromPage>;

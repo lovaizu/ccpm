@@ -5,6 +5,7 @@ import {
   toPickerOf,
   type Translated,
 } from "../contract/picker";
+import { splitLines } from "../contract/reads";
 import { blockTextsIn, putTranslations, putWritten } from "./frameText";
 
 (() => {
@@ -12,6 +13,13 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   const PRESSES_HELD_WHILE_POINTING = ["pointerdown", "pointerup", "mousedown", "mouseup"];
   const ACTS_THAT_END_RESTORING = ["wheel", "keydown", "pointerdown", "touchstart"];
   const RESTORE_WHILE_LAYING_OUT_MS = 3000;
+  const WAIT_FOR_A_SLIDE_TO_TURN_MS = 3000;
+  const WAIT_BEFORE_THE_NEXT_ID_MS = 1000;
+  const CLIPPING = /auto|scroll|hidden|clip/;
+  const HELD_STILL = /hidden|clip/;
+  const SCROLLED_BY_THE_USER = /auto|scroll/;
+  const MARK_OUTLINE_PX = 2;
+  const OUTLINE_GONE_TO_PX = 4;
 
   let pointing = false;
   let lit: Element | undefined;
@@ -105,6 +113,277 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     restoreStep();
   };
 
+  type Box = { left: number; top: number; right: number; bottom: number };
+  type Span = { start: number; end: number };
+  type View = { element: Element; box: Box; scrollsAcross: boolean; scrollsDown: boolean };
+
+  const across = ({ left, right }: Box): Span => ({ start: left, end: right });
+  const down = ({ top, bottom }: Box): Span => ({ start: top, end: bottom });
+
+  const clips = (element: Element): boolean => {
+    const { overflowX, overflowY } = getComputedStyle(element);
+    return CLIPPING.test(`${overflowX} ${overflowY}`);
+  };
+
+  const viewOfPart = (element: Element): View => {
+    const { overflowX, overflowY } = getComputedStyle(element);
+    return {
+      element,
+      box: element.getBoundingClientRect(),
+      scrollsAcross:
+        SCROLLED_BY_THE_USER.test(overflowX) && element.scrollWidth > element.clientWidth,
+      scrollsDown:
+        SCROLLED_BY_THE_USER.test(overflowY) && element.scrollHeight > element.clientHeight,
+    };
+  };
+
+  const viewOfWindow = (holdsStill: boolean): View => {
+    const root = document.documentElement;
+    const { overflowX, overflowY } = getComputedStyle(clips(root) ? root : document.body);
+    const element = document.scrollingElement ?? root;
+    return {
+      element,
+      box: { left: 0, top: 0, right: innerWidth, bottom: innerHeight },
+      scrollsAcross:
+        !holdsStill && !HELD_STILL.test(overflowX) && element.scrollWidth > element.clientWidth,
+      scrollsDown:
+        !holdsStill && !HELD_STILL.test(overflowY) && element.scrollHeight > element.clientHeight,
+    };
+  };
+
+  const viewsAround = (element: Element): { parts: View[]; window: View } => {
+    const parts: View[] = [];
+    let { position } = getComputedStyle(element);
+    const end = clips(document.documentElement) ? document.documentElement : document.body;
+    for (
+      let holder = element.parentElement;
+      holder && holder !== end && position !== "fixed";
+      holder = holder.parentElement
+    ) {
+      const style = getComputedStyle(holder);
+      if (position === "absolute" && style.position === "static") continue;
+      position = style.position;
+      if (clips(holder)) parts.push(viewOfPart(holder));
+    }
+    return { parts, window: viewOfWindow(position === "fixed") };
+  };
+
+  const within = (span: Span, by: Span): Span => ({
+    start: Math.max(span.start, by.start),
+    end: Math.min(span.end, by.end),
+  });
+
+  const unclippedBoxOf = (element: Element): Box =>
+    viewsAround(element).parts.reduce<Box>((box, { box: by }) => {
+      const { start: left, end: right } = within(across(box), across(by));
+      const { start: top, end: bottom } = within(down(box), down(by));
+      return { left, top, right, bottom };
+    }, element.getBoundingClientRect());
+
+  const lengthOf = ({ start, end }: Span): number => Math.round(end - start);
+
+  const broughtInto = (view: Span, span: Span, scrolls: boolean): Span | undefined => {
+    const seen = within(span, view);
+    if (lengthOf(seen) > 0) return seen;
+    return scrolls ? view : undefined;
+  };
+
+  const canBeScrolledTo = (element: Element): boolean => {
+    const box = element.getBoundingClientRect();
+    const { parts, window } = viewsAround(element);
+    let x: Span | undefined = across(box);
+    let y: Span | undefined = down(box);
+    for (const view of [...parts, window]) {
+      x = broughtInto(across(view.box), x, view.scrollsAcross);
+      y = broughtInto(down(view.box), y, view.scrollsDown);
+      if (x === undefined || y === undefined) return false;
+    }
+    return true;
+  };
+
+  const shows = (element: Element): boolean => {
+    const { width, height } = element.getBoundingClientRect();
+    return (
+      width > 0 &&
+      height > 0 &&
+      element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+      canBeScrolledTo(element)
+    );
+  };
+
+  const elementsMarked = (marks: readonly string[]): Map<string, Element[]> => {
+    const elements = new Map(marks.map((mark): [string, Element[]] => [mark, []]));
+    for (const element of document.querySelectorAll(`[${MARK}]`)) {
+      elements.get(String(element.getAttribute(MARK)))?.push(element);
+    }
+    return elements;
+  };
+
+  type Outline = { box: Box; px: number };
+
+  const outlineInWindow = ({ left, top, right, bottom }: Box, px: number): Outline => ({
+    box: {
+      left: Math.max(left, px),
+      top: Math.max(top, px),
+      right: Math.min(right, innerWidth - px),
+      bottom: Math.min(bottom, innerHeight - px),
+    },
+    px,
+  });
+
+  let marked: readonly string[] = [];
+  let goneTo: string | undefined;
+  let toldShowing: string | undefined;
+  let nextMarking = 0;
+  const overlays: HTMLElement[] = [];
+
+  const newOverlay = (): HTMLElement => {
+    const overlay = document.createElement("spot-mark");
+    overlay.style.cssText =
+      "all:initial;position:fixed;z-index:2147483646;pointer-events:none;" +
+      "outline:solid #3a734a";
+    return overlay;
+  };
+
+  const drawOver = (outlines: readonly Outline[]) => {
+    for (const spare of overlays.splice(outlines.length)) spare.remove();
+    for (const [index, { box, px }] of outlines.entries()) {
+      const { left, top, right, bottom } = box;
+      const overlay = (overlays[index] ??= newOverlay());
+      Object.assign(overlay.style, {
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${right - left}px`,
+        height: `${bottom - top}px`,
+        outlineWidth: `${px}px`,
+      });
+      if (!overlay.isConnected) document.documentElement.append(overlay);
+    }
+  };
+
+  let sought:
+    | { element: Element; laterIds: readonly string[]; until: number; restedAt?: string }
+    | undefined;
+
+  const distanceToMiddle = (view: Span, span: Span): number => {
+    const seen = lengthOf(within(span, view));
+    if (seen >= Math.min(lengthOf(span), lengthOf(view))) return 0;
+    if (lengthOf(span) >= lengthOf(view)) return span.start - view.start;
+    return (span.start + span.end - view.start - view.end) / 2;
+  };
+
+  const scrollToMiddle = (element: Element) => {
+    const { parts, window } = viewsAround(element);
+    let target = element;
+    for (const { element: part, scrollsAcross, scrollsDown } of [...parts, window]) {
+      const view = part === window.element ? window.box : part.getBoundingClientRect();
+      const box = target.getBoundingClientRect();
+      const left = scrollsAcross ? distanceToMiddle(across(view), across(box)) : 0;
+      const top = scrollsDown ? distanceToMiddle(down(view), down(box)) : 0;
+      if (left !== 0 || top !== 0) part.scrollBy({ left, top, behavior: "instant" });
+      const isLarger =
+        lengthOf(across(box)) > lengthOf(across(view)) ||
+        lengthOf(down(box)) > lengthOf(down(view));
+      if (isLarger) target = part;
+    }
+  };
+
+  const goToIdAsALinkDoes = (id: string) => {
+    const address = new URL(location.href);
+    address.hash = id;
+    location.replace(address.href);
+  };
+
+  const goToNextId = (element: Element, [id, ...laterIds]: readonly string[]) => {
+    sought = undefined;
+    if (id === undefined) return;
+    const { parts, window } = viewsAround(element);
+    const heldStill = [...parts, window].map(({ element: part, scrollsAcross, scrollsDown }) => ({
+      part,
+      ...(!scrollsAcross && { left: part.scrollLeft }),
+      ...(!scrollsDown && { top: part.scrollTop }),
+    }));
+    const wait = laterIds.length > 0 ? WAIT_BEFORE_THE_NEXT_ID_MS : WAIT_FOR_A_SLIDE_TO_TURN_MS;
+    sought = { element, laterIds, until: performance.now() + wait };
+    goToIdAsALinkDoes(id);
+    for (const { part, ...at } of heldStill) part.scrollTo({ ...at, behavior: "instant" });
+  };
+
+  const scrollToSoughtOnceItRests = () => {
+    if (sought === undefined) return;
+    const { element, laterIds, until, restedAt } = sought;
+    const isShown = shows(element);
+    if (performance.now() > until) {
+      goToNextId(element, isShown ? [] : laterIds);
+      return;
+    }
+    if (!isShown) return;
+    const { left, top } = element.getBoundingClientRect();
+    const at = `${left} ${top}`;
+    if (at !== restedAt) {
+      sought.restedAt = at;
+      return;
+    }
+    scrollToMiddle(element);
+    sought = undefined;
+  };
+
+  const drawMarks = () => {
+    const showing = [...elementsMarked(marked)]
+      .map(([mark, elements]) => ({ mark, elements: elements.filter(shows) }))
+      .filter(({ elements }) => elements.length > 0);
+    drawOver(
+      showing
+        .flatMap(({ mark, elements }) => {
+          const px = mark === goneTo ? OUTLINE_GONE_TO_PX : MARK_OUTLINE_PX;
+          return elements.map((element) => outlineInWindow(unclippedBoxOf(element), px));
+        })
+        .filter(({ box: { left, top, right, bottom } }) => right > left && bottom > top),
+    );
+    const marks = showing.map(({ mark }) => mark);
+    if (JSON.stringify(marks) === toldShowing) return;
+    toldShowing = JSON.stringify(marks);
+    window.parent.postMessage({ spot: "showing", marks }, "*");
+  };
+
+  const markEachFrame = () => {
+    drawMarks();
+    scrollToSoughtOnceItRests();
+    if (marked.length > 0) nextMarking = requestAnimationFrame(markEachFrame);
+  };
+
+  const takeMarks = (marks: readonly string[], source: string) => {
+    const isSameSource =
+      JSON.stringify(splitLines(source)) === JSON.stringify(splitLines(String(shown)));
+    marked = isSameSource ? marks : [];
+    goneTo = undefined;
+    toldShowing = undefined;
+    cancelAnimationFrame(nextMarking);
+    markEachFrame();
+  };
+
+  const hiddenIdsAround = (element: Element): string[] => {
+    const ids: string[] = [];
+    for (let each: Element | null = element; each; each = each.parentElement) {
+      if (each.id !== "" && !shows(each)) ids.push(each.id);
+    }
+    return ids;
+  };
+
+  const reveal = (mark: string) => {
+    const elements = elementsMarked(marked).get(mark) ?? [];
+    const element = elements.find(shows) ?? elements[0];
+    if (element === undefined) return;
+    goneTo = mark;
+    restoring = undefined;
+    sought = undefined;
+    if (shows(element)) {
+      scrollToMiddle(element);
+      return;
+    }
+    goToNextId(element, hiddenIdsAround(element));
+  };
+
   const sentTexts = new Set<string>();
   let translations: Translated[] = [];
 
@@ -143,6 +422,8 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
       translations = message.translations;
       showTranslated();
     }
+    if (message.spot === "marks") takeMarks(message.marks, message.source);
+    if (message.spot === "reveal") reveal(message.mark);
   });
 
   for (const act of ACTS_THAT_END_RESTORING) {
@@ -150,6 +431,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
       act,
       () => {
         restoring = undefined;
+        sought = undefined;
       },
       true,
     );
