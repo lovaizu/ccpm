@@ -150,22 +150,11 @@
     "open": []
   },
   "rn": "0.20.0",
+  "inspected": "e2c1b919a9f6df69d611d02bf6e3d4dfc65a9194",
   "running": [
     {
       "part": "acceptance-tester",
       "commit": "bff030d01fec704cbb5ec6e677fc863df720db59"
-    }
-  ],
-  "inspected": "bff030d01fec704cbb5ec6e677fc863df720db59",
-  "findings": [
-    {
-      "id": "f2",
-      "by": "inspector",
-      "what": "The pull request's description tells only that the file stays as the user opens a comment, sends it, and gets its answer. The diff also holds the line being read as the file's text changes by itself (a new module, readingPlace.ts), keeps an open card within the window as it grows, caps a written field at 30% of the window's height, and stands a comment in a table beside its row. A reviewer who goes by the description and issue #348 doesn't know why these are there.",
-      "where": [
-        "the pull request's description"
-      ],
-      "tidying": true
     }
   ]
 }

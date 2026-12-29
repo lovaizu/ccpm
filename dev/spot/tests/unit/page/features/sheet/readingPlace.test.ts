@@ -103,6 +103,18 @@ test("Given a file scrolled down, when lines are added in the window's lower hal
   expect(page.scroller.scrollTop).toBe(100);
 });
 
+test("Given a rendered file with elements that aren't drawn as the place is read, when lines are added above, then a drawn element stays", () => {
+  const page = pageOf(WORDS, { rendered: true });
+  page.scrollTo(100);
+  const partlyDrawn: DrawnFile = {
+    ...page.file,
+    frameOf: (sheet, element) =>
+      element > 5 && element < 15 ? undefined : page.file.frameOf(sheet, element),
+  };
+  change(page, page.drawnAs(added(3)), partlyDrawn);
+  expect(page.scroller.scrollTop).toBe(160);
+});
+
 test("Given a rendered file that draws its notes at its end, when what's below the window grows, then the page stays", () => {
   const isNote = (line: number) => line % 2 === 0;
   const drawnWith = (page: ReturnType<typeof pageOf>, grownPx: number): DrawnFile => {
