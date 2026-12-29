@@ -44,10 +44,9 @@
       },
       {
         "phase": "inspection",
-        "word": "awaited"
+        "word": "given"
       }
     ],
-    "at": "inspection",
     "language": "ja"
   },
   "end": "仕上がりの検査を待っています",
@@ -85,10 +84,5 @@
     "open": []
   },
   "untold": true,
-  "rn": "0.20.0",
-  "running": [
-    {
-      "part": "acceptance-tester"
-    }
-  ]
+  "rn": "0.20.0"
 }
