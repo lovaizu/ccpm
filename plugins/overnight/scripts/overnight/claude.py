@@ -5,7 +5,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Any
 
-_NO_CONVERSATION_IN_CLAUDE_CODE_2_1_332 = "No conversation found with session ID"
+_NO_CONVERSATION = "No conversation found with session ID"
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,7 @@ def go_on(
     work_dir: str, allowed_tools: str, prompt: str, go_on_prompt: str, session_id: str
 ) -> Reply:
     reply = ask(work_dir, allowed_tools, go_on_prompt, session_id, new=False)
-    if not reply.reason.startswith(_NO_CONVERSATION_IN_CLAUDE_CODE_2_1_332):
+    if not reply.reason.startswith(_NO_CONVERSATION):
         return reply
     return ask(work_dir, allowed_tools, prompt, session_id, new=True)
 

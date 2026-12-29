@@ -2,9 +2,9 @@ import { readdirSync } from "node:fs";
 import solidV2 from "eslint-plugin-solid/configs/v2";
 import { defineConfig, type DummyRuleMap } from "oxlint";
 
-const fromOutsideTheSettingsFolder = (path: string) => `**/${path}`;
-const PAGE = fromOutsideTheSettingsFolder("dev/spot/src");
-const PLUGIN = fromOutsideTheSettingsFolder("plugins/spot");
+const anywhere = (path: string) => `**/${path}`;
+const PAGE = anywhere("dev/spot/src");
+const PLUGIN = anywhere("plugins/spot");
 const KINDS = readdirSync(new URL("../../spot/src/features/kinds/", import.meta.url), {
   withFileTypes: true,
 })
@@ -14,14 +14,11 @@ const VIEWS = ["file", "diff"];
 const ASSERTING_NOTHING = [
   ...["contract", "server", "hooks"].map((part) => `${PLUGIN}/${part}/**`),
   `${PAGE}/**`,
-  fromOutsideTheSettingsFolder("dev/spot/tests/**"),
+  anywhere("dev/spot/tests/**"),
 ];
-const UNTYPED_AS_NO_PUSH_HAS_THE_DECLARATIONS_OF_CLAUDE_CODE = [
-  `${PLUGIN}/hooks/**`,
-  fromOutsideTheSettingsFolder("dev/spot/tests/unit/hooks/**"),
-];
+const UNTYPED = [`${PLUGIN}/hooks/**`, anywhere("dev/spot/tests/unit/hooks/**")];
 
-const TYPED_DEFAULTS_NOT_CHOSEN = [
+const TYPED_DEFAULTS = [
   "await-thenable",
   "no-array-delete",
   "no-base-to-string",
@@ -45,7 +42,7 @@ function refusal(folders: string[], message: string): Refusal {
   return { group: folders.map((folder) => `**/${folder}/**`), message };
 }
 
-function folderlessModuleRefusal(modules: string[], message: string): Refusal {
+function moduleRefusal(modules: string[], message: string): Refusal {
   return { group: modules.map((module) => `**/${module}`), message };
 }
 
@@ -117,33 +114,30 @@ const PAGE_LAYERS: Readonly<Record<string, Refusal[]>> = {
   ]),
 };
 
-function layerRefusalsThatALaterOverrideReplaces(folder: string): Refusal[] {
+function pageRefusals(folder: string): Refusal[] {
   return PAGE_LAYERS[folder] ?? [];
 }
 
-const RUN_IN_THE_FRAME_WITH_THE_CONTRACT_ALONE = [
-  `${PLUGIN}/server/picker.ts`,
-  `${PLUGIN}/server/frameText.ts`,
-];
-const COGNITIVE_COMPLEXITY_LIMIT_OF_THE_PYTHON = 15;
-const CALL_WHAT_THEY_GET_IN_THE_CALLERS_SCOPE_AS_CREATE_FUNCTIONS_DO = ["translator"];
+const FRAME_SCRIPTS = [`${PLUGIN}/server/picker.ts`, `${PLUGIN}/server/frameText.ts`];
+const COGNITIVE_COMPLEXITY_LIMIT = 15;
+const REACTIVE_FUNCTIONS = ["translator"];
 
 const SERVER_LAYERS = {
   handlers: [
     NOT_IN_SERVER,
     refusal(["infra"], "server/handlers/ imports server/domain/ alone of the server"),
-    folderlessModuleRefusal(["main", "environment"], "server/handlers/ imports nothing above it"),
+    moduleRefusal(["main", "environment"], "server/handlers/ imports nothing above it"),
   ],
   domain: [
     NOT_IN_SERVER,
     valuesOnly(refusal(["infra"], "server/domain/ takes of server/infra/ its types alone")),
     refusal(["handlers"], "server/domain/ imports nothing above it"),
-    folderlessModuleRefusal(["main", "environment"], "server/domain/ imports nothing above it"),
+    moduleRefusal(["main", "environment"], "server/domain/ imports nothing above it"),
   ],
   infra: [
     NOT_IN_SERVER,
     refusal(["handlers", "domain"], "server/infra/ imports nothing above it"),
-    folderlessModuleRefusal(["main", "environment"], "server/infra/ imports nothing above it"),
+    moduleRefusal(["main", "environment"], "server/infra/ imports nothing above it"),
   ],
 };
 
@@ -151,12 +145,12 @@ const MOD_LAYERS = {
   domain: [
     NOT_IN_MOD,
     valuesOnly(refusal(["infra"], "hooks/domain/ takes of hooks/infra/ its types alone")),
-    folderlessModuleRefusal(["register", "lifecycle"], "hooks/domain/ imports nothing above it"),
+    moduleRefusal(["register", "lifecycle"], "hooks/domain/ imports nothing above it"),
   ],
   infra: [
     NOT_IN_MOD,
     refusal(["domain"], "hooks/infra/ imports nothing above it"),
-    folderlessModuleRefusal(["register", "lifecycle"], "hooks/infra/ imports nothing above it"),
+    moduleRefusal(["register", "lifecycle"], "hooks/infra/ imports nothing above it"),
   ],
 };
 
@@ -173,9 +167,9 @@ export default defineConfig({
   options: { typeAware: true },
   settings: solidV2.settings,
   rules: {
-    ...Object.fromEntries(TYPED_DEFAULTS_NOT_CHOSEN.map((rule) => [`typescript/${rule}`, "off"])),
+    ...Object.fromEntries(TYPED_DEFAULTS.map((rule) => [`typescript/${rule}`, "off"])),
     "import/no-cycle": "error",
-    "sonarjs/cognitive-complexity": ["error", COGNITIVE_COMPLEXITY_LIMIT_OF_THE_PYTHON],
+    "sonarjs/cognitive-complexity": ["error", COGNITIVE_COMPLEXITY_LIMIT],
   },
   overrides: [
     {
@@ -188,7 +182,7 @@ export default defineConfig({
     },
     {
       files: ASSERTING_NOTHING,
-      excludeFiles: UNTYPED_AS_NO_PUSH_HAS_THE_DECLARATIONS_OF_CLAUDE_CODE,
+      excludeFiles: UNTYPED,
       rules: {
         "typescript/no-unsafe-argument": "error",
         "typescript/no-unsafe-assignment": "error",
@@ -204,7 +198,7 @@ export default defineConfig({
         "solid/reactivity": [
           "warn",
           {
-            customReactiveFunctions: CALL_WHAT_THEY_GET_IN_THE_CALLERS_SCOPE_AS_CREATE_FUNCTIONS_DO,
+            customReactiveFunctions: REACTIVE_FUNCTIONS,
           },
         ],
       },
@@ -216,7 +210,7 @@ export default defineConfig({
     ...KINDS.map((kind) => ({
       files: [`${PAGE}/features/kinds/${kind}/**`],
       rules: refusing(
-        ...layerRefusalsThatALaterOverrideReplaces("features"),
+        ...pageRefusals("features"),
         refusal(
           [...KINDS.filter((other) => other !== kind), ...VIEWS],
           `src/features/kinds/${kind}/ imports no other kind and no view: ${VIEWS.join(", ")}`,
@@ -226,7 +220,7 @@ export default defineConfig({
     ...VIEWS.map((view) => ({
       files: [`${PAGE}/features/${view}/**`],
       rules: refusing(
-        ...layerRefusalsThatALaterOverrideReplaces("features"),
+        ...pageRefusals("features"),
         refusal(
           KINDS.map((kind) => `kinds/${kind}`),
           "src/features/file/ and diff/ reach a kind only through src/features/kinds/registry.ts",
@@ -241,11 +235,11 @@ export default defineConfig({
     { files: [`${PLUGIN}/server/**`], rules: refusing(NOT_IN_SERVER) },
     ...layersIn("server", SERVER_LAYERS),
     {
-      files: RUN_IN_THE_FRAME_WITH_THE_CONTRACT_ALONE,
+      files: FRAME_SCRIPTS,
       rules: refusing(
         NOT_IN_SERVER,
         refusal(["handlers", "domain", "infra"], "server/picker.ts uses contract/ alone"),
-        folderlessModuleRefusal(["main", "environment"], "server/picker.ts uses contract/ alone"),
+        moduleRefusal(["main", "environment"], "server/picker.ts uses contract/ alone"),
       ),
     },
     { files: [`${PLUGIN}/hooks/**`], rules: refusing(NOT_IN_MOD) },

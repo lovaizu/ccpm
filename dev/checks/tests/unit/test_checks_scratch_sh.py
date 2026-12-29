@@ -9,7 +9,7 @@ import pytest
 REPOSITORY = Path(__file__).resolve().parents[4]
 
 
-def heed_the_signal_even_where_the_test_runner_ignores_it(number: signal.Signals):
+def restore_the_signal(number: signal.Signals):
     return lambda: signal.signal(number, signal.SIG_DFL)
 
 
@@ -24,7 +24,7 @@ def test_a_script_that_a_signal_stops_leaves_no_scratch_folder(stop: signal.Sign
     done = subprocess.run(
         ["sh", "-c", script],
         cwd=REPOSITORY,
-        preexec_fn=heed_the_signal_even_where_the_test_runner_ignores_it(stop),
+        preexec_fn=restore_the_signal(stop),
         check=False,
         capture_output=True,
         text=True,

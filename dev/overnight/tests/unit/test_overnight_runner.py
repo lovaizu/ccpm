@@ -62,11 +62,11 @@ def test_a_nights_ten_works_added_while_the_first_waits_each_run_once_in_the_ord
     added = [add_to_queue_without_a_runner(dirs[0], SHOP, 7)]
     clock = VirtualClock()
 
-    def add_nine_in_the_first_works_retry_sleep(seconds: float) -> None:
+    def add_nine(seconds: float) -> None:
         added.extend(add_to_queue_without_a_runner(d, SHOP, 7) for d in dirs[1:])
         clock.sleep(seconds)
 
-    runner.run(work.Clock(clock.now, add_nine_in_the_first_works_retry_sleep, clock.wait))
+    runner.run(work.Clock(clock.now, add_nine, clock.wait))
 
     assert (cwds(double), [status_runs(record_dir) for record_dir in added], queued()) == (
         [dirs[0], *dirs],
@@ -110,12 +110,12 @@ def test_a_runner_started_while_another_runs_runs_nothing(
     clock = VirtualClock()
     seen: list[tuple[int, str]] = []
 
-    def start_another_runner_in_the_retry_sleep(seconds: float) -> None:
+    def start_another_runner(seconds: float) -> None:
         runner.run(clock.of_work())
         seen.append((len(double.calls()), state_of(api)["status"]))
         clock.sleep(seconds)
 
-    runner.run(work.Clock(clock.now, start_another_runner_in_the_retry_sleep, clock.wait))
+    runner.run(work.Clock(clock.now, start_another_runner, clock.wait))
 
     assert seen == [(1, "waiting")]
 

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from overnight import queue, record, work
 
 _ONE_RUNNER_LOCK = "runner.lock"
-_LONGEST_WAIT_TO_SEE_ADDED_WORKS_AND_COUNTS = timedelta(minutes=1)
+_LONGEST_WAIT = timedelta(minutes=1)
 
 
 def startable(
@@ -95,7 +95,7 @@ def _until_next_look(
 ) -> timedelta:
     start_times = [entry.start_time for entry in entries if entry not in running]
     later = [start - now for start in start_times if start is not None and start > now]
-    return min([*later, _LONGEST_WAIT_TO_SEE_ADDED_WORKS_AND_COUNTS])
+    return min([*later, _LONGEST_WAIT])
 
 
 def main() -> None:

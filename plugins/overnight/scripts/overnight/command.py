@@ -12,7 +12,7 @@ from datetime import datetime, time, timedelta
 from overnight import queue, record, runner, work
 
 RETRIES = 14
-_RUN_RUNNER_FROM_THE_SCRIPTS_DIR_ARGUMENT = (
+_RUN_RUNNER = (
     "import sys; sys.path.insert(0, sys.argv[1]); from overnight import runner; runner.main()"
 )
 _AT = re.compile(r"([01][0-9]|2[0-3]):([0-5][0-9])")
@@ -54,7 +54,7 @@ def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -
     with queue.held() as held:
         _keep(held, args.jobs)
         held.entries.append(entry)
-        starts = _starts_now_as_running_works_precede_it(entry, held, now)
+        starts = _starts_now(entry, held, now)
         _start_runner_in_own_session(root, held.entries)
     work_id = record.work_id(entry.record_dir)
     start_time = entry.start_time
@@ -68,9 +68,7 @@ def _add(root: str, parser: argparse.ArgumentParser, args: argparse.Namespace) -
     print(f"overnight: state and log in {entry.record_dir}/")
 
 
-def _starts_now_as_running_works_precede_it(
-    entry: queue.Entry, held: queue.Queue, now: datetime
-) -> bool:
+def _starts_now(entry: queue.Entry, held: queue.Queue, now: datetime) -> bool:
     return entry in runner.startable(_unended(held.entries), held.jobs, [], now)
 
 
@@ -123,7 +121,7 @@ def _start_runner_in_own_session(root: str, entries: list[queue.Entry]) -> None:
             [
                 sys.executable,
                 "-c",
-                _RUN_RUNNER_FROM_THE_SCRIPTS_DIR_ARGUMENT,
+                _RUN_RUNNER,
                 os.path.join(root, "scripts"),
             ],
             stdin=subprocess.DEVNULL,

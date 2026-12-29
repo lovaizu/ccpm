@@ -1,11 +1,11 @@
 import type { KnipConfig } from "knip";
 
-const LOADED_BY_CLAUDE_CODE_AS_HOOKS_JSON_SAYS = "../../../plugins/spot/hooks/register.ts";
-const RUN_BY_THE_MOD = "../../../plugins/spot/server/main.ts";
-const SENT_BY_THE_SERVER_INTO_THE_FRAME_OF_AN_HTML_FILE = "../../../plugins/spot/server/picker.ts";
-const RUN_BY_CHECK_SH_AND_IMPORTED_BY_NO_FILE = ["jscpd", "oxfmt"];
-const TYPES_THAT_CLAUDE_CODE_GIVES_AS_IT_LOADS_THE_MOD = "claude-code";
-const REACHED_ONLY_THROUGH_PLUGIN_FILES_WHOSE_IMPORTS_KNIP_DOESNT_READ_AS_THEY_LIE_OUTSIDE_HERE = [
+const MOD = "../../../plugins/spot/hooks/register.ts";
+const SERVER = "../../../plugins/spot/server/main.ts";
+const PICKER = "../../../plugins/spot/server/picker.ts";
+const COMMAND_LINE_TOOLS = ["jscpd", "oxfmt"];
+const CLAUDE_CODE_TYPES = "claude-code";
+const IMPORTED_BY_PLUGIN_FILES = [
   "../../../plugins/spot/hooks/commands.ts",
   "../../../plugins/spot/hooks/permissions.ts",
   "../../../plugins/spot/hooks/session.ts",
@@ -20,21 +20,13 @@ const REACHED_ONLY_THROUGH_PLUGIN_FILES_WHOSE_IMPORTS_KNIP_DOESNT_READ_AS_THEY_L
 export default {
   workspaces: {
     ".": {
-      entry: [
-        LOADED_BY_CLAUDE_CODE_AS_HOOKS_JSON_SAYS,
-        RUN_BY_THE_MOD,
-        SENT_BY_THE_SERVER_INTO_THE_FRAME_OF_AN_HTML_FILE,
-        ...REACHED_ONLY_THROUGH_PLUGIN_FILES_WHOSE_IMPORTS_KNIP_DOESNT_READ_AS_THEY_LIE_OUTSIDE_HERE,
-      ],
+      entry: [MOD, SERVER, PICKER, ...IMPORTED_BY_PLUGIN_FILES],
       project: [
         "../../../plugins/**/*.ts",
         "!../../../plugins/*/dist/**",
         "!../../../plugins/*/packages/**",
       ],
-      ignoreDependencies: [
-        ...RUN_BY_CHECK_SH_AND_IMPORTED_BY_NO_FILE,
-        TYPES_THAT_CLAUDE_CODE_GIVES_AS_IT_LOADS_THE_MOD,
-      ],
+      ignoreDependencies: [...COMMAND_LINE_TOOLS, CLAUDE_CODE_TYPES],
     },
     "../mermaid": {
       entry: ["*.mjs"],

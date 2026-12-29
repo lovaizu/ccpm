@@ -15,8 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PLUGIN = os.path.join(TOP, "plugins", "overnight")
 SCRIPTS = os.path.join(PLUGIN, "scripts")
-IMPORT_ROOTS_OF_CASES_AND_TYPE_CHECKER = (SCRIPTS, HERE)
-for folder in IMPORT_ROOTS_OF_CASES_AND_TYPE_CHECKER:
+IMPORT_ROOTS = (SCRIPTS, HERE)
+for folder in IMPORT_ROOTS:
     if folder not in sys.path:
         sys.path.insert(0, folder)
 
