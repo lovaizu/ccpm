@@ -19,6 +19,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
   const HELD_STILL = /hidden|clip/;
   const SCROLLED_BY_THE_USER = /auto|scroll/;
   const MARK_OUTLINE_PX = 2;
+  const OUTLINE_GONE_TO_PX = 4;
 
   let pointing = false;
   let lit: Element | undefined;
@@ -218,14 +219,20 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     return elements;
   };
 
-  const withOutlineInWindow = ({ left, top, right, bottom }: Box): Box => ({
-    left: Math.max(left, MARK_OUTLINE_PX),
-    top: Math.max(top, MARK_OUTLINE_PX),
-    right: Math.min(right, innerWidth - MARK_OUTLINE_PX),
-    bottom: Math.min(bottom, innerHeight - MARK_OUTLINE_PX),
+  type Outline = { box: Box; px: number };
+
+  const outlineInWindow = ({ left, top, right, bottom }: Box, px: number): Outline => ({
+    box: {
+      left: Math.max(left, px),
+      top: Math.max(top, px),
+      right: Math.min(right, innerWidth - px),
+      bottom: Math.min(bottom, innerHeight - px),
+    },
+    px,
   });
 
   let marked: readonly string[] = [];
+  let goneTo: string | undefined;
   let toldShowing: string | undefined;
   let nextMarking = 0;
   const overlays: HTMLElement[] = [];
@@ -234,19 +241,21 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     const overlay = document.createElement("spot-mark");
     overlay.style.cssText =
       "all:initial;position:fixed;z-index:2147483646;pointer-events:none;" +
-      `outline:${MARK_OUTLINE_PX}px solid #3a734a`;
+      "outline:solid #3a734a";
     return overlay;
   };
 
-  const drawOver = (boxes: readonly Box[]) => {
-    for (const spare of overlays.splice(boxes.length)) spare.remove();
-    for (const [index, { left, top, right, bottom }] of boxes.entries()) {
+  const drawOver = (outlines: readonly Outline[]) => {
+    for (const spare of overlays.splice(outlines.length)) spare.remove();
+    for (const [index, { box, px }] of outlines.entries()) {
+      const { left, top, right, bottom } = box;
       const overlay = (overlays[index] ??= newOverlay());
       Object.assign(overlay.style, {
         left: `${left}px`,
         top: `${top}px`,
         width: `${right - left}px`,
         height: `${bottom - top}px`,
+        outlineWidth: `${px}px`,
       });
       if (!overlay.isConnected) document.documentElement.append(overlay);
     }
@@ -325,9 +334,11 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
       .filter(({ elements }) => elements.length > 0);
     drawOver(
       showing
-        .flatMap(({ elements }) => elements.map(unclippedBoxOf))
-        .map(withOutlineInWindow)
-        .filter(({ left, top, right, bottom }) => right > left && bottom > top),
+        .flatMap(({ mark, elements }) => {
+          const px = mark === goneTo ? OUTLINE_GONE_TO_PX : MARK_OUTLINE_PX;
+          return elements.map((element) => outlineInWindow(unclippedBoxOf(element), px));
+        })
+        .filter(({ box: { left, top, right, bottom } }) => right > left && bottom > top),
     );
     const marks = showing.map(({ mark }) => mark);
     if (JSON.stringify(marks) === toldShowing) return;
@@ -345,6 +356,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     const isSameSource =
       JSON.stringify(splitLines(source)) === JSON.stringify(splitLines(String(shown)));
     marked = isSameSource ? marks : [];
+    goneTo = undefined;
     toldShowing = undefined;
     cancelAnimationFrame(nextMarking);
     markEachFrame();
@@ -362,6 +374,7 @@ import { blockTextsIn, putTranslations, putWritten } from "./frameText";
     const elements = elementsMarked(marked).get(mark) ?? [];
     const element = elements.find(shows) ?? elements[0];
     if (element === undefined) return;
+    goneTo = mark;
     restoring = undefined;
     sought = undefined;
     if (shows(element)) {

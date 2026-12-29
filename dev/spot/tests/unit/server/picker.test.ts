@@ -857,6 +857,26 @@ async function showMarked(box: Box, inner?: string) {
 const downBy = (top: number) => [[{ left: 0, top, behavior: "instant" }]];
 const FROM_2000_TO_THE_MIDDLE = 2020 - window.innerHeight / 2;
 
+const outlinesDrawn = () =>
+  [...document.querySelectorAll("spot-mark")].map((each) => htmlElement(each).style.outlineWidth);
+
+test("Given two marks in the window, when the page goes to one and then the other, then the one gone to alone has the thicker outline, as neither moves the page", async () => {
+  showPage();
+  lay(heading(), 8, 10, 300, 40);
+  lay(plain(), 8, 60, 300, 20);
+  await mark(["2:3", "3:3"]);
+  const drawn = [outlinesDrawn()];
+  for (const each of ["2:3", "3:3"]) {
+    await reveal(each);
+    drawn.push(outlinesDrawn());
+  }
+  expect(drawn).toEqual([
+    ["2px", "2px"],
+    ["4px", "2px"],
+    ["2px", "4px"],
+  ]);
+});
+
 test("Given a marked element outside the window, when the page goes to its mark, then it's scrolled to the middle", async () => {
   const scrolled = await showMarked([8, 2000, 300, 40]);
   await reveal("2:3");

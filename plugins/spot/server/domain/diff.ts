@@ -120,7 +120,7 @@ export function diffsOf(git: Git, github: GitHub): Diffs {
     const bytes = await (
       added.length === 0 ? git.diff(base, path) : git.diffFromNothing(path)
     ).catch(failed);
-    if (bytes.byteLength > MOST_BYTES_DRAWN_FAST) {
+    if (!DRAWN_BY_THE_BROWSER.test(path) && bytes.byteLength > MOST_BYTES_DRAWN_FAST) {
       throw new Refusal(
         "unfit",
         `the diff of ${path} holds ${bytes.byteLength} bytes; spot shows diffs of at most ${MOST_BYTES_DRAWN_FAST}`,
