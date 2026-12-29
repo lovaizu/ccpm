@@ -74,7 +74,7 @@
         "word": "awaited"
       }
     ],
-    "at": "architecture",
+    "at": "inspection",
     "way": {
       "what": "決まった全体の設計に沿って、役割、共通の手順、スクリプトを先に作り、ベストプラクティスはその後に絞ります。作ったら、使う人になりきって仮説を立て、仮説ごとに分かる1か所だけを試します。最後に1回、ccpmの実際の作業で、使う人が目的に近づいたかを確かめます。",
       "why": "見つかった所を1つずつ直すと、文が増えるばかりで全体が合わなくなるからです。先に全体を決め、疑いだけを試すと、少ない手間で目的に届きます。",
@@ -82,10 +82,10 @@
     },
     "language": "ja"
   },
-  "end": "全体の整理の完了を待っています",
+  "end": "全体の検査を待っています",
   "planned": {
-    "completed": 48,
-    "decisions": 17
+    "completed": 54,
+    "decisions": 28
   },
   "design": {
     "purposes": [
@@ -163,12 +163,10 @@
     "open": []
   },
   "rn": "0.20.0",
-  "facts": [
-    "The user's, 2026-12-29: pull request #351 is itself to be what the latest rn, the one in this worktree, would accept. Its whole is designed again by the five questions, what's found is then mended together, and the whole is inspected once at the end. No long acceptance run of rn is made again. The user agreed to this after the whole diff was read.\nWhat stands: this design was made before the principles and the five questions. It names files that are gone (generating-with-best-practices.md, evaluating-with-best-practices.md), lacks principles.md, making.md, and trying.md, and says that architect.md, inspector.md, and acceptance-tester.md stay as they stand, though they changed.\nFound in the diff and checked on the files; where a point says \"by reading\", nothing was run:\n1. plugins/rn/domain/scripts/steering/unseen.py:52 leaves merge commits out, so a conflict resolved by hand in a merge from main counts as inspected. Shown with git alone in a scratch repository: the log lists nothing, and with --diff-merges=cc in place of --no-merges it lists the file.\n2. plugins/rn/domain/scripts/repository/worktree.py:35 makes the snapshot before a refactoring as a commit with no ref, whose id goes in the record. No push carries it, so an evaluator on another computer is told to read a commit that isn't there. By reading.\n3. best-practices/code N9 forbids comments; refactor-code only says so in the why of N12, and software-design and test-design, which also write code, say nothing of it. N9's question asks it of the whole code, though its item speaks of what you change, so a judge of an old file could have untouched comments removed.\n4. best-practices/software-design writes each state where the product keeps its choices for the whole; architecture N8 takes only the state that several parts would else read or keep again.\n5. plugins/spot/ARCHITECTURE.md's table of states grew from 17 rows to 42 and holds what one component keeps for itself; its table of page moves tells the inside of pageMoves.ts.\n6. Reasons of removed comments became test names: 19 names in dev/spot/tests/unit are over 250 characters, none on main. dev/spot/tests/unit/hooks/domain/translation.test.ts:350 names two causes that it doesn't check.\n7. Lost with the comments: what dev/spot/scripts/try.sh is for; why dev/spot/src/elements/panes/Panes.tsx:92 clips and doesn't hide (sticky headers); why plugins/dog/domain/scripts/sessions/ending.py:13 looks each 0.25 s; what the layout case of dev/spot/tests/e2e/README.md:48 fails on; and why dev/checks/typescript/knip.ts lists nine files, a name that 73645603c took away.\n8. dev/checks/typescript/oxlint.config.ts:148 and :153 refuse only register and lifecycle to hooks/domain and hooks/infra, not commands, permissions, session, state, telling, and works, which this pull request made.\n9. Pull request #351's body holds a long account of trials, and doesn't answer the five questions together. The user's rule: a request to merge holds no process noise.\nSmall, for the tidying or to leave: plugins/spot/server/handlers/served.ts only lists types; dev/spot/tests/unit/contract/models.test.ts:42 asserts a table that another test covers; dev/spot/tests/unit/page/Document.test.ts:16 matches the source's text; notices.py:44 says again what orchestrator.md says; two comments inside a string of dev/spot/video/record.py; code's conditions go from N7 to N9; one overlong line in plugins/rn/README.md.",
-    "the architect settled the design, in the steering's `design`"
-  ],
   "made": [
     "code",
     "meta"
-  ]
+  ],
+  "inspected": "744c608562801286b333ff72d8c4934508d50883",
+  "remedied": true
 }

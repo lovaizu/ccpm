@@ -23,7 +23,7 @@
      {
       "id": "N2",
       "about": "the whole",
-      "what": "Does each state that outlives a call have one holder, with why it's held and for how long written in one place?",
+      "what": "Does each state that outlives a call have one holder, whose names or tests tell why it's held, and is each that another module would else read or keep again written in one place, with its holder, its span, and why?",
       "why": "A developer who knows the one holder changes a value's source or lifetime there, and never chases a second copy that went stale. Ben Moseley and Peter Marks's [Out of the Tar Pit](https://curtclifton.net/papers/MoseleyMarks06a.pdf) finds state the largest cause of complexity, and keeps only what the users' needs or a stated gain call for.",
       "items": [
        "To find the state, list what the code keeps after a call returns, or will keep, such as a cache, a setting read once, a file, or a session.",
