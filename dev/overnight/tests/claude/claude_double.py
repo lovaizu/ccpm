@@ -25,7 +25,7 @@ _ANSWERS = "answers.json"
 _CALLS = "calls.jsonl"
 _LOCK_FOR_RUNS_AT_ONCE = "lock"
 _ANY = ""
-_SKIP_COVERAGE_LOADING_THAT_SLOWS_EACH_CALL = "-S"
+_NO_SITE = "-S"
 
 
 @functools.cache
@@ -47,7 +47,7 @@ class Double:
         claude = os.path.join(self.path, "claude")
         with open(claude, "w", encoding="utf-8") as f:
             script = os.path.abspath(__file__)
-            flag = _SKIP_COVERAGE_LOADING_THAT_SLOWS_EACH_CALL
+            flag = _NO_SITE
             f.write(f'#!/bin/sh\nexec "{sys.executable}" {flag} "{script}" "$@"\n')
         os.chmod(claude, 0o755)
         self.answer()

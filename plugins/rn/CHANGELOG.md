@@ -13,8 +13,10 @@
 - rn tries each mend again where the problem showed, before it takes the mend as done.
 - Before rn asks you to merge, an AI that made none of it reviews the whole pull request, looking where the best practices point, yours in `.rn/best-practices/` included. It reads again only what changes after that.
 - What that AI and the one that uses your product find to keep people from the purpose is mended at once, or rn's message shows it to you as left, with the reason. What only needs tidying is tidied once at the end, and rn tells you what it left of that when you ask.
-- After a mend of what the AI that uses your product found, rn has that place alone tried again.
-- When two mends in a row don't end a problem, rn goes back to its cause and the design in place of a third.
+- Before rn makes or mends anything, it now looks at the whole for what your users meet now, what that lacks of the purpose, what the change reaches, whether it brings them to the purpose, and what new trouble it brings. Its request to merge tells you the same five, as seen on the real thing.
+- After a mend of what the AI that uses your product found, rn has only that place, and what the mend reaches, tried again.
+- When a mend brings new trouble or doesn't end its problem, rn goes back to the design in place of one more mend.
+- rn asks you to try a user interface only where the work changes on purpose how it feels to use. For a fault, it shows you that the fault happened, was mended, and no longer happens.
 - When rn makes the parts of one user story separately, it then has an AI go through the whole story, to find what fails only where those parts meet.
 - rn mends a fault only once it knows the cause, so it takes the cause away instead of adding a rule for one case.
 - A refactoring now also puts right what shows only across the whole code or set of documents.

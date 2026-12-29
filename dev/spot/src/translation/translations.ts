@@ -67,7 +67,7 @@ function unsentPassages({ sides, unsentByText }: Asking, mostChars: number): Pas
   });
 }
 
-const REQUESTS_AT_ONCE = 16;
+const REQUESTS_UNDER_RATE_LIMIT = 16;
 
 type Show = (
   blocks: readonly FileBlock[],
@@ -107,7 +107,7 @@ export function makeTranslations({
     return asking;
   }
 
-  const inTurn = createTurns(REQUESTS_AT_ONCE);
+  const inTurn = createTurns(REQUESTS_UNDER_RATE_LIMIT);
 
   const comingNames = new Map<string, Promise<Name[] | undefined>>();
 

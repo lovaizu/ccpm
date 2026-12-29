@@ -47,7 +47,13 @@
     "The mend for comments that stayed in made code, ordered by dog for the user, is judged by one run on repofiles#47, resumed at the user's yes. The inspector ran before the merge was asked, each of its 7 findings was mended or left with a reason, and the reasons stood in the request to merge. The comments stayed, by the habit of that repository, which the code practice says is no reason; no third wording is tried, by dog's word. With it, a small change no longer goes without the inspector, as what's left would never count to none.",
     "dog's second review found four faults, and the work one more, all mended: one place, `unseen.waits`, now answers whether the inspection is over for what's due, the message, and the sign, and what the merge's request takes comes with the merge's line of `due`. One run from just before a request to merge kept the pull request a draft and told no fact twice between its own words and the findings left. Of the 4 findings left, one was trivial, and the comments stood twice, as each inspection names them again.",
     "The user's, 2026-12-29: rn is designed anew from what it is now and the five principles of https://zenn.dev/kiyohome/articles/right-now-ai-team, which rn 0.20.0 had dropped from its prompts. Whoever would add something judges by them at that moment, and not the orchestrator alone at the end. One file holds them, and the scripts give it with the purpose to every role. What's found is mended at once where it keeps people from the purpose, and tidied once at the end where not. After one look at the whole, only what was mended is looked at again, and two failed mends go back to the design.",
-    "The user's, 2026-12-29: the request to merge shows only what falls short of the purpose. What was left untidied stays in the record, told when they ask."
+    "The user's, 2026-12-29: the request to merge shows only what falls short of the purpose. What was left untidied stays in the record, told when they ask.",
+    "The user's, 2026-12-29: before the merge, the rn made here was run on a real fault of spot that would be merged, and #351 goes into main before that work's pull request. The run reached the purpose, but laid six mends on one part, each of the later ones on a fault that a mend had brought, until the user sent it back to the design.",
+    "The cause, found in the scripts and the prompts: `steering weigh` counted only what the acceptance test found, while the inspector found those faults, and the architect was told to look only as far as could change the structure, so nothing asked before the making what a change reaches and what new trouble it brings.",
+    "The user's, 2026-12-29: the architecture is where the whole is looked at and designed. What its people meet now, what that lacks of the purpose, what the change reaches, whether it brings them to the purpose, and what new trouble it brings are answered there, before anything is made, then for each part and mend, then on the real thing, and in the request to merge. A mend that brings new trouble or doesn't end its own goes back to the design, in place of the rule of two mends. A fault that's mended and shown to be gone asks no try of the user.",
+    "Checked by role-play from that run's records on 2026-12-29, once each: an architect at the first design, told nothing of what came later, settled before any making the three points that the run had reached only by mending: the topmost line shown is held as the file changes, an open card rises as it grows, and what's below a change on the screen moves. The request to merge left out the new trouble at first; with each question under a heading of its own, it answered all five.",
+    "Left as it is, as it kept no one from the purpose in that run: the progress line that showed the architecture as left out though it was done, and a plan asked for where nothing was left to make.",
+    "The user's, 2026-12-29: #351 was held against the latest rn before its merge. Its design was made anew by the five questions, what was found was mended together, and an inspector looked at the whole once, then at its two mends. As the user agreed, no acceptance test follows, so what `steering due` still names of it is left. The inspector didn't read all of the diff. Six readers had read every line of it, but for built output and lock files, before the mends."
   ],
   "flow": {
     "phases": [
@@ -77,87 +83,91 @@
     },
     "language": "ja"
   },
-  "end": "全体の整理の完了を待っています",
+  "end": "全体の検査を待っています",
   "planned": {
-    "completed": 48,
-    "decisions": 17
+    "completed": 54,
+    "decisions": 28
   },
   "design": {
     "purposes": [
-      "Whoever asks rn for a work gets, the soonest, what its people were seen on the real thing to come closer to their aim by (issue #344) - the one way for each deliverable, the acceptance-tester for the product, the decomposer for the wait.",
-      "Each later change to a product stays quick and safe (issue #344) - the best practices for software design, code, and refactoring.",
-      "rn itself holds only the vital few and doesn't swell with each mend (the user, 2026-12-28) - every part, each line of which stays only where the people would miss their aim without it.",
-      "A best practice works alone, whichever phases a work skips, and holds only what is its own deliverable's (issue #344) - each best practice.",
-      "Nothing that the user asked for goes without their being told (the user, 2026-12-28) - the orchestrator of this work.",
-      "Whoever judges a deliverable isn't told what was meant (about-rn.md) - evaluator and acceptance-tester.",
-      "A work goes on in any conversation, and a record that an older rn wrote is read without loss, the names that go now among it (rn's Test strategy) - steering's scripts.",
-      "A project's own best practice in .rn/best-practices/ comes before rn's, found by the kind's name (practice.py) - practice.py, and the kinds' names, which stay.",
-      "The user decides only what costs much to change later (PRODUCT.md, orchestrator.md) - orchestrator.",
-      "The finished parts of this work go on serving: spot's refactoring, the comments gone and the check that refuses them, PRODUCT.md and ARCHITECTURE.md in each plugin - used as they are."
+      "Whoever asks rn for a work gets, the soonest, what its people were seen on the real thing to come closer to their aim by (issue #344) - the one way, the acceptance-tester, the decomposer. Lacks: a conflict resolved by hand in a merge from main reaches the request to merge with no one having read it. Changes for them: one more look by the inspector after such a merge.",
+      "The user stops a work and goes on with it on any computer, losing nothing (PRODUCT.md) - steering's scripts. Lacks: an evaluator of a refactoring that goes on elsewhere is pointed at a commit that never left the first computer.",
+      "Each later change to a product stays quick and safe, with no comments in its code (issue #344) - the best practices of software design, code, and refactoring code. Lacks: two of the three never ask for code without comments, one asks it of code that the request doesn't touch, and two disagree on where the reason for a state goes.",
+      "ccpm's own code is put right by the same way, and what only a comment told stands in a name, a test, or a document (issue #344) - the names, tests, README.md, and ARCHITECTURE.md of each plugin. Lacks: five reasons are gone, some went into test names too long to read, and spot's table of states hides the shared ones among those of one component.",
+      "spot's layers are held by a check, so that a change to one reaches only those that use it (plugins/spot/ARCHITECTURE.md) - dev/checks/typescript/oxlint.config.ts. Lacks: the modules of the mod that this work made aren't in it.",
+      "The user decides the merge by how far the purpose is reached and what falls short (the user) - the pull request's title and body. Lacks: the five answers stand nowhere together, under a long account of trials.",
+      "rn holds only the vital few, and doesn't swell with each mend (the user, 2026-12-28) - principles.md, by which each part judges.",
+      "What the parts judge by and the way of making and trying stand once each (the user, 2026-12-29) - principles.md, one-way.md, making.md, trying.md. They stand as they are.",
+      "A best practice works alone, and holds only its own deliverable's (issue #344) - each best practice. Changes for makers: only the words named under parts.",
+      "A record that an older rn wrote is read without loss, and so is one of this rn as #348's work, which runs on this worktree, wrote it (rn's Test strategy) - steering's scripts.",
+      "What users of rn, spot, and dog do stays as it was, but for what #344 asks (issue #344) - spot's and dog's code. This change alters neither product's behavior.",
+      "#352 is built on this branch and goes in after it (the user, 2026-12-29) - whatever it also changes: spot's table of page moves, Panes.tsx, and the E2E README. Changes for it: a small conflict in the last two at most."
     ],
-    "direction": "rn tells an AI the purpose and the intent and leaves the how to it, so a line stays only where the people would miss their aim without it, and each thing is said in one place. Where an order must hold, separate starts make it hold, not a sentence that asks for it. What a try shows is read first for whether it went as intended, and if not why: no wording changes from a result alone, and one whose cause isn't known becomes the next hypothesis. Something new joins the purposes and the whole is looked at again before it's made. In each part, taking out or joining is thought of before adding.",
+    "direction": "The structure that stands keeps: roles, principles, one way, scripts, and best practices each answer for their own part, so this change only ends what keeps someone from a purpose, each at the part whose answer let it happen, and adds no rule, role, or file. A reason that a maintainer would undo the code without goes in the shortest name that tells it, else in a test that fails without it, else, where it holds for several parts, in ARCHITECTURE.md; a reason that nobody would miss goes. What this gives up: a person who takes a refactoring up on another computer sees what the branch held before it, not what lay uncommitted; a file that both main and the branch changed is read again after a merge even where git joined it by itself; knip can't tell unused code in the nine files it doesn't see through; a long work's wait stays as it was, 2 to 4 hours in the two runs seen; and no whole work has run with the newest texts. The user is told the last two in the request to merge.",
     "parts": [
       {
-        "part": "plugins/rn/domain/references/one-way.md",
-        "answers_for": "The four steps by which a deliverable is made and tried, once, with what 0.20.0's `prompt` N16 said of trying (`git show origin/main:plugins/rn/domain/best-practices/prompt/best-practice.json`) and each sentence that generator.md, fixer.md, and refactorer.md share. No role and no best practice says them again."
+        "part": "plugins/rn/domain/scripts/steering/unseen.py, with its tests",
+        "answers_for": "What of the branch no inspector has read. It comes to list a file whose content a merge commit holds as neither side did, and still not what main alone changed."
       },
       {
-        "part": "plugins/rn/domain/generator.md",
-        "answers_for": "The first and second steps: the role-play with nothing made yet, the design, and the making."
+        "part": "plugins/rn/domain/scripts/steering/start.py and plugins/rn/domain/scripts/repository/worktree.py, with their tests",
+        "answers_for": "What the evaluator of a refactoring compares with. The record comes to hold, beside the snapshot, the branch's commit that it was made on, which a push carries. Where the snapshot isn't there, the evaluator is given that commit, told that what wasn't committed then is missing. A record with the snapshot alone is still read, and where its commit isn't there the evaluator isn't pointed at it."
       },
       {
-        "part": "plugins/rn/domain/evaluator.md",
-        "answers_for": "The third and fourth steps, each a start of its own, with no exception for a kind. The first plays the use and ends with its record. The second takes that record's hypotheses and tests each at its pinpoint. people.md and findings.md go."
+        "part": "plugins/rn/domain/best-practices/code/best-practice.json",
+        "answers_for": "Code with no comments: N9 comes to ask it only of the code that the request adds or changes, in its question and its last item."
       },
       {
-        "part": "plugins/rn/domain/fixer.md and plugins/rn/domain/refactorer.md",
-        "answers_for": "Only the bounds of what a mend may change, and of what a refactoring may."
+        "part": "plugins/rn/domain/best-practices/refactor-code/best-practice.json",
+        "answers_for": "The whole that's refactored: N12 comes to ask that a comment or docstring goes once its reason stands in a name or a test, but for directives, license notices, and a test's Given, When, and Then."
       },
       {
-        "part": "plugins/rn/domain/scripts/steering, plugins/rn/domain/scripts/role, and plugins/rn/domain/schemas/",
-        "answers_for": "Which start comes next and what it gets: the evaluator's two starts, none of the second where there's no hypothesis, and the role-play of a user story once its parts stand. An older record is read as before."
+        "part": "plugins/rn/domain/best-practices/software-design/best-practice.json",
+        "answers_for": "The form of the code: the functions that it writes hold no comment or docstring, with the same exceptions, and a state's reason goes where the product keeps its choices only where other modules would else read or keep that state again, and otherwise in a name or a test of its module. test-design stays as it is, as no use showed its tests to hold comments."
       },
       {
-        "part": "plugins/rn/domain/orchestrator.md, about-rn.md",
-        "answers_for": "The agreement on the purpose, the intent, and the way; a new request or fact goes back to the design; the weighing of each result by its cause, with nothing mended while the cause isn't known. Changed only for that and for the evaluator's two starts."
+        "part": "plugins/spot/ARCHITECTURE.md",
+        "answers_for": "The choices for the whole of spot. From the table of states goes each row that no other component, or other part of the page, would else read or keep again, once a name or a test in its module tells why it's held, and the sentences before the table say so. Its table of page moves stays, as #352 rewrites it."
       },
       {
-        "part": "plugins/rn/domain/decomposer.md",
-        "answers_for": "The division into what goes on at once. It gives, for each user story whose parts are made by more than one task, a role-play of that story once they stand."
+        "part": "dev/spot/tests/unit/, the 19 test names over 250 characters, translation.test.ts:350 among them",
+        "answers_for": "What each case holds: its name says its Given, When, and Then so that a failure tells what broke, and claims nothing that the case doesn't check. A case that checks two things apart is two. No assertion is lost."
       },
       {
-        "part": "plugins/rn/domain/architect.md, inspector.md, acceptance-tester.md",
-        "answers_for": "As they stand: the structure from every request and purpose, what the pull request lacks, and, once at the end of every work, whether its people came closer to the purpose against what they'd meet without it."
+        "part": "dev/spot/README.md, dev/spot/tests/e2e/README.md, dev/spot/src/elements/panes/Panes.tsx, plugins/dog/domain/scripts/sessions/ending.py, dev/checks/typescript/knip.ts",
+        "answers_for": "The five reasons that went with the comments: when to run scripts/try.sh; what the layout case fails on; that the panes clip so that headers stick; that the pause is below the shortest turn that Claude Code shows; and that knip doesn't follow the imports of these files. The first two are a sentence each, and the last three a name each, of a few words."
       },
       {
-        "part": "plugins/rn/domain/references/generating-with-best-practices.md and evaluating-with-best-practices.md",
-        "answers_for": "How each part of a best practice is used, with nothing of the way itself."
+        "part": "dev/checks/typescript/oxlint.config.ts",
+        "answers_for": "The layers' direction: hooks/domain/ and hooks/infra/ are refused every module that lies right in plugins/spot/hooks/, read from the folder as the kinds are, so that a new one needs no entry."
       },
       {
-        "part": "plugins/rn/domain/best-practices/ (each kind)",
-        "answers_for": "What is its own deliverable's: who uses it, what they're at a loss with, how it's tried (`trial`, as the issue asks), and what makes it good. It says what it needs by its content, never by another deliverable's name, and how to find that out. What changes in each comes only of its trial."
+        "part": "dev/spot/video/record.py and plugins/rn/README.md",
+        "answers_for": "The tidying: the two comments in record.py's script for the page go, and README.md's overlong line is wrapped. The other small points of the facts stay as they are, as no one is kept from anything by them."
       },
       {
-        "part": "plugins/rn/README.md, ARCHITECTURE.md, CHANGELOG.md, dev/rn/, .claude/rules/plugin-development.md",
-        "answers_for": "What each says of the roles and their files follows the change."
+        "part": "The title and body of pull request #351",
+        "answers_for": "What the user decides the merge by: the five answers for the whole, each seen on the real thing, then what falls short and what wasn't tried. The account of the trials leaves it. The orchestrator writes it last."
       }
     ],
     "between": [
-      "The evaluator's first start writes one record, `<round>/play.json`, with a schema of its own in domain/schemas/: the experience of the people as they went, and each hypothesis with what they'd get if the deliverable served them, and its pinpoint. It reads no source before the role-play ends, and runs nothing.",
-      "The evaluator's second start gets `play.json` and writes `<round>/evaluator.json`. For each hypothesis that says whether it went as intended, if not why, and then the result, with the record of its run; a cause that isn't known is said to be unknown. What bears out is a `more`. An evaluator.json of an older record is still read.",
-      "Which of its two starts an evaluator is in follows from whether the Round holds `play.json`, so `next` keeps the names it has. A Round whose `play.json` has no hypothesis goes on as one found good, with no second start.",
-      "A deliverable's people are those who use it directly, as its kind's best practice names them. The people whom the work's outcome names are played in a user story's role-play and in the acceptance test.",
-      "A user story's role-play is a task of the plan that makes nothing: it needs each task that makes a part of the story, says the story, and starts at the evaluator. What it finds goes to the orchestrator to weigh, like any other Round's.",
-      "No kind's name changes, and no condition's id is given again or renumbered.",
-      "A fact by which a part can't be made as this design says stops the making of that part and goes to dog's session, with nothing patched on.",
-      "A best practice is tried as a prompt: whoever plays or runs the AI that uses it gets a real request, restored as it stood, and no hint of what's looked for. The one who weighs the results holds the known faults.",
-      "After a fixer's mend, the evaluator's second start tests the same problem again, on the Fix, whose problem.md stands there for the hypothesis, and writes evaluator.json in it. A mend that changes the form of the deliverable is a new Round by its generator, and is role-played anew."
+      "A row leaves spot's table of states only in the same change that gives its module the name or test telling why it's held, by one maker; where the row's reason stands there already, nothing is added.",
+      "The three best practices say the exceptions to `no comments` in the same words as code's N9, and none names another. No condition's id changes.",
+      "The one who changes Panes.tsx builds the page into plugins/spot/dist, if the built output changes by it. No one else touches dist.",
+      "What the page, the mod, the server, and dog do stays the same: the tests that pass before pass after, with no expectation changed.",
+      "The whole is inspected once, after all parts and the pull request's body are done, and after it only what a mend reaches. No acceptance run of a whole work is made."
     ],
     "lasting": [
-      "rn, ARCHITECTURE.md, Core strategy: an order that must hold between an AI's steps is held by separate starts.",
-      "rn, ARCHITECTURE.md, Components and Flows: the evaluator is started once to role-play and once, where a hypothesis stands, to test at the pinpoints; a user story is role-played once its parts stand."
+      "rn, ARCHITECTURE.md, Flows: `steering` records the worktree before a refactorer changes a file, with the branch's commit beneath it, so that the evaluator sees what the refactoring lost, on another computer too, but for what wasn't committed.",
+      "spot, ARCHITECTURE.md, Components: the table of states holds only those that developers of other parts would else read or keep again."
     ],
     "open": []
   },
+  "made": [
+    "code",
+    "meta"
+  ],
+  "inspected": "fd80ecb13c752bdb144fa5670e8540a9c1c7571e",
+  "remedied": true,
   "rn": "0.20.0"
 }

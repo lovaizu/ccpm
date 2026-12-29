@@ -25,9 +25,10 @@ after a mend.
 
 ### Where `<round>` holds `play.json` or `problem.md`
 
-Your hypotheses are those of `play.json`. In a Fix, the problem in `problem.md` is the one
-hypothesis, so settle what its people would get there if the mend served them, and its pinpoint,
-before you run anything.
+Your hypotheses are those of `play.json`. In a Fix, the problem in `problem.md` is one
+hypothesis, and each new trouble that the mend could bring to its people beside it is another. So
+settle for each what they'd get there if the mend served them, and its pinpoint, before you run
+anything.
 
 3. You've tested each hypothesis at its pinpoint. Run at the same time, such as by the Bash tool's
    `run_in_background`, the tests that don't depend on each other. For one that you couldn't run,

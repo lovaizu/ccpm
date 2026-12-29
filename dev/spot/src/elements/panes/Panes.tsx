@@ -8,6 +8,9 @@ import {
 import { createEffect, type ParentProps } from "solid-js";
 import { widthsToGive } from "./paneWidths";
 
+const CLIPPED_SO_THAT_HEADERS_STICK =
+  "min-h-full overflow-clip *:data-[slot=resizable-panel]:overflow-clip";
+
 function widthPxOf(id: string): number | undefined {
   const pane = document.getElementById(id);
   return pane === null ? undefined : Math.round(pane.getBoundingClientRect().width);
@@ -90,7 +93,7 @@ export function Panes(
         class={[
           "rounded-none border-0",
           scrollsTogether()
-            ? "min-h-full overflow-clip *:data-[slot=resizable-panel]:overflow-clip"
+            ? CLIPPED_SO_THAT_HEADERS_STICK
             : "h-full min-h-0 *:data-[slot=resizable-panel]:overflow-auto",
         ]}
       >

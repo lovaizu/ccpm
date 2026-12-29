@@ -297,7 +297,7 @@ def test_an_interrupted_queue_stops_though_its_work_waits_for_a_retry(
 
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
 
-    wait_until_the_stopped_runners_process_lets_go()
+    wait_for_the_runner_to_end()
 
 
 def test_a_queue_whose_process_was_killed_goes_on_when_resumed(
@@ -312,7 +312,7 @@ def test_a_queue_whose_process_was_killed_goes_on_when_resumed(
     record_dir = the_record_dir(home)
     logged(record_dir, "Retry 1 of 14")
     os.kill(double.calls()[0]["sid"], signal.SIGKILL)
-    wait_until_the_stopped_runners_process_lets_go()
+    wait_for_the_runner_to_end()
 
     overnight()
 
@@ -353,7 +353,7 @@ def test_a_work_added_while_the_queue_runs_as_many_as_its_count_waits_its_turn(
 
     record_dir = record_dir_of(ran)
     seen = (ran.returncode, ran.stdout, state_of(record_dir))
-    finish_the_queue_so_no_runner_outlives_the_case(double, record_dir)
+    finish_the_queue(double, record_dir)
     assert seen == (
         0,
         (
@@ -768,7 +768,7 @@ def ended(record_dir: str) -> dict[str, Any]:
     )
 
 
-def wait_until_the_stopped_runners_process_lets_go() -> None:
+def wait_for_the_runner_to_end() -> None:
     deadline = time.monotonic() + _FAR_PAST_ONE_RUN_SECONDS
     with open(os.path.join(record.folder(), "runner.lock"), "a", encoding="utf-8") as lock:
         while time.monotonic() < deadline:
@@ -796,11 +796,9 @@ def logged(record_dir: str, text: str) -> str:
     )
 
 
-def finish_the_queue_so_no_runner_outlives_the_case(
-    double: claude_double.Double, last_record_dir: str
-) -> None:
+def finish_the_queue(double: claude_double.Double, last_record_dir: str) -> None:
     os.kill(double.calls()[0]["sid"], signal.SIGINT)
-    wait_until_the_stopped_runners_process_lets_go()
+    wait_for_the_runner_to_end()
     overnight()
     ended(last_record_dir)
 

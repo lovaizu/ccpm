@@ -10,22 +10,22 @@ fail() {
 
 path_before_setup=$PATH
 mise=$(command -v mise || echo "$HOME/.local/bin/mise")
-install_mise_once_its_installer_is_whole() {
+install_mise() {
   hint="check that curl is installed and reaches https://mise.run and https://github.com"
   whole_installer=$(curl -fsSL https://mise.run) || fail "downloading mise's installer" "$hint"
   printf '%s\n' "$whole_installer" | MISE_INSTALL_PATH="$mise" MISE_INSTALL_HELP=0 sh \
     || fail "installing mise" "$hint"
 }
-[ -x "$mise" ] || install_mise_once_its_installer_is_whole
+[ -x "$mise" ] || install_mise
 PATH=$(dirname "$mise"):$PATH
 export PATH
 
-leave_out_the_users_own_tools() {
+ignore_user_config() {
   export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-$HOME/.config}/mise"
   MISE_CEILING_PATHS=$(dirname "$PWD")
   export MISE_CEILING_PATHS
 }
-leave_out_the_users_own_tools
+ignore_user_config
 
 mise install --locked \
   || fail "installing the tools of .config/mise/" \
@@ -39,8 +39,8 @@ mise exec node bun -- sh dev/checks/packages.sh \
     "check that bun reaches its registry and that each bun.lock in dev/checks matches the\
  package.json beside it"
 
-python_that_complexipy_is_built_for='>=3.11,<3.15'
-mise exec uv -- uv sync --locked --inexact --python "$python_that_complexipy_is_built_for" \
+python_versions='>=3.11,<3.15'
+mise exec uv -- uv sync --locked --inexact --python "$python_versions" \
   --project dev/checks/python --group test-quality \
   || fail "installing the Python packages of dev/checks/python" \
     "check that uv reaches its index and that uv.lock there matches pyproject.toml"
@@ -55,7 +55,7 @@ any_not_installed() {
   printf '%s\n' "$states" | grep -qvx installed
 }
 
-lacks_system_libraries_without_asking_apt() {
+lacks_system_libraries() {
   [ "$(uname -s)" = Linux ] || return 1
   report=$(playwright install-deps --dry-run chromium 2>&1) && return 1
   missing_or_upgradable=$(printf '%s\n' "$report" \
@@ -65,7 +65,7 @@ lacks_system_libraries_without_asking_apt() {
 }
 
 set -- install --only-shell chromium
-if lacks_system_libraries_without_asking_apt; then
+if lacks_system_libraries; then
   set -- install --with-deps --only-shell chromium
 fi
 playwright "$@" \
@@ -77,7 +77,7 @@ mise_activated_the_shell() {
   [ -n "${MISE_SHELL:-}" ]
 }
 
-shell_finds_tools_at_its_next_prompt() (
+shell_finds_tools() (
   ! mise_activated_the_shell || return 0
   tools=$(mise ls --current --no-header | cut -d " " -f 1)
   PATH=$path_before_setup
@@ -87,7 +87,7 @@ shell_finds_tools_at_its_next_prompt() (
 )
 
 echo "setup.sh: this worktree is ready for every check and test."
-if ! shell_finds_tools_at_its_next_prompt; then
+if ! shell_finds_tools; then
   shims=${MISE_SHIMS_DIR:-${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims}
   case "${SHELL:-}" in
     */zsh) settings='~/.zshrc' line="eval \"\$($mise activate zsh)\"" ;;

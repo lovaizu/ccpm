@@ -52,13 +52,14 @@ The other cases stand for what else the user does on the page, one for each.
   issue #348 reports that the page jumped as feedback was given. It watches the commented line's
   place in the window at each frame, from before the form opens to the answer, on the real page, as
   the unit tests' DOM lays nothing out. On the first line it writes nine lines before its comment, and
-  holds the field, and then the thread with its answer, to the window as each grows. It then asks, rendered and in the Source view, for a section
-  near the top, scrolls far down while the worker writes it, and watches the line read there at each
-  frame, finding it by its words, as its number changes.
-- The layout's case opens the main screens of [screens.ts](screens.ts). It holds a rendered file to
-  a width of 20 full-width characters, about where studies of Japanese find that reading stops
-  getting faster.
-  It finds each part, header, and card by the role and name that the user meets, and one that isn't
+  holds the field, and then the thread with its answer, to the window as each grows. It then asks,
+  rendered and in the Source view, for a section near the top, scrolls far down while the worker
+  writes it, and watches the line read there at each frame, finding it by its words, as its number
+  changes.
+- The layout's case opens the main screens of [screens.ts](screens.ts). It fails where their parts,
+  headers, or cards overlap or lie out of place, and holds a rendered file to a width of 20
+  full-width characters, about where studies of Japanese find that reading stops getting faster. It
+  finds each part, header, and card by the role and name that the user meets, and one that isn't
   there is a fault.
 
 The cases on a file that isn't Markdown, on the translation, the return, and the layout run on the

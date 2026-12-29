@@ -218,7 +218,7 @@ def keep_what_stood(work: WorkPlace, steering: Steering, part: str, host: Host) 
     if not os.path.isfile(path):
         commit = worktree.snapshot(work.worktree, host)
         with open(path, "w", encoding="utf-8") as f:
-            f.write(commit + "\n")
+            f.write(f"{commit}\n{unseen.head(work, host)}\n")
 
 
 def _before(folder: str) -> list[tuple[str, str]]:
@@ -226,9 +226,13 @@ def _before(folder: str) -> list[tuple[str, str]]:
     if not os.path.isfile(path):
         return []
     with open(path, encoding="utf-8") as f:
-        commit = f.read().strip()
+        commit, *pushed = f.read().split()
     said = f"the commit {commit} holds the repository as it stood before the refactoring"
-    return [("Before the refactoring", f"{said}; read a file of it by `git show {commit}:<path>`")]
+    said += f"; read a file of it by `git show {commit}:<path>`"
+    for beneath in pushed:
+        said += f"; where another computer made it and it isn't here, read {beneath} in its place"
+        said += ", which lacks what wasn't committed then"
+    return [("Before the refactoring", said)]
 
 
 def startable(work: WorkPlace, steering: Steering, task: str) -> dict[str, Any]:

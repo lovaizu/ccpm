@@ -35,7 +35,7 @@ class Entry(NamedTuple):
 class Stand(NamedTuple):
     waits_on_role: str | None
     has_result: bool
-    mends_that_failed: int = 0
+    last_mend_failed: bool = False
 
 
 def folder_of(work: WorkPlace, task: str) -> str:
@@ -106,16 +106,13 @@ def _stand(work: WorkPlace, task: dict[str, Any], schemas: str) -> Stand:
     has_result = any(given(each) for each in glob.glob(os.path.join(root, "*")))
     entry = task.get("entry")
     waits_on = None if entry is None else _waits_on(task, os.path.join(root, entry))
-    return Stand(waits_on, has_result, _mends_that_failed(entries(root, schemas)))
+    return Stand(waits_on, has_result, _last_mend_failed(entries(root, schemas)))
 
 
-def _mends_that_failed(made: list[Entry]) -> int:
-    failed = 0
-    for each in reversed(made):
-        if each.sort != FIX or not each.results.get("evaluator", {}).get("more"):
-            break
-        failed += 1
-    return failed
+def _last_mend_failed(made: list[Entry]) -> bool:
+    if not made or made[-1].sort != FIX:
+        return False
+    return bool(made[-1].results.get("evaluator", {}).get("more"))
 
 
 def _waits_on(task: dict[str, Any], folder: str) -> str | None:

@@ -386,7 +386,7 @@ async function translateDeck(tag: string): Promise<void> {
 
 const EN_BY_SONNET = { language: "en", model: "sonnet", form: "html" };
 
-test("Given an HTML file in Japanese shown rendered, when the user turns translation on, then the texts that the frame draws, its script's among them, go in one passage with the whole file, the heading with its level, and the frame shows each translation in its text's place", async () => {
+test("Given a rendered Japanese HTML file, when translation is turned on, then the frame's texts, its script's too, go in one passage with the whole file and heading levels, and each translation shows in place", async () => {
   await translateDeck("on");
   expect([paramsAsked(), frameTexts()]).toEqual([
     [{ ...EN_BY_SONNET, blocks: blocksOf("on"), whole: blocksOf("on") }],

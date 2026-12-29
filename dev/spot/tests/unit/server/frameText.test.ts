@@ -24,7 +24,7 @@ beforeEach(() => {
   document.body.innerHTML = DECK;
 });
 
-test("Given blocks of words, one holding a link and bold words, within a section, when the frame's texts are read, then each block's words are one text, its inline elements kept and spot's marks left out, in the document's order, and the section that holds them gives none, so that a block is translated again only where its own words change, not where a line moved", () => {
+test("Given blocks of words in a section, when the frame's texts are read, then each block is one text in order, inline tags kept, and the section none, without spot's marks, so that a moved line isn't translated again", () => {
   expect(textsIn()).toEqual(TEXTS);
 });
 

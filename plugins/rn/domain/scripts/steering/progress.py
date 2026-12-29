@@ -12,7 +12,6 @@ from steering.pending import with_fact
 from steering.rounds import Stand
 
 EVALUATED_ROUNDS_LIMIT = 2
-MENDS_LIMIT = 2
 _TOLD = ("name", "for", "task", "kind", "needs", "rests_on", "refactor", "phase", "coarse")
 _WAY = ("next", "evaluated", "entry")
 
@@ -68,11 +67,11 @@ def task_taken(
             " to mend what they left, or leave it out and give a new task to make it again from its"
             " first Round"
         )
-    if said == "fixer" and stand is not None and stand.mends_that_failed >= MENDS_LIMIT:
+    if said == "fixer" and stand is not None and stand.last_mend_failed:
         raise Wrong(
-            f"the last {MENDS_LIMIT} mends of task {kept['id']} didn't end their problem, so its"
-            " cause lies elsewhere; give what the trials saw by `steering design`, or by `steering"
-            " plan` where the design holds, in place of one more mend"
+            f"the last mend of task {kept['id']} didn't end its problem or brought another, so its"
+            " design missed something; give what the trials saw by `steering design`, for the plan"
+            " made by it to give the mend a new task"
         )
     return {**kept, "next": said}
 

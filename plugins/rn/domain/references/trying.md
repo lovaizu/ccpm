@@ -49,4 +49,4 @@ deliverable that meet it, or `more` with what its people get once it's met, in t
 how to make it. A condition that isn't met is a `more` only where that keeps them from the work's
 purpose, and is otherwise left out.
 
-After a mend, the same pinpoint is tested again, and nothing else.
+After a mend, the same pinpoint is tested again, with what the mend reaches, and nothing else.

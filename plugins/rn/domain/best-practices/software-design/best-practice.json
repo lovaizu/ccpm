@@ -23,14 +23,14 @@
      {
       "id": "N2",
       "about": "the whole",
-      "what": "Does each state that outlives a call have one holder, with why it's held and for how long written in one place?",
+      "what": "Does each state that outlives a call have one holder, whose names or tests tell why it's held, and is each that another module would else read or keep again written in one place, with its holder, its span, and why?",
       "why": "A developer who knows the one holder changes a value's source or lifetime there, and never chases a second copy that went stale. Ben Moseley and Peter Marks's [Out of the Tar Pit](https://curtclifton.net/papers/MoseleyMarks06a.pdf) finds state the largest cause of complexity, and keeps only what the users' needs or a stated gain call for.",
       "items": [
        "To find the state, list what the code keeps after a call returns, or will keep, such as a cache, a setting read once, a file, or a session.",
        "To keep only what's needed, ask of each whether it could be read or worked out again when it's used. Where it could, hold it only for a gain that you can name, such as a call to a slow service that would otherwise repeat, and else drop it.",
        "So that no second module reads or keeps the same value, give each state to the one module whose decision it belongs to, and have the others take it from there.",
        "To settle for how long it's held, ask when it goes out of date and what reading it again costs, and take a span that the product has, such as one request or the life of the process.",
-       "So that the reason outlives whoever knew it, write each state with its holder, its span, and why, in the one place where the product records the choices that hold for all its code, or, where it has none, in one file at the top of the code."
+       "So that the reason outlives whoever knew it, tell why each state is held by a name or a test in its module. Where another module would else read or keep the state again, write it with its holder, its span, and why in the one place where the product records the choices that hold for all its code, or, where it has none, in one file at the top of the code."
       ]
      }
     ]
@@ -46,7 +46,7 @@
       "items": [
        "To keep the decision hidden, ask whether each name and type would change with it, such as a return type that's the stored record. Where it would, give what the caller needs in the product's terms.",
        "So that the interface teaches the call, type what it takes and gives, name any unit or base that no type says, such as `widthPx`, and type each refusal the caller must act on.",
-       "Where no code does a part yet, to hand it on, write its functions with names, types, and for a body an error naming it, such as `raise NotImplementedError('answers.due')`, so that a failing run names the part reached.",
+       "Where no code does a part yet, to hand it on, write its functions with names, types, and for a body an error naming it, such as `raise NotImplementedError('answers.due')`, so that a failing run names the part reached. Write no comment or docstring in any code, except directives to tools, license notices, and each test's Given, When, and Then, as nothing checks one when the code changes.",
        "Where a model carries out a part as instructions, take as its interface the description of when to use it and the form of what it takes and gives, such as a JSON Schema."
       ]
      },

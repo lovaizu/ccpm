@@ -11,7 +11,6 @@ from place import WorkPlace
 
 from steering import running, unseen
 from steering.designing import Steering
-from steering.progress import MENDS_LIMIT
 
 SETTLES = ("mended", "left")
 _TRIES = "acceptance-tester"
@@ -27,13 +26,18 @@ def taken_in(work: WorkPlace, steering: Steering, role: str, schemas: str) -> St
     schema = os.path.join(schemas, "findings.schema.json")
     found = form.held(path, schema, "what you found")["findings"]
     marked = running.done(steering, role)
+    of_a_mend = "commit" in started and "remedied" in marked and unseen.READ_AT[role] in marked
     if "commit" in started:
         marked[unseen.READ_AT[role]] = started["commit"]
     if role == _TRIES:
-        marked = _tried(marked, started.get("tries", 0), still=bool(found))
+        marked = _tried(marked, started.get("tries", 0))
     waiting = marked.pop("findings", [])
     after = max((int(each["id"][1:]) for each in waiting), default=0)
-    new = [{"id": f"f{after + at}", "by": role, **each} for at, each in enumerate(found, 1)]
+    comes_of = {"of_a_mend": True} if of_a_mend else {}
+    new = [
+        {"id": f"f{after + at}", "by": role, **each, **({} if "tidying" in each else comes_of)}
+        for at, each in enumerate(found, 1)
+    ]
     if waiting or new:
         marked["findings"] = [*waiting, *new]
     return marked
@@ -81,21 +85,20 @@ def _left(steering: Steering, of_them: list[dict[str, Any]], words: str) -> Stee
 def _mended(steering: Steering, of_them: list[dict[str, Any]]) -> Steering:
     marked = copy.deepcopy(steering)
     tried = [_said(each) for each in of_them if each["by"] == _TRIES]
-    if tried and steering.get("retried", 0) >= MENDS_LIMIT:
+    after_a_mend = [each["id"] for each in of_them if "of_a_mend" in each]
+    if after_a_mend:
         raise Wrong(
-            f"{MENDS_LIMIT} mends didn't end what the acceptance test found, so its cause lies"
-            " elsewhere; give what it saw by `steering design`, or by `steering plan` where the"
-            " design holds, in place of one more mend"
+            f"{', '.join(after_a_mend)} came of a mend or outlived it, so its design missed"
+            " something; give what was found by `steering design`, and say it's mended once that"
+            " design has come and the mend goes by it"
         )
+    marked["remedied"] = True
     if tried and "judged" in marked:
         marked["mended"] = [*marked.get("mended", []), *tried]
     return marked
 
 
-def _tried(marked: Steering, tries: int, still: bool) -> Steering:
-    before = marked.pop("retried", 0)
-    if tries and still:
-        marked["retried"] = before + 1
+def _tried(marked: Steering, tries: int) -> Steering:
     later = marked.pop("mended", [])[tries:]
     if later:
         marked["mended"] = later
@@ -104,10 +107,21 @@ def _tried(marked: Steering, tries: int, still: bool) -> Steering:
 
 def lines(steering: Steering) -> list[str]:
     waiting = sorted(steering.get("findings", []), key=lambda each: "tidying" in each)
-    return [
-        f"{'tidy' if 'tidying' in each else 'weigh'}\t{each['id']}\t{_said(each)}"
-        for each in waiting
-    ]
+    return [f"{_asks(each)}\t{each['id']}\t{_said(each)}" for each in waiting]
+
+
+def _asks(finding: dict[str, Any]) -> str:
+    if "of_a_mend" in finding:
+        return "design"
+    return "tidy" if "tidying" in finding else "weigh"
+
+
+def by_a_new_design(steering: Steering) -> Steering:
+    marked = copy.deepcopy(steering)
+    marked.pop("remedied", None)
+    for each in marked.get("findings", []):
+        each.pop("of_a_mend", None)
+    return marked
 
 
 def _said(finding: dict[str, Any]) -> str:

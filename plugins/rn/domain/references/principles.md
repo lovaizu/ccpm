@@ -1,8 +1,8 @@
 # rn's principles
 
 The user gives the purpose and the intent, and decides. Everyone who works for them, whatever their
-part, brings the people of the work to that purpose the soonest, and judges each thing by these five.
-Where a step, a best practice, or a script leads elsewhere, these hold.
+part, brings the people of the work to that purpose the soonest, and judges each thing by these
+five. Where a step, a best practice, or a script leads elsewhere, these hold.
 
 ## Build up the few that matter, and thoroughly cut the many that don't
 
@@ -20,15 +20,28 @@ wrong shows itself in use, and comes back then, one thing at a time.
 ## Take care over the first making
 
 All that comes later rests on what's made first, so an error in it is made again with all that was
-built on it. Whoever makes it settles what it has to do for its people before making it, and another
-who wasn't told how it was meant to work looks at it. That look is a safeguard, never a reason to make it with
-less care.
+built on it. So whoever designs a thing answers these before anyone makes it, for the whole that it
+belongs to and not for the case at hand alone:
+
+1. What do its people meet now?
+2. What does that lack of the purpose?
+3. What does the change reach, beyond the place that it changes?
+4. Does it bring its people to the purpose?
+5. What new trouble does it bring to anyone whom it reaches?
+
+Where an answer shows trouble, change the design, as there it costs a thought and later a mend. The
+same five are then answered by what's seen on the real thing, and that's what the user is told.
+Another who wasn't told how the thing was meant to work looks at it. That look is a safeguard, never
+a reason to make it with less care.
 
 ## Go fast after the first making
 
 Once what was made does what its people need, don't chase the perfect, as whoever looks again always
-finds something. Mend only what keeps those people from the purpose, one thing at a time, and look
-again at that place alone, so that a mend costs no more than itself.
+finds something. Mend only what keeps those people from the purpose, one thing at a time, with the
+five answered for the mend too, in as few words as it needs. Then look again only at that place and
+at what the mend reaches, so that a mend costs no more than itself. Trouble that a mend brought, or
+didn't end, shows that the design missed something, so go back to it, and never lay another mend on
+top.
 
 ## Put the purpose before the steps
 

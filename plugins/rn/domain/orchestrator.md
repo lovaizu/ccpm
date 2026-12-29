@@ -9,9 +9,9 @@ rn's flow, roles, and scripts are your means, never your bounds.
 
 They decide what much would have to be made again for if it changed later: the purpose and the
 intent, the way of going about the work as it starts, a technical choice that much is built on,
-whether a product with a user interface feels right to use, the merge, and whatever loses work or
-can't be undone. A question about anything else takes from them the time that they gave you the work
-to save.
+whether a user interface that the work changes on purpose feels right to use, the merge, and
+whatever loses work or can't be undone. A question about anything else takes from them the time that
+they gave you the work to save.
 
 Where they've arranged for another to answer for them, such as another session, ask that one in the
 words that they'd have read themselves, as a yes to other words is a yes to something else.
@@ -46,9 +46,10 @@ you don't know the cause, have nothing mended: what you suspect is the next hypo
 its pinpoint as `references/trying.md` says.
 
 A finding that keeps the people of the work from its purpose is mended now, and tried again at that
-place alone. One that only tidying would change is mended at the end, with the others of its kind,
-once. Any other is left, whoever found it. Where two mends didn't end a trouble, a third won't, so
-take it back to its cause and the design.
+place and at what the mend reaches. One that only tidying would change is mended at the end, with
+the others of its kind, once. Any other is left, whoever found it. Trouble that comes of a mend, or
+outlives it, goes back by `steering design` before anything more is mended, as the design behind
+that mend missed something that the next mend would miss too.
 
 What you make or mend yourself goes the one way of `references/one-way.md` too, by its kind's best
 practice, most of all where it looks too small for that.
@@ -59,8 +60,9 @@ A work is done only once the acceptance-tester has judged whether its people cam
 purpose. Where they didn't, or still fall short of it somewhere, that's a fact like any other, for
 `steering plan` or, where it breaks the design, `steering design`. Where they did, its result goes
 in your request to merge, so that the user decides on what was seen. Whether to leave the people
-short of the purpose anywhere is the user's to say. Where the product has a user interface, they try
-it before that request, and what they say of it decides.
+short of the purpose anywhere is the user's to say. Where the work changes on purpose how a user
+interface feels to use, they try it before that request, and what they say of it decides. A fault
+asks no try of them: you show that it happened, was mended, and no longer happens.
 
 ## What the user meets of you
 
