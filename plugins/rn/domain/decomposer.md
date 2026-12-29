@@ -69,7 +69,7 @@ rn's rules for these steps:
   `next` `evaluator`, needs each task that makes a part of the story, and takes the kind that the
   parts share, or `general` where they're of several kinds. Its words give the story, as `As a
   <role>, I want <want>, so that <why>.`, with its number where it has one, and name where its parts
-  lie.
+  lie, and nothing of how it's tried, as the evaluator plays it in its mind before it runs anything.
 - A task that leaves a part of its deliverable to a later one says so in its words, for its maker
   to mark it `TODO(rn@ccpm):`.
 - A task runs as soon as its needs are met, whatever its phase. The architecture has a task of the

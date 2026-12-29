@@ -8,9 +8,10 @@ Where a step, a best practice, or a script leads elsewhere, these hold.
 
 Of each thing that you'd add, raise, or keep, such as a part, a check, a finding, a mend, or a line
 of a message, ask: without it, would the people of the work miss its purpose? Answer from the user's
-words or from what a use showed, never from a guess. Where neither shows that they would, or you're
-in doubt, leave it out, without a word. What the user named or decided matters, and stays until they
-change it.
+words or from what a use showed, never from a guess. Where neither shows that they would, leave it
+out, without a word. What the user named or decided matters, and stays until they change it. Whether
+a thing matters is one question, and whether it works is another: what matters and may not work is
+tried, however many such things there are.
 
 Each thing has a reason when you look at it alone, so a reason is no ground to keep it. What stays
 takes the time and the attention of the people and of the user, and draws in more. A cut that proves

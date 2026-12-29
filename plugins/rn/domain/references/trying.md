@@ -6,15 +6,19 @@ Be its people, and go in your mind from where they start to their aim, with only
 by what they'd meet there, to see where it fails them. The `goal` of what you judge by says who they
 are and what they achieve, `at_a_loss` what they're at a loss with, and `play`, under `trial`, what
 they go through. Take in what they did just before and what goes on beside them while they act, as
-parts that each do right alone fail one another there. Make only the moves that their use leads to, as a tester's probe finds what no
-one meets, and has it mended. Checking the words is no role-play. Write it down before you read the inside of the deliverable, as one written afterwards holds what the reading
-suggested. Run nothing in this step.
+parts that each do right alone fail one another there. Make only the moves that their use leads to,
+as a tester's probe finds what no one meets, and has it mended. Checking the words is no role-play.
+Write it down before you read the inside of the deliverable, as one written afterwards holds what
+the reading suggested. Run nothing in this step.
 
-Then choose from what you met the few places where they'd miss the work's purpose, those among them
-where thinking can't tell what they'd meet, such as how a screen moves or how an AI judges. Those
-alone are hypotheses, and the others aren't written. Read the inside of each for whether it can
-happen, and drop it where it can't. Write for each what they'd do, what they'd then meet, what it
-keeps them from, what they'd get if it served them, by which a run is judged, and its pinpoint.
+Then ask of each place that you met whether a failure there would have them miss the work's purpose.
+Each one where it would is a hypothesis, and no other is written. How likely the failure is isn't
+the question, as the test is there to tell: a place where thinking can't settle what they'd meet,
+such as how a screen moves or how an AI judges, is one too. Now read the inside of what they went
+through. Drop each hypothesis that can't happen there, and add each case in which the inside, as
+it's made, would have them miss the purpose, as the role-play met only the cases that you thought
+of. Write for each what they'd do, what they'd then meet, what it keeps them from, what they'd get
+if it served them, by which a run is judged, and its pinpoint.
 
 ## Test each hypothesis at its pinpoint
 

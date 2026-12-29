@@ -27,7 +27,8 @@ End this start once the record stands, as the testing is the next start's.
 
 1. `<round>/play.json` holds the role-play, written before you read any of the inside, such as a
    program's source. Where `Task` is a user story, you play the one who goes through it.
-2. `<round>/play.json` also holds the hypotheses that you chose. Where your start gives `Before the
+2. `<round>/play.json` also holds the hypotheses, from the role-play and from the inside of what
+   they went through. Where your start gives `Before the
    refactoring`, what the people had and lost is among what you choose from. The one who tests has
    nothing of this start but the record, so each hypothesis gives that one all that a test needs.
    Where you have none, its `hypotheses` are empty, and no one tests after you.
