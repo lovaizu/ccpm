@@ -24,22 +24,6 @@
   },
   "tasks": [
     {
-      "id": "006",
-      "name": "変更箇所を順にたどる操作",
-      "for": "最初の画面に変更がなくても変更箇所へ移れて、削除や見た目に出ない変更も見落とさないようにするため",
-      "task": "In the pull request's view of an HTML file, make the header's one control that tells the number of changes and goes to the next one, and the words for the changes that don't show, which lead to Source. Where the change gone to isn't drawn, say in words where it is, by the nearest heading in the source or else by its line. Try it on spot's real page in a browser as its user would.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Its files are dev/spot/src/features/kinds/html/kind.tsx, FileHtml.tsx, words.ts, htmlChanges.ts only to give what says where a change is, their unit tests under dev/spot/tests/unit/, and plugins/spot/dist/, which it builds and commits. It writes features/sheet/kind.ts, features/diff/DiffView.tsx, or routes/index.tsx only where leading to Source takes it.",
-        "Other tasks write dev/spot/tests/e2e/, dev/spot/tests/unit/e2e/, plugins/spot/README.md, CHANGELOG.md, and dev/spot/DESIGN.md at the same time, so it changes none of them. A later task adds the E2E step that goes to a change and tries the joined whole.",
-        "The try takes a changed slide deck in a throwaway repository outside this one, with a change on a slide that doesn't show at first, a removed part, and a change in a style, and also a deck that wasn't written for the try."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "009",
       "name": "全体の通し確認と仕上げ",
       "for": "隠れたスライドや見えない変更まで、順にたどって確かめてコメントできる状態で使えるようにするため",
@@ -60,7 +44,8 @@
         "Where it mends the page, it builds and commits plugins/spot/dist/."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -73,8 +58,9 @@
     "Seen in the same try: marking each innermost changed element drew eight boxes on the one new slide 'Lightbox', so a new element is marked once, at its outermost.",
     "Seen on 2026-12-29 on the built page in the pull request's view, in Chromium, 1280x800, with a stand-in for gh, on tidy's slides.html and reveal.js's demo.html from 75c0be8^ to 2f76a34: the marks came with their slides, hidden ones too, a pick opened the form on the new side's lines, Source and back worked, and the marks followed an edit of the file and Translate.",
     "Seen in the same try: demo.html opens on a slide with no change, and nothing on screen tells where the changes are, so the header's control is what makes a real deck's changes found. A reveal.js slide inside a stack isn't reached by the stack's id, so where the picker can't show a change, the page names its place by the nearest heading.",
-    "The header's control stays small: one control that tells the number of changes and goes to the next one, and words for those that don't show, which lead to Source. It holds no list of changes.",
-    "Not seen yet: a change that the page can't show as told in the header, a real session answering a comment given there, and any browser but Chromium."
+    "Not seen yet: a change that the page can't show as told in the header, a real session answering a comment given there, and any browser but Chromium.",
+    "The controls of the changes stand in a slim bar right below the file's header, not in its row, as at 1280x800 with the lane the row cut off the file's path and the words that say where a change is. The bar has one button that tells the number of changes and goes to the next one on the page, and one that tells how many are only in Source and leads there. It holds no list of changes.",
+    "Accepted: on a deck whose slides have no id, such as most of reveal.js's demo.html, the button names the changed slide by its heading and the user turns to it themselves, as going there would take code for each slide framework."
   ],
   "flow": {
     "phases": [
@@ -189,7 +175,7 @@
   "rn": "0.20.0",
   "running": [
     {
-      "part": "006",
+      "part": "009",
       "role": "generator"
     }
   ]

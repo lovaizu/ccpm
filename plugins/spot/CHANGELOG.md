@@ -4,7 +4,7 @@
 
 ### Added
 
-- In your pull request's view, a changed HTML file shows as your browser shows it, with what changed outlined, and the header takes you to each change. **Source** still shows the diff of its lines.
+- In your pull request's view, a changed HTML file shows as your browser shows it, with an outline around what changed and a button that brings you to the next change. **Source** still has the diff of the lines.
 
 ### Changed
 
