@@ -117,11 +117,11 @@ function unseen(): boolean {
     .some((thread) => hasUnseenMessage(thread, shownPage().view.isSeen));
 }
 
-test("Given a folded card, when the user opens it, then the page scrolls that card into view", async () => {
+test("Given a folded card, when the user opens it, then the page stays where it was", async () => {
   const open = await show(OTHER, false, [ASKED]);
   open(true);
   await settle();
-  expect(scrolledTo).toEqual(["Thread on line 9"]);
+  expect(scrolledTo).toEqual([]);
 });
 
 test("Given a card open, when the server tells an answer in another thread, then the page stays where it was", async () => {

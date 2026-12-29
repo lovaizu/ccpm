@@ -98,16 +98,23 @@ The user stories that these choices bring about are in [the product vision](PROD
 
 Oxlint fails on an import cycle and on an import that goes against the direction of the layers.
 
-`features/feedback/pageMoves.ts` alone moves the page, or a card, as a card opens, a reply arrives,
-or a form opens:
+Around a card, `features/feedback/pageMoves.ts` alone moves the page and the focus, and the lane alone
+lays the cards:
 
 | Case | What moves | Why |
 |---|---|---|
-| A form is made, with its field | The field takes the focus, and the browser brings it into view. | The user types at once. |
+| A form is made, with its field | The field takes the focus, and the page stays. | The user types at once, and keeps their place in the file. |
+| The user writes in a card's field | The page goes back where the browser scrolled it to the caret, before that shows, as the card itself goes up as it grows. | The user keeps their place in the file, also as they paste a long text. |
 | What an open card draws changes, as when a reply arrives | The card's own list goes to its newest message, and the page stays. | The user keeps their place in the file. |
-| A card opens | The page brings the card into view, no farther than it must. | The user sees what they opened. |
+| A card or a form opens, or an open one grows | The lane lays the card, or the form, within the part of it that shows, and the page stays. | The user sees what they opened, and keeps their place in the file. |
 | The user reaches for a card past the lane's edge | The page brings the cards there into view. | The user asked to see them. |
-| The cards beside one element change | Their box stays, as its key is the element's, and the form's is its own. | A box made anew makes its fields again, which take the focus. |
+| The cards beside one element change | Their box stays, as its key is its threads', not the element's, whose line changes with the file, and the form's is its own. | A box made anew makes its fields again, which take the focus. |
+
+What the user reads stays at its place in the window as the file's text changes out of their sight. For that,
+`features/sheet/readingPlace.ts` alone moves the page, by as much as the text before the window grew
+or shrank, as it holds the first element that starts in the window. A change draws the text anew,
+which leaves the browser nothing to hold the page by. A change inside the window moves what's under
+it, and the page stays, as nothing tells whether the user reads before the change or after it.
 
 A state has its row here where a developer of another component, or of another part of the page,
 would otherwise read or keep it again, such as the Threads as the server last told them. Each other

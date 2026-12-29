@@ -4,26 +4,10 @@ import { createComponent } from "@solidjs/web";
 import { createSignal, flush } from "solid-js";
 import { Pane, PaneBorder, Panes } from "../../../../../src/elements/panes/Panes";
 import { mount } from "../../mount";
+import { observing, Observer } from "../../resizing";
 
 const ROW_PX = 1000;
 let rowPx = ROW_PX;
-const observing = new Set<() => void>();
-
-class Observer implements ResizeObserver {
-  readonly #tell: () => void;
-  constructor(callback: ResizeObserverCallback) {
-    this.#tell = () => callback([], this);
-  }
-  observe(): void {
-    observing.add(this.#tell);
-  }
-  unobserve(): void {
-    observing.delete(this.#tell);
-  }
-  disconnect(): void {
-    observing.delete(this.#tell);
-  }
-}
 globalThis.ResizeObserver = Observer;
 
 async function resizeRow(toPx: number): Promise<void> {

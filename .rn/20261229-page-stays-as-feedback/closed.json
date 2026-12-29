@@ -1,0 +1,231 @@
+{
+  "tasks": [
+    {
+      "id": "005",
+      "name": "画面が動く条件の説明を直す",
+      "for": "次にspotを直す人が、コメントでページを動かさない決まりを保てるようにするため",
+      "task": "Change the table of what dev/spot/src/features/feedback/pageMoves.ts moves, in plugins/spot/ARCHITECTURE.md, to what this work makes the page do, as its code is made at the same time: a form's field takes the focus and the page stays; as a card opens, the lane lays it within the window and the page stays, as the user keeps their place in the file; and the box of the cards beside one element stays as they change, as its key is its threads', not the element's, whose line changes with the file.",
+      "kind": "architecture",
+      "needs": [],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "002",
+      "name": "表の行ごとに場所を分ける",
+      "for": "長い表の下のほうの文を選んでコメントしても、表の先頭へ戻されないようにするため",
+      "task": "Make each row of a rendered Markdown table an element of its own, so that text selected far down a long table puts the form, and then the thread, beside the selected row and not at the table's top, while the rendered diff still shows its tables and threads right, in dev/spot/src/features/sheet/element.ts and, only where the diff needs it, dev/spot/src/features/kinds/markdown/, with the unit tests of those parts; dev/spot/src/features/feedback/, elements/lane/, elements/stack.ts, their unit tests, and plugins/spot/ are other tasks'.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "features/kinds/markdown/renderedDiff.ts builds the diff's elements from elementsOf, so an element for each row reaches the rendered diff too.",
+        "Task 001 changes features/feedback/, elements/lane/Lane.tsx, and elements/stack.ts at the same time; that the page doesn't scroll to a focused field is its part.",
+        "plugins/spot/dist/ is written by task 003 alone, so try it on a page built in a copy outside the worktree."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "001",
+      "name": "ページを動かさず、カードを見ている所へ",
+      "for": "コメントを開いて送り、返事が届いても、読んでいた場所から続きを読めるようにするため",
+      "task": "Make the file stay where the user scrolled it as they open a comment form or thread, send, and get the answer, on a file, a diff, or no file: a field takes the focus without scrolling, an opened card no longer scrolls the page, a form or thread that wouldn't show whole beside its element is laid within the part of the lane that shows, and a card's box is keyed by its threads, not by a line's number, in dev/spot/src/features/feedback/, dev/spot/src/elements/lane/Lane.tsx, and dev/spot/src/elements/stack.ts, with the unit tests of those parts; dev/spot/src/features/sheet/element.ts, dev/spot/src/features/kinds/markdown/, their unit tests, and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Task 002 makes each row of a rendered table an element in features/sheet/element.ts at the same time; this task leaves element.ts and Sheet.tsx as they are.",
+        "plugins/spot/dist/ is written by task 003 alone, ARCHITECTURE.md by task 005, and dev/spot/tests/e2e/ by task 004."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "003",
+      "name": "使う版への反映と変更の記録",
+      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
+      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and add a line under Unreleased's Fixed in plugins/spot/CHANGELOG.md that names, as spot's users meet it, that the page no longer jumps away from what they read as they comment.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "The code that keeps the page still and lays the card within the window",
+          "task": "001"
+        },
+        {
+          "what": "The code that puts a selection in a table beside its row",
+          "task": "002"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "009",
+      "name": "読んでいる行を保つ仕組みの説明",
+      "for": "次にspotを直す人が、ファイルが書き換わっても読んでいる行が動かない決まりを保てるようにするため",
+      "task": "Say in plugins/spot/ARCHITECTURE.md, under Parts beside the table of what features/feedback/pageMoves.ts moves, that features/sheet/readingPlace.ts alone moves the page as a file's text changes, so that the line that the user reads stays at its place in the window, as a file's text is drawn anew at a change and a browser has nothing left to anchor to; its code is made at the same time.",
+      "kind": "architecture",
+      "needs": [],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "004",
+      "name": "実ページで動かないことのテスト",
+      "for": "この先の変更で、また読んでいた場所が飛ぶようにならないようにするため",
+      "task": "Add one E2E case in dev/spot/tests/e2e/, with the records and the unit tests under dev/spot/tests/unit/e2e/ that the report then takes, which holds on the real page in Chromium that the file doesn't scroll from the opening of a comment form to its answer, on a line near the window's bottom and on text selected far down a long rendered table, and that each opened field is in the window; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
+      "kind": "test-implementation",
+      "needs": [],
+      "rests_on": [
+        "Task 007 changes dev/spot/src/features/sheet/ and routes/index.tsx at the same time, so build the page to run the case on in a copy outside the worktree, from the committed sources.",
+        "What holds as a worker's change adds lines above the line being read, where the page does scroll, is added to the case by task 008; here the replayed work changes nothing above that line."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "007",
+      "name": "書き換わっても読んでいる行を同じ場所に",
+      "for": "返事の途中でファイルが書き換わっても、読んでいた行からそのまま続きを読めるようにするため",
+      "task": "Keep the line that the user reads at its place in the window as the file's text changes, such as by a worker's change above it, and as its drawings, images, and translation come in after that, in the rendered file, the Source view, and the diffs, until anything else scrolls the page, by a new dev/spot/src/features/sheet/readingPlace.ts that Sheet.tsx calls, sharing with dev/spot/src/routes/index.tsx through features/sheet/linesSeen.ts the making of the numbered lines around a range, with the unit tests of those parts; dev/spot/tests/e2e/ and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Seen on the real page before this task, in Chromium, 1280x720, plugins/spot/ARCHITECTURE.md rendered, scrolled to 9922: 40 short paragraphs added at the file's top move the line being read from 174 to 1942 pixels from the window's top, one line moves it to 226, and right after each change the file is about 376 pixels shorter until its drawings are drawn again. In the Source view 80 lines added leave the scroll at 3473, so other lines stand there.",
+        "Why, as read in the code and not tried apart: the rendered file is drawn anew as a whole at each change, and the Source view's lines keep their nodes by their number and take other text.",
+        "plugins/spot/dist/ is written by task 010 alone, ARCHITECTURE.md by task 009, and dev/spot/tests/e2e/ by task 004, made at the same time, and then by task 008."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "010",
+      "name": "直しを使う版へ反映",
+      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
+      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and bring the line under Unreleased's Fixed in plugins/spot/CHANGELOG.md about the page staying as you comment to say, as spot's users meet it, that what they're reading also stays in place as the file changes above it.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "The code that keeps the line being read at its place as the file changes",
+          "task": "007"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "011",
+      "name": "伸びるカードを画面内に保つ",
+      "for": "窓の下のほうの行でも、読んでいた場所を動かさずに、長いコメントを書き、返事を読み、選択肢に答えられるようにするため",
+      "task": "Keep an open comment form or thread within the part of the lane that shows as it grows, by the user's typing, a message, a card of choices, or an image: where its bottom was in that part before it grew, it goes up by just what it lacks before the page is painted, never goes down as it shrinks, shows its top where it's taller than that part, and stands still where it has room or where the user scrolled it out of sight, so that the file never scrolls for it, in dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, and dev/spot/src/elements/stack.ts, with the unit tests of those parts; dev/spot/tests/e2e/ and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
+      "kind": "code",
+      "needs": [],
+      "rests_on": [
+        "Seen on the real page of 26161073e, Chromium, 1280x720, on a comment on line 29 of the E2E guide near the window's bottom: from the 4th line of a comment the keys' hint and buttons are below the window, and at the 8th the browser scrolls the page to follow the caret, moving line 29 from 668 to 662, then 642; the thread's card ends at 695 as it's sent, 727 after the first message, and 985 with a card of choices or a long answer, with Send answer out of sight.",
+        "What held there and is to stay: a folded thread opened by its row near the bottom shows whole, and the line being read holds its pixel through changes of the file.",
+        "plugins/spot/dist/ is written by task 013 alone, ARCHITECTURE.md by task 012, and dev/spot/tests/e2e/ by task 008, made at the same time, and then by task 014."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "012",
+      "name": "カードが伸びるときの説明",
+      "for": "次にspotを直す人が、伸びるカードを画面内に保つ決まりを守れるようにするため",
+      "task": "In plugins/spot/ARCHITECTURE.md, make the row of the table of what moves around a card that speaks of a card or a form opening say also that the lane keeps an open one within the part of it that shows as it grows, as the user reads and writes without leaving their place in the file; its code is made at the same time.",
+      "kind": "architecture",
+      "needs": [],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "013",
+      "name": "伸びるカードの直しを使う版へ",
+      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
+      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and bring the line under Unreleased's Fixed in plugins/spot/CHANGELOG.md that says the card shows where you're looking to say also, as spot's users meet it, that it stays in the window as it grows.",
+      "kind": "general",
+      "needs": [
+        {
+          "what": "The code that keeps a growing card within the window",
+          "task": "011"
+        }
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "008",
+      "name": "書き換わっても動かないことのテスト",
+      "for": "この先の変更で、ファイルが書き換わるたびに読んでいた場所がずれるようにならないようにするため",
+      "task": "Extend the E2E case in dev/spot/tests/e2e/ that holds the file in place while the user comments, with its records and its unit tests under dev/spot/tests/unit/e2e/, to hold on the real page in Chromium that, as a worker's change adds lines above what the user reads, the line that they read stays at its place in the window, in the rendered file and in the Source view; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
+      "kind": "test-implementation",
+      "needs": [],
+      "rests_on": [
+        "Task 011 changes dev/spot/src/features/feedback/, elements/lane/, and elements/stack.ts at the same time, so build the page to run the case on in a copy outside the worktree, from the committed sources.",
+        "What holds as an open card grows near the window's bottom, by a comment of many lines or by an answer, is added to the case by task 014."
+      ],
+      "phase": "construction",
+      "next": "evaluator",
+      "entry": "01-content",
+      "closed": "completed"
+    },
+    {
+      "id": "014",
+      "name": "伸びるカードのテスト",
+      "for": "この先の変更で、長いコメントや返事のせいで読んでいた場所が飛ぶようにならないようにするため",
+      "task": "Extend the E2E case in dev/spot/tests/e2e/ that holds what the user reads in its place, with its records and its unit tests under dev/spot/tests/unit/e2e/, to hold on the real page in Chromium that, on a line near the window's bottom, as a comment of many lines is written and as an answer makes the thread's card taller, the card is whole in the window and the file doesn't scroll; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
+      "kind": "test-implementation",
+      "needs": [
+        {
+          "what": "The E2E case as it holds the worker's change, in the same files",
+          "task": "008"
+        },
+        {
+          "what": "The code that keeps a growing card within the window, without which the case can't pass",
+          "task": "011"
+        }
+      ],
+      "rests_on": [
+        "Task 013 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
+      ],
+      "phase": "construction",
+      "next": "generator",
+      "closed": "completed"
+    },
+    {
+      "id": "006",
+      "name": "読みながら返事を受ける一連を確認",
+      "for": "コメントしてから返事を読むまで、どこでも読んでいた場所を失わないようにするため",
+      "task": "As a user, I want to read each answer beside what it's about, when it suits me, and see which feedback is done, so that an answer doesn't take me away from what I'm reading. Its parts are spot's page: dev/spot/src/features/feedback/, dev/spot/src/elements/lane/, dev/spot/src/features/sheet/element.ts and readingPlace.ts, and the built page in plugins/spot/dist/.",
+      "kind": "code",
+      "needs": [
+        {
+          "what": "The code that keeps a growing card within the window",
+          "task": "011"
+        },
+        {
+          "what": "The built page that holds it",
+          "task": "013"
+        }
+      ],
+      "phase": "construction",
+      "evaluated": 2,
+      "next": "fixer",
+      "closed": "completed"
+    }
+  ]
+}

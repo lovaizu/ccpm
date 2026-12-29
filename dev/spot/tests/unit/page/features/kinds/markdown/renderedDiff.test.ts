@@ -469,3 +469,30 @@ test("Given a file whose last paragraph was removed, when the prose of its rende
     { text: "It goes.", words: "It goes.", lineFrom1: 3 },
   ]);
 });
+
+const TABLE_DIFF = renderedDiffOf(
+  "@@ -1,4 +1,4 @@\n | Tool | Use |\n | ---- | --- |\n | sort | Orders |\n-| tidy | Trims spaces |\n+| tidy | Trims tabs |\n",
+  {
+    old: "| Tool | Use |\n| ---- | --- |\n| sort | Orders |\n| tidy | Trims spaces |\n",
+    new: "| Tool | Use |\n| ---- | --- |\n| sort | Orders |\n| tidy | Trims tabs |\n",
+  },
+  true,
+).elements;
+
+test("Given a table whose row changed, when its rendered diff's elements are listed, then each row of the old table comes before each row of the new one, each apart", () => {
+  expect(TABLE_DIFF.map(({ side, atFrom1 }) => `${side} ${atFrom1}`)).toEqual([
+    "old 1",
+    "old 3",
+    "old 4",
+    "new 1",
+    "new 3",
+    "new 4",
+  ]);
+});
+
+test("Given a line of a row on each side of a changed table, when the element it lies beside is asked, then it's that side's row", () => {
+  expect([
+    elementFrom1OnDiff(TABLE_DIFF, { start: 4, end: 4, side: "old" }),
+    elementFrom1OnDiff(TABLE_DIFF, { start: 4, end: 4, side: "new" }),
+  ]).toEqual([3, 6]);
+});

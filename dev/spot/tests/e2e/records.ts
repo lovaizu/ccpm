@@ -13,6 +13,7 @@ import {
   PR_DIFF,
   QUESTION,
   RETURN,
+  STAYS,
   TRANSLATION,
 } from "./case";
 
@@ -53,6 +54,7 @@ const STEP_NAMES = [
   RETURN,
   LAYOUT,
   DRAFT,
+  STAYS,
 ].flatMap((played) => played.steps.map((step) => step.name));
 
 export const PageLine = v.object({

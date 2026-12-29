@@ -2,11 +2,30 @@ export type CardTop = { key: string; topPx: number };
 
 export const CARD_GAP_PX = 8;
 
+export type Laid = { key: string; shiftPx: number };
+
+export function shiftToShow(
+  topPx: number,
+  heightPx: number,
+  shown: { topPx: number; bottomPx: number },
+): number {
+  const lowestPx = shown.bottomPx - CARD_GAP_PX - heightPx;
+  return Math.max(shown.topPx + CARD_GAP_PX, Math.min(topPx, lowestPx)) - topPx;
+}
+
+export function laidAt<T extends CardTop>(cards: T[], laid: Laid | undefined): T[] {
+  return cards
+    .map((card) => (card.key === laid?.key ? { ...card, topPx: card.topPx + laid.shiftPx } : card))
+    .toSorted((one, other) => one.topPx - other.topPx);
+}
+
 export function stack(
-  cards: CardTop[],
+  given: CardTop[],
   heightPx: (key: string) => number,
   anchor: string | undefined,
+  laid?: Laid,
 ): { topsPx: Map<string, number>; bottomPx: number } {
+  const cards = laidAt(given, laid);
   const at = cards.findIndex((card) => card.key === anchor);
   let below = Infinity;
   const raised = cards

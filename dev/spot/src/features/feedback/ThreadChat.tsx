@@ -16,12 +16,7 @@ import { useWords } from "../../i18n/words";
 import ChoiceCard from "./ChoiceCard";
 import { type Feedback, messagesOf } from "./feedback";
 import MessageForm from "./MessageForm";
-import {
-  useOpenedCardInView,
-  drawnInOpenCard,
-  OPENED_CARD_ROOM,
-  useNewestInOpenCard,
-} from "./pageMoves";
+import { drawnInOpenCard, useNewestInOpenCard } from "./pageMoves";
 import PermissionCard from "./PermissionCard";
 import { nameOfThread } from "./place";
 import StateLabel from "./StateLabel";
@@ -102,7 +97,6 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   const draft = createMemo(() => props.feedback.draft({ reply: { thread: props.thread.id } }));
   const place = () => nameOfThread(t, props.thread);
   let messages: HTMLOListElement | undefined;
-  let thread: HTMLElement | undefined;
   const shown = () => drawnInOpenCard(props.open, props.thread.exchanges);
   useNewestInOpenCard(() => messages, shown);
   const [inView, setInView] = createSignal(false);
@@ -117,10 +111,6 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
   createEffect(seen, (now) => {
     if (now.length > 0) props.feedback.see(messagesOf(props.thread).map((each) => each.id));
   });
-  useOpenedCardInView(
-    () => thread,
-    () => props.open,
-  );
   const resolveThread = () => props.feedback.resolve([props.thread.id]).catch(showError);
   const stopThread = () => props.feedback.stop(props.thread.id).catch(showError);
   const send = async () => {
@@ -130,7 +120,7 @@ export default function ThreadChat(props: { thread: Thread; open: boolean; feedb
     void taken.catch(showError);
   };
   return (
-    <section ref={thread} aria-label={t("thread.on", place())} class={OPENED_CARD_ROOM}>
+    <section aria-label={t("thread.on", place())}>
       <ol ref={messages} class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
         <Show when={props.thread.lines?.text}>
           {(text) => (

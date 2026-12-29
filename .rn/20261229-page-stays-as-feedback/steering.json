@@ -1,0 +1,176 @@
+{
+  "ost": {
+    "outcome": "spot's users give feedback on a line and go on reading from where they were.",
+    "opportunities": [
+      {
+        "opportunity": "After I give feedback on a line, the page jumps to its very top or bottom, and I lose the place that I was reading.",
+        "solutions": [
+          {
+            "solution": "The file stays where the user scrolled it as they open a comment, send it, and get its answer.",
+            "target": true,
+            "assumptions": [
+              "With nothing that opening, sending, or answering does scrolling the page, the card still shows where the user looks, so that they can write and read it without scrolling."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "purpose": {
+    "what": "spotで長いMarkdownを読んでいる人が、気になった行にコメントを書いて送り、返事が届いても、読んでいた行が画面の同じ場所にあり、そのまま続きを読めるようにする。",
+    "why": "今はコメントのあとにページがいちばん上やいちばん下へ飛び、読んでいた場所を自分で探し直すことになるから。"
+  },
+  "tasks": [],
+  "decisions": [
+    "The user's: the talk is in Japanese and the deliverables are in English, the language of the repository.",
+    "The branch was made from 344-user-comes-closer-to-purpose, not from main, and that branch changes spot's code, so the work builds on it.",
+    "Seen on 2026-12-29 on the real page in Chromium, 1280x720, with this repository's Markdown files as rendered: pressing a line at 40% of the window's height and sending moved nothing. The Source view didn't move as a form opened on selected text, on any of its lines.",
+    "Seen the same day: text selected in a long table, with the mouse or by the DOM, opens the form at the table's top, as the selection names no cell and the table is one element, and the form's field scrolls the page there as it takes the focus, by up to 6500 pixels (from 10926 to 4353 in plugins/spot/ARCHITECTURE.md).",
+    "Seen the same day: a selection over several blocks opens the form at its last line, and the page scrolls to the form where that line is below the window, to the very bottom near the file's end.",
+    "Seen the same day: a comment sent on a line at 85% of the window's height scrolls the page by about 134 pixels, as the thread's card, taller than the form, is brought into view as it opens. Near the file's end this reaches the very bottom.",
+    "Seen the same day, in 0.8.0 and in this branch alike: where the worker's change adds lines above the commented line, the open card is made anew, as its key is its line's number, and takes the focus and scrolls the page to itself, wherever the user reads by then.",
+    "Not seen: Translate on, the pull request's diff, and any browser but Chromium. The user's own article isn't known.",
+    "The user's, 2026-12-29: the purpose, the intent, and the way are agreed as proposed.",
+    "The user's word, 2026-12-29: as the page jumped to the very top, the comment stood, as far as they recall, on the lower side.",
+    "Seen on 2026-12-29 in 0.8.0: a comment on a cell of the last table, whose table the worker then replaced with a paragraph, sent the page from 13442 to 0. No row is drawn at the cell's line any more, so `FileView.tsx` takes 0 as its place, and the card, made anew at the top, takes the focus. It fits the user's word, but whether it's what they met isn't known. Task 002 puts such a comment beside the element that holds its line now.",
+    "A field that the user writes in is at most 30% of the window high and scrolls inside itself, and the page goes back at once where the browser scrolled it to the caret, as a paste of 20 lines moved the page by 246 pixels.",
+    "The pull request's diff's E2E cases run in a window 1080 pixels high, as they hold each thread beside its line, and a card with no room beside its line now goes up to show whole.",
+    "Left as it is: a scroll that the user makes in the fraction of a second in which a file's diagrams are drawn anew after a change is undone once, by up to the 200 pixels tried, as the line that they read stays and they scroll on.",
+    "The user's, 2026-12-29: readingPlace.ts was mended five times in a row, and each mend brought a new fault. Stop adding to it, go back to the design, look at the five together, and settle which line is held as one rule.",
+    "One rule for the line held, settled in the design on 2026-12-29 at the user's word: the first element that starts in the window, wherever the comment, the card, or the last scroll is. A change above the window moves nothing that shows, and a change inside it doesn't scroll the page. The rules that guessed at the reader's eyes, the middle line and then the commented one, each failed another reader.",
+    "Seen on the built page on 2026-12-29 with that rule: 12 paragraphs added at the top left the read line at the same pixel, also after the user had scrolled on and in a file with footnotes; a growth far below moved nothing; a commented paragraph that grew stayed, and the paragraph two under it went from 299 to 551 of 720 pixels; with five paragraphs picked and two added before the last, their start and the card stayed.",
+    "Given up by that rule, and to be said in the request to merge: lines under a change inside the window move by its growth, maybe out of it, as they did before this work; and where the change is in a paragraph that starts above the window, its shown lines go up by the growth.",
+    "After a paste, the page goes back only where the browser scrolled it to show the caret, as it at first also undid a scroll that the user made in the same frame. That is taken to be why the E2E case `stays` failed once in this round; a unit test shows the undoing, and the case passed four times in a row after.",
+    "The user's, 2026-12-29: 「不具合なので直ってたら良いです」. They did not try the page themselves, and agreed to leave their trial out and go on to the request to merge.",
+    "Seen by the one who passes on the user's words, on the real page, 2026-12-29, before the work (73dfbe4e7) and with it (f5de1727e): where a comment stands on a table's last row and the table turns into a paragraph, the page went from 20238 to 0 before, and with the work it stayed off the top, with the new paragraph and the card in the window; where four paragraphs near the end are selected and commented on, the page went from 6553 to 6632 before, and with the work it didn't move."
+  ],
+  "flow": {
+    "phases": [
+      {
+        "phase": "inception",
+        "word": "given"
+      },
+      {
+        "phase": "architecture"
+      },
+      {
+        "phase": "construction"
+      },
+      {
+        "phase": "inspection",
+        "word": "given"
+      }
+    ],
+    "way": {
+      "what": "まず実際のページで、長いMarkdownの上・中・下の行にコメントし、開く・送る・返事が届くのどこで飛ぶかを再現して原因を突き止める。原因が確かめられたら、そこを直し、同じ操作で動かないことを確かめる。",
+      "why": "何が飛ぶ原因かがまだわからず、推測で直すと、別の場所でまた飛ぶことに後から気づくから。",
+      "without": [
+        "architecture",
+        "refactoring"
+      ],
+      "begun": true
+    },
+    "language": "ja"
+  },
+  "end": "読んでいる行を一つの決まりで保つ直しの、検査と受け入れ試験を待っています",
+  "planned": {
+    "completed": 14,
+    "decisions": 19
+  },
+  "design": {
+    "purposes": [
+      "The file stays where the user scrolled it as they open a comment, send it, and get its answer, so that they go on reading (issue #348) - pageMoves.ts.",
+      "What the user reads doesn't leave its place because of a change that they don't see: a worker's change above the window, and the drawings, images, and translation that come in after it (the agreed purpose; seen not to hold on 2026-12-29) - readingPlace.ts.",
+      "The user types at once in a form that they open, and sees the card that they open (pageMoves' table in plugins/spot/ARCHITECTURE.md) - pageMoves.ts for the focus, the lane for showing the card in the window.",
+      "The user reads the newest answer, answers a card of choices, and writes a comment of many lines, all without leaving the line that they read (seen not to hold near the window's bottom on 2026-12-29) - the lane.",
+      "The user who presses an arrow at the lane's edge is brought to the cards there, as they asked to see them (the same table) - pageMoves.ts.",
+      "The newest message shows in an open card as a reply arrives, while the page stays (the same table, #206) - pageMoves.ts, by the card's own list.",
+      "What the user writes in a card, and the focus there, isn't disturbed as the cards beside one element change (the same table) - the key of the card's box.",
+      "The user sees which place each thread is about, also after its lines moved (PRODUCT.md, 'Each answer beside its place'; linesSeen.ts) - element.ts for the place, the lane for the card beside it.",
+      "Threads beside one another don't overlap, and an open one pushes the others apart rather than leaving its place (stack.ts) - the lane.",
+      "An open thread's words and buttons hold still while its comment is worked on, but for the words that Claude Code adds and the room that they take (record 20261224-spot-threads-hold-still) - the lane, which moves an open card only where it would else grow out of the window."
+    ],
+    "direction": "The file belongs to the user's scrolling: what they read stays where it is in the window, a card comes to where they look, and the page never goes to a card, but for the arrows at the lane's edge and links to a heading, by which the user asks to be taken elsewhere. So a focus never scrolls, a card that opens doesn't scroll, and a card or form that wouldn't show whole beside its element, as it opens or as it grows, is laid within the window instead. Where holding still and showing whole pull apart for an open card, it moves by just what it takes to show whole, and otherwise stands still. Where the file itself grows or shrinks above the window, the page scrolls by just that much, as the line holds its place and not the number of pixels from the file's top. Where it grows or shrinks inside the window, the page doesn't scroll: the text changes in front of the user, and what is under it goes down or up, as in any document that is written into. A growth inside the window has to move either what is above it or what is under it, and nothing on the page tells which of the two the user looks at, so the page never guesses: not from the comment, the open card, the last click, or whether they scrolled. This one way is also what the page did before this work, so it leaves no reader worse off than before. It gives up the reader of the lines under a change inside the window, whose lines move by as much as the text grew. This holds the same in every browser and in every view that the sheet draws in lines or elements, so nothing rests on a browser's own scroll anchoring. It rules out a second rule for the line held while a card is open, scrolling the page to a card and then putting it back, a case for each way of picking lines or each kind of file, and keeping each drawn node alive through a change so that a browser could anchor to it.",
+    "parts": [
+      {
+        "part": "dev/spot/src/features/feedback/pageMoves.ts",
+        "answers_for": "Every move of the page and of the focus around a card. The focus that a form's field takes no longer scrolls, and bringing an opened card into view by scrolling leaves it. The arrow's move and the card's own list going to its newest message stay."
+      },
+      {
+        "part": "dev/spot/src/features/feedback/ThreadLane.tsx and cards.ts, with dev/spot/src/elements/lane/Lane.tsx and elements/stack.ts",
+        "answers_for": "Where each card stands in the lane. To it comes laying a form or thread that the user opens within the part of the lane that shows, as near its element as that allows, and keeping it there as it grows, and a key by which a card's box stays the same as its lines move in the file."
+      },
+      {
+        "part": "dev/spot/src/features/sheet/element.ts",
+        "answers_for": "Which drawn element a range of lines stands beside. To it comes that each row of a rendered table is an element of its own, so that text selected in a long table no longer puts the form, and then the thread, at the table's top."
+      },
+      {
+        "part": "dev/spot/src/features/sheet/readingPlace.ts (new), called by Sheet.tsx",
+        "answers_for": "That a change outside the user's sight moves nothing that they see: which line is held, and the scroll that holds it. It has the one rule under `between`, one way to find the line for every view, and one way in for a change; `holdPicked`, the line in the middle, and the search by halves go. It knows nothing of cards, threads, or picked lines. It moves the page for this reason alone, and nothing else in the sheet does. Sheet.tsx tells it of a new text and of a new size, and no more: the `picked` memo and its effect go."
+      },
+      {
+        "part": "dev/spot/src/features/file/FileView.tsx, dev/spot/src/features/diff/DiffView.tsx with DiffLines.tsx, and dev/spot/src/features/kinds/markdown/kind.tsx",
+        "answers_for": "What is drawn: beside the element that holds a line and its frame, which they give already, the frames now drawn with the line of each, taken in one pass over the page. In a diff these are the lines of the new side, as the old side's have no place in the new text."
+      },
+      {
+        "part": "dev/spot/src/features/sheet/linesSeen.ts",
+        "answers_for": "Where a line stands now that the file's lines moved, for a thread and for the line being read alike. To it comes making the numbered lines around a range, which routes/index.tsx makes by itself today, so that the two callers share it."
+      },
+      {
+        "part": "dev/spot/src/features/feedback/ThreadChat.tsx, CommentForm.tsx, and MessageForm.tsx",
+        "answers_for": "Drawing a thread and its fields. They only call pageMoves.ts, so ThreadChat.tsx no longer asks for a scroll as it opens."
+      },
+      {
+        "part": "dev/spot/tests/unit/page/features/feedback/, features/sheet/element.test.ts, the tests of elements/stack.ts, and a test of readingPlace.ts",
+        "answers_for": "What can be told without a layout: where a card is laid from given heights and a given window, that a box's key holds as its lines move, the row that a selection stands beside, and that opening asks for no scroll. The test that an opened card scrolls the page goes. For the line being read: from given tops before and after a change, how far the page scrolls: by the growth above the window, and by nothing for a growth inside it, also with a card open on one line or on several, or below it, also where elements aren't drawn in the order of their lines; and that the user's own scroll ends it. The tests of the picked line and of the middle line go. For a card that grows: from given heights and a given window, that it goes up by just what it lacks, and stays where it has room or where the user scrolled it out of the window."
+      },
+      {
+        "part": "dev/spot/tests/e2e/, one case more",
+        "answers_for": "That what the user reads stays in its place in the window on the real page in Chromium, as the unit tests' DOM lays nothing out: from the opening of a form to its answer, on a line near the window's bottom and on text selected far down a long table, with the opened field in the window, and as a worker's change adds lines above what they read. Near the window's bottom, a comment of many lines and an answer that makes the card taller belong to it too, each with the card whole in the window."
+      },
+      {
+        "part": "plugins/spot/ARCHITECTURE.md, plugins/spot/CHANGELOG.md, and plugins/spot/dist/",
+        "answers_for": "The table of what moves the page, a line under Unreleased's Fixed of what the user meets, and the built page that they run."
+      }
+    ],
+    "between": [
+      "A card is laid within the window as the user opens it: a form as it's made, a thread's card as its form is sent or as its row is pressed. What's kept is its distance from its element, so it scrolls with the file, follows its element as lines move, and goes back beside its element once another card opens or it closes.",
+      "An open card, a form or a thread, that grows past the bottom of the part of the lane that shows goes up by just what it lacks, by the same measure as at its opening, whatever made it grow, be it the user's typing, a message, a card of choices, or an image. It never goes down again as it shrinks, so that its words don't swing while the user reads.",
+      "It goes up only where its bottom was in that part before it grew. That one condition tells a card that the user looks at from one that they scrolled away from, so nothing else has to be kept of the user's scroll, and a card never comes after them.",
+      "It goes up in the same frame as it grows, before the page is painted, so a caret in a growing field never leaves the window and the browser has nothing to scroll to.",
+      "ThreadLane.tsx's `lay` stays the one place that sets the distance, for an opening and for a growth. The heights of the cards are what Lane.tsx observes already, so no second observer of them is needed.",
+      "The lane alone holds that distance, as state of its drawing. element.ts and Sheet.tsx go on giving only an element and its top.",
+      "The top at which a card is laid is also the one that orders it among the cards, as cards ordered by their elements' tops would all be pushed below a card laid far from its element.",
+      "The part of the lane that shows is what ThreadLane.tsx measures already for its arrows, between the header and the window's bottom. A card taller than it shows its top.",
+      "A box's key belongs to its threads, never to a line's number: it stays while any of the threads that it held is still there, wherever their lines go. The form's key stays its own. pageMoves.ts holds no key once this stands, unless it needs one.",
+      "The focus goes to a field without scrolling, whoever asks for it, and the card is laid from the same opening, so the field shows by the time the user types, as a browser scrolls to a field out of sight at the first key.",
+      "A comment on the whole file goes the same way: its form shows where the user looks, and its thread stands at the file's top once closed.",
+      "The line held is the first drawn element that starts within the window, below the file's header, or, where none starts there, the one that fills it. This is the whole rule: what the user has picked, opened, or scrolled plays no part in it. Holding it means that a change above it moves nothing that shows, and that a change under it moves only what is under the change. It's taken from the page as it was drawn before the new text, as nothing of that is left after.",
+      "\"First\" is by where the elements stand on the page, never by the order of their lines, as a footnote, drawn at the file's end, and a JSON file's pairs stand in another order. So the drawn frames are all measured, in every view alike. They're gathered in one pass, as asking the page for each line's frame by itself took 1.7 seconds for 10,000 lines in Chromium, and one pass took 7 milliseconds.",
+      "The place that's held is measured on the frame that the view gives for the held line, by the same question that finds it after the change, so a page whose text didn't change never scrolls.",
+      "A card and the held line need no agreement between them: a card follows its element, so it stays where its element does, and goes down with it where the text above it in the window grew.",
+      "Given up, and said to the user: lines under a change inside the window move by its growth, maybe out of the window (344 to 708 of 720 pixels was seen for about 13 lines added); and where the change is in a paragraph whose start is already above the window, that paragraph's shown lines go up by the growth, while what follows it stays.",
+      "Where that line stands in the new text is what linesSeen.ts says, by the lines around it, so a line that was itself changed or taken away is found by its neighbors, as a thread's place is.",
+      "The place is held from a change until the page is scrolled by anything else, be it the user, an arrow, or a link to a heading, and the page is put right again at each change of the sheet's size by then, as drawings, images, and a translation come in later than the text. Sheet.tsx sees those changes of size already. While nothing changes, nothing is held, and opening another file or another view of it holds nothing over.",
+      "The scroll is set from the measured difference between where the line is and where it was, so it adds nothing where a browser's own anchoring has already moved the page.",
+      "A laid card needs nothing more: it follows its element, so it holds its place in the window with the text. The lane's own changes of height are no change of the file, and move nothing."
+    ],
+    "lasting": [
+      "Parts, the table of what `features/feedback/pageMoves.ts` moves: a form's field takes the focus and the page stays; the row of a card that opens says that the lane lays the card within the window and the page stays, as the user keeps their place in the file; and the row of the cards beside one element says that their box's key is its threads', not the element's, as an element's line changes with the file.",
+      "Parts, the table of what moves around a card: the row of a card or a form that opens says that the lane also keeps an open one within the part of it that shows as it grows, as the user reads and writes without leaving their place in the file.",
+      "Parts, the paragraph on `features/sheet/readingPlace.ts` beside the table of what moves around a card: it alone moves the page as a file's text changes, by as much as the text above the window grew or shrank, by holding the first element that starts in the window. What changes inside the window moves what is under it, and the page stays, as nothing tells whether the user looks above or under the change. What the paragraph says now of the commented line and of the middle of the window goes. A file's text is drawn anew at a change, so a browser has nothing left to anchor to."
+    ],
+    "open": []
+  },
+  "made": [
+    "code"
+  ],
+  "inspected": "00c304ac449a0549a36d58384edbd5dc2289affa",
+  "judged": "f5de1727e7dc52f8bbe2ef8e1bf60464f81201c1",
+  "left": [
+    "この試験の文書には長い表がなく、短い文書でした。いちばん上やいちばん下への飛びは、長い表のある文書と、終わり近くで複数の段落を選んだときに、直す前の版の実ページで再現しています。直したあとは、同じ操作で一度も飛びませんでした。",
+    "画面の外の返事へ矢印で移るのは、利用者が自分で選んだ移動で、この作業の前と同じです。元の場所へ戻る手段は新しい機能なので、この作業には入れず、別の課題として提案します。"
+  ],
+  "rn": "0.20.0",
+  "asks": "#352をマージしてください。https://github.com/lovaizu/ccpm/pull/352 をready for reviewにし、#351と同じように承認してからマージします。マージすると#348も閉じます。\n\n- マージ先はmainになり、衝突はありません。\n- 前回お願いしたときから、spotの動きを変える直しはしていません。#351の最後の変更を取り込み、ページをビルドし直しました。\n- 取り込んだ版で、ユニットテスト2325件、Eテスト13件、GitHubのCIがすべて通りました。\n- 届いていないところは前回と同じです。画面の中の文章が伸びると、それより下の行はその分だけ下へずれます。Chromium以外のブラウザと、翻訳をオンにした表示は、実ページで試していません。\n\nマージしたら知らせてください。この作業のワークツリーを片付けます。"
+}

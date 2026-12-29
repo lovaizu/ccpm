@@ -5,7 +5,7 @@ import TextField from "../../elements/lane/TextField";
 import { showError } from "../../elements/notices/notices";
 import { useWords } from "../../i18n/words";
 import type { Feedback } from "./feedback";
-import { focusFieldOfNewForm } from "./pageMoves";
+import { focusFieldOfNewForm, useStillPageWhileWriting } from "./pageMoves";
 
 function breakLine(textarea: HTMLTextAreaElement): void {
   textarea.setRangeText("\n", textarea.selectionStart, textarea.selectionEnd, "end");
@@ -66,6 +66,7 @@ export default function MessageForm(props: {
   const hint = createUniqueId();
   let field: HTMLTextAreaElement | undefined;
   focusFieldOfNewForm(() => field);
+  useStillPageWhileWriting(() => field);
   const send = async () => {
     if (isSending || props.draft.trim() === "") return;
     isSending = true;

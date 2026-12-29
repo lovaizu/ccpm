@@ -11,6 +11,8 @@ export const KINDS = join(import.meta.dirname, "kinds.sh");
 
 export const VIDEO_PULL_REQUEST = join(import.meta.dirname, "..", "..", "video", "pull-request.sh");
 
+const LONG = join(import.meta.dirname, "long.sh");
+
 export const PLACE = { path: "README.md", start: 5, end: 9 } as const;
 
 export type Message = {
@@ -22,6 +24,7 @@ export type Message = {
     end?: number;
     side?: "old" | "new";
     diff?: true;
+    text?: string;
     comment: string | ((card: Question[]) => string);
   };
   to?: string;
@@ -382,6 +385,96 @@ export const DRAFT = {
   ],
 } as const satisfies Case;
 
+export const GUIDE = "docs/guide.md";
+export const LOW_LINE = 29;
+export const FAR_ROW = 96;
+export const FAR_ROW_TEXT = "Trailing spaces in .rs files are trimmed";
+export const INTRO_LINE = 3;
+export const TITLE_LINE = 1;
+export const READ_TEXT = "Does tidy follow links? It trims the file that a link points at.";
+
+export const STAYS = {
+  slug: "stays",
+  title:
+    "Given a long guide with a long table, when the user comments on a line near the window's bottom and on text selected far down the table, and then asks, rendered and as source, for a section above what they read on, then each form's field is in the window, also as the comment and the answer grow, the file doesn't scroll from a form's opening to the answer, and the line read stays as the lines are added above it",
+  project: LONG,
+  messages: [
+    {
+      name: "low line's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: LOW_LINE,
+        end: LOW_LINE,
+        comment: "What does this look like in Vim?",
+      },
+      sent: "at once",
+    },
+    {
+      name: "far row's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: FAR_ROW,
+        end: FAR_ROW,
+        text: FAR_ROW_TEXT,
+        comment: "Are the blank lines at the end of these files trimmed too?",
+      },
+      sent: "once done",
+    },
+    {
+      name: "rendered change's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: INTRO_LINE,
+        end: INTRO_LINE,
+        comment:
+          'Add a section titled "At a glance" above "Before you start", with three bullet points that sum up this guide. Fix it so.',
+      },
+      sent: "once done",
+    },
+    {
+      name: "source change's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: TITLE_LINE,
+        end: TITLE_LINE,
+        comment:
+          'Add a section titled "Try it first" above "Before you start" that says how to see what tidy would change before it writes. Fix it so.',
+      },
+      sent: "once done",
+    },
+  ],
+  steps: [
+    { kind: "did", name: "open the page" },
+    { kind: "did", name: "open docs/guide.md" },
+    { kind: "did", name: "scroll line 29 to near the window's bottom" },
+    { kind: "did", name: "press line 29" },
+    { kind: "then", name: "the field of the form on line 29 is in the window" },
+    { kind: "did", name: "write nine lines in the form on line 29" },
+    { kind: "then", name: "the field of the form on line 29 is in the window with its nine lines" },
+    { kind: "did", name: "write the comment on line 29 and send it" },
+    { kind: "then", name: "line 29 is where it was from its form's opening to its answer" },
+    { kind: "then", name: "the thread on line 29 is in the window with its answer" },
+    { kind: "did", name: "scroll the table's row on line 96 to near the window's bottom" },
+    { kind: "did", name: "select the row's text" },
+    { kind: "then", name: "the field of the form on line 96 is in the window" },
+    { kind: "did", name: "write the comment on line 96 and send it" },
+    { kind: "then", name: "line 96 is where it was from its form's opening to its answer" },
+    { kind: "did", name: "press line 3" },
+    { kind: "did", name: "write the comment on line 3 and send it" },
+    { kind: "did", name: "scroll down to read the answer about links" },
+    { kind: "then", name: "the line read stays as lines are added above it, rendered" },
+    { kind: "did", name: "show the guide's source" },
+    { kind: "did", name: "press line 1" },
+    { kind: "did", name: "write the comment on line 1 and send it" },
+    { kind: "did", name: "scroll down the source to read the answer about links" },
+    { kind: "then", name: "the line read stays as lines are added above it, as source" },
+  ],
+} as const satisfies Case;
+
 export const SCREEN_NAMES = [
   "no file open",
   "README.md rendered",
@@ -424,6 +517,7 @@ export const CASES: readonly Case[] = [
   RETURN,
   LAYOUT,
   DRAFT,
+  STAYS,
 ];
 
 export function caseOf(title: string): Case {
@@ -443,4 +537,5 @@ export type StepName =
   | (typeof CARDS.steps)[number]["name"]
   | (typeof RETURN.steps)[number]["name"]
   | (typeof LAYOUT.steps)[number]["name"]
-  | (typeof DRAFT.steps)[number]["name"];
+  | (typeof DRAFT.steps)[number]["name"]
+  | (typeof STAYS.steps)[number]["name"];

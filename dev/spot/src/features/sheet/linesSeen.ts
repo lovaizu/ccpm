@@ -8,6 +8,16 @@ export function cut(line: string): string {
   return line.length > MOST_CHARS_OF_A_LINE ? `${line.slice(0, MOST_CHARS_OF_A_LINE)}…` : line;
 }
 
+export function withSeen(range: LineRange, sourceLines: string[]): LineRange {
+  if (range.side === "old") return range;
+  const isNear = (line: number) =>
+    [range.start, range.end].some((edge) => Math.abs(line - edge) <= LINES_AROUND);
+  const seen = sourceLines.flatMap((line, index) =>
+    isNear(index + 1) ? [`${index + 1}\t${cut(line)}`] : [],
+  );
+  return { ...range, seen: seen.join("\n") };
+}
+
 function shiftNow(range: LineRange, seen: string, sourceLines: string[]): number {
   const weightByShift = new Map<number, number>();
   for (const numbered of seen.split("\n")) {

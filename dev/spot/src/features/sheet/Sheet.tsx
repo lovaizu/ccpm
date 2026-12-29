@@ -35,6 +35,7 @@ import ThreadLane from "../feedback/ThreadLane";
 import { FILE_HEADER, type Body, type Parts } from "./kind";
 import { rangeNow } from "./linesSeen";
 import type { OpenFile } from "./open";
+import { type DrawnFile, useReadingPlace } from "./readingPlace";
 import { framesIn, linesSelected, selectedOf } from "./textPick";
 
 function views(t: Words) {
@@ -250,24 +251,40 @@ function FileHeader(props: {
   );
 }
 
-export type Places = {
-  lines: string[];
-  rendered: boolean;
-  elementOn: (range: LineRange | undefined) => number;
+export type Places = DrawnFile;
+
+const UNREAD: Places = {
+  lines: [],
+  rendered: false,
+  elementOn: () => FILE_HEADER,
+  frameOf: () => undefined,
+  framesIn: () => [],
 };
 
-const UNREAD: Places = { lines: [], rendered: false, elementOn: () => FILE_HEADER };
-
-function createPlaces(places: () => Places): Accessor<Places | undefined> {
+function createPlaces(
+  places: () => Places,
+  readingPlace: ReturnType<typeof useReadingPlace>,
+): Accessor<Places | undefined> {
   const [held, setHeld] = createSignal<Places | undefined>(undefined);
-  createEffect(places, {
-    effect: (read) => {
-      setHeld(() => read);
+  let drawn: Places | undefined;
+  createEffect(
+    () => {
+      const next = places();
+      untrack(() => drawn && readingPlace.beforeRedraw(drawn, next));
+      return next;
     },
-    error: () => {
-      setHeld(() => UNREAD);
+    {
+      effect: (read) => {
+        drawn = read;
+        setHeld(() => read);
+        queueMicrotask(() => readingPlace.putBack(read));
+      },
+      error: () => {
+        drawn = undefined;
+        setHeld(() => UNREAD);
+      },
     },
-  });
+  );
   return held;
 }
 
@@ -288,7 +305,9 @@ export default function Sheet(props: {
   ) => LineRange | undefined;
 }) {
   const threads = () => props.feedback.on(props.file.path, props.onDiff);
-  const places = createPlaces(() => props.places());
+  let sheet: HTMLDivElement | undefined;
+  const readingPlace = useReadingPlace(() => sheet);
+  const places = createPlaces(() => props.places(), readingPlace);
   const now = (range: LineRange | undefined) => rangeNow(range, places()?.lines ?? []);
   const elementOn = (range: LineRange | undefined) =>
     places()?.elementOn(now(range)) ?? FILE_HEADER;
@@ -311,8 +330,11 @@ export default function Sheet(props: {
     );
   });
   const pick = (range: LineRange) => openForm(range);
-  let sheet: HTMLDivElement | undefined;
   const { observe, resized } = useResized();
+  createEffect(resized, () => {
+    const read = untrack(places);
+    if (read !== undefined) readingPlace.putBack(read);
+  });
   const topPxOf = (element: number): number => {
     resized();
     places();

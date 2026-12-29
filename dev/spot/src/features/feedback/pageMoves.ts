@@ -1,13 +1,7 @@
-import { type Accessor, createEffect, createMemo, onSettled } from "solid-js";
+import { type Accessor, createEffect, onSettled } from "solid-js";
 import type { Exchange } from "../../../../../plugins/spot/contract/thread";
 
 type Found = () => HTMLElement | undefined;
-
-export const FORM_CARD_KEY = "form";
-
-export const cardKeyOfElement = (element: number): string => String(element);
-
-export const OPENED_CARD_ROOM = "scroll-mt-12";
 
 export const REACHED_CARD_ROOM = "scroll-mt-20 scroll-mb-12";
 
@@ -21,7 +15,35 @@ export function drawnInOpenCard(open: boolean, exchanges: readonly Exchange[]): 
 }
 
 export function focusFieldOfNewForm(field: Found): void {
-  onSettled(() => field()?.focus());
+  onSettled(() => field()?.focus({ preventScroll: true }));
+}
+
+function showsIn(scroller: Element, field: Element, scrolledPx = 0): boolean {
+  const [shown, at] = [scroller.getBoundingClientRect(), field.getBoundingClientRect()];
+  return at.top + scrolledPx >= shown.top && at.bottom + scrolledPx <= shown.bottom;
+}
+
+export function useStillPageWhileWriting(field: Found): void {
+  onSettled(() => {
+    const written = field();
+    const scroller = written?.closest("[data-scrolls]");
+    if (!written || !scroller) return;
+    let frame = 0;
+    const putBackAfterCaretScroll = () => {
+      if (!showsIn(scroller, written)) return;
+      const topPx = scroller.scrollTop;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const wasToShowCaret = !showsIn(scroller, written, scroller.scrollTop - topPx);
+        if (wasToShowCaret) scroller.scrollTop = topPx;
+      });
+    };
+    written.addEventListener("beforeinput", putBackAfterCaretScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      written.removeEventListener("beforeinput", putBackAfterCaretScroll);
+    };
+  });
 }
 
 export function useNewestInOpenCard(list: Found, drawn: Accessor<string[]>): void {
@@ -29,13 +51,6 @@ export function useNewestInOpenCard(list: Found, drawn: Accessor<string[]>): voi
     if (now.length === 0) return;
     const found = list();
     found?.scrollTo({ top: found.scrollHeight });
-  });
-}
-
-export function useOpenedCardInView(card: Found, open: Accessor<boolean>): void {
-  const isOpen = createMemo(open);
-  createEffect(isOpen, (now) => {
-    if (now) onSettled(() => card()?.scrollIntoView({ block: "nearest" }));
   });
 }
 

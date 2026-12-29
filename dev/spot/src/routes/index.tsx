@@ -1,25 +1,14 @@
 import { Show, untrack } from "solid-js";
-import type { LineRange } from "../../../../plugins/spot/contract/thread";
 import type { Open } from "../../../../plugins/spot/contract/view";
 import { useWords } from "../i18n/words";
 import DiffView from "../features/diff/DiffView";
 import { type Feedback, threadsOn } from "../features/feedback/feedback";
 import FileView from "../features/file/FileView";
-import { cut, LINES_AROUND } from "../features/sheet/linesSeen";
+import { withSeen } from "../features/sheet/linesSeen";
 import type { OpenFile } from "../features/sheet/open";
 import { newLinesOf } from "../features/sheet/patch";
 import { NoFile } from "../features/sheet/Sheet";
 import { type Page, usePage } from "../page/context";
-
-function withSeen(range: LineRange, sourceLines: string[]): LineRange {
-  if (range.side === "old") return range;
-  const isNear = (line: number) =>
-    [range.start, range.end].some((edge) => Math.abs(line - edge) <= LINES_AROUND);
-  const seen = sourceLines.flatMap((line, index) =>
-    isNear(index + 1) ? [`${index + 1}\t${cut(line)}`] : [],
-  );
-  return { ...range, seen: seen.join("\n") };
-}
 
 function feedbackOf(page: Page, stay: (failed: number, all: number, why: string) => string) {
   const { threads, view, reads, drafts } = page;

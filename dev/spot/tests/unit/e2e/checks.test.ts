@@ -270,6 +270,10 @@ test("Given the draft's pilot's records, when the checks read them, then they fi
   expect(faultsOf(join(PILOTS, "draft"))).toEqual([]);
 });
 
+test("Given the pilot's records of the case where the file stays, when the checks read them, then they find no fault", () => {
+  expect(faultsOf(join(PILOTS, "stays"))).toEqual([]);
+});
+
 test("Given a permission request that the server refused, when the checks read the run, then the replay fails at that post", () => {
   let index = -1;
   const folder = broken(

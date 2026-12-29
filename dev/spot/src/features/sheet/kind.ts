@@ -4,6 +4,7 @@ import type { LineRange } from "../../../../../plugins/spot/contract/thread";
 import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import type { Element as SheetElement } from "./element";
 import type { OpenFile } from "./open";
+import type { Frame } from "./textPick";
 
 export const FILE_HEADER = 0;
 
@@ -39,6 +40,7 @@ export type FileParts = Parts & {
 export type DiffPlaces = {
   elementOn: (range: LineRange | undefined) => number;
   frameOf: (sheet: HTMLElement, element: number) => HTMLElement | undefined;
+  framesIn: (sheet: HTMLElement) => Frame[];
   selectedOf: (lines: LineRange | undefined) => LineRange | undefined;
 };
 

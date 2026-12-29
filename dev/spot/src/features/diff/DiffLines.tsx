@@ -13,7 +13,7 @@ import type { Point } from "../../elements/notices/CopiedNotice";
 import type { Diff } from "../../../../../plugins/spot/contract/reads";
 import { THEMES } from "../sheet/highlight";
 import { languageOfDiff } from "./colors";
-import { linesSelected, type Selected } from "../sheet/textPick";
+import { type Frame, linesSelected, type Selected } from "../sheet/textPick";
 import { diffPicker, framesOfDiff, isInDiff } from "./diffPick";
 import type { Row } from "./rows";
 
@@ -27,6 +27,11 @@ const PAGE_LOOK = `:host {
 
 const SIDES = { old: "deletions", new: "additions" } as const;
 
+export type DrawnRows = {
+  rowAt: (row: Row) => HTMLElement | undefined;
+  framesOfNew: () => Frame[];
+};
+
 export default function DiffLines(props: {
   path: string;
   diff: Diff;
@@ -34,7 +39,7 @@ export default function DiffLines(props: {
   onCopy: (text: string, at: Point) => void;
   selected: LineRange | undefined;
   onPick: (range: LineRange) => void;
-  onRows: (rowAt: (row: Row) => HTMLElement | undefined) => void;
+  onRows: (drawn: DrawnRows) => void;
 }) {
   const t = useWords();
   const linesOf = diffPicker();
@@ -84,13 +89,19 @@ export default function DiffLines(props: {
         });
       }
       view.render({ fileDiff: file, containerWrapper: host });
-      props.onRows((row) => {
-        const kind = '[data-line-type="change-deletion"]';
-        return (
-          shownRows()?.querySelector<HTMLElement>(
-            `[data-content] > [data-line="${row.lineFrom1}"]${row.side === "old" ? kind : `:not(${kind})`}`,
-          ) ?? undefined
-        );
+      props.onRows({
+        rowAt: (row) => {
+          const kind = '[data-line-type="change-deletion"]';
+          return (
+            shownRows()?.querySelector<HTMLElement>(
+              `[data-content] > [data-line="${row.lineFrom1}"]${row.side === "old" ? kind : `:not(${kind})`}`,
+            ) ?? undefined
+          );
+        },
+        framesOfNew: () => {
+          const shown = shownRows();
+          return shown ? framesOfDiff(shown).filter(({ lines }) => lines.side === "new") : [];
+        },
       });
     },
   );
