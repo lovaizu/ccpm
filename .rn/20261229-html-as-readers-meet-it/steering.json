@@ -157,5 +157,11 @@
   "made": [
     "code"
   ],
-  "remedied": true
+  "remedied": true,
+  "running": [
+    {
+      "part": "acceptance-tester",
+      "commit": "f354887fe4ad43119ebbeb9416be3bebfef82364"
+    }
+  ]
 }
