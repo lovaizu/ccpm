@@ -50,19 +50,72 @@
       "begun": true
     }
   },
-  "facts": [
-    "an aim changed the tree"
-  ],
-  "redesign": {
-    "asked": [
-      "an aim changed the purpose"
-    ]
-  },
   "asks": "目的・意図・進め方がこのとおりでよいか答える。",
   "rn": "0.20.0",
+  "design": {
+    "purposes": [
+      "The file stays where the user scrolled it as they open a comment, send it, and get its answer, so that they go on reading (issue #348) - pageMoves.ts.",
+      "The user types at once in a form that they open, and sees the card that they open (pageMoves' table in plugins/spot/ARCHITECTURE.md) - pageMoves.ts for the focus, the lane for showing the card in the window.",
+      "The user who presses an arrow at the lane's edge is brought to the cards there, as they asked to see them (the same table) - pageMoves.ts.",
+      "The newest message shows in an open card as a reply arrives, while the page stays (the same table, #206) - pageMoves.ts, by the card's own list.",
+      "What the user writes in a card, and the focus there, isn't disturbed as the cards beside one element change (the same table) - the key of the card's box.",
+      "The user sees which place each thread is about, also after its lines moved (PRODUCT.md, 'Each answer beside its place'; linesSeen.ts) - element.ts for the place, the lane for the card beside it.",
+      "Threads beside one another don't overlap, and an open one pushes the others apart rather than leaving its place (stack.ts) - the lane.",
+      "An open thread's words and buttons hold still while its comment is worked on, but for the words that Claude Code adds (record 20261224-spot-threads-hold-still) - ThreadChat.tsx, which this work leaves so."
+    ],
+    "direction": "The file belongs to the user's scrolling: a card comes to where the user looks, and the page never goes to a card, but for the arrows at the lane's edge and links to a heading, by which the user asks to be taken elsewhere. So a focus never scrolls, a card that opens doesn't scroll, and a card or form that wouldn't show whole beside its element is laid within the window instead. What happens by itself, such as an answer or a changed file, neither moves the file nor takes the focus. This rules out scrolling the page and then putting it back, and a case for each way of picking lines.",
+    "parts": [
+      {
+        "part": "dev/spot/src/features/feedback/pageMoves.ts",
+        "answers_for": "Every move of the page and of the focus around a card. The focus that a form's field takes no longer scrolls, and bringing an opened card into view by scrolling leaves it. The arrow's move and the card's own list going to its newest message stay."
+      },
+      {
+        "part": "dev/spot/src/features/feedback/ThreadLane.tsx and cards.ts, with dev/spot/src/elements/lane/Lane.tsx and elements/stack.ts",
+        "answers_for": "Where each card stands in the lane. To it comes laying a form or thread that the user opens within the part of the lane that shows, as near its element as that allows, and a key by which a card's box stays the same as its lines move in the file."
+      },
+      {
+        "part": "dev/spot/src/features/sheet/element.ts",
+        "answers_for": "Which drawn element a range of lines stands beside. To it comes that each row of a rendered table is an element of its own, so that text selected in a long table no longer puts the form, and then the thread, at the table's top."
+      },
+      {
+        "part": "dev/spot/src/features/feedback/ThreadChat.tsx, CommentForm.tsx, and MessageForm.tsx",
+        "answers_for": "Drawing a thread and its fields. They only call pageMoves.ts, so ThreadChat.tsx no longer asks for a scroll as it opens."
+      },
+      {
+        "part": "dev/spot/tests/unit/page/features/feedback/, features/sheet/element.test.ts, and the tests of elements/stack.ts",
+        "answers_for": "What can be told without a layout: where a card is laid from given heights and a given window, that a box's key holds as its lines move, the row that a selection stands beside, and that opening asks for no scroll. The test that an opened card scrolls the page goes."
+      },
+      {
+        "part": "dev/spot/tests/e2e/, one case more",
+        "answers_for": "That the file stays on the real page in Chromium, as the unit tests' DOM lays nothing out: from the opening of a form to its answer, on a line near the window's bottom and on text selected far down a long table, with the opened field in the window."
+      },
+      {
+        "part": "plugins/spot/ARCHITECTURE.md, plugins/spot/CHANGELOG.md, and plugins/spot/dist/",
+        "answers_for": "The table of what moves the page, a line under Unreleased's Fixed of what the user meets, and the built page that they run."
+      }
+    ],
+    "between": [
+      "A card is laid within the window once, as the user opens it: a form as it's made, a thread's card as its form is sent or as its row is pressed. What's kept is its distance from its element, so it scrolls with the file, follows its element as lines move, and goes back beside its element once another card opens or it closes. It isn't laid again as an answer makes it taller, so it holds still while it's read.",
+      "The lane alone holds that distance, as state of its drawing. element.ts and Sheet.tsx go on giving only an element and its top.",
+      "The top at which a card is laid is also the one that orders it among the cards, as cards ordered by their elements' tops would all be pushed below a card laid far from its element.",
+      "The part of the lane that shows is what ThreadLane.tsx measures already for its arrows, between the header and the window's bottom. A card taller than it shows its top.",
+      "A box's key belongs to its threads, never to a line's number: it stays while any of the threads that it held is still there, wherever their lines go. The form's key stays its own. pageMoves.ts holds no key once this stands, unless it needs one.",
+      "The focus goes to a field without scrolling, whoever asks for it, and the card is laid from the same opening, so the field shows by the time the user types, as a browser scrolls to a field out of sight at the first key.",
+      "A comment on the whole file goes the same way: its form shows where the user looks, and its thread stands at the file's top once closed."
+    ],
+    "lasting": [
+      "Parts, the table of what `features/feedback/pageMoves.ts` moves: a form's field takes the focus and the page stays; the row of a card that opens says that the lane lays the card within the window and the page stays, as the user keeps their place in the file; and the row of the cards beside one element says that their box's key is its threads', not the element's, as an element's line changes with the file."
+    ],
+    "open": []
+  },
+  "asked": [
+    "an aim changed the tree",
+    "an aim changed the purpose",
+    "the architect settled the design, in the steering's `design`"
+  ],
   "running": [
     {
-      "part": "architect"
+      "part": "decomposer"
     }
   ]
 }
