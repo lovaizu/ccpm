@@ -22,37 +22,6 @@
   },
   "tasks": [
     {
-      "id": "007",
-      "name": "書き換わっても読んでいる行を同じ場所に",
-      "for": "返事の途中でファイルが書き換わっても、読んでいた行からそのまま続きを読めるようにするため",
-      "task": "Keep the line that the user reads at its place in the window as the file's text changes, such as by a worker's change above it, and as its drawings, images, and translation come in after that, in the rendered file, the Source view, and the diffs, until anything else scrolls the page, by a new dev/spot/src/features/sheet/readingPlace.ts that Sheet.tsx calls, sharing with dev/spot/src/routes/index.tsx through features/sheet/linesSeen.ts the making of the numbered lines around a range, with the unit tests of those parts; dev/spot/tests/e2e/ and plugins/spot/ are other tasks', so try it on a page built in a copy outside the worktree.",
-      "kind": "code",
-      "needs": [],
-      "rests_on": [
-        "Seen on the real page before this task, in Chromium, 1280x720, plugins/spot/ARCHITECTURE.md rendered, scrolled to 9922: 40 short paragraphs added at the file's top move the line being read from 174 to 1942 pixels from the window's top, one line moves it to 226, and right after each change the file is about 376 pixels shorter until its drawings are drawn again. In the Source view 80 lines added leave the scroll at 3473, so other lines stand there.",
-        "Why, as read in the code and not tried apart: the rendered file is drawn anew as a whole at each change, and the Source view's lines keep their nodes by their number and take other text.",
-        "plugins/spot/dist/ is written by task 010 alone, ARCHITECTURE.md by task 009, and dev/spot/tests/e2e/ by task 004, made at the same time, and then by task 008."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
-      "id": "010",
-      "name": "直しを使う版へ反映",
-      "for": "spotを使う人の画面に直しが届き、何が直ったかを読めるようにするため",
-      "task": "Build the page into plugins/spot/dist/ from the sources as they stand, and bring the line under Unreleased's Fixed in plugins/spot/CHANGELOG.md about the page staying as you comment to say, as spot's users meet it, that what they're reading also stays in place as the file changes above it.",
-      "kind": "general",
-      "needs": [
-        {
-          "what": "The code that keeps the line being read at its place as the file changes",
-          "task": "007"
-        }
-      ],
-      "phase": "construction",
-      "next": "generator"
-    },
-    {
       "id": "008",
       "name": "書き換わっても動かないことのテスト",
       "for": "この先の変更で、ファイルが書き換わるたびに読んでいた場所がずれるようにならないようにするため",
@@ -72,7 +41,8 @@
         "Task 010 writes plugins/spot/dist/ at the same time; where it isn't built yet, run the case in a copy outside the worktree that's built from the current sources."
       ],
       "phase": "construction",
-      "next": "generator"
+      "next": "generator",
+      "entry": "01-content"
     },
     {
       "id": "006",
@@ -91,7 +61,8 @@
         }
       ],
       "phase": "construction",
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "01-content"
     }
   ],
   "decisions": [
@@ -215,8 +186,12 @@
   "rn": "0.20.0",
   "running": [
     {
-      "part": "007",
+      "part": "008",
       "role": "generator"
+    },
+    {
+      "part": "006",
+      "role": "evaluator"
     }
   ]
 }

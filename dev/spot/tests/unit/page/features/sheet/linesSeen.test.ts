@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { cut, LINES_AROUND, rangeNow } from "../../../../../src/features/sheet/linesSeen";
+import { cut, LINES_AROUND, rangeNow, withSeen } from "../../../../../src/features/sheet/linesSeen";
 
 function pickedAt(line: number, lines: string[]) {
   const seen = lines.flatMap((text, index) =>
@@ -60,4 +60,21 @@ test.each([
 ])("Given $given, when its place now is taken, then $then", ({ seen, now, pick, movesTo }) => {
   const picked = pickedAt(pick, [...seen]);
   expect(rangeNow(picked, [...now])).toEqual({ ...picked, start: movesTo, end: movesTo });
+});
+
+test("Given a range, when its lines around are numbered, then those within reach of its ends are kept", () => {
+  const lines = Array.from({ length: 12 }, (_, index) => `${index + 1}`);
+  expect(withSeen({ start: 5, end: 6 }, lines)).toEqual({
+    start: 5,
+    end: 6,
+    seen: "2\t2\n3\t3\n4\t4\n5\t5\n6\t6\n7\t7\n8\t8\n9\t9",
+  });
+});
+
+test("Given a range on a diff's old side, when its lines around are numbered, then none are kept", () => {
+  expect(withSeen({ start: 1, end: 1, side: "old" }, ["one"])).toEqual({
+    start: 1,
+    end: 1,
+    side: "old",
+  });
 });

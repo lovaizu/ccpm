@@ -82,6 +82,7 @@ export function Panes(
     <div
       ref={(element) => (row = element)}
       class={["h-full", { "overflow-y-auto": scrollsTogether() }]}
+      data-scrolls={scrollsTogether() ? "" : undefined}
     >
       <Resizable
         controller={controller}

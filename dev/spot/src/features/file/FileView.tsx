@@ -31,6 +31,8 @@ export default function FileView(props: {
     (own) => own.header?.(),
   );
   const elements = createMemo(() => parts().elements?.());
+  const frameOf = (sheet: HTMLElement, element: number) =>
+    sheet.querySelector<HTMLElement>(`[data-line="${element}"]`) ?? undefined;
   const places = (): Places => {
     const staticLines = lines();
     const staticElements = elements();
@@ -39,6 +41,7 @@ export default function FileView(props: {
       rendered: sheet.rendered,
       elementOn: (range: LineRange | undefined) =>
         elementLineFrom1Of(range, staticLines.length, staticElements),
+      frameOf,
     };
   };
   return (
@@ -59,8 +62,8 @@ export default function FileView(props: {
       ))}
       places={places}
       topPxOf={(sheet, element) => {
-        const line = sheet.querySelector<HTMLElement>(`[data-line="${element}"]`);
-        return line === null ? 0 : topIn(sheet, element, line);
+        const line = frameOf(sheet, element);
+        return line === undefined ? 0 : topIn(sheet, element, line);
       }}
       selectedOf={(open, thread, elementOn) =>
         open?.kind === "form" ? open.range : markedOf(thread?.lines, elementOn(thread?.lines))
