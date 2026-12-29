@@ -1,0 +1,15 @@
+{
+  "tasks": [
+    {
+      "id": "005",
+      "name": "画面が動く条件の説明を直す",
+      "for": "次にspotを直す人が、コメントでページを動かさない決まりを保てるようにするため",
+      "task": "Change the table of what dev/spot/src/features/feedback/pageMoves.ts moves, in plugins/spot/ARCHITECTURE.md, to what this work makes the page do, as its code is made at the same time: a form's field takes the focus and the page stays; as a card opens, the lane lays it within the window and the page stays, as the user keeps their place in the file; and the box of the cards beside one element stays as they change, as its key is its threads', not the element's, whose line changes with the file.",
+      "kind": "architecture",
+      "needs": [],
+      "phase": "architecture",
+      "next": "generator",
+      "closed": "completed"
+    }
+  ]
+}

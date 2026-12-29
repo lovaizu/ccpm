@@ -49,7 +49,7 @@
         "plugins/spot/dist/ is written by task 003 alone, so try it on a page built in a copy outside the worktree."
       ],
       "phase": "construction",
-      "next": "generator",
+      "next": "evaluator",
       "entry": "01-content"
     },
     {
@@ -125,8 +125,10 @@
     "Seen the same day: a selection over several blocks opens the form at its last line, and the page scrolls to the form where that line is below the window, to the very bottom near the file's end.",
     "Seen the same day: a comment sent on a line at 85% of the window's height scrolls the page by about 134 pixels, as the thread's card, taller than the form, is brought into view as it opens. Near the file's end this reaches the very bottom.",
     "Seen the same day, in 0.8.0 and in this branch alike: where the worker's change adds lines above the commented line, the open card is made anew, as its key is its line's number, and takes the focus and scrolls the page to itself, wherever the user reads by then.",
-    "Not seen: a jump to the very top of the file, Translate on, the pull request's diff, and any browser but Chromium. The user's own article isn't known. `FileView.tsx` gives 0, the very top, as the place of an element that isn't drawn, so a form or card that takes the focus then would scroll there, which is a hypothesis.",
-    "The user's, 2026-12-29: the purpose, the intent, and the way are agreed as proposed."
+    "Not seen: Translate on, the pull request's diff, and any browser but Chromium. The user's own article isn't known.",
+    "The user's, 2026-12-29: the purpose, the intent, and the way are agreed as proposed.",
+    "The user's word, 2026-12-29: as the page jumped to the very top, the comment stood, as far as they recall, on the lower side.",
+    "Seen on 2026-12-29 in 0.8.0: a comment on a cell of the last table, whose table the worker then replaced with a paragraph, sent the page from 13442 to 0. No row is drawn at the cell's line any more, so `FileView.tsx` takes 0 as its place, and the card, made anew at the top, takes the focus. It fits the user's word, but whether it's what they met isn't known. Task 002 puts such a comment beside the element that holds its line now."
   ],
   "flow": {
     "phases": [
@@ -156,6 +158,11 @@
       "begun": true
     },
     "language": "ja"
+  },
+  "end": "コメントしてもページが動かない直しと、実物のページでの確認を待っています",
+  "planned": {
+    "completed": 0,
+    "decisions": 9
   },
   "design": {
     "purposes": [
@@ -214,18 +221,9 @@
     "open": []
   },
   "rn": "0.20.0",
-  "end": "コメントしてもページが動かない直しと、実物のページでの確認を待っています",
-  "planned": {
-    "completed": 0,
-    "decisions": 9
-  },
   "running": [
     {
       "part": "001",
-      "role": "generator"
-    },
-    {
-      "part": "002",
       "role": "generator"
     }
   ]
