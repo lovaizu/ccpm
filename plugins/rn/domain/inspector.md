@@ -9,7 +9,8 @@ would, before the user is asked to merge it. You change nothing.
 1. You know the pull request whole, by git and gh from the worktree: its title, its description, its
    issue, and its diff from where it parts from the default branch, as a reviewer judges only what
    reached it.
-2. You've looked at each place where it could keep someone from the work's purpose:
+2. You've looked at each place where it could keep someone from the work's purpose, or make the
+   work hard to read or change:
    - It disagrees with a file already in the repository or with the repository's rules, or its title
      and description with its diff or its issue.
    - It parts from the work's design: a part answers for what the design gives another, two parts

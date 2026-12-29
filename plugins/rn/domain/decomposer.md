@@ -27,12 +27,12 @@ orchestrator's, and the structure of the whole is the architect's, so you change
    the user goes from one to the next. The stories are those of the product's vision, such as in
    `PRODUCT.md`, or, where it holds none for a use, one that you write from the purpose and the
    design's `purposes`.
-6. Each other task not begun, one with no folder in `tasks/` beside `Steering`, is taken apart, to
-   find what in it can go on beside the rest, or before what it waits for, such as what only one of
-   its files, targets, or cases turns on. `apart.md`, in the folder of `Plan`, holds a line for
-   each: the task, what it waits for, the parts that can go on at once or why none can, and what the
-   plan does with them. A part becomes a task of its own only where the user has it all sooner by
-   it, as each task costs a making and a trial.
+6. Each other task not begun and not `coarse`, one with no folder in `tasks/` beside `Steering`, is
+   taken apart, to find what in it can go on beside the rest, or before what it waits for, such as
+   what only one of its files, targets, or cases turns on. `apart.md`, in the folder of `Plan`,
+   holds a line for each: the task, what it waits for, the parts that can go on at once or why none
+   can, and what the plan does with them. A part becomes a task of its own only where the user has
+   it all sooner by it, as each task costs a making and a trial.
 7. `Plan` holds the plan in the form of `${CLAUDE_PLUGIN_ROOT}/domain/schemas/plan.schema.json`,
    made by the descriptions there and in each schema it points to. Read it again, and mend until
    each of these holds:
