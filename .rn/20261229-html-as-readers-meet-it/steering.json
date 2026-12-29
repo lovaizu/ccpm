@@ -166,5 +166,11 @@
   "mended": [
     "A spot user who opens a slide deck of more than about 1 MiB from the pull request's view sees the source lines with Preview shown as selected, and no message says why. The case was a real 3,081,593-byte index.html with 19 slides (moorage/codex-hero-maven-course, pull request 8). No frame was drawn, no change was outlined, and the screen matched the one without the work apart from the toggle. The same file renders under Local, so the user still has to leave the pull request's view, open it from all files, and hunt for the changes. The server drops both sides of the diff once their sum passes MOST_BYTES_DRAWN_FAST, so a file of about half that size already falls here. (plugins/spot/server/domain/diff.ts:74, plugins/spot/server/domain/limits.ts:1, dev/spot/src/features/kinds/html/kind.tsx:230, Step: open PR, then the changed HTML file, with Preview selected)",
     "A spot user takes slides that look clearly different as unchanged, because a change of looks made in CSS gets no outline and is not among the changes on screen. The case was moorage/codex-hero-maven-course, pull request 3: the body text of slides 3, 4, 5 and 8 became much larger, which shows at once beside the old deck. In spot those slides had no outline, the four on-screen changes were all elsewhere, and the rest was counted as 'source only', which leads to CSS lines and says that the page doesn't show them. Removed elements that readers would miss are counted the same way: in vitahoang/playCONNECT-PM-Assignment, pull request 1, the accent bar under each slide's heading is gone, and no slide tells so. (dev/spot/src/features/kinds/html/htmlChanges.ts, dev/spot/src/features/kinds/html/words.ts:25, Step: turn through the slides of the preview in the pull request's view)"
+  ],
+  "running": [
+    {
+      "part": "inspector",
+      "commit": "0790e8a3b64653b33e06d996e251ac0d23b6c191"
+    }
   ]
 }
