@@ -69,5 +69,6 @@ everything else thoroughly.
 - One glance for the user, for O1\
   Each message shows, in one form, where the work is, what the user does now, and what goes on and
   what for, so that the work never waits on a request that they missed.
-- Best practices in full, for O1\
-  Each deliverable holds all that the best practices of its kind say its people need.
+- Best practices as the guide to what matters, for O1\
+  The best practices of a deliverable's kind show rn where its people could be at a loss. rn takes
+  care of each place that would keep them from the purpose, and leaves the rest out.
