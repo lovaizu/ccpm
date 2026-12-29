@@ -4,7 +4,7 @@
  "works": [
   {
    "name": "low line's comment",
-   "agent": "aa8456fa6d7b4d66c",
+   "agent": "afb06171828bc0ec3",
    "asked": "A comment from spot's page on docs/guide.md, line 29:\n\nWhat does this look like in Vim?",
    "steps": [
     {
@@ -15,34 +15,27 @@
      }
     },
     {
-     "after": 5586,
+     "after": 7284,
      "post": "/messages",
      "body": {
-      "text": "I'll check how tidy is called, then give you the Vim line here."
+      "text": "In Vim, it's these two lines in your `.vimrc`, here for Markdown and text files:\n\n```vim\nset autoread\nautocmd BufWritePost *.md,*.txt silent !tidy %:p:S\n```\n\nThe second runs tidy on the file each time you save it, and the first lets Vim load the trimmed version without asking. I haven't run this in Vim; if the screen looks garbled after a save, add `| redraw!` on a line of its own form: `autocmd BufWritePost *.md,*.txt redraw!`."
      }
     },
     {
-     "after": 9818,
-     "post": "/messages",
-     "body": {
-      "text": "Put these two lines in your vimrc, and Vim runs tidy on each text or Markdown file you save, then reloads it:\n\n```vim\nset autoread\nautocmd BufWritePost *.txt,*.md silent !tidy %:p:S\n```\n\nThe first line is there because tidy changes the file on disk, behind Vim's back. I haven't run this in Vim, as it isn't installed here, so try it on one file first."
-     }
-    },
-    {
-     "after": 10929,
+     "after": 9263,
      "post": "/states",
      "body": {
       "state": "done"
      }
     }
    ],
-   "note": "Asked: what running tidy on save looks like in Vim, on docs/guide.md:29\nChanged: nothing\nOpen: nothing",
+   "note": "Asked: what running tidy on save looks like in Vim on docs/guide.md:29\nChanged: nothing\nOpen: nothing",
    "sent": 0,
-   "waited": 275
+   "waited": 260
   },
   {
    "name": "far row's comment",
-   "agent": "abfbb04666189729d",
+   "agent": "af7adecf95f366cbc",
    "asked": "A comment from spot's page on docs/guide.md, line 96:\n\nThe text that the user selected on them:\n\n<selected>\nTrailing spaces in .rs files are trimmed\n</selected>\n\nAre the blank lines at the end of these files trimmed too?",
    "steps": [
     {
@@ -53,21 +46,21 @@
      }
     },
     {
-     "after": 1313,
+     "after": 1453,
      "post": "/messages",
      "body": {
-      "text": "I'll check what tidy does with blank lines at the end of .rs files, and answer here."
+      "text": "I'm checking what tidy does with blank lines at the end of .rs files."
      }
     },
     {
-     "after": 6547,
+     "after": 6639,
      "post": "/messages",
      "body": {
-      "text": "Yes, tidy removes all blank lines at the end of .rs files, including ones that hold only spaces, and leaves one line break after the last line of text. It treats every kind of file the same way, and a trial run on a small .rs file confirmed it."
+      "text": "Yes, blank lines at the end of .rs files are trimmed too, leaving the file ending in a single line break. tidy treats every file type the same way, and I confirmed it by running it on a small .rs file."
      }
     },
     {
-     "after": 7607,
+     "after": 7823,
      "post": "/states",
      "body": {
       "state": "done"
@@ -75,8 +68,96 @@
     }
    ],
    "note": "Asked: whether blank lines at the end of .rs files are trimmed too on docs/guide.md:96\nChanged: nothing\nOpen: nothing",
-   "sent": 11619,
-   "waited": 142
+   "sent": 9577,
+   "waited": 63
+  },
+  {
+   "name": "rendered change's comment",
+   "agent": "af95f5f17e239d7a2",
+   "asked": "A comment from spot's page on docs/guide.md, line 3:\n\nAdd a section titled \"At a glance\" above \"Before you start\", with three bullet points that sum up this guide. Fix it so.",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1844,
+     "post": "/messages",
+     "body": {
+      "text": "I'll add \"At a glance\" above \"Before you start\", with three bullet points drawn from the whole guide."
+     }
+    },
+    {
+     "after": 10762,
+     "files": {
+      "docs/guide.md": "# The tidy guide\n\ntidy trims the spaces at the ends of lines and the blank lines at the end of your text files.\n\n## At a glance\n\n- tidy trims UTF-8 text files in place, so keep them under version control to see or undo what it changed.\n- Run it by hand on one file or several, or have your editor run it on each file that you save.\n- Use --check in your pipeline and a pre-commit hook to keep files tidy, and if a file stops a run, fix it and run tidy again.\n\n## Before you start\n\nKeep your files under version control, so that you can see what tidy changed.\n\nRun tidy from the folder that holds the files, or give it their paths.\n\ntidy writes each file in place and keeps no copy of its own.\n\nRead the list that --check prints before you let tidy change many files.\n\n## A first run\n\nGive tidy one file and look at the difference that it made.\n\nA file that is already tidy stays as it is, and its time of change stays too.\n\nGive tidy several files at once to trim them in one run.\n\nYour shell expands a pattern such as notes/* before tidy sees it.\n\n## In your editor\n\nMost editors can run a command on the file that you save.\n\nPoint that command at tidy and give it the path of the saved file.\n\nReload the file in the editor where it doesn't notice the change by itself.\n\nTurn off your editor's own trimming, so that only one tool does the job.\n\n## Kinds of file\n\nWhat tidy is worth on each kind of file that people give it:\n\n| Extension | What to know |\n| --- | --- |\n| `.adoc` | Trailing spaces in .adoc files are trimmed |\n| `.asm` | Trailing spaces in .asm files are trimmed |\n| `.awk` | Trailing spaces in .awk files are trimmed |\n| `.bash` | Trailing spaces in .bash files are trimmed |\n| `.bat` | Trailing spaces in .bat files are trimmed |\n| `.bib` | Trailing spaces in .bib files are trimmed |\n| `.c` | Trailing spaces in .c files are trimmed |\n| `.cfg` | Trailing spaces in .cfg files are trimmed |\n| `.clj` | Trailing spaces in .clj files are trimmed |\n| `.cmake` | Trailing spaces in .cmake files are trimmed |\n| `.conf` | Trailing spaces in .conf files are trimmed |\n| `.cpp` | Trailing spaces in .cpp files are trimmed |\n| `.cs` | Trailing spaces in .cs files are trimmed |\n| `.css` | Trailing spaces in .css files are trimmed |\n| `.csv` | Trailing spaces in .csv files are trimmed |\n| `.dart` | Trailing spaces in .dart files are trimmed |\n| `.diff` | Trailing spaces in .diff files are trimmed |\n| `.el` | Trailing spaces in .el files are trimmed |\n| `.erl` | Trailing spaces in .erl files are trimmed |\n| `.ex` | Trailing spaces in .ex files are trimmed |\n| `.f90` | Trailing spaces in .f90 files are trimmed |\n| `.fish` | Trailing spaces in .fish files are trimmed |\n| `.go` | Trailing spaces in .go files are trimmed |\n| `.gradle` | Trailing spaces in .gradle files are trimmed |\n| `.groovy` | Trailing spaces in .groovy files are trimmed |\n| `.h` | Trailing spaces in .h files are trimmed |\n| `.hs` | Trailing spaces in .hs files are trimmed |\n| `.html` | Trailing spaces in .html files are trimmed |\n| `.ini` | Trailing spaces in .ini files are trimmed |\n| `.java` | Trailing spaces in .java files are trimmed |\n| `.jl` | Trailing spaces in .jl files are trimmed |\n| `.js` | Trailing spaces in .js files are trimmed |\n| `.json` | Trailing spaces in .json files are trimmed |\n| `.jsx` | Trailing spaces in .jsx files are trimmed |\n| `.kt` | Trailing spaces in .kt files are trimmed |\n| `.less` | Trailing spaces in .less files are trimmed |\n| `.lisp` | Trailing spaces in .lisp files are trimmed |\n| `.log` | Trailing spaces in .log files are trimmed |\n| `.lua` | Trailing spaces in .lua files are trimmed |\n| `.m` | Trailing spaces in .m files are trimmed |\n| `.md` | Trailing spaces in .md files are trimmed |\n| `.mk` | Trailing spaces in .mk files are trimmed |\n| `.ml` | Trailing spaces in .ml files are trimmed |\n| `.nim` | Trailing spaces in .nim files are trimmed |\n| `.nix` | Trailing spaces in .nix files are trimmed |\n| `.org` | Trailing spaces in .org files are trimmed |\n| `.pas` | Trailing spaces in .pas files are trimmed |\n| `.php` | Trailing spaces in .php files are trimmed |\n| `.pl` | Trailing spaces in .pl files are trimmed |\n| `.properties` | Trailing spaces in .properties files are trimmed |\n| `.proto` | Trailing spaces in .proto files are trimmed |\n| `.ps1` | Trailing spaces in .ps1 files are trimmed |\n| `.py` | Trailing spaces in .py files are trimmed |\n| `.r` | Trailing spaces in .r files are trimmed |\n| `.rb` | Trailing spaces in .rb files are trimmed |\n| `.rs` | Trailing spaces in .rs files are trimmed |\n| `.rst` | Trailing spaces in .rst files are trimmed |\n| `.sass` | Trailing spaces in .sass files are trimmed |\n| `.scala` | Trailing spaces in .scala files are trimmed |\n| `.scm` | Trailing spaces in .scm files are trimmed |\n| `.scss` | Trailing spaces in .scss files are trimmed |\n| `.sh` | Trailing spaces in .sh files are trimmed |\n| `.sql` | Trailing spaces in .sql files are trimmed |\n| `.svg` | Trailing spaces in .svg files are trimmed |\n| `.swift` | Trailing spaces in .swift files are trimmed |\n| `.tcl` | Trailing spaces in .tcl files are trimmed |\n| `.tex` | Trailing spaces in .tex files are trimmed |\n| `.tf` | Trailing spaces in .tf files are trimmed |\n| `.toml` | Trailing spaces in .toml files are trimmed |\n| `.ts` | Trailing spaces in .ts files are trimmed |\n| `.tsv` | Trailing spaces in .tsv files are trimmed |\n| `.tsx` | Trailing spaces in .tsx files are trimmed |\n| `.txt` | Trailing spaces in .txt files are trimmed |\n| `.vb` | Trailing spaces in .vb files are trimmed |\n| `.vim` | Trailing spaces in .vim files are trimmed |\n| `.vue` | Trailing spaces in .vue files are trimmed |\n| `.xml` | Trailing spaces in .xml files are trimmed |\n| `.yaml` | Trailing spaces in .yaml files are trimmed |\n| `.zig` | Trailing spaces in .zig files are trimmed |\n| `.zsh` | Trailing spaces in .zsh files are trimmed |\n\n## Questions people ask\n\nDoes tidy follow links? It trims the file that a link points at.\n\nDoes tidy read binary files? Give it text files only.\n\nCan tidy undo a run? Use your version control for that.\n\nDoes tidy need the network? It reads and writes local files alone.\n\n## When something goes wrong\n\ntidy stops at a file that it can't read, and says which one.\n\nA file that isn't UTF-8 stops the run before tidy writes it.\n\nFiles that tidy trimmed before the stop stay trimmed.\n\nRun tidy again once you've fixed the file that stopped it.\n\n## Keeping files tidy\n\nRun tidy with --check in your pipeline to fail a change that leaves spaces behind.\n\nAdd tidy to a pre-commit hook to trim files before they're committed.\n\nTell the people you work with which files you expect to be tidy.\n\nKeep the list of files short enough that a run takes a moment.\n"
+     }
+    },
+    {
+     "after": 10762,
+     "post": "/messages",
+     "body": {
+      "text": "\"At a glance\" now stands above \"Before you start\", with three bullet points: what tidy does to your files, how to run it, and how to keep files tidy. They follow the guide's own order, so each one leads into the sections below."
+     }
+    },
+    {
+     "after": 14103,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: add an \"At a glance\" section with three summary bullet points above \"Before you start\" on docs/guide.md:3\nChanged: added the section with three bullet points to docs/guide.md in 57cd745\nOpen: nothing",
+   "sent": 17659,
+   "waited": 130
+  },
+  {
+   "name": "source change's comment",
+   "agent": "af7702fbb0b5f4119",
+   "asked": "A comment from spot's page on docs/guide.md, line 1:\n\nAdd a section titled \"Try it first\" above \"Before you start\" that says how to see what tidy would change before it writes. Fix it so.",
+   "steps": [
+    {
+     "after": 0,
+     "post": "/states",
+     "body": {
+      "state": "doing"
+     }
+    },
+    {
+     "after": 1899,
+     "post": "/messages",
+     "body": {
+      "text": "I'll add \"Try it first\" above \"Before you start\", after checking how tidy can show its changes before it writes."
+     }
+    },
+    {
+     "after": 15076,
+     "files": {
+      "docs/guide.md": "# The tidy guide\n\ntidy trims the spaces at the ends of lines and the blank lines at the end of your text files.\n\n## At a glance\n\n- tidy trims UTF-8 text files in place, so keep them under version control to see or undo what it changed.\n- Run it by hand on one file or several, or have your editor run it on each file that you save.\n- Use --check in your pipeline and a pre-commit hook to keep files tidy, and if a file stops a run, fix it and run tidy again.\n\n## Try it first\n\nRun tidy with --check to list the files that it would change, without writing any of them:\n\n```console\ntidy --check notes.txt\n```\n\nIf it prints nothing, the files are already tidy.\n\nThe list names files, not lines. To see the lines too, run tidy on a copy and compare the two:\n\n```console\ncp notes.txt notes-copy.txt\ntidy notes-copy.txt\ndiff notes.txt notes-copy.txt\n```\n\n## Before you start\n\nKeep your files under version control, so that you can see what tidy changed.\n\nRun tidy from the folder that holds the files, or give it their paths.\n\ntidy writes each file in place and keeps no copy of its own.\n\nRead the list that --check prints before you let tidy change many files.\n\n## A first run\n\nGive tidy one file and look at the difference that it made.\n\nA file that is already tidy stays as it is, and its time of change stays too.\n\nGive tidy several files at once to trim them in one run.\n\nYour shell expands a pattern such as notes/* before tidy sees it.\n\n## In your editor\n\nMost editors can run a command on the file that you save.\n\nPoint that command at tidy and give it the path of the saved file.\n\nReload the file in the editor where it doesn't notice the change by itself.\n\nTurn off your editor's own trimming, so that only one tool does the job.\n\n## Kinds of file\n\nWhat tidy is worth on each kind of file that people give it:\n\n| Extension | What to know |\n| --- | --- |\n| `.adoc` | Trailing spaces in .adoc files are trimmed |\n| `.asm` | Trailing spaces in .asm files are trimmed |\n| `.awk` | Trailing spaces in .awk files are trimmed |\n| `.bash` | Trailing spaces in .bash files are trimmed |\n| `.bat` | Trailing spaces in .bat files are trimmed |\n| `.bib` | Trailing spaces in .bib files are trimmed |\n| `.c` | Trailing spaces in .c files are trimmed |\n| `.cfg` | Trailing spaces in .cfg files are trimmed |\n| `.clj` | Trailing spaces in .clj files are trimmed |\n| `.cmake` | Trailing spaces in .cmake files are trimmed |\n| `.conf` | Trailing spaces in .conf files are trimmed |\n| `.cpp` | Trailing spaces in .cpp files are trimmed |\n| `.cs` | Trailing spaces in .cs files are trimmed |\n| `.css` | Trailing spaces in .css files are trimmed |\n| `.csv` | Trailing spaces in .csv files are trimmed |\n| `.dart` | Trailing spaces in .dart files are trimmed |\n| `.diff` | Trailing spaces in .diff files are trimmed |\n| `.el` | Trailing spaces in .el files are trimmed |\n| `.erl` | Trailing spaces in .erl files are trimmed |\n| `.ex` | Trailing spaces in .ex files are trimmed |\n| `.f90` | Trailing spaces in .f90 files are trimmed |\n| `.fish` | Trailing spaces in .fish files are trimmed |\n| `.go` | Trailing spaces in .go files are trimmed |\n| `.gradle` | Trailing spaces in .gradle files are trimmed |\n| `.groovy` | Trailing spaces in .groovy files are trimmed |\n| `.h` | Trailing spaces in .h files are trimmed |\n| `.hs` | Trailing spaces in .hs files are trimmed |\n| `.html` | Trailing spaces in .html files are trimmed |\n| `.ini` | Trailing spaces in .ini files are trimmed |\n| `.java` | Trailing spaces in .java files are trimmed |\n| `.jl` | Trailing spaces in .jl files are trimmed |\n| `.js` | Trailing spaces in .js files are trimmed |\n| `.json` | Trailing spaces in .json files are trimmed |\n| `.jsx` | Trailing spaces in .jsx files are trimmed |\n| `.kt` | Trailing spaces in .kt files are trimmed |\n| `.less` | Trailing spaces in .less files are trimmed |\n| `.lisp` | Trailing spaces in .lisp files are trimmed |\n| `.log` | Trailing spaces in .log files are trimmed |\n| `.lua` | Trailing spaces in .lua files are trimmed |\n| `.m` | Trailing spaces in .m files are trimmed |\n| `.md` | Trailing spaces in .md files are trimmed |\n| `.mk` | Trailing spaces in .mk files are trimmed |\n| `.ml` | Trailing spaces in .ml files are trimmed |\n| `.nim` | Trailing spaces in .nim files are trimmed |\n| `.nix` | Trailing spaces in .nix files are trimmed |\n| `.org` | Trailing spaces in .org files are trimmed |\n| `.pas` | Trailing spaces in .pas files are trimmed |\n| `.php` | Trailing spaces in .php files are trimmed |\n| `.pl` | Trailing spaces in .pl files are trimmed |\n| `.properties` | Trailing spaces in .properties files are trimmed |\n| `.proto` | Trailing spaces in .proto files are trimmed |\n| `.ps1` | Trailing spaces in .ps1 files are trimmed |\n| `.py` | Trailing spaces in .py files are trimmed |\n| `.r` | Trailing spaces in .r files are trimmed |\n| `.rb` | Trailing spaces in .rb files are trimmed |\n| `.rs` | Trailing spaces in .rs files are trimmed |\n| `.rst` | Trailing spaces in .rst files are trimmed |\n| `.sass` | Trailing spaces in .sass files are trimmed |\n| `.scala` | Trailing spaces in .scala files are trimmed |\n| `.scm` | Trailing spaces in .scm files are trimmed |\n| `.scss` | Trailing spaces in .scss files are trimmed |\n| `.sh` | Trailing spaces in .sh files are trimmed |\n| `.sql` | Trailing spaces in .sql files are trimmed |\n| `.svg` | Trailing spaces in .svg files are trimmed |\n| `.swift` | Trailing spaces in .swift files are trimmed |\n| `.tcl` | Trailing spaces in .tcl files are trimmed |\n| `.tex` | Trailing spaces in .tex files are trimmed |\n| `.tf` | Trailing spaces in .tf files are trimmed |\n| `.toml` | Trailing spaces in .toml files are trimmed |\n| `.ts` | Trailing spaces in .ts files are trimmed |\n| `.tsv` | Trailing spaces in .tsv files are trimmed |\n| `.tsx` | Trailing spaces in .tsx files are trimmed |\n| `.txt` | Trailing spaces in .txt files are trimmed |\n| `.vb` | Trailing spaces in .vb files are trimmed |\n| `.vim` | Trailing spaces in .vim files are trimmed |\n| `.vue` | Trailing spaces in .vue files are trimmed |\n| `.xml` | Trailing spaces in .xml files are trimmed |\n| `.yaml` | Trailing spaces in .yaml files are trimmed |\n| `.zig` | Trailing spaces in .zig files are trimmed |\n| `.zsh` | Trailing spaces in .zsh files are trimmed |\n\n## Questions people ask\n\nDoes tidy follow links? It trims the file that a link points at.\n\nDoes tidy read binary files? Give it text files only.\n\nCan tidy undo a run? Use your version control for that.\n\nDoes tidy need the network? It reads and writes local files alone.\n\n## When something goes wrong\n\ntidy stops at a file that it can't read, and says which one.\n\nA file that isn't UTF-8 stops the run before tidy writes it.\n\nFiles that tidy trimmed before the stop stay trimmed.\n\nRun tidy again once you've fixed the file that stopped it.\n\n## Keeping files tidy\n\nRun tidy with --check in your pipeline to fail a change that leaves spaces behind.\n\nAdd tidy to a pre-commit hook to trim files before they're committed.\n\nTell the people you work with which files you expect to be tidy.\n\nKeep the list of files short enough that a run takes a moment.\n"
+     }
+    },
+    {
+     "after": 15076,
+     "post": "/messages",
+     "body": {
+      "text": "\"Try it first\" now stands above \"Before you start\": it says to run tidy with --check, which lists the files that would change and writes none. As that list doesn't show the lines, the section also shows how to run tidy on a copy and compare the two."
+     }
+    },
+    {
+     "after": 18408,
+     "post": "/states",
+     "body": {
+      "state": "done"
+     }
+    }
+   ],
+   "note": "Asked: add a \"Try it first\" section above \"Before you start\" on seeing what tidy would change before it writes, on docs/guide.md:1\nChanged: added the section to /tmp/rn-20261229-page-stays-as-feedback-5809204081134711/008/tidy-record/docs/guide.md, with --check and comparing a trimmed copy, in aa87887\nOpen: nothing",
+   "sent": 32263,
+   "waited": 245
   }
  ],
  "how": "Recorded by dev/spot/tests/e2e/record.ts from claude -p 2.1.358 in one session, on tidy as dev/spot/tests/e2e/long.sh makes it, given an origin of its own where it had none, so that the workers' pushes land, with --permission-mode bypassPermissions, --setting-sources project,local, which leaves out the settings, plugins, and CLAUDE.md of the user who recorded it, and, loaded by --plugin-dir, spot's plugin and a mod of record.ts's own that kept each row of the session's conversations. The main loop started spot's server by mcp__spot__start and waited, while record.ts sent each message of the case stays of case.ts to the server as the page sends it and followed the threads as the page does. For each comment and reply: when it was sent, from the first message, and how long it showed Waiting before Doing; the worker that spot's mod started for it or sent it to, as the rows of its conversation show; what the mod gave it, but for the review of the earlier threads that the mod puts before a comment, as the double of the mod matches a comment by its own words; each change of its exchange that the server told the page, at its time from the work's start, as the post of the mod that made it; the text of each file of the repository that changed before a post; and the handover note that the mod added to the main loop's conversation."

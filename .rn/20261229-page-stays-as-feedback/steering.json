@@ -22,21 +22,6 @@
   },
   "tasks": [
     {
-      "id": "008",
-      "name": "書き換わっても動かないことのテスト",
-      "for": "この先の変更で、ファイルが書き換わるたびに読んでいた場所がずれるようにならないようにするため",
-      "task": "Extend the E2E case in dev/spot/tests/e2e/ that holds the file in place while the user comments, with its records and its unit tests under dev/spot/tests/unit/e2e/, to hold on the real page in Chromium that, as a worker's change adds lines above what the user reads, the line that they read stays at its place in the window, in the rendered file and in the Source view; plugins/spot/dist/ is another task's, so run the case on a page built from the current sources.",
-      "kind": "test-implementation",
-      "needs": [],
-      "rests_on": [
-        "Task 011 changes dev/spot/src/features/feedback/, elements/lane/, and elements/stack.ts at the same time, so build the page to run the case on in a copy outside the worktree, from the committed sources.",
-        "What holds as an open card grows near the window's bottom, by a comment of many lines or by an answer, is added to the case by task 014."
-      ],
-      "phase": "construction",
-      "next": "generator",
-      "entry": "01-content"
-    },
-    {
       "id": "014",
       "name": "伸びるカードのテスト",
       "for": "この先の変更で、長いコメントや返事のせいで読んでいた場所が飛ぶようにならないようにするため",
@@ -76,7 +61,8 @@
       ],
       "phase": "construction",
       "evaluated": 1,
-      "next": "evaluator"
+      "next": "evaluator",
+      "entry": "02-content"
     }
   ],
   "decisions": [
@@ -206,8 +192,12 @@
   "rn": "0.20.0",
   "running": [
     {
-      "part": "008",
-      "role": "generator"
+      "part": "006",
+      "role": "evaluator"
+    },
+    {
+      "part": "014",
+      "role": "orchestrator"
     }
   ]
 }

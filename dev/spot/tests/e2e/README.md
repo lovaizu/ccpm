@@ -51,7 +51,9 @@ The other cases stand for what else the user does on the page, one for each.
   paragraph near the window's bottom, and then on text selected in a row far down a long table, as
   issue #348 reports that the page jumped as feedback was given. It watches the commented line's
   place in the window at each frame, from before the form opens to the answer, on the real page, as
-  the unit tests' DOM lays nothing out. Its works change no file.
+  the unit tests' DOM lays nothing out. It then asks, rendered and in the Source view, for a section
+  near the top, scrolls far down while the worker writes it, and watches the line read there at each
+  frame, finding it by its words, as its number changes.
 - The layout's case opens the main screens of [screens.ts](screens.ts). It holds a rendered file to
   a width of 20 full-width characters, about where studies of Japanese find that reading stops
   getting faster.

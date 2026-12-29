@@ -389,11 +389,14 @@ export const GUIDE = "docs/guide.md";
 export const LOW_LINE = 29;
 export const FAR_ROW = 96;
 export const FAR_ROW_TEXT = "Trailing spaces in .rs files are trimmed";
+export const INTRO_LINE = 3;
+export const TITLE_LINE = 1;
+export const READ_TEXT = "Does tidy follow links? It trims the file that a link points at.";
 
 export const STAYS = {
   slug: "stays",
   title:
-    "Given a long guide with a long table, rendered, when the user comments on a line near the window's bottom, and then on text selected far down the table, then each comment's field is in the window, and the file doesn't scroll from the form's opening to the answer",
+    "Given a long guide with a long table, when the user comments on a line near the window's bottom and on text selected far down the table, and then asks, rendered and as source, for a section above what they read on, then each form's field is in the window, the file doesn't scroll from a form's opening to the answer, and the line read stays as the lines are added above it",
   project: LONG,
   messages: [
     {
@@ -419,6 +422,30 @@ export const STAYS = {
       },
       sent: "once done",
     },
+    {
+      name: "rendered change's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: INTRO_LINE,
+        end: INTRO_LINE,
+        comment:
+          'Add a section titled "At a glance" above "Before you start", with three bullet points that sum up this guide. Fix it so.',
+      },
+      sent: "once done",
+    },
+    {
+      name: "source change's comment",
+      command: "comment",
+      params: {
+        path: GUIDE,
+        start: TITLE_LINE,
+        end: TITLE_LINE,
+        comment:
+          'Add a section titled "Try it first" above "Before you start" that says how to see what tidy would change before it writes. Fix it so.',
+      },
+      sent: "once done",
+    },
   ],
   steps: [
     { kind: "did", name: "open the page" },
@@ -433,6 +460,15 @@ export const STAYS = {
     { kind: "then", name: "the field of the form on line 96 is in the window" },
     { kind: "did", name: "write the comment on line 96 and send it" },
     { kind: "then", name: "line 96 is where it was from its form's opening to its answer" },
+    { kind: "did", name: "press line 3" },
+    { kind: "did", name: "write the comment on line 3 and send it" },
+    { kind: "did", name: "scroll down to read the answer about links" },
+    { kind: "then", name: "the line read stays as lines are added above it, rendered" },
+    { kind: "did", name: "show the guide's source" },
+    { kind: "did", name: "press line 1" },
+    { kind: "did", name: "write the comment on line 1 and send it" },
+    { kind: "did", name: "scroll down the source to read the answer about links" },
+    { kind: "then", name: "the line read stays as lines are added above it, as source" },
   ],
 } as const satisfies Case;
 
